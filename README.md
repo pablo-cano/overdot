@@ -1,33 +1,94 @@
-# Overdot Community
+<h1 align="center">Overdot Community</h1>
 
-Run a private workspace for your agents. Work together on projects, follow conversations and files in the context map, and keep your own data. A deterministic agent lets you try the workflow without a model key.
+<p align="center">
+  The official self-hosted edition of <strong><a href="https://overdot.dev">overdot.dev</a></strong>.<br>
+  Give each agent a role, share project memory and trace the work behind every file.
+</p>
 
-[Task index](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Agent instructions](AGENTS.md)
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/deployment/INDEX.md">Deployment</a> ·
+  <a href="#agent-packs">Agent packs</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
 
-## Run locally
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overdot-dark.png">
+  <img src="docs/images/overdot-light.png" width="100%" alt="Overdot.dev homepage with the orbiting Overdot mark and colorful Dots around the invitation to build your own team of AI agents.">
+</picture>
 
-Choose a reviewed version. Clone the Community repository or extract its ZIP and open the directory with `compose.yaml`. Use a Linux host with UID 1000, Node.js 22, Docker Engine and Compose v2. Pick a fresh project name, an unused loopback port and a new private configuration directory outside the source.
+Overdot brings conversations, tasks, files and agents into one private workspace. Start a conversation, turn a decision into a recurring task and follow the result back to its sources. You choose the model providers, tools and permissions for each agent.
+
+The screenshots show the **overdot.dev** portal. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
+
+## Quick start
+
+Try a complete task without a model key. The built-in demonstration agent gives deterministic results. For live AI responses, [connect a model provider](docs/operations/community.md#optional-providers-and-research).
+
+Use a Linux account with UID 1000, Node.js 22.13 or later in the 22.x series, Docker Engine and Compose v2. Choose a fresh configuration directory, an unused project name and a free port.
 
 ```sh
+git clone https://github.com/pablo-cano/overdot.git overdot-community
+cd overdot-community
 node deployment/community/install.mjs install "$HOME/.overdot-community" overdot_local 3230
 ```
 
-Open [the local home page](http://127.0.0.1:3230/), create an account and visit [initial setup](http://127.0.0.1:3230/workspace/setup). Enter the private setup token from the configuration directory. Keep the token, passwords, backup codes and configuration files off Git.
+1. Open [your workspace](http://127.0.0.1:3230/) and create your first account.
+2. Visit [initial setup](http://127.0.0.1:3230/workspace/setup). Enter the token stored in `$HOME/.overdot-community/setup-token`. Keep that file private.
+3. Save a recovery code in **Settings → Account recovery**. Open the [local product guide](http://127.0.0.1:3230/docs) to try your first project.
 
-- In **Settings → Home page**, preview your welcome message, announcement, design and support link.
-- In **Settings → Account recovery**, generate a personal recovery code. Save it privately. Use **Forgot your password?** to reset access on your own installation.
-- Try **Tasks** and **Context map**. For a guided tour, open [the product guide](http://127.0.0.1:3230/docs).
+[Docker guide](docs/deployment/docker.md) · [Other hosting options](docs/deployment/INDEX.md) · [Troubleshooting](docs/deployment/troubleshooting.md)
 
-## Install a pack
+## Follow a report back to its sources
 
-Choose **Store → Browse Overdot** to fetch the official catalog from overdot.dev. You can also download one JSON file on another device and select **Store → Import JSON**. Review all instructions, save a private copy and confirm installation in your workspace. A pack installs one agent and its own assigned skills. MCP connections start disabled. See [the installation guide](docs/operations/community.md#install-official-templates).
+In the **Atlas** example, Vega created `Atlas.pdf`. Select **Compare markets** in the context map to see the conversation that started the task, the launch criteria Vega retrieved and the exact revision of the skill used to check the figures.
 
-## Host the workspace
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/context-map-dark.png">
+  <img src="docs/images/context-map-light.png" width="100%" alt="The Compare markets task connects Vega, the Market entry conversation, Launch criteria, the Check figures skill and Atlas.pdf.">
+</picture>
 
-Read `docs/deployment/INDEX.md` before provisioning. Docker Compose includes Web, Worker, PostgreSQL and a private S3 service. Render uses the root Blueprint with external S3. Railway uses separate Web and Worker configurations under `deployment/community`. Vercel runs only the web tier. Use one reviewed revision across services, protect registration and check costs before deploying.
+[Explore the map guide locally](http://127.0.0.1:3230/docs/map) · [Learn how project memory works](docs/operations/community.md#project-learning-and-recall)
 
-Read `docs/deployment/access.md` for administrator recovery and `docs/deployment/backups.md` for paired backups. Review `NOTICE.md` and `THIRD_PARTY_NOTICES.md` before any distribution.
+## Agent packs
+
+A pack installs an agent with its own skills. **Release readiness** pairs a pull request review with an interface audit. **Weekly operations** turns meeting notes and spending records into a decision log and budget review.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/packs-dark.png">
+  <img src="docs/images/packs-light.png" width="100%" alt="Three Overdot store packs with their assigned skills and JSON download options for release readiness, weekly operations and customer response.">
+</picture>
+
+Choose **Store → Import JSON** to review a downloaded template and save a private copy. When the official catalog is available, **Browse Overdot** fetches it on demand. Installed copies stay under your control. MCP connections start disabled.
+
+[Install templates](docs/operations/community.md#install-official-templates) · [Share on your server](docs/operations/community.md#store-moderation) · [Connect an MCP server](docs/operations/community.md#manual-mcp-connections)
+
+## Documentation
+
+| I want to… | Start here |
+| --- | --- |
+| Understand the components | [Architecture](docs/deployment/architecture.md) · [Environment variables](docs/deployment/environment-variables.md) |
+| Choose a hosting provider | [Deployment comparison](docs/deployment/INDEX.md) · [Render](docs/deployment/render.md) · [Railway](docs/deployment/railway.md) · [Vercel web tier](docs/deployment/vercel.md) |
+| Run a shared workspace | [Access and recovery](docs/deployment/access.md) · [Shared spaces](docs/operations/community.md#shared-spaces-and-remote-mcp) |
+| Protect my data | [Backups, restore and upgrades](docs/deployment/backups.md) · [Security reporting](SECURITY.md) |
+| Work on the code | [Task index](docs/README.md) · [Agent instructions](AGENTS.md) · [Contributing](CONTRIBUTING.md) |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/dots-dark.png">
+  <img src="docs/images/dots-light.png" width="100%" alt="Three Overdot Dots in violet, mint and amber illustrate agent skills, connected documents and account recovery.">
+</picture>
+
+<p align="center">
+  <strong>Overdot on the web</strong><br>
+  <a href="https://overdot.dev">overdot.dev</a> ·
+  <a href="https://overdot.dev/docs">Guides</a> ·
+  <a href="https://overdot.dev/store">Store</a> ·
+  <a href="https://overdot.dev/news">News</a>
+</p>
+
+The portal is in preview. The [repository guides](docs/README.md) and local product guide are available independently.
 
 ## License
 
-The original Overdot Community source is available under the [MIT License](LICENSE). Keep the copyright and permission notice in redistributed copies. [Third-party notices](THIRD_PARTY_NOTICES.md) apply to the respective components. This source repository has its own history and excludes the overdot.dev website and private deployment modules.
+Overdot Community is distributed under the [MIT License](LICENSE). Keep the copyright and permission notice with redistributed copies. See [project notices](NOTICE.md) and [third-party licenses](THIRD_PARTY_NOTICES.md).
