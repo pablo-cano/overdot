@@ -1,7 +1,7 @@
-const { app, BrowserWindow, dialog, Menu, safeStorage, session } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, session } = require('electron');
 const { fork } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
-const { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } = require('node:fs');
+const { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } = require('node:fs');
 const { homedir } = require('node:os');
 const { join, isAbsolute } = require('node:path');
 const { gateway } = require('./gateway.cjs');
@@ -23,6 +23,114 @@ let quitting = false;
 let confirming = false;
 let restart = false;
 let done = false;
+
+const providers = ['OPENAI', 'ANTHROPIC', 'GOOGLE', 'XAI'];
+let tools, action, savedAction, secure, currentOrigin, saving = false;
+
+function info(message) {
+  return dialog.showMessageBox(window, { title: app.name, message, buttons: [t.proceed] });
+}
+
+async function authorized() {
+  if (!server || !partition || stage !== 'ready' || quitting) return false;
+  const cookies = await partition.cookies.get({ url: currentOrigin });
+  const result = await fetch(currentOrigin + '/api/admin/models', {
+    redirect: 'error', signal: AbortSignal.timeout(6000),
+    headers: { 'X-Overdot-Desktop': capability, cookie: cookies.map(c => c.name + '=' + c.value).join('; ') },
+  });
+  await result.body?.cancel();
+  return result.ok;
+}
+
+function checkState(name) {
+  return new Promise(resolve => {
+    const timeout = setTimeout(() => reply({ [name]: name === 'busy' }), 5500);
+    function reply(message) {
+      if (typeof message[name] !== 'boolean') return;
+      clearTimeout(timeout);
+      child.off('message', reply);
+      resolve(message[name]);
+    }
+    child.on('message', reply);
+    child.send(name);
+  });
+}
+
+async function openTools(mode) {
+  if (tools || stage !== 'ready' || quitting || confirming) return;
+  if (mode === 'credentials' && !secure) return info(t.noVault);
+  const allowed = mode === 'restore' ? await checkState('empty') : await authorized().catch(() => false);
+  if (!allowed) return info(t.signedIn);
+  if (tools || quitting) return;
+  action = mode;
+  tools = new BrowserWindow({ parent: window, modal: true, width: 510, height: 525, autoHideMenuBar: true,
+    webPreferences: { partition: 'tools', contextIsolation: true, nodeIntegration: false, sandbox: true,
+      devTools: false, spellcheck: false, preload: join(__dirname, 'tools-preload.cjs') } });
+  tools.removeMenu();
+  tools.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  tools.webContents.on('will-navigate', event => event.preventDefault());
+  tools.once('closed', () => { tools = undefined; });
+  await tools.loadFile(join(__dirname, 'tools.html'));
+}
+
+ipcMain.handle('desktop-tools-load', event => {
+  if (event.sender !== tools?.webContents || event.senderFrame !== tools.webContents.mainFrame) return;
+  return { action, t, saved: providers.filter(name => existsSync(join(profile, 'key-' + name))) };
+});
+
+ipcMain.handle('desktop-tools-save', async (event, data) => {
+  if (event.sender !== tools?.webContents || event.senderFrame !== tools.webContents.mainFrame || saving || quitting) return;
+  saving = true;
+  try {
+    const mode = action;
+    const { provider, pass, remove } = data;
+    if (mode === 'credentials') {
+      if (!secure || !providers.includes(provider) || !await authorized()) return 'signedIn';
+      const file = join(profile, 'key-' + provider);
+      if (remove) unlinkSync(file);
+      else {
+        if (typeof pass !== 'string' || !/^[!-~]{8,4096}$/u.test(pass)) return 'failedAction';
+        writePrivate(file, await safeStorage.encryptStringAsync(pass));
+      }
+      tools.destroy();
+      await info(t.restartKey);
+      return;
+    }
+    if (typeof pass !== 'string' || pass.length < 12 || pass.length > 256) return 'failedAction';
+    const options = { filters: [{ name: 'Overdot', extensions: ['overdot'] }] };
+    let path;
+    if (mode === 'backup') {
+      const result = await dialog.showSaveDialog(tools, { ...options, defaultPath: 'Overdot-' + new Date().toISOString().slice(0, 10) + '.overdot' });
+      if (result.canceled) return;
+      path = result.filePath;
+      if (existsSync(path)) return 'failedAction';
+      if (!await authorized()) return 'signedIn';
+    } else {
+      const result = await dialog.showOpenDialog(tools, { ...options, properties: ['openFile'] });
+      if (result.canceled) return;
+      path = result.filePaths[0];
+      if (!await checkState('empty')) return 'signedIn';
+    }
+    if (await checkState('busy')) return 'busyAction';
+    if (!tools || quitting) return;
+    savedAction = { mode, path, pass };
+    tools.destroy();
+    stop();
+  } catch { return 'failedAction'; }
+  finally { saving = false; }
+});
+
+async function credentials() {
+  const values = {};
+  if (secure) for (const name of providers) {
+    const path = join(profile, 'key-' + name);
+    if (!existsSync(path)) continue;
+    const { result } = await safeStorage.decryptStringAsync(readFileSync(path));
+    if (!/^[!-~]{8,4096}$/u.test(result)) throw Error('Invalid credentials');
+    values['OVERDOT_' + name + '_API_KEY'] = result;
+  }
+  return values;
+}
 
 function privateDirectory(path) {
   mkdirSync(path, { mode: 0o700, recursive: true });
@@ -111,6 +219,13 @@ function stop() {
 async function finish() {
   if (done) return;
   done = true;
+  if (!failure && savedAction) {
+    const { mode, path, pass } = savedAction;
+    try {
+      await require('./archive.cjs')[mode](profile, path, pass);
+      await info(t.saved);
+    } catch { failure = 'failedAction'; }
+  }
   if (failure && t) {
     const result = await dialog.showMessageBox({
       type: 'error', title: app.name, message: t[failure], detail: t.failed,
@@ -129,17 +244,7 @@ async function requestClose() {
   if (confirming || quitting || done) return;
   if (stage !== 'ready' || !child?.connected) return stop();
   confirming = true;
-  const busy = await new Promise(resolve => {
-    const timer = setTimeout(() => reply({ busy: true }), 5500);
-    function reply(message) {
-      if (typeof message.busy !== 'boolean') return;
-      clearTimeout(timer);
-      child.off('message', reply);
-      resolve(message.busy);
-    }
-    child.on('message', reply);
-    child.send('busy');
-  });
+  const busy = await checkState('busy');
   if (busy && !done) {
     const result = await dialog.showMessageBox(window, { type: 'question', message: t.busy,
       buttons: [t.wait, t.quit], defaultId: 0, cancelId: 0 });
@@ -162,12 +267,15 @@ async function start() {
   partition = session.fromPartition(remember ? 'persist:personal' : 'personal', { cache: false });
   if (preferred && preferred !== server.port) await partition.clearStorageData();
   const url = server.origin;
+  currentOrigin = url;
+  secure = remember;
+  const keys = await credentials().catch(() => ({}));
   const language = await partition.cookies.get({ url, name: 'overdot_locale' });
   if (!language.length) await partition.cookies.set({ url, name: 'overdot_locale', value: lang, path: '/',
     httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 365 * 86400 });
   else if (Object.hasOwn(labels, language[0].value)) t = labels[language[0].value];
   window = new BrowserWindow({
-    title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, autoHideMenuBar: true,
+    title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, autoHideMenuBar: false,
     icon: join(__dirname, 'icon.png'),
     webPreferences: { session: partition, nodeIntegration: false, contextIsolation: true, sandbox: true,
       webSecurity: true, webviewTag: false, devTools: false, spellcheck: false, navigateOnDragDrop: false },
@@ -177,7 +285,12 @@ async function start() {
   window.webContents.once('render-process-gone', () => {
     if (!quitting && !done) { failure = 'web'; stop(); }
   });
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Overdot', submenu: [
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: t.tools, submenu: [
+    ...['credentials', 'backup', 'restore'].map((mode, index) => ({
+      label: t[mode], accelerator: ['Ctrl+Shift+K', 'Ctrl+Shift+B', 'Ctrl+Shift+R'][index],
+      click: () => openTools(mode).catch(() => info(t.failedAction)),
+    })),
+    { type: 'separator' },
     { label: t.services, accelerator: 'Ctrl+Shift+I', click: () => dialog.showMessageBox(window, {
       title: app.name, message: t.services,
       detail: stages.map(item => t[item] + '  ·  ' + (stage === 'ready' ? t.ready : t[stage])).join('\n') + '\n\n' + profile,
@@ -210,7 +323,7 @@ async function start() {
       window.loadURL(url + '/sign-in').catch(() => { if (!quitting) { failure = 'web'; stop(); } });
     } catch { failure = 'web'; stop(); }
   });
-  child.send({ origin: url, secret, ownerKey, remember });
+  child.send({ origin: url, secret, ownerKey, remember, credentials: keys });
 }
 
 privateDirectory(root);

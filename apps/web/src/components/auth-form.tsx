@@ -12,9 +12,9 @@ import { Input, Label } from './ui/fields';
 
 const credentials = z.object({ email: z.email().max(254), password: z.string().min(12).max(128) });
 const nameSchema = z.string().trim().min(1).max(80);
-type AuthError = 'mismatch' | 'invalidCredentials' | 'invalidDetails' | 'rateLimited' | 'unavailable';
+type AuthError = 'activationError' | 'mismatch' | 'invalidCredentials' | 'invalidDetails' | 'rateLimited' | 'unavailable';
 
-export function AuthForm({ mode, invite, desktop = false, canRemember = true }: { desktop?: boolean; canRemember?: boolean; invite?: boolean; mode: 'signIn' | 'signUp' }) {
+export function AuthForm({ mode, invite, desktop = false, personal = false, canRemember = true }: { personal?: boolean; desktop?: boolean; canRemember?: boolean; invite?: boolean; mode: 'signIn' | 'signUp' }) {
   const t = useTranslations('Auth');
   const portal = useTranslations('Portal');
   const local = useTranslations('Desktop');
@@ -47,10 +47,12 @@ export function AuthForm({ mode, invite, desktop = false, canRemember = true }: 
     setPending(true);
     try {
       if (desktop && signingUp) {
-        const created = await fetch('/api/desktop/owner', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const created = await fetch(personal ? '/api/personal/owner' : '/api/desktop/owner', {
+          method: 'POST', headers: { 'Content-Type': 'application/json',
+            ...(personal ? { 'x-overdot-activation': String(form.get('activation') ?? '').trim() } : {}) },
           body: JSON.stringify({ ...details.data, name: name.data }),
         });
+        if (personal && created.status === 403) return setError('activationError');
         if (created.status === 403) return window.location.replace('/sign-in');
         if (!created.ok) return setError('unavailable');
         const result = await authClient.signIn.email({ ...details.data, rememberMe: form.has('remember') });
@@ -103,6 +105,12 @@ export function AuthForm({ mode, invite, desktop = false, canRemember = true }: 
   return (
     <>
       <form noValidate onSubmit={submit} className="mt-7 grid gap-4">
+        {personal && signingUp && (
+          <div className="grid gap-2">
+            <Label htmlFor="activation">{local('activation')}</Label>
+            <Input id="activation" name="activation" type="password" autoComplete="off" maxLength={128} required />
+          </div>
+        )}
         {invite && (
           <div className="grid gap-2">
             <Label htmlFor="invite">{t('inviteCode')}</Label>
@@ -164,7 +172,7 @@ export function AuthForm({ mode, invite, desktop = false, canRemember = true }: 
         </div>}
         {error && (
           <p role="alert" className="text-sm font-medium text-danger">
-            {error === 'mismatch' ? portal(error) : t(error)}
+            {error === 'activationError' ? local(error) : error === 'mismatch' ? portal(error) : t(error)}
           </p>
         )}
         <Button type="submit" size="lg" disabled={pending} className="mt-2 rounded-full">

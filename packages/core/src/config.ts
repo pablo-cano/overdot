@@ -35,6 +35,16 @@ export function migrationDatabaseUrl():string {
   return url;
 }
 
+export function personalCommunity(env: NodeJS.ProcessEnv = process.env) {
+  if (env.OVERDOT_RUNTIME !== 'personal') return false;
+  if (deploymentPolicy(env).mode !== 'community' || env.OVERDOT_STORAGE !== 'postgres' || env.OVERDOT_ARTIFACT_DIR ||
+      env.OVERDOT_MANAGED_COMMUNITY === '1' || env.OVERDOT_SHARED_WORKSPACES === '1' || env.OVERDOT_MIGRATION_DATABASE_URL)
+    throw new Error('Review the personal Community profile.');
+  return true;
+}
+
+export const singleOwner = () => desktopCommunity() || personalCommunity();
+
 export function desktopCommunity() {
   if (process.env.OVERDOT_RUNTIME !== 'desktop') return false;
   if (deploymentPolicy().commercial || managedCommunity() || !/^[a-f0-9]{64}$/u.test(process.env.OVERDOT_DESKTOP_KEY ?? ''))
@@ -51,6 +61,12 @@ export function managedCommunity() {
 export function webConfig() {
   const managed = managedCommunity();
   const origin = configured(originSchema, process.env.OVERDOT_APP_URL || (managed ? process.env.RENDER_EXTERNAL_URL : undefined), 'OVERDOT_APP_URL').origin;
+  if (personalCommunity()) {
+    const code = process.env.OVERDOT_OWNER_CODE;
+    if (!/^[!-~]{32,128}$/u.test(code ?? '') || code === process.env.OVERDOT_AUTH_SECRET ||
+        (!origin.startsWith('https://') && (process.env.OVERDOT_PERSONAL_LOOPBACK !== '1' || new URL(origin).hostname !== '127.0.0.1')))
+      throw new Error('Review the personal origin and independent secrets.');
+  }
   if (managed && (!origin.startsWith('https://') || !remoteStorage() || !/^[a-f0-9]{64}$/u.test(process.env.OVERDOT_INVITE_CODE ?? '') || (process.env.OVERDOT_SETUP_TOKEN && (!/^[a-f0-9]{64}$/u.test(process.env.OVERDOT_SETUP_TOKEN) || process.env.OVERDOT_SETUP_TOKEN===process.env.OVERDOT_INVITE_CODE || process.env.OVERDOT_SETUP_TOKEN===process.env.OVERDOT_AUTH_SECRET)) || process.env.OVERDOT_AUTH_SECRET===process.env.OVERDOT_INVITE_CODE)) throw new Error('Review the managed Community origin, storage and independent secrets.');
   return {
     origin,
@@ -102,6 +118,7 @@ export function artifactDirectory(): string | undefined {
 
 export function remoteStorage(env: NodeJS.ProcessEnv = process.env) {
   const managed = env.OVERDOT_MANAGED_COMMUNITY === '1';
+  if (personalCommunity(env)) return false;
   const s3 = env.OVERDOT_STORAGE === 's3';
   if ((env.OVERDOT_STORAGE && !s3 && env.OVERDOT_STORAGE !== 'local') || (managed && !s3) ||
     (s3 && (env.OVERDOT_ARTIFACT_DIR || deploymentPolicy(env).commercial))) {
@@ -111,7 +128,7 @@ export function remoteStorage(env: NodeJS.ProcessEnv = process.env) {
 }
 
 export function artifactStorageEnabled() {
-  return remoteStorage() || !!artifactDirectory();
+  return personalCommunity() || remoteStorage() || !!artifactDirectory();
 }
 
 export function artifactRetentionDays(): number {

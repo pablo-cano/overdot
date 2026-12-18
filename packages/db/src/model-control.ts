@@ -27,7 +27,7 @@ export async function effectiveOpenAIModels(db: Database | TaskTransaction, acco
   return (await effectiveAccountModels(db, accountId, beforeBootstrap)).filter((model) => modelProvider(model) === 'openai');
 }
 
-async function claimOperator(tx: TaskTransaction, accountId: string, method: 'desktop' | 'setup-token') {
+async function claimOperator(tx: TaskTransaction, accountId: string, method: 'desktop' | 'personal' | 'setup-token') {
   await tx.execute(sql`select pg_advisory_xact_lock(331322610, 3)`);
   const [existing] = await tx.select({ id: localOperators.accountId }).from(localOperators).limit(1);
   if (existing) return false;
@@ -52,7 +52,7 @@ export function modelControl(db: Database) {
     async claimInitialOperator(accountId: string) {
       return db.transaction((tx) => claimOperator(tx, accountId, 'setup-token'));
     },
-    async createDesktopOwner(name: string, email: string, passwordHash: string) {
+    async createPersonalOwner(name: string, email: string, passwordHash: string, method: 'desktop' | 'personal') {
       return db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(331322610, 3)`);
         if ((await tx.select({ id: user.id }).from(user).limit(1)).length) return false;
@@ -61,7 +61,7 @@ export function modelControl(db: Database) {
         await tx.insert(account).values({ id: randomUUID(), accountId: id, userId: id, providerId: 'credential', password: passwordHash });
         await tx.insert(workspaces).values({ ownerId: id });
         await tx.insert(agents).values({ ownerId: id });
-        if (!await claimOperator(tx, id, 'desktop')) throw new Error('Cannot initialize desktop owner.');
+        if (!await claimOperator(tx, id, method)) throw new Error('Cannot initialize desktop owner.');
         return true;
       });
     },

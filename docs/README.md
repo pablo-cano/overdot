@@ -5,6 +5,7 @@ Start with the row for the requested change. Paths are relative to the repositor
 | Task | Read first | Code entry point |
 | --- | --- | --- |
 | First local installation | [Docker and storage](deployment/docker.md) | `deployment/community/install.mjs` |
+| Personal hosting and Docker Desktop | [Personal preview](deployment/personal.md) | `deployment/personal` |
 | Personal desktop preview | [Linux desktop](deployment/desktop.md) | `deployment/desktop/main.cjs` |
 | Hosting or topology | [Deployment options](deployment/INDEX.md) and [components](deployment/architecture.md) | `compose.yaml`, `deployment/community/start.sh` |
 | Home, sign-in or recovery | [Access](deployment/access.md) | `apps/web/src/app`, `apps/web/src/server` |

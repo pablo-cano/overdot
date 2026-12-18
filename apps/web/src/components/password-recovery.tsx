@@ -59,7 +59,7 @@ export function RecoveryKit() {
   );
 }
 
-export function ResetPassword({ help, desktop = false }: { help?: string; desktop?: boolean }) {
+export function ResetPassword({ help, desktop = false, personal = false }: { personal?: boolean; help?: string; desktop?: boolean }) {
   const local = useTranslations('Desktop');
   const t = useTranslations('Portal');
   const auth = useTranslations('Auth');
@@ -85,7 +85,7 @@ export function ResetPassword({ help, desktop = false }: { help?: string; deskto
 
   return (
     <>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">{desktop ? local('recover') : t('how')}</p>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">{personal ? local('personalRecover') : desktop ? local('recover') : t('how')}</p>
       <form className="mt-5 grid gap-3" noValidate onSubmit={submit}>
         {(['email', 'code', 'password', 'confirm'] as const).map((field) => (
           <div className="grid gap-1.5" key={field}>

@@ -24,6 +24,10 @@ The screenshots show the **overdot.dev** portal. Your installation has its own [
 
 ## Quick start
 
+For a single owner, see the [desktop preview](docs/deployment/desktop.md) or the [personal Docker and hosting preview](docs/deployment/personal.md). The personal Render Blueprint uses a separate path. The root Blueprint selects paid resources.
+
+### Full installation
+
 Try a complete task without a model key. The built-in demonstration agent gives deterministic results. For live AI responses, [connect a model provider](docs/operations/community.md#optional-providers-and-research).
 
 Use a Linux account with UID 1000, Node.js 22.13 or later in the 22.x series, Docker Engine and Compose v2. Choose a fresh configuration directory, an unused project name and a free port.

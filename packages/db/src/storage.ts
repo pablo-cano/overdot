@@ -1,10 +1,12 @@
 import { randomUUID, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { remoteStorage, artifactDirectory } from '@overdot/core/config';
+import { personalArtifactStore } from './personal-storage';
+import { personalCommunity, remoteStorage, artifactDirectory } from '@overdot/core/config';
 import { managedArtifactStore } from './object-storage';
 import { localArtifactStore } from './artifact-store';
 
 export function configuredStore() {
+  if (personalCommunity()) return personalArtifactStore();
   const env = process.env;
   const directory = artifactDirectory();
   if (!remoteStorage()) return directory ? localArtifactStore(directory) : undefined;
@@ -33,7 +35,7 @@ export function configuredStore() {
 }
 
 export async function checkStore() {
-  const store = configuredStore();
+  const store = personalCommunity() ? personalArtifactStore(true) : configuredStore();
   if (!store) throw new Error('Storage required.');
   const id = randomUUID(),
     owner = randomUUID(),

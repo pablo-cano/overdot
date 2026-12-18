@@ -9,7 +9,7 @@ import { documentWorker, maintainArtifacts } from './document-work';
 import { runAutomationTriggers } from './automation-trigger';
 import { runGitHubWorker } from './github-worker';
 import { discoverIntegrations } from './integration-discovery';
-import { desktopHeartbeat, recordReadiness, workerInstallationReady } from './readiness';
+import { serviceHeartbeat, recordReadiness, workerInstallationReady } from './readiness';
 import { configuredTranscription, runMedia } from './media-worker';
 import { refreshModelCatalog } from './model-refresh';
 import { realtimeWorker } from './realtime-server';
@@ -29,8 +29,8 @@ try {
   const limits = taskCapacity();
   const deployment=deploymentPolicy();
   const connection = connectDatabase(databaseUrl(),{transactionPooling:transactionPooling()});
-  const desktop = process.env.OVERDOT_RUNTIME === 'desktop' && !!process.send;
-  if (desktop) process.once('disconnect', () => shutdown.abort());
+  const supervised = ['personal', 'desktop'].includes(process.env.OVERDOT_RUNTIME ?? '') && !!process.send;
+  if (supervised) process.once('disconnect', () => shutdown.abort());
   const fenced=!!deploymentFence().installation;
   try {
     const directory=artifactDirectory();
@@ -44,7 +44,7 @@ try {
     const documents = storage ? documentWorker(connection.db, storage) : undefined;
     const visuals=storage?visualInputs(connection.db,storage):undefined;
     await Promise.all([
-      ...(desktop ? [desktopHeartbeat(connection.db, shutdown.signal)] : []),
+      ...(supervised ? [serviceHeartbeat(connection.db, shutdown.signal)] : []),
       ...(fenced?[recordReadiness(connection.db,directory,shutdown.signal)]:[]),
       realtimeWorker(connection.db,shutdown.signal),
       runServiceObservation(connection.db,shutdown.signal),
@@ -61,7 +61,7 @@ try {
     ]);
   } finally {
     await connection.close();
-    if (desktop && process.connected) process.disconnect();
+    if (supervised && process.connected) process.disconnect();
   }
 } catch (error) {
   console.error(JSON.stringify({ event: 'worker_failed', kind: error instanceof Error ? error.name : 'Unknown' }));

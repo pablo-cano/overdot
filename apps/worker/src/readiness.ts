@@ -21,7 +21,7 @@ export async function recordReadiness(db:Database,directory:string|undefined,sig
   }
 }
 
-export async function desktopHeartbeat(db: Database, signal: AbortSignal) {
+export async function serviceHeartbeat(db: Database, signal: AbortSignal) {
   while (!signal.aborted) {
     await assertDatabaseReady(db);
     if (process.connected) process.send?.('ready');

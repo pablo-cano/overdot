@@ -1,0 +1,38 @@
+async function load() {
+  const { action, t, saved } = await window.desktop.load();
+  const credentials = action === 'credentials';
+  const get = selector => document.querySelector(selector);
+  const pass = get('#pass'), repeat = get('#repeat'), provider = get('select');
+  get('h1').textContent = t[action];
+  get('p').textContent = credentials ? t.credentialHint : action === 'backup' ? t.backupHint : t.restoreHint;
+  pass.parentNode.firstChild.textContent = credentials ? t.credentials : t.passphrase;
+  pass.minLength = credentials ? 8 : 12;
+  if (!credentials) pass.maxLength = 256;
+  provider.hidden = !credentials;
+  repeat.parentNode.hidden = action !== 'backup';
+  repeat.parentNode.firstChild.textContent = t.confirmPass;
+  get('#submit').textContent = credentials ? t.storeKey : t.proceed;
+  get('#cancel').textContent = t.cancel;
+  get('#cancel').onclick = () => window.close();
+  get('#remove').textContent = t.removeKey;
+  function refresh() {
+    pass.value = '';
+    get('#remove').hidden = !credentials || !saved.includes(provider.value);
+  }
+  provider.onchange = refresh;
+  refresh();
+  async function submit(remove) {
+    if (action === 'backup' && pass.value !== repeat.value) {
+      get('#status').textContent = t.confirmPass;
+      return;
+    }
+    get('#submit').disabled = get('#remove').disabled = true;
+    const result = await window.desktop.save({ provider: provider.value, pass: remove ? '' : pass.value, remove });
+    get('#status').textContent = result ? t[result] : '';
+    get('#submit').disabled = get('#remove').disabled = false;
+  }
+  get('form').onsubmit = event => { event.preventDefault(); submit(false); };
+  get('#remove').onclick = () => submit(true);
+  pass.focus();
+}
+load();

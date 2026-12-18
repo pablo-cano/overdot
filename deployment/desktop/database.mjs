@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { lstat, mkdir, mkdtemp, readFile, realpath, rename, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import { userInfo } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -81,10 +81,18 @@ export function localDatabase(runtime, profile, socket) {
       await start(data);
       if (await sql('SELECT system_identifier FROM pg_control_system()') !== identity.system)
         throw Error('Cluster identity mismatch');
+      const restored = join(home, '.restored');
+      if (existsSync(restored)) {
+        await sql('BEGIN; DELETE FROM session; DELETE FROM password_recovery; COMMIT');
+        await unlink(restored);
+      }
       return {
         OVERDOT_ARTIFACT_DIR: objects, OVERDOT_STORAGE: 'local', OVERDOT_COMMUNITY_COOKIE_ID: identity.id,
         OVERDOT_DATABASE_URL: `postgresql://overdot_app@localhost/overdot?host=${encodeURIComponent(socket)}`,
       };
+    },
+    async empty() {
+      return await sql('SELECT NOT EXISTS(SELECT FROM "user")') === 't';
     },
     async busy() {
       return await sql("SELECT EXISTS(SELECT FROM task WHERE state IN ('running','cancel_requested') UNION ALL SELECT FROM conversation_turn WHERE state='running')") === 't';

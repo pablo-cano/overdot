@@ -4,6 +4,8 @@ Start with [the installation sequence](community.md) and [the portable architect
 
 | Target | Components | State | Requirements and cost |
 | --- | --- | --- | --- |
+| [Desktop](desktop.md) | Electron, Web, Worker, PostgreSQL, local files | Private Ubuntu x86-64 preview | A graphical session and a compatible sandbox |
+| [Personal hosting and Docker Desktop](personal.md) | One app container and PostgreSQL with file storage | Single-owner preview, host acceptance pending | Trial limits, database expiry and service sleep apply |
 | [Docker Compose](docker.md) | Web, Worker, PostgreSQL, private SeaweedFS S3 | Full local installation | Linux Docker host, no external account or model key |
 | [Railway](railway.md) | Two Docker services, Postgres and a private bucket | Guided template assembly, provider test pending | Trial credit can run out. Verify quotas and container size first |
 | [Render](render.md) | Blueprint with Web, Worker and Postgres | External S3, provider test pending | Paid compute including Worker and durable Postgres |

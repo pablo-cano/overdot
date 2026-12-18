@@ -60,7 +60,7 @@ function webReady(origin) {
   });
 }
 
-async function start({ origin, secret, ownerKey, remember }) {
+async function start({ origin, secret, ownerKey, remember, credentials }) {
   progress('database');
   await assertPrivate(process.env.PROFILE);
   const settings = await db.open();
@@ -85,7 +85,7 @@ async function start({ origin, secret, ownerKey, remember }) {
   progress('worker');
   await service('worker', join(workerDir, 'src/index.ts'), {
     cwd: workerDir, execArgv: ['--import', 'tsx'],
-    env: { ...env, OVERDOT_SETUP_ONLY: '1', OPENAI_AGENTS_DONT_LOG_MODEL_DATA: '1', OPENAI_AGENTS_DONT_LOG_TOOL_DATA: '1' },
+    env: { ...env, ...credentials, OVERDOT_SETUP_ONLY: '1', OPENAI_AGENTS_DONT_LOG_MODEL_DATA: '1', OPENAI_AGENTS_DONT_LOG_TOOL_DATA: '1' },
   });
   if (stopping) return;
   send({ stage: 'ready', webSocket });
@@ -136,6 +136,7 @@ process.once('disconnect', () => shutdown());
 process.once('SIGTERM', () => shutdown());
 process.on('message', message => {
   if (message === 'stop') return shutdown();
+  if (message === 'empty') return db.empty().then(empty => send({ empty }), () => send({ empty: false }));
   if (message === 'busy') return db.busy().then(busy => send({ busy }), () => send({ busy: true }));
   if (!startup && !stopping) {
     startup = start(message);

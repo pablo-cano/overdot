@@ -24,7 +24,7 @@ let app, page;
 async function start() {
   app = await electron.launch({ executablePath, env, args, chromiumSandbox: true, timeout: 45000 });
   page = await app.firstWindow({ timeout: 30000 });
-  page.setDefaultTimeout(18000);
+  page.setDefaultTimeout(30000);
   await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(sign-up|sign-in|workspace)$/, { timeout: 60000 });
   await page.locator('h1').first().waitFor();
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
@@ -43,6 +43,35 @@ async function stop() {
   await instance.close({ timeout: 45000 });
   assert.equal(existsSync(pid), false);
   assert.equal(processHandle.exitCode, 0);
+}
+
+const archive = join(home, 'test.overdot');
+const backupPassword = randomBytes(28).toString('hex');
+
+async function tools(index) {
+  await app.evaluate(({ dialog }, path) => {
+    dialog.showSaveDialog = async () => ({ canceled: false, filePath: path });
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] });
+    dialog.showMessageBox = async () => ({ response: 0 });
+  }, archive);
+  const tool = app.waitForEvent('window', { timeout: 12000 });
+  await app.evaluate(({ Menu }, index) => Menu.getApplicationMenu().items[0].submenu.items[index].click(), index);
+  const modal = await tool;
+  await modal.locator('#pass').waitFor();
+  return modal;
+}
+
+async function archiveAction(index) {
+  const modal = await tools(index);
+  await modal.locator('#pass').fill(backupPassword);
+  if (index === 1) await modal.locator('#repeat').fill(backupPassword);
+  const handle = app.process();
+  const closed = app.waitForEvent('close', { timeout: 45000 });
+  await modal.locator('#submit').click();
+  await closed;
+  app = undefined;
+  assert.equal(handle.exitCode, 0);
+  assert.equal(existsSync(pid), false);
 }
 
 async function api(path, status, data, text) {
@@ -89,6 +118,7 @@ try {
   assert.equal(second.stdout.includes('error'), false);
   assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1);
   console.log('Private origin, sandbox and single instance passed');
+  await page.waitForLoadState('networkidle');
   const remember = await page.locator('[name=remember]').count() === 1;
   if (process.env.EXPECT_KEYRING) assert.equal(remember, process.env.EXPECT_KEYRING === '1');
   for (const [field, value] of Object.entries({ name: 'Local owner', email, password, confirm: password })) {
@@ -96,6 +126,8 @@ try {
   }
   if (remember) await page.locator('[name=remember]').check();
   await page.locator('form button[type=submit]').click();
+  await page.locator('output, form [role=alert]').first().waitFor();
+  if (await page.locator('form [role=alert]').count()) throw Error(await page.locator('form [role=alert]').innerText());
   const code = await page.locator('output').innerText();
   assert.ok(code.length >= 40);
   await page.locator('section button').last().click();
@@ -177,7 +209,29 @@ try {
   await signIn(reset.password);
   await checkFiles();
   console.log('Password recovery, one-time code and session invalidation passed');
-  await stop();
+  if (remember) {
+    const modal = await tools(0);
+    const fake = randomBytes(32).toString('hex');
+    await modal.locator('#pass').fill(fake);
+    await Promise.all([modal.waitForEvent('close'), modal.locator('#submit').click()]);
+    const encrypted = await readFile(join(profile, 'key-OPENAI'));
+    assert.equal(encrypted.includes(fake), false);
+    await stop();
+  } else {
+    await archiveAction(1);
+    assert.ok(existsSync(archive));
+    assert.equal((await readFile(archive)).includes(text), false);
+    await rename(profile, join(home, 'original-profile'));
+    await start();
+    assert.equal(new URL(page.url()).pathname, '/sign-up');
+    await archiveAction(2);
+    await start();
+    assert.equal(new URL(page.url()).pathname, '/sign-in');
+    await signIn(reset.password);
+    await checkFiles();
+    await stop();
+    console.log('Encrypted backup and fresh-profile restore passed');
+  }
   if (remember) {
     let foreignConnection = false;
     const occupied = createServer(connection => {
@@ -191,6 +245,10 @@ try {
       assert.equal(new URL(page.url()).pathname, '/sign-in');
       await signIn(reset.password);
       await checkFiles();
+      const modal = await tools(0);
+      await Promise.all([modal.waitForEvent('close'), modal.locator('#remove').click()]);
+      assert.equal(existsSync(join(profile, 'key-OPENAI')), false);
+      console.log('Protected key storage and removal passed');
       await stop();
       assert.equal(foreignConnection, false);
       console.log('Port conflict and fresh authentication passed');

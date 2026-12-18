@@ -1,5 +1,7 @@
 # Render Blueprint
 
+For a short single-owner trial use the [personal instructions](personal.md) and its dedicated path. The root Blueprint described here charges for compute.
+
 The [Blueprint reference](https://render.com/docs/blueprint-spec) defines the format of `render.yaml` at the repository root. The [Free service policy](https://render.com/docs/free) excludes background workers, spins down idle web instances and expires free PostgreSQL databases after 30 days. This Blueprint deliberately selects paid instances. Review [pricing](https://render.com/pricing) before creating resources. A free account alone cannot test the complete stack.
 
 1. Choose a reviewed repository revision in a private test repository. Provision one dedicated private S3-compatible bucket with a path-style HTTPS endpoint and a restricted read/write key. Verify support for conditional creation and object metadata.

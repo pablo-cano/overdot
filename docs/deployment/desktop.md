@@ -1,15 +1,23 @@
 # Personal desktop preview
 
-This experimental profile runs Community in an Electron window on Linux x86-64. The user gets a separate PostgreSQL 18 cluster, a private file store, Next.js and a Worker. Docker and a system-wide Node installation are unnecessary at runtime. Use disposable or backed-up work for this preview. It has no production upgrade, encrypted backup, restore wizard or signed update channel.
+This experimental profile runs Community in an Electron window on Linux x86-64. The user gets a separate PostgreSQL 18 cluster, a private file store, Next.js and a Worker. Docker and a system-wide Node installation are unnecessary at runtime. Use disposable or backed-up work for this preview. The preview includes encrypted cold backups for the same version. Signed distribution, automatic upgrades and cross-version migration are pending.
 
 ## Open a trusted local build
 
 Launch `./overdot` from the extracted directory as an ordinary user. To add a fresh per-user installation to the desktop menu, run `bash install.sh` from that directory. It copies the complete tree to `~/.local/opt/overdot-community-preview` and creates a desktop entry. It refuses to overwrite an existing installation. Use a graphical session with working Chromium sandbox support. If your system blocks unprivileged user namespaces, stop and use the [server deployment](docker.md) until a compatible signed package is available. Keep the sandbox enabled.
 
 1. Choose a language and theme. Enter a name, an email used as the local account identifier and a password of 12 to 128 characters. Save the single-use recovery code privately. The app does not send email or require an Overdot account.
-2. Start a deterministic conversation or task, attach a text file and request a PDF. Real inference requires additional provider integration. The launch environment excludes provider credentials and the preview has no key entry screen.
+2. Start a deterministic conversation or task, attach a text file and request a PDF. Use the desktop tools menu for provider keys after signing in. Test the demonstration agent before enabling a model that can incur charges.
 3. Use **Ctrl+Shift+I** for service status and the profile location. Opening another instance focuses the existing window. **Ctrl+Q** or closing the window stops the runtime. An active task can trigger a confirmation. Scheduled work needs the application running and the computer awake.
 4. Sign in with the same account on return. Remembering a session requires a supported protected key store. A changed port or unavailable key store may require a new login. Use [account recovery](access.md) for a forgotten password. Keep the code outside the profile and renew it within 365 days. Docker console commands in that guide apply only to Docker.
+
+## Desktop tools
+
+Use **Ctrl+Shift+K** to save or remove an OpenAI, Anthropic, Google or xAI key with a working protected key store. Changes take effect on restart. The main process encrypts keys with [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage). The supervisor only passes provider values to the Worker. Keys stay outside the database, backups and Web environment. Select and grant models in Settings after restarting. The app never reads credentials from the launching terminal. A live provider call is outside the automated tests.
+
+Use **Ctrl+Shift+B** after signing in. Finish active work, choose a separate backup password of at least 12 characters and a new filename on a private filesystem that supports hard links. The application closes Web, Worker and PostgreSQL before copying the store. Wait for the success message. Keep the password separately. The authenticated archive covers a [stopped PostgreSQL cluster](https://www.postgresql.org/docs/18/backup-file.html), file objects and profile manifest. Limits are 16 GiB and 150,000 entries. The working profile remains unencrypted.
+
+Use **Ctrl+Shift+R** on a fresh installation before creating an owner. Only restore trusted archives you created on the same supported platform and version. The app authenticates the archive, checks the staged store and preserves the new cluster configuration. A failed password or damaged archive leaves the fresh store in place. Reopen with the original account password, issue a new recovery code and re-enter provider keys. Restored sessions and recovery codes are invalidated. Never import an unknown PostgreSQL cluster.
 
 ## Data boundary
 
@@ -29,9 +37,11 @@ corepack pnpm desktop:package "$HOME/Overdot-preview"
 corepack pnpm desktop:test "$HOME/Overdot-preview/overdot"
 ```
 
+Run `node --test deployment/desktop/archive.test.cjs` to check malformed backups. Use `bash deployment/desktop/deb.sh "$HOME/Overdot-preview" "$HOME/Overdot.deb"` on Ubuntu 26.04 to make a local amd64 package. This requires dpkg-deb and desktop-file-validate. Run a trusted extracted build without system installation or use the system package manager. Both share the same personal profile. Close the app and back up before changing versions.
+
 The destination must be new and outside the checkout. The builder copies tracked application sources into a temporary workspace. Review all tracked changes first. Only the desktop build requests standalone Next output. The desktop Web entry uses the pinned Next request handler from the standalone trace and a Unix socket. Recheck that private integration on every Next upgrade. The Worker includes its TypeScript loader, database migrations and production dependencies through pnpm's legacy deployment path.
 
-The test runs a real Electron instance with Playwright, using a fresh temporary home and a synthetic account. Use a disposable graphical session with a disposable keyring. Set `EXPECT_KEYRING=1` for the protected-store test. Set `EXPECT_KEYRING=0` to exercise the fallback. The test checks the renderer sandbox, unauthorized loopback requests, second launch, owner setup, blocked signup, deterministic chat, task deduplication, file hashes, download, restart, password recovery and revocation. Without a keyring it also restores a copy of the stopped store and exercises the password reset form. In the persistent case it occupies the preferred port and checks that the app authenticates on another port without connecting to the foreign listener.
+The test runs a real Electron instance with Playwright, using a fresh temporary home and a synthetic account. Use a disposable graphical session with a disposable keyring. Set `EXPECT_KEYRING=1` for the protected-store test. Set `EXPECT_KEYRING=0` to exercise the fallback. The test checks the renderer sandbox, unauthorized loopback requests, second launch, owner setup, blocked signup, deterministic chat, task deduplication, file hashes, download, restart, password recovery and revocation. Without a keyring it also restores a copy of the stopped store and exercises the password reset form, encrypted export and fresh-profile recovery. In the persistent case it saves and removes a synthetic provider key and occupies the preferred port and checks that the app authenticates on another port without connecting to the foreign listener.
 
 ## Runtime boundaries
 

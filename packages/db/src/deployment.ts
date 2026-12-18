@@ -1,11 +1,12 @@
 import { constants } from 'node:fs';
 import { lstat, open, realpath } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { deploymentFence } from '@overdot/core/config';
+import { deploymentFence, personalCommunity } from '@overdot/core/config';
 import type { ClientBase } from 'pg';
 
 export async function assertDatabaseTarget(client:Pick<ClientBase,'query'>,claim=deploymentFence()) {
-  const {rows:[target]}=await client.query<{marker:boolean;name:string}>("select to_regclass('overdot_installation.identity') is not null as marker,current_database() as name");
+  const {rows:[target]}=await client.query<{marker:boolean;name:string;personal:boolean}>("select to_regclass('overdot_installation.identity') is not null as marker,to_regclass('overdot_personal.object_v1') is not null as personal,current_database() as name");
+  if (target?.personal !== personalCommunity()) throw new Error('Storage profile mismatch.');
   if (target?.marker) {
     if (!claim.installation || claim.mode!=='cloud-development' || !/^overdot_cloud_dev_[a-f0-9]{12}$/u.test(target.name)) throw new Error('A different edition owns this database.');
     const {rows:[held]}=await client.query<{id:string;edition:string}>('select id,edition from overdot_installation.identity');

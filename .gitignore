@@ -21,3 +21,7 @@ test-results/
 *.tsbuildinfo.*
 compose.env
 setup-token
+
+.overdot.env
+.overdot.*
+*.overdot

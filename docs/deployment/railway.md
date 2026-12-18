@@ -1,5 +1,7 @@
 # Railway template preparation
 
+For the two-service trial without a bucket, use the [personal template](personal.md).
+
 Start with the [Free and Trial terms](https://docs.railway.com/pricing/free-plan). New accounts can try Railway without a payment card subject to eligibility and current limits. Trial and Free have different credits and sleep rules. A queue poller can keep services awake. Check RAM, deployed image size, bucket and volume quotas before starting. Stop and remove disposable resources after testing. No continuous free operation is assumed.
 
 1. Create a private project and a single-node PostgreSQL service named `Postgres` with a persistent data volume. Keep its private connection and remove any unused public TCP proxy. Use a fresh database and restrict credentials to it. Create a private [Railway bucket](https://docs.railway.com/storage-buckets) named `Objects` in the same project.
