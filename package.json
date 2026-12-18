@@ -1,0 +1,42 @@
+{
+  "name": "overdot-community",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "build": "corepack pnpm --filter @overdot/web build",
+    "db:migrate": "node --env-file-if-exists=.env.local --import tsx packages/db/src/migrate-cli.ts",
+    "web:dev": "node --env-file-if-exists=.env.local apps/web/node_modules/next/dist/bin/next dev apps/web --hostname 127.0.0.1 --port 3210",
+    "web:start": "node --env-file-if-exists=.env.local apps/web/node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1 --port 3210",
+    "worker": "node --env-file-if-exists=.env.local --import tsx apps/worker/src/index.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
+    "@overdot/agents": "workspace:*",
+    "@overdot/core": "workspace:*",
+    "@overdot/db": "workspace:*",
+    "@playwright/test": "1.66.0",
+    "@types/css-tree": "3.2.0",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "css-tree": "3.2.1",
+    "dockerfile-ast": "0.7.1",
+    "drizzle-kit": "0.31.11",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.1",
+    "libpg-query": "18.3.0",
+    "pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

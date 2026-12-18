@@ -1,0 +1,11 @@
+services:
+  worker:
+    environment:
+      OVERDOT_GITHUB_APP_ID: ${OVERDOT_GITHUB_APP_ID:?An explicit product GitHub App ID is required}
+      OVERDOT_GITHUB_APP_KEY_FILE: /run/secrets/github_app_key
+    secrets:
+      - github_app_key
+
+secrets:
+  github_app_key:
+    file: ${OVERDOT_GITHUB_PRIVATE_KEY_FILE:?Use a private product GitHub App key file}

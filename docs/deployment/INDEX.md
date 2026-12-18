@@ -1,0 +1,19 @@
+# Deploy Overdot Community
+
+Start with [the installation sequence](community.md) and [the portable architecture](architecture.md). Start from a clean checkout of a reviewed revision. See the [Community license](../../LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md).
+
+| Target | Components | State | Requirements and cost |
+| --- | --- | --- | --- |
+| [Docker Compose](docker.md) | Web, Worker, PostgreSQL, private SeaweedFS S3 | Full local installation | Linux Docker host, no external account or model key |
+| [Railway](railway.md) | Two Docker services, Postgres and a private bucket | Guided template assembly, provider test pending | Trial credit can run out. Verify quotas and container size first |
+| [Render](render.md) | Blueprint with Web, Worker and Postgres | External S3, provider test pending | Paid compute including Worker and durable Postgres |
+| [Vercel](vercel.md) | Next.js Web and API only | External Worker, PostgreSQL and S3, provider test pending | Hobby is personal and non-commercial only. External services have independent terms |
+
+- [Home page and account recovery](access.md)
+- [Environment inventory](environment-variables.md)
+- [Backup, restore and updates](backups.md)
+- [Verification and publication gates](verification.md)
+- [Troubleshooting](troubleshooting.md)
+- [Existing filesystem installation and optional services](../operations/community.md)
+
+Use the public `/install` page on a running instance for a localized comparison and copyable local command. Costs depend on region, plan, running time, data transfer, storage and third-party APIs.

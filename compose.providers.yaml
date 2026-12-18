@@ -1,0 +1,11 @@
+services:
+  worker:
+    environment:
+      OVERDOT_PROVIDER_KEY_DIRECTORY: /run/overdot-provider-keys
+    volumes:
+      - type: bind
+        source: ${OVERDOT_PROVIDER_SECRETS_DIRECTORY:?Set the private directory of provider key files}
+        target: /run/overdot-provider-keys
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,18 @@
+x-voice: &voice
+  OVERDOT_ENABLE_REALTIME: '1'
+  OVERDOT_REALTIME_SOCKET_DIR: /home/node/overdot-voice
+  OVERDOT_REALTIME_MODELS: ${OVERDOT_REALTIME_MODELS:?Use reviewed Realtime models}
+  OVERDOT_REALTIME_WORKSPACES: ${OVERDOT_REALTIME_WORKSPACES:?Authorize exact workspace principals}
+
+services:
+  web:
+    environment: *voice
+    volumes:
+      - voice-runtime:/home/node/overdot-voice
+  worker:
+    environment: *voice
+    volumes:
+      - voice-runtime:/home/node/overdot-voice
+
+volumes:
+  voice-runtime:

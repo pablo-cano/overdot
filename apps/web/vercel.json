@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "cd ../.. && corepack pnpm install --frozen-lockfile",
+  "buildCommand": "corepack pnpm run build",
+  "env": {
+    "OVERDOT_MANAGED_COMMUNITY": "1",
+    "OVERDOT_STORAGE": "s3"
+  }
+}

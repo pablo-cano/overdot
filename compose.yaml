@@ -1,0 +1,92 @@
+name: overdot
+
+x-overdot: &overdot
+  build: .
+  image: ${OVERDOT_APP_IMAGE:-overdot:local}
+  init: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  db:
+    build: ./deployment/postgres
+    image: ${OVERDOT_POSTGRES_IMAGE:-overdot-postgres:local}
+    user: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: overdot
+      POSTGRES_USER: overdot_admin
+      POSTGRES_PASSWORD: ${OVERDOT_DB_ADMIN_PASSWORD:?Set a database bootstrap password}
+      OVERDOT_DB_PASSWORD: ${OVERDOT_DB_PASSWORD:?Set a separate application database password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, overdot_admin, -d, overdot]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *overdot
+    command: [node, --import, tsx, packages/db/src/migrate-cli.ts]
+    environment:
+      OVERDOT_DATABASE_URL: ${OVERDOT_DATABASE_URL:?Set the PostgreSQL connection URL}
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *overdot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OVERDOT_WEB_PORT:-3210}:3000"
+    environment:
+      OVERDOT_DATABASE_URL: ${OVERDOT_DATABASE_URL:?Set the PostgreSQL connection URL}
+      OVERDOT_APP_URL: ${OVERDOT_APP_URL:?Set the local web origin}
+      OVERDOT_ENABLE_TRANSCRIPTION: ${OVERDOT_ENABLE_TRANSCRIPTION:-0}
+      OVERDOT_AUTH_SECRET: ${OVERDOT_AUTH_SECRET:?Set a generated authentication secret}
+      OVERDOT_ARTIFACT_DIR: /home/node/overdot-storage
+      OVERDOT_SEARCH_PROVIDER: ${OVERDOT_SEARCH_PROVIDER:-}
+      OVERDOT_ENABLE_WEB_RESEARCH: ${OVERDOT_ENABLE_WEB_RESEARCH:-0}
+      OVERDOT_OPENAI_MODELS: ${OVERDOT_OPENAI_MODELS:-${OVERDOT_OPENAI_MODEL:-}}
+      OVERDOT_OPENAI_ALLOWED_USER_IDS: ${OVERDOT_OPENAI_ALLOWED_USER_IDS:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - artifacts:/home/node/overdot-storage
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  worker:
+    <<: *overdot
+    restart: unless-stopped
+    command: [node, --import, tsx, apps/worker/src/index.ts]
+    environment:
+      OPENAI_AGENTS_DONT_LOG_MODEL_DATA: '1'
+      OVERDOT_ARTIFACT_DIR: /home/node/overdot-storage
+      OVERDOT_ARTIFACT_RETENTION_DAYS: ${OVERDOT_ARTIFACT_RETENTION_DAYS:-0}
+      OVERDOT_ENABLE_TRANSCRIPTION: ${OVERDOT_ENABLE_TRANSCRIPTION:-0}
+      OVERDOT_TRANSCRIPTION_WORKSPACES: ${OVERDOT_TRANSCRIPTION_WORKSPACES:-}
+      OPENAI_AGENTS_DONT_LOG_TOOL_DATA: '1'
+      OVERDOT_SEARCH_PROVIDER: ${OVERDOT_SEARCH_PROVIDER:-}
+      OVERDOT_ENABLE_WEB_RESEARCH: ${OVERDOT_ENABLE_WEB_RESEARCH:-0}
+      OVERDOT_TASK_GLOBAL_LIMIT: ${OVERDOT_TASK_GLOBAL_LIMIT:-10}
+      OVERDOT_TASK_LOCAL_LIMIT: ${OVERDOT_TASK_LOCAL_LIMIT:-4}
+      OVERDOT_TASK_ACCOUNT_LIMIT: ${OVERDOT_TASK_ACCOUNT_LIMIT:-5}
+      OVERDOT_TASK_AGENT_LIMIT: ${OVERDOT_TASK_AGENT_LIMIT:-2}
+      OVERDOT_TASK_PARENT_LIMIT: ${OVERDOT_TASK_PARENT_LIMIT:-2}
+      OVERDOT_TASK_OPENAI_LIMIT: ${OVERDOT_TASK_OPENAI_LIMIT:-2}
+      OVERDOT_DATABASE_URL: ${OVERDOT_DATABASE_URL:?Set the PostgreSQL connection URL}
+      OVERDOT_OPENAI_MODELS: ${OVERDOT_OPENAI_MODELS:-${OVERDOT_OPENAI_MODEL:-}}
+      OVERDOT_OPENAI_ALLOWED_USER_IDS: ${OVERDOT_OPENAI_ALLOWED_USER_IDS:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes:
+      - artifacts:/home/node/overdot-storage
+
+volumes:
+  database:
+  artifacts:

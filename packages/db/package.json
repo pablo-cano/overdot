@@ -1,0 +1,22 @@
+{
+  "name": "@overdot/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/database.ts",
+    "./schema": "./src/schema.ts",
+    "./workspace": "./src/workspace.ts",
+    "./queue": "./src/queue.ts",
+    "./migrate": "./src/migrate.ts"
+  },
+  "dependencies": {
+    "@overdot/core": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1"
+  },
+  "license": "MIT"
+}

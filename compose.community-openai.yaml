@@ -1,0 +1,10 @@
+services:
+  worker:
+    environment:
+      OVERDOT_OPENAI_KEY_FILE: /run/secrets/openai_key
+    secrets:
+      - openai_key
+
+secrets:
+  openai_key:
+    file: ${OVERDOT_OPENAI_PRIVATE_KEY_FILE:?Set the private OpenAI key file}

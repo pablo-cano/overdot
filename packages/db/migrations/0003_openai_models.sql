@@ -1,0 +1,15 @@
+CREATE TYPE "public"."reasoning_effort" AS ENUM('none', 'low', 'medium', 'high', 'xhigh');
+ALTER TYPE "public"."task_failure" ADD VALUE 'provider_authentication';
+ALTER TYPE "public"."task_failure" ADD VALUE 'provider_billing';
+ALTER TYPE "public"."task_failure" ADD VALUE 'provider_rate_limit';
+ALTER TYPE "public"."task_failure" ADD VALUE 'provider_unavailable';
+ALTER TYPE "public"."task_failure" ADD VALUE 'provider_rejected';
+ALTER TYPE "public"."task_failure" ADD VALUE 'provider_error';
+ALTER TABLE "agent" ADD COLUMN "model" text;
+ALTER TABLE "agent" ADD COLUMN "reasoning_effort" "reasoning_effort";
+ALTER TABLE "task" ADD COLUMN "model" text;
+ALTER TABLE "task" ADD COLUMN "reasoning_effort" "reasoning_effort";
+ALTER TABLE "conversation_turn" ADD COLUMN "failure" "task_failure";
+ALTER TABLE "agent" ADD CONSTRAINT "agent_model_scope" CHECK (("agent"."model" is null or "agent"."provider" = 'openai') and ("agent"."reasoning_effort" is null or "agent"."model" is not null));
+ALTER TABLE "task" ADD CONSTRAINT "task_model_scope" CHECK (("task"."model" is null or "task"."provider" = 'openai') and ("task"."reasoning_effort" is null or "task"."model" is not null));
+ALTER TABLE "conversation_turn" ADD CONSTRAINT "turn_failure_scope" CHECK ("conversation_turn"."failure" is null or "conversation_turn"."state" = 'failed');

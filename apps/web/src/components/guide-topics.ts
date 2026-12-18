@@ -1,0 +1,113 @@
+import type sizes from './guide-sizes.json';
+
+export type Screenshot = keyof typeof sizes;
+export const captions = {
+  'task-form': 'taskForm',
+  'from-task': 'fromTask',
+  'new-routine': 'newRoutine',
+  'page-edit': 'pageEdit',
+  'project-git': 'projectGit',
+  'setup-ready': 'setupReady',
+} as const;
+
+export function captionKey<S extends Screenshot>(shot: S) {
+  return shot in captions
+    ? captions[shot as keyof typeof captions]
+    : (shot as Exclude<Screenshot, keyof typeof captions>);
+}
+
+export const chapters = {
+  start: ['capabilities', 'agents', 'projects', 'map', 'tasks', 'activity', 'settings'],
+  learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials'],
+  web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
+  routines: ['automations', 'events', 'pages'],
+  collaboration: ['documents', 'voice', 'teams', 'store', 'github', 'coding'],
+  system: ['community', 'installation', 'providers', 'cloud', 'beta'],
+} as const;
+export type Chapter = keyof typeof chapters;
+export type Topic = (typeof chapters)[Chapter][number];
+export const sections = Object.keys(chapters) as Chapter[];
+export const topics: Topic[] = sections.flatMap((id): readonly Topic[] => chapters[id]);
+
+export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
+  capabilities: { path: '/workspace', shots: ['workspace', 'home', 'activity'] },
+  agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
+  map: { path: '/workspace/map', shots: [] },
+  projects: { path: '/workspace/projects', shots: ['projects', 'project', 'knowledge'] },
+  tasks: { path: '/workspace/tasks', shots: ['sequence', 'task-form', 'runs'] },
+  activity: { path: '/workspace/activity', shots: ['tasks', 'search', 'notifications'] },
+  settings: { path: '/workspace/settings', shots: ['settings', 'avatar'] },
+  memory: { path: '/workspace/practice', shots: ['index', 'knowledge'] },
+  import: { path: '/workspace/practice', shots: ['import', 'knowledge'] },
+  consolidation: { path: '/workspace/practice', shots: ['consolidation'] },
+  corrections: { path: '/workspace/practice', shots: ['chat', 'corrections'] },
+  skills: { path: '/workspace/agents', shots: ['suggest', 'from-task', 'skills'] },
+  trials: { path: '/workspace/practice', shots: ['trials', 'ratings'] },
+  research: { path: '/workspace/projects', shots: ['assign', 'research', 'bulk'] },
+  browser: { path: '/workspace/practice', shots: ['browser', 'operation', 'research'] },
+  computer: { path: '/workspace/practice', shots: ['computer'] },
+  vault: { path: '/workspace/practice', shots: ['login', 'vault'] },
+  connections: { path: '/workspace/integrations', shots: ['mcp', 'connections', 'tools'] },
+  api: { path: '/workspace/integrations', shots: ['api', 'connections'] },
+  approvals: { path: '/workspace/approvals', shots: ['decision', 'approvals'] },
+  automations: { path: '/workspace/automations', shots: ['new-routine', 'schedules', 'workflow'] },
+  events: { path: '/workspace/automations', shots: ['events', 'schedules'] },
+  pages: { path: '/workspace/pages', shots: ['page-edit', 'pages'] },
+  documents: { path: '/workspace/projects', shots: ['files', 'composer', 'reports'] },
+  voice: { path: '/workspace/conversations', shots: ['voice', 'chat'] },
+  teams: { path: '/workspace/organizations', shots: ['teams', 'project', 'delegate'] },
+  store: { path: '/workspace/store', shots: ['store'] },
+  github: { path: '/workspace/github', shots: ['github', 'project-git'] },
+  coding: { path: '/workspace/coding', shots: ['coding'] },
+  community: { path: '/community', shots: ['community', 'setup-ready'] },
+  installation: { path: '/workspace/setup', shots: ['setup', 'setup-ready'] },
+  providers: { path: '/workspace/admin', shots: ['providers', 'readiness'] },
+  cloud: { path: '/workspace/platform', shots: ['platformOverview', 'plans', 'testSubscription'] },
+  beta: {
+    path: '/workspace/projects',
+    shots: ['files', 'research', 'reports', 'schedules', 'delegate', 'coding', 'decision', 'composer', 'voice'],
+  },
+};
+
+const illustrationSteps: Partial<Record<Topic, number[]>> = {
+  import: [1, 3],
+  consolidation: [2],
+  trials: [1, 3],
+  computer: [1],
+  approvals: [1, 3],
+  events: [1, 3],
+  installation: [2, 3],
+  providers: [1, 3],
+};
+
+export function illustration(topic: Topic, step: number) {
+  const positions = illustrationSteps[topic];
+  return guides[topic].shots[positions ? positions.indexOf(step) : step - 1];
+}
+
+export const related: Partial<Record<Topic, Topic[]>> = {
+  capabilities: ['agents', 'projects', 'tasks'],
+  map: ['projects', 'memory', 'skills', 'documents'],
+  projects: ['map', 'memory', 'pages', 'teams', 'documents'],
+  agents: ['skills', 'providers', 'teams'],
+  tasks: ['approvals', 'skills', 'automations'],
+  activity: ['tasks', 'approvals', 'events'],
+  memory: ['import', 'consolidation', 'corrections'],
+  import: ['consolidation', 'memory'],
+  consolidation: ['import', 'corrections'],
+  corrections: ['memory', 'skills'],
+  skills: ['trials', 'agents'],
+  trials: ['skills', 'providers'],
+  browser: ['vault', 'research'],
+  vault: ['browser', 'settings'],
+  computer: ['connections', 'agents'],
+  connections: ['api', 'approvals', 'computer'],
+  api: ['connections', 'agents'],
+  approvals: ['connections', 'activity'],
+  automations: ['events', 'pages'],
+  events: ['automations', 'activity'],
+  pages: ['projects', 'trials'],
+  documents: ['research', 'voice', 'beta'],
+  community: ['installation', 'providers'],
+  providers: ['installation', 'agents'],
+};

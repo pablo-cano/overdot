@@ -1,0 +1,43 @@
+{
+  "name": "@overdot/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@overdot/core": "workspace:*",
+    "@overdot/db": "workspace:*",
+    "@overdot/documents": "workspace:*",
+    "better-auth": "1.7.30",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "highlight.js": "11.11.1",
+    "lowlight": "3.3.0",
+    "lucide-react": "1.90.0",
+    "next": "16.5.1",
+    "next-intl": "4.17.2",
+    "radix-ui": "1.8.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "tailwind-merge": "3.7.3",
+    "tw-animate-css": "1.4.0",
+    "vivagraphjs": "0.12.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "license": "MIT"
+}

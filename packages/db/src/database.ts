@@ -1,0 +1,25 @@
+import { sql } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool } from 'pg';
+import { deploymentFence } from '@overdot/core/config';
+import { assertDatabaseTarget } from './deployment';
+
+export { configuredStore } from './storage';
+export { assertArtifactTarget, assertDatabaseTarget } from './deployment';
+
+export function connectDatabase(connectionString: string,options:{transactionPooling?:boolean}={}) {
+  const identity=deploymentFence();
+  const pool = new Pool({connectionString,max:8,connectionTimeoutMillis:5000,onConnect:(client)=>assertDatabaseTarget(client,identity),...(options.transactionPooling?{query_timeout:9500}:{statement_timeout:8000})});
+  pool.on('error', () => console.error(JSON.stringify({ event: 'database_idle_connection_error' })));
+  return { db: drizzle(pool), close: () => pool.end() };
+}
+
+export type Database = ReturnType<typeof connectDatabase>['db'];
+
+export async function assertDatabaseReady(db: Database) {
+  await db.execute(sql`select community_home.revision, password_recovery.digest from community_home, password_recovery limit 0`);
+  await db.execute(sql`select task.rehearsal,workspace_skill.archived,task.connector_pin,project.team_revision,agent.skill_assignments_version, conversation_turn.skill_snapshot, task.skill_snapshot, agent_skill.position, skill_revision.revision, workspace_skill.id
+    from project,agent, conversation_turn, task, agent_skill, skill_revision, workspace_skill limit 0`);
+  await db.execute(sql`select workspace.preferred_provider, task.project_id, conversation.project_id, agent.model, task.reasoning_effort, conversation_turn.failure, task.parent_id, task.scheduled_for, agent_collaborator.agent_id, automation.next_at, coding_repository.verification_policy, github_connection.generation, github_job.state, github_publication.fingerprint, web_search.evidence, task.attachment_ids, artifact.sha256, artifact_deletion.id, artifact_pdf.page_count, artifact_pdf_page.number, organization.id, task.initiator_id, workspace_capability.allowance, workspace_usage.metric
+    from workspace, task, conversation, agent, conversation_turn, project, knowledge_entry, knowledge_revision, model_provider, local_operator, mcp_connection, tool_work, agent_collaborator, automation, automation_occurrence, coding_repository, github_connection, github_job, github_publication, web_search, artifact, artifact_deletion, artifact_pdf, artifact_pdf_page, organization, workspace_capability, workspace_usage limit 0`);
+}

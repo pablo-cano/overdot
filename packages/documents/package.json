@@ -1,0 +1,24 @@
+{
+  "name": "@overdot/documents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@overdot/core": "workspace:*",
+    "docx": "9.16.2",
+    "jszip": "3.10.2",
+    "pdfkit": "0.21.0",
+    "pptxgenjs": "4.0.1",
+    "saxes": "6.0.0",
+    "sharp": "0.35.6",
+    "yauzl": "3.4.0"
+  },
+  "devDependencies": {
+    "@types/pdfkit": "0.17.7",
+    "@types/yauzl": "3.4.0"
+  },
+  "license": "MIT"
+}

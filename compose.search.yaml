@@ -1,0 +1,10 @@
+services:
+  worker:
+    environment:
+      OVERDOT_BRAVE_KEY_FILE: /run/secrets/brave_key
+    secrets:
+      - brave_key
+
+secrets:
+  brave_key:
+    file: ${OVERDOT_BRAVE_PRIVATE_KEY_FILE:?Set the private Brave Search API key file}

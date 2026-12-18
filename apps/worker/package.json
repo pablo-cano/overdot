@@ -1,0 +1,17 @@
+{
+  "name": "@overdot/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@octokit/auth-app": "8.3.1",
+    "@octokit/rest": "22.0.1",
+    "@overdot/agents": "workspace:*",
+    "@overdot/core": "workspace:*",
+    "@overdot/db": "workspace:*",
+    "@overdot/documents": "workspace:*",
+    "parse5": "8.0.1",
+    "playwright-core": "1.66.0"
+  },
+  "license": "MIT"
+}

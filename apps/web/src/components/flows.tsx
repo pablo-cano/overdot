@@ -1,0 +1,338 @@
+'use client';
+import { useEffect, useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import {
+  createAgentSchema,
+  resourceIdSchema,
+  taskSnapshotSchema,
+  isTaskActive,
+  type TaskSnapshot,
+  type FlowAction,
+  type ApiError,
+} from '@overdot/core';
+import { post } from '@/lib/http-client';
+import { Button } from './ui/button';
+import { Choice } from './ui/choice';
+import { Textarea, Input } from './ui/fields';
+import { TaskStatus } from './tasks/status';
+
+function useFlow() {
+  const [pending, start] = useTransition();
+  const [error, set] = useState<ApiError>();
+  const router = useRouter();
+  const t = useTranslations();
+  const run = (action: FlowAction, accepted?: (id: string) => void) =>
+    start(async () => {
+      set(undefined);
+      const res = await post('/api/flows', action, resourceIdSchema);
+      if ('error' in res) return set(res.error);
+      accepted?.(res.data.id);
+      router.refresh();
+    });
+  return { pending, run, error: error && <p role="alert">{t(`Errors.${error}`)}</p> };
+}
+export function TestAgent({ base, values, available }: { base: string; values: unknown; available: boolean }) {
+  const t = useTranslations();
+  const { pending, run, error } = useFlow();
+  const [sample, change] = useState(''),
+    [id, pick] = useState(''),
+    [task, update] = useState<TaskSnapshot>();
+  const draft = createAgentSchema.safeParse(values).data;
+  useEffect(() => {
+    if (!id) return;
+    let active = true,
+      timeout: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const response = await fetch('/api/tasks/' + id, { cache: 'no-store' });
+        if (!active || !response.ok) return;
+        const data = taskSnapshotSchema.parse(await response.json());
+        if (!active) return;
+        update(data);
+        if (isTaskActive(data.state)) timeout = setTimeout(poll, 1800);
+      } catch {
+        return;
+      }
+    }
+    void poll();
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [id]);
+  const attempt = task?.attempts.at(-1);
+  return (
+    <details className="rounded-xl border p-3 text-sm">
+      <summary className="cursor-pointer font-semibold">{t('Flow.test')}</summary>
+      <p className="my-2">{t('Flow.sandbox')}</p>
+      <label>
+        {t('Tasks.objective')}
+        <Textarea
+          maxLength={1200}
+          value={sample}
+          onChange={(e) => {
+            change(e.target.value);
+            pick('');
+            update(undefined);
+          }}
+        />
+      </label>
+      <Button
+        type="button"
+        className="my-2"
+        variant="outline"
+        disabled={!draft || !available || !sample.trim() || pending || !!(task && isTaskActive(task.state))}
+        onClick={() =>
+          draft &&
+          run({ action: 'dryRun', agent: base, id: crypto.randomUUID(), draft, objective: sample }, pick)
+        }
+      >
+        {t('Flow.test')}
+      </Button>
+      {error}
+      {id && (
+        <Link className="mx-3 underline" href={'/workspace/tasks/' + id}>
+          {t('Approvals.openTask')}
+        </Link>
+      )}
+      {task && (
+        <div aria-live="polite">
+          <TaskStatus state={task.state} />
+          <p className="my-2 whitespace-pre-wrap break-words">{attempt?.reply}</p>
+          {attempt && attempt.modelRequests > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {t('Collaboration.modelRequests', { count: attempt.modelRequests })} ·{' '}
+              {attempt.usage?.inputTokens != null && attempt.usage.outputTokens != null
+                ? t('Collaboration.tokens', {
+                    input: attempt.usage.inputTokens,
+                    output: attempt.usage.outputTokens,
+                  })
+                : t('Collaboration.usageUnavailable')}
+            </p>
+          )}
+        </div>
+      )}
+    </details>
+  );
+}
+type Data = Awaited<ReturnType<typeof import('@overdot/db/workspace').flowView>>;
+const newStep = () => ({ prompt: '', when: '', otherwise: '', review: true });
+export function FlowPanel({
+  agents,
+  data,
+  research,
+}: {
+  agents: { id: string; name: string | null }[];
+  data: Data;
+  research: boolean;
+}) {
+  const t = useTranslations(),
+    router = useRouter();
+  const [batch, toggle] = useState(false),
+    [steps, edit] = useState([newStep(), newStep()]);
+  const { run, pending, error } = useFlow();
+  const waiting = data.chains.filter((c) => c.status === 'waiting').length;
+  const active =
+    data.chains.some((c) => c.status === 'running') ||
+    data.batches.some((b) => !['completed', 'failed', 'cancelled'].includes(b.state));
+  useEffect(() => {
+    if (!active) return;
+    const timer = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(timer);
+  }, [router, active]);
+  const patch = (index: number, update: Partial<ReturnType<typeof newStep>>) =>
+    edit((old) => old.map((s, i) => (i === index ? { ...s, ...update } : s)));
+  return (
+    <details className="mb-5 min-w-0 rounded-2xl border bg-card p-4 text-sm">
+      <summary className="cursor-pointer font-semibold">
+        {t('Flow.title')}
+        {!!waiting && ' · ' + t('Flow.waiting') + ' (' + waiting + ')'}
+      </summary>
+      <form
+        className="my-4 grid min-w-0 gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget),
+            agent = String(form.get('agent')),
+            id = crypto.randomUUID();
+          if (batch)
+            run({
+              action: 'batch',
+              agent,
+              id,
+              objective: String(form.get('question')),
+              urls: [...new Set(String(form.get('urls')).split(/\s+/u).filter(Boolean))],
+            });
+          else
+            run({
+              action: 'chain',
+              agent,
+              id,
+              steps: steps.map((s) => ({
+                ...s,
+                otherwise: (s.when.trim() && s.otherwise.trim()) || undefined,
+              })),
+            });
+        }}
+      >
+        <label className="sr-only" htmlFor="flow-agent">{t('Flow.executor')}</label>
+        <Choice
+          id="flow-agent"
+          name="agent"
+          defaultValue={agents[0]?.id}
+          items={agents.map((a) => ({ value: a.id, label: a.name ?? t('Agents.defaultName') }))}
+        />
+        {research && (
+          <label>
+            <input type="checkbox" checked={batch} onChange={(e) => toggle(e.target.checked)} />{' '}
+            {t('Flow.bulk')}
+          </label>
+        )}
+        {batch ? (
+          <>
+            <label>
+              {t('Tasks.objective')}
+              <Input required name="question" />
+            </label>
+            <label>
+              {t('Research.urls')}
+              <Textarea required name="urls" rows={5} />
+            </label>
+          </>
+        ) : (
+          <>
+            <p className="text-muted-foreground">{t('Flow.sequence')}</p>
+            {steps.map((s, i) => (
+              <fieldset key={i} className="grid gap-2 rounded-xl border p-3">
+                <legend>
+                  {i + 1} · {t('Tasks.objective')}
+                </legend>
+                <Input
+                  required
+                  aria-label={t('Flow.step', { number: i + 1 })}
+                  value={s.prompt}
+                  onChange={(e) => patch(i, { prompt: e.target.value })}
+                />
+                {!!i && (
+                  <>
+                    <label>
+                      {t('Flow.when')}
+                      <Input
+                        maxLength={120}
+                        value={s.when}
+                        onChange={(e) => patch(i, { when: e.target.value })}
+                      />
+                    </label>
+                    {s.when && (
+                      <label>
+                        {t('Flow.otherwise')}
+                        <Input value={s.otherwise} onChange={(e) => patch(i, { otherwise: e.target.value })} />
+                      </label>
+                    )}
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={s.review}
+                        onChange={(e) => patch(i, { review: e.target.checked })}
+                      />{' '}
+                      {t('Flow.waiting')}
+                    </label>
+                  </>
+                )}
+              </fieldset>
+            ))}
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={steps.length >= 8}
+                onClick={() => edit([...steps, newStep()])}
+              >
+                + {t('Tasks.objective')}
+              </Button>
+              {steps.length > 2 && (
+                <Button type="button" variant="outline" onClick={() => edit(steps.slice(0, -1))}>
+                  − {t('Tasks.objective')}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+        <Button disabled={pending || !agents.length}>{t('Flow.run')}</Button>
+      </form>
+      {error}
+      {data.chains.map((c) => {
+        const step = c.plan[c.position + 1];
+        return (
+          <article key={c.id} className="grid gap-2 border-t py-4">
+            <strong>
+              {c.plan[0]?.prompt} · {c.position + 1}/{c.plan.length} · {t(`Flow.${c.status}`)}
+            </strong>
+            <div>
+              {Array.from(new Set([...c.history, c.task])).map((id, i) => (
+                <Link className="mr-3 underline" href={'/workspace/tasks/' + id} key={id}>
+                  {t('Approvals.openTask')} {i + 1}
+                </Link>
+              ))}
+            </div>
+            {c.status === 'waiting' && step && (
+              <>
+                <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{c.reply}</p>
+                <p>
+                  {!step.when || c.reply.toLowerCase().includes(step.when.toLowerCase())
+                    ? step.prompt
+                    : step.otherwise}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[true, false].map((approve) => (
+                    <Button
+                      key={String(approve)}
+                      disabled={pending}
+                      variant={approve ? 'default' : 'outline'}
+                      onClick={() => run({ action: 'decision', task: c.task, id: c.id, approve })}
+                    >
+                      {t(approve ? 'Approvals.approve' : 'Approvals.reject')}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            )}
+          </article>
+        );
+      })}
+      {Array.from(new Set(data.batches.map((b) => b.id))).map((id) => {
+        const items = data.batches.filter((b) => b.id === id);
+        return (
+          <details className="border-t py-3" key={id}>
+            <summary className="cursor-pointer">
+              {items[0]?.objective} · {items.filter((b) => b.ok && b.state === 'completed').length}/
+              {items.length}
+            </summary>
+            {items.map((b) => (
+              <div key={b.task} className="my-3 grid gap-2 rounded-xl border p-3">
+                <a href={b.source} target="_blank" rel="noreferrer" className="break-all underline">
+                  {b.url}
+                </a>
+                <Link href={'/workspace/tasks/' + b.task} className="underline">
+                  {t('Approvals.openTask')} · <TaskStatus state={b.state} />
+                </Link>
+                {b.ok && <p className="whitespace-pre-wrap break-words">{b.reply}</p>}
+                {(['failed', 'cancelled'].includes(b.state) || (!b.ok && b.state === 'completed')) && (
+                  <Button
+                    disabled={pending}
+                    variant="outline"
+                    onClick={() => run({ action: 'retry', task: b.task, id })}
+                  >
+                    {t('Common.retry')}
+                  </Button>
+                )}
+              </div>
+            ))}
+          </details>
+        );
+      })}
+    </details>
+  );
+}

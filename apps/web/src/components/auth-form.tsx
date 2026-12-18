@@ -1,0 +1,148 @@
+'use client';
+
+import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { type FormEvent, useState } from 'react';
+import { z } from 'zod';
+import { authClient } from '@/lib/auth-client';
+import { Button } from './ui/button';
+import { Input, Label } from './ui/fields';
+
+const credentials = z.object({ email: z.email().max(254), password: z.string().min(12).max(128) });
+const nameSchema = z.string().trim().min(1).max(80);
+type AuthError = 'invalidCredentials' | 'invalidDetails' | 'rateLimited' | 'unavailable';
+
+export function AuthForm({ mode, invite }: { invite?: boolean; mode: 'signIn' | 'signUp' }) {
+  const t = useTranslations('Auth');
+  const portal = useTranslations('Portal');
+  const router = useRouter();
+  const requested = useSearchParams().get('listing');
+  const listing = requested === 'store' || z.uuid().safeParse(requested).success ? requested : null;
+  const signingUp = mode === 'signUp';
+  const [visible, setVisible] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<AuthError>();
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const details = credentials.safeParse({
+      email: String(form.get('email') ?? '').trim(),
+      password: form.get('password'),
+    });
+    const name = nameSchema.safeParse(form.get('name'));
+    if (!details.success || (signingUp && !name.success)) {
+      setError(signingUp ? 'invalidDetails' : 'invalidCredentials');
+      return;
+    }
+    setError(undefined);
+    setPending(true);
+    try {
+      const result = signingUp
+        ? await authClient.signUp.email(
+            { ...details.data, name: name.data ?? '' },
+            invite ? { headers: { 'x-overdot-invite': String(form.get('invite') ?? '').trim() } } : undefined,
+          )
+        : await authClient.signIn.email({ ...details.data, rememberMe: form.has('remember') });
+      if (!result.error) {
+        router.replace(
+          listing === 'store'
+            ? '/workspace/store'
+            : listing
+              ? '/workspace/store?listing=' + listing
+              : '/workspace',
+        );
+        router.refresh();
+        return;
+      }
+      if (result.error.status === 429) setError('rateLimited');
+      else if (!signingUp && (result.error.status === 401 || result.error.status === 400))
+        setError('invalidCredentials');
+      else if (signingUp && result.error.status < 500) setError('invalidDetails');
+      else setError('unavailable');
+    } catch {
+      setError('unavailable');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <>
+      <form noValidate onSubmit={submit} className="mt-7 grid gap-4">
+        {invite && (
+          <div className="grid gap-2">
+            <Label htmlFor="invite">{t('inviteCode')}</Label>
+            <Input id="invite" name="invite" type="password" autoComplete="off" maxLength={64} required />
+          </div>
+        )}
+        {signingUp && (
+          <div className="grid gap-2">
+            <Label htmlFor="name">{t('name')}</Label>
+            <Input id="name" name="name" autoComplete="name" maxLength={80} required />
+          </div>
+        )}
+        <div className="grid gap-2">
+          <Label htmlFor="email">{t('email')}</Label>
+          <Input id="email" name="email" type="email" autoComplete="username" maxLength={254} required />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="password">{t('password')}</Label>
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              className="pe-12"
+              type={visible ? 'text' : 'password'}
+              autoComplete={signingUp ? 'new-password' : 'current-password'}
+              maxLength={128}
+              required
+              aria-describedby={signingUp ? 'password-hint' : undefined}
+            />
+            <Button
+              type="button"
+              className="absolute end-1 top-1/2 -translate-y-1/2 rounded-full text-muted-foreground"
+              size="icon"
+              variant="ghost"
+              aria-controls="password"
+              aria-label={t(visible ? 'hidePassword' : 'showPassword')}
+              onClick={() => setVisible(!visible)}
+            >
+              {visible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+            </Button>
+          </div>
+          {signingUp && (
+            <p id="password-hint" className="text-xs text-muted-foreground">
+              {t('passwordHint', { length: 12 })}
+            </p>
+          )}
+        </div>
+        {!signingUp && <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" name="remember" className="size-4 accent-primary" />{portal('remember')}
+          </label>
+          <Link className="font-semibold underline underline-offset-4" href="/forgot-password">{portal('forgot')}</Link>
+        </div>}
+        {error && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {t(error)}
+          </p>
+        )}
+        <Button type="submit" size="lg" disabled={pending} className="mt-2 rounded-full">
+          {pending ? t('working') : t(mode)} <ArrowRight aria-hidden="true" />
+        </Button>
+      </form>
+      <p className="mt-5 text-sm text-muted-foreground">
+        {t(signingUp ? 'existingAccount' : 'newAccount')}{' '}
+        <Link
+          href={(signingUp ? '/sign-in' : '/sign-up') + (listing ? '?listing=' + listing : '')}
+          className="font-semibold text-brand-accent underline underline-offset-3"
+        >
+          {t(signingUp ? 'signIn' : 'signUp')}
+        </Link>
+      </p>
+    </>
+  );
+}

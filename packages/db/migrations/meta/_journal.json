@@ -1,0 +1,286 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797026807481,
+      "tag": "0000_initial_workspace",
+      "breakpoints": false
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797030993618,
+      "tag": "0001_durable_tasks",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797033534655,
+      "tag": "0002_project_knowledge",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797036436034,
+      "tag": "0003_openai_models",
+      "breakpoints": false
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797061455710,
+      "tag": "0004_model_administration",
+      "breakpoints": false
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797063371008,
+      "tag": "0005_controlled_mcp",
+      "breakpoints": false
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797065411628,
+      "tag": "0006_durable_collaboration",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797066766709,
+      "tag": "0007_one_time_schedule",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797074393982,
+      "tag": "0008_recurring_automations",
+      "breakpoints": false
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797076312575,
+      "tag": "0009_isolated_pi_coding",
+      "breakpoints": false
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797080176075,
+      "tag": "0010_scoped_coding_gateway",
+      "breakpoints": false
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797086372562,
+      "tag": "0011_repository_trust",
+      "breakpoints": false
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797096500000,
+      "tag": "0012_operator_integrations",
+      "breakpoints": false
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797096600000,
+      "tag": "0013_research_reports",
+      "breakpoints": false
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797100000000,
+      "tag": "0014_public_search",
+      "breakpoints": false
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797100700000,
+      "tag": "0015_artifact_storage",
+      "breakpoints": false
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797104200000,
+      "tag": "0016_artifact_custody",
+      "breakpoints": false
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797111235000,
+      "tag": "0017_pdf_ingestion",
+      "breakpoints": false
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797111900000,
+      "tag": "0018_organizations",
+      "breakpoints": false
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797112800000,
+      "tag": "0019_service_policy",
+      "breakpoints": false
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797149400000,
+      "tag": "0020_media_derivation",
+      "breakpoints": false
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797155400000,
+      "tag": "0021_voice_sessions_and_conversation_search",
+      "breakpoints": false
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797156200000,
+      "tag": "0022_readiness_and_inbox",
+      "breakpoints": false
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797162900000,
+      "tag": "0023_private_beta_controls",
+      "breakpoints": false
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797163300000,
+      "tag": "0024_tool_decision_actor",
+      "breakpoints": false
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797256800000,
+      "tag": "0025_agent_skills",
+      "breakpoints": false
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797271200000,
+      "tag": "0026_agent_appearance",
+      "breakpoints": false
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797318000000,
+      "tag": "0027_studio_hub",
+      "breakpoints": false
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797343200000,
+      "tag": "0028_manual_mcp",
+      "breakpoints": false
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797348000000,
+      "tag": "0029_store_reviews",
+      "breakpoints": false
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797360000000,
+      "tag": "0030_locales_and_project_sources",
+      "breakpoints": false
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797370000000,
+      "tag": "0031_organization_logos",
+      "breakpoints": false
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797460000000,
+      "tag": "0032_learning",
+      "breakpoints": false
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797470000000,
+      "tag": "0033_practice",
+      "breakpoints": false
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797480000000,
+      "tag": "0034_studio",
+      "breakpoints": false
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797483600000,
+      "tag": "0035_workflows",
+      "breakpoints": false
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797487200000,
+      "tag": "0036_review",
+      "breakpoints": false
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797490800000,
+      "tag": "0037_flows",
+      "breakpoints": false
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797494400000,
+      "tag": "0038_skill_assignment",
+      "breakpoints": false
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797498000000,
+      "tag": "0039_community_portal",
+      "breakpoints": false
+    }
+  ]
+}

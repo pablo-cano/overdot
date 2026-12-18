@@ -1,0 +1,23 @@
+x-installation-labels: &installation-labels
+  overdot.installation.id: ${OVERDOT_INSTALLATION_ID:-unbound}
+
+services:
+  db:
+    labels: *installation-labels
+  migrate:
+    labels: *installation-labels
+  web:
+    labels: *installation-labels
+    environment:
+      OVERDOT_SETUP_TOKEN_FILE: /run/secrets/community_setup
+      OVERDOT_COMMUNITY_COOKIE_ID: ${OVERDOT_COMMUNITY_COOKIE_ID:-}
+    secrets:
+      - community_setup
+  worker:
+    labels: *installation-labels
+    environment:
+      OVERDOT_SETUP_ONLY: '1'
+
+secrets:
+  community_setup:
+    file: ${OVERDOT_SETUP_TOKEN_HOST_FILE:?Generate a private Community setup token file}

@@ -1,0 +1,232 @@
+export * from './context-graph';
+import { isTimeZone } from './locales';
+export * from './portal';
+import { z } from 'zod';
+import { attachmentIds, documentFormatSchema } from './artifacts';
+import { codingActivity, codingEvidenceSchema, codingReferenceSchema, codingRepositorySchema, codingRequestMeter, codingResultSchema, gatewayLimits } from './coding';
+import { codingOutcomeSchema, executionLimits, usageSchema } from './collaboration';
+import { generationProviders, providers, reasoningEfforts, type Provider } from './models';
+import { researchLimits, researchSourceSchema, researchUrlsSchema, searchEvidenceSchema } from './research';
+import { realtimeModelSchema } from './realtime';
+import { toolOutputSchema, toolWorkSchema } from './tools';
+export * from './collaboration';
+export * from './models';
+export * from './research';
+export * from './artifacts';
+export * from './organizations';
+export * from './platform';
+export * from './media';
+export * from './realtime';
+export * from './operations';
+export * from './skills';
+export * from './tools';
+
+export * from './project-access';
+export * from './locales';
+export * from './runtime-text';
+export const turnStates = ['queued', 'running', 'completed', 'failed'] as const;
+export const taskFailures = ['interrupted', 'execution_error', 'model_unavailable', 'deadline', 'output_limit', 'empty_output', 'provider_authentication', 'provider_billing', 'provider_rate_limit', 'provider_unavailable', 'provider_rejected', 'provider_error', 'tool_unavailable', 'delegation_denied', 'execution_budget'] as const;
+const failure = z.enum(taskFailures).nullable();
+const modelId = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,119}$/u);
+export const limits = { name: 60, instructions: 3000, prompt: 4000, reply: 12000 } as const;
+
+export const providerSchema = z.enum(providers);
+export const idSchema = z.uuid();
+const safeText = (limit: number) => z.string().trim().max(limit).refine((value) => !value.includes('\0'));
+export const promptSchema = safeText(limits.prompt).refine((value) => value.length > 0);
+export const createAgentSchema = z.strictObject({
+  name: safeText(limits.name).refine((value) => value.length > 0),
+  instructions: safeText(limits.instructions),
+  description: safeText(300).optional(),
+  provider: providerSchema,
+  model: modelId.optional(),
+  reasoningEffort: z.enum(reasoningEfforts).optional(),
+});
+export const flowAction=z.discriminatedUnion('action',[
+ z.strictObject({action:z.literal('dryRun'),id:idSchema,agent:idSchema,draft:createAgentSchema,objective:promptSchema}),
+ z.strictObject({action:z.literal('batch'),id:idSchema,agent:idSchema,objective:promptSchema,urls:z.array(researchUrlsSchema.element).min(1).max(25).refine(a=>a.length===new Set(a).size)}),
+ z.strictObject({action:z.literal('retry'),id:idSchema,task:idSchema}),
+ z.strictObject({action:z.literal('chain'),id:idSchema,agent:idSchema,steps:z.array(z.strictObject({prompt:promptSchema,when:safeText(120).optional(),otherwise:promptSchema.optional(),review:z.boolean()})).min(2).max(8)}),
+ z.strictObject({action:z.literal('decision'),id:idSchema,task:idSchema,approve:z.boolean()})
+]);
+export type FlowAction=z.infer<typeof flowAction>;
+export const projectScopeSchema = z.strictObject({ projectId: idSchema, includeKnowledge: z.boolean() });
+export const createConversationSchema = z.strictObject({ agentId: idSchema, prompt: promptSchema, project: projectScopeSchema.optional(), searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
+export const createTurnSchema = z.strictObject({ id: idSchema, prompt: promptSchema, searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
+export const recallSchema=z.array(z.object({id:z.string(),version:z.int().positive(),title:z.string(),excerpt:z.string()})).nullish();
+export const turnSnapshotSchema = z.object({
+  recall: recallSchema,
+  id: idSchema,
+  prompt: z.string(),
+  state: z.enum(turnStates),
+  reply: z.string(),
+  wordCount: z.number().int().nonnegative().nullable(),
+  failure,
+  modelRequests: z.int().min(0).max(executionLimits.requestsPerPhase).optional(),
+  usage: usageSchema.nullable().optional(),
+  search: searchEvidenceSchema.nullable().optional(),
+  stopped: z.boolean().optional(),
+  attachmentIds: attachmentIds.optional(),
+  voiceModel: realtimeModelSchema.nullable().optional(),
+  finishedAt: z.iso.datetime().nullable().optional(),
+  createdAt: z.iso.datetime(),
+});
+export const apiErrorSchema = z.enum(['unauthenticated', 'forbidden', 'notFound', 'invalid', 'busy', 'idempotencyConflict', 'revisionConflict', 'providerUnavailable', 'unexpected']);
+
+export type TurnSnapshot = z.infer<typeof turnSnapshotSchema>;
+export type ApiError = z.infer<typeof apiErrorSchema>;
+
+export function isActive(state: TurnSnapshot['state']): boolean {
+  return state === 'queued' || state === 'running';
+}
+
+
+export const taskStates = ['queued', 'running', 'retry_wait', 'cancel_requested', 'completed', 'failed', 'cancelled', 'awaiting_approval', 'waiting_dependencies', 'scheduled'] as const;
+export const attemptStates = ['running', 'completed', 'failed', 'interrupted', 'cancelled', 'suspended'] as const;
+export const taskEventKinds = ['queued', 'started', 'retry_scheduled', 'cancel_requested', 'cancelled', 'checkpoint_saved', 'completed', 'failed', 'approval_requested', 'approval_granted', 'approval_rejected', 'approval_expired', 'delegated', 'waiting_dependencies', 'dependencies_ready', 'execution_expired', 'scheduled'] as const;
+export const maxTaskAttempts = 3;
+
+export const scheduleDays = 21;
+export const scheduleSchema = z.strictObject({ runAt: z.iso.datetime({ precision: 3 }), timeZone: z.string().refine(isTimeZone) });
+export const createTaskSchema = z.strictObject({ combine:z.literal(true).optional(), connectorPin:z.strictObject({id:idSchema,revision:z.int32().positive(),extras:z.array(z.strictObject({id:idSchema,revision:z.int32().positive()})).min(1).max(3).optional()}).refine(v=>new Set([v.id,...(v.extras??[]).map(x=>x.id)]).size===(v.extras?.length??0)+1).optional(), learn:z.boolean().optional(), navigation:z.enum(['temporary','remember']).optional(), requestId: idSchema, agentId: idSchema, objective: promptSchema, project: projectScopeSchema.optional(), conversationId: idSchema.optional(), schedule: scheduleSchema.optional(), coding: codingReferenceSchema.optional(), researchUrls: researchUrlsSchema.optional(), searchWeb: z.boolean().optional(), documentFormat: documentFormatSchema.optional(), attachmentIds: attachmentIds.optional() }).refine((value) => (!value.navigation || (value.researchUrls?.length===1 && !value.documentFormat)) && (!value.learn|| (value.project&&!value.coding&&!value.researchUrls&&!value.searchWeb&&!value.schedule&&!value.conversationId)) && (!value.documentFormat || !(value.schedule || value.coding)) && !(value.searchWeb && value.researchUrls) && (!(value.researchUrls || value.searchWeb) || !(value.schedule || value.coding || value.conversationId || value.project?.includeKnowledge)) &&
+  (!value.connectorPin||value.combine) && (!value.combine||!!(value.project&&value.researchUrls?.length&&!value.navigation&&(value.attachmentIds?.length||value.connectorPin))) &&
+  (!value.attachmentIds?.length || (!!(value.project || value.conversationId) && !((value.researchUrls&&!value.combine) || value.searchWeb || value.schedule || value.coding))));
+export const taskConfirmationSchema = z.object({ id: idSchema, state: z.enum(taskStates) });
+const attemptNumber = z.number().int().min(1).max(maxTaskAttempts);
+const date = z.iso.datetime();
+
+export const taskSummarySchema = taskConfirmationSchema.extend({
+  title: z.string(),
+  agentName: z.string().nullable(),
+  provider: providerSchema,
+  createdAt: date,
+  scheduledFor: date.nullable(),
+  scheduleZone: z.string().nullable(),
+  attemptCount: z.number().int().min(0).max(maxTaskAttempts),
+});
+
+const attemptSnapshotSchema = z.object({
+  number: attemptNumber,
+  state: z.enum(attemptStates),
+  startedAt: date,
+  finishedAt: date.nullable(),
+  dispatchedAt: date.nullable(),
+  checkpointAt: date.nullable(),
+  catalogResult: toolOutputSchema.nullable(),
+  recall: recallSchema,
+  modelRequests: z.number().int().min(0).max(executionLimits.requestsPerPhase),
+  usage: usageSchema.nullable(),
+  codingActivity: z.array(codingActivity).max(gatewayLimits.toolCalls + 1),
+  codingResult: codingResultSchema.nullable(),
+  codingEvidence: codingEvidenceSchema.nullable(),
+  reply: z.string(),
+  wordCount: z.number().int().nonnegative().nullable(),
+  failure,
+});
+
+const taskEventSchema = z.object({
+  id: z.number().int().positive(),
+  kind: z.enum(taskEventKinds),
+  attemptNumber: attemptNumber.nullable(),
+  failure,
+  createdAt: date,
+});
+
+export const taskSnapshotSchema = taskSummarySchema.extend({
+  learn:z.boolean().optional(),navigation:z.enum(['temporary','remember']).nullish(),
+  objective: z.string(),
+  model: modelId.nullable(),
+  reasoningEffort: z.enum(reasoningEfforts).nullable(),
+  project: projectScopeSchema.nullable(),
+  availableAt: date,
+  finishedAt: date.nullable(),
+  attempts: z.array(attemptSnapshotSchema).max(maxTaskAttempts),
+  events: z.array(taskEventSchema),
+  toolWork: toolWorkSchema.nullable(),
+  codingRepository: codingRepositorySchema.nullable(),
+  codingMode: z.enum(['fixture', 'gateway']).nullable(),
+  codingConsent: codingReferenceSchema.nullable(),
+  codingRequests: z.array(codingRequestMeter).max(gatewayLimits.requests),
+  research: z.array(researchSourceSchema).max(researchLimits.urls).default([]),
+  search: searchEvidenceSchema.nullable().optional(),
+  parentId: idSchema.nullable(),
+  conversationId: idSchema.nullable(),
+  deadlineAt: date.nullable(),
+  toolUses: z.number().int().nonnegative(),
+  toolLimit: z.number().int().positive(),
+  children: z.array(taskSummarySchema.extend({ finishedAt: date.nullable(), coding: codingOutcomeSchema.nullable() })).max(executionLimits.children),
+});
+
+export type TaskState = (typeof taskStates)[number];
+export type TaskFailure = (typeof taskFailures)[number];
+export type TaskSummary = z.infer<typeof taskSummarySchema>;
+export type TaskSnapshot = z.infer<typeof taskSnapshotSchema>;
+
+export function isTaskActive(state: TaskState): boolean {
+  return isTaskCancellable(state) || state === 'cancel_requested';
+}
+
+export function isTaskCancellable(state: TaskState): boolean {
+  return state === 'queued' || state === 'running' || state === 'retry_wait' || state === 'awaiting_approval' || state === 'waiting_dependencies' || state === 'scheduled';
+}
+
+export const projectLimits = {
+  name: 80, objective: 1600, knowledgeTitle: 100, knowledgeBody: 4000, knowledgeSource: 300, search: 160,
+} as const;
+export const knowledgeKinds = ['memory', 'decision', 'document'] as const;
+export const projectFieldsSchema = z.strictObject({
+  name: safeText(projectLimits.name).refine(Boolean),
+  objective: safeText(projectLimits.objective),
+});
+export const knowledgeFieldsSchema = z.strictObject({
+  kind: z.enum(knowledgeKinds),
+  title: safeText(projectLimits.knowledgeTitle).refine(Boolean),
+  body: safeText(projectLimits.knowledgeBody).refine(Boolean),
+  source: safeText(projectLimits.knowledgeSource).refine(Boolean),
+});
+export const knowledgeVersionSchema = z.int32().positive();
+export const updateKnowledgeSchema = knowledgeFieldsSchema.extend({ version: knowledgeVersionSchema });
+export const deleteKnowledgeSchema = z.strictObject({ version: knowledgeVersionSchema });
+export const knowledgeSearchSchema = safeText(projectLimits.search);
+export const resourceIdSchema = z.object({ id: idSchema });
+const researchKnowledgeTarget={ lane:z.enum(['task','turn']),id:idSchema };
+export const researchReviewRequest=z.discriminatedUnion('action',[
+  z.strictObject({...researchKnowledgeTarget,action:z.literal('preview')}),
+  z.strictObject({...researchKnowledgeTarget,action:z.literal('save'),digest:z.hash('sha256')}),
+]);
+export const researchReviewResult=z.discriminatedUnion('state',[
+  z.strictObject({state:z.literal('draft'),title:z.string().max(projectLimits.knowledgeTitle),body:z.string().max(projectLimits.knowledgeBody),digest:z.hash('sha256')}),
+  z.strictObject({state:z.literal('saved'),id:idSchema,projectId:idSchema}),
+]);
+export const modelPreferenceSchema = z.strictObject({ provider: providerSchema, model: modelId.optional(), reasoningEffort: z.enum(reasoningEfforts).optional() });
+
+export const modelConnectionStates = ['unchecked', 'ready', 'noCredential', 'authentication', 'rateLimited', 'unavailable'] as const;
+export type ModelConnectionState = (typeof modelConnectionStates)[number];
+const catalogId = z.string().regex(/^[a-zA-Z0-9._:-]{1,140}$/u);
+export const generationProviderSchema = z.enum(generationProviders);
+const providerTarget = generationProviderSchema.optional();
+export const modelAdminActionSchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('refresh'), providerId: providerTarget }),
+  z.strictObject({ action: z.literal('provider'), providerId: providerTarget, enabled: z.boolean() }),
+  z.strictObject({ action: z.literal('model'), providerId: providerTarget, id: catalogId, enabled: z.boolean(), efforts: z.array(z.enum(reasoningEfforts)).max(7), isDefault: z.boolean() }),
+  z.strictObject({ action: z.literal('grant'), providerId: providerTarget, accountId: z.string().min(1).max(128), id: catalogId, allowed: z.boolean() }),
+]);
+export type ModelAdminAction = z.infer<typeof modelAdminActionSchema>;
+
+export type ProjectScope = z.infer<typeof projectScopeSchema>;
+export type ProjectFields = z.infer<typeof projectFieldsSchema>;
+export type KnowledgeFields = z.infer<typeof knowledgeFieldsSchema>;
+export type KnowledgeEntry = KnowledgeFields & { id: string; version: number; createdAt: string; updatedAt: string };
+export type KnowledgeReference = Omit<KnowledgeFields, 'body'> & { id: string; version: number; excerpt: string };
+
+export function effectiveProvider(preference: Provider, allowed: readonly Provider[]): Provider {
+  return allowed.includes(preference) ? preference : 'deterministic';
+}
+export * from './studio';
+export * from './learning';
+export * from './marketplace';
+export * from './practice';
+export * from './studio-tools';
+export * from './live';
+export * from './workflows';
+export * from './api-builder';

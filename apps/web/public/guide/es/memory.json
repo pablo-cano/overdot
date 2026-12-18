@@ -1,0 +1,20 @@
+{
+  "memories": [
+    {
+      "title": "Moneda",
+      "body": "EUR"
+    },
+    {
+      "title": "Divisa",
+      "body": "EUR."
+    },
+    {
+      "title": "Currency",
+      "body": "USD"
+    },
+    {
+      "title": "Reunión editorial",
+      "body": "Los miércoles a las diez en la sala Magnolia."
+    }
+  ]
+}

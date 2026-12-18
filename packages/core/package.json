@@ -1,0 +1,22 @@
+{
+  "name": "@overdot/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/contracts.ts",
+    "./config": "./src/config.ts",
+    "./public-request": "./src/public-request.ts",
+    "./automation": "./src/automation.ts",
+    "./appearance": "./src/appearance.ts",
+    "./recurrence": "./src/recurrence.ts",
+    "./coding": "./src/coding.ts",
+    "./trust": "./src/repository-trust.ts",
+    "./digest": "./src/custody-digests.ts"
+  },
+  "dependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "zod": "4.6.7"
+  },
+  "license": "MIT"
+}

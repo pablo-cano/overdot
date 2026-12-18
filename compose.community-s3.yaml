@@ -1,0 +1,70 @@
+x-store: &store
+  OVERDOT_STORAGE: s3
+  OVERDOT_ARTIFACT_DIR: ""
+  OVERDOT_S3_ENDPOINT: http://objects:8333
+  OVERDOT_S3_BUCKET: overdot
+  OVERDOT_S3_REGION: us-east-1
+  OVERDOT_S3_CREDENTIAL_FILE: /run/secrets/object_access
+
+services:
+  objects-disk:
+    image: ${OVERDOT_APP_IMAGE:?Run the Community installer}
+    command: [mkdir, -p, /home/node/overdot-storage/seaweed]
+    cap_drop: [ALL]
+    network_mode: none
+    volumes:
+      - object_data:/home/node/overdot-storage
+  objects:
+    image: chrislusf/seaweedfs@sha256:d24be3bc1d6e8e305c095c446cb9a00d40e3afdac82fb2a1cc96f2d42c4a8e80
+    user: "1000:1000"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m,mode=1777
+    working_dir: /data
+    environment:
+      HOME: /data
+    entrypoint: [/usr/bin/weed]
+    command: ["-logtostderr=true",server,"-filer","-s3","-s3.config=/run/secrets/object_policy","-s3.iam=false","-s3.allowDeleteBucketNotEmpty=false","-s3.ip.bind=0.0.0.0","-dir=/data/seaweed","-volume.max=32","-master.volumeSizeLimitMB=1024","-master.electionTimeout=1s","-master.raftHashicorp","-master.raftBootstrap","-ip=127.0.0.1","-ip.bind=127.0.0.1"]
+    secrets: [object_policy]
+    networks: [objects]
+    volumes:
+      - object_data:/data
+    depends_on:
+      objects-disk: {condition: service_completed_successfully}
+  objects-init:
+    image: ${OVERDOT_APP_IMAGE:?Run the Community installer}
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    command: [node, --import, tsx, packages/db/src/community-bucket.ts]
+    environment: *store
+    networks: [objects]
+    secrets: [object_access,bucket_admin]
+    depends_on:
+      objects: {condition: service_started}
+  web:
+    environment: *store
+    networks: [default,objects]
+    secrets: [object_access]
+    depends_on:
+      objects-init: {condition: service_completed_successfully}
+  worker:
+    environment: *store
+    networks: [default,objects]
+    secrets: [object_access]
+    depends_on:
+      objects-init: {condition: service_completed_successfully}
+networks:
+  objects:
+    internal: true
+volumes:
+  object_data:
+secrets:
+  bucket_admin:
+    file: ${OVERDOT_OBJECT_CONFIG:?Missing private directory}/bucket-admin
+  object_access:
+    file: ${OVERDOT_OBJECT_CONFIG:?Missing private directory}/object-access
+  object_policy:
+    file: ${OVERDOT_OBJECT_CONFIG:?Missing private directory}/object-policy
