@@ -35,6 +35,13 @@ export function migrationDatabaseUrl():string {
   return url;
 }
 
+export function desktopCommunity() {
+  if (process.env.OVERDOT_RUNTIME !== 'desktop') return false;
+  if (deploymentPolicy().commercial || managedCommunity() || !/^[a-f0-9]{64}$/u.test(process.env.OVERDOT_DESKTOP_KEY ?? ''))
+    throw new Error('Invalid desktop runtime.');
+  return true;
+}
+
 export function managedCommunity() {
   const hosted = process.env.OVERDOT_MANAGED_COMMUNITY === '1';
   if(hosted && deploymentPolicy().commercial) throw new Error('Review the deployment edition.');

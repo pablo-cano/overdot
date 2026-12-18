@@ -11,7 +11,9 @@
     "@overdot/db": "workspace:*",
     "@overdot/documents": "workspace:*",
     "parse5": "8.0.1",
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.0",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
   },
   "license": "MIT"
 }

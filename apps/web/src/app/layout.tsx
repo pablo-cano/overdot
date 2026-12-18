@@ -1,3 +1,4 @@
+import { desktopCommunity } from '@overdot/core/config';
 import { isPublicSite } from '@/server/site';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
@@ -39,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {children}
               <PublicMotion />
             </div>
-          ) : <>{children}<PwaConnection /></>}
+          ) : <>{children}{!desktopCommunity() && <PwaConnection />}</>}
         </NextIntlClientProvider>
       </body>
     </html>
