@@ -2,7 +2,7 @@ import { communitySource } from '@/server/site';
 import { Download, GitBranch } from 'lucide-react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Box, Cloud, TrainFront, Triangle } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { SiteHeader } from '@/components/site-header';
 import { InstallCommand } from '@/components/install-command';
 import { Button } from '@/components/ui/button';
@@ -44,6 +44,8 @@ const providers = [
 ] as const;
 export default async function Install() {
   const source = communitySource();
+  const locale = await getLocale();
+  const setup = await getTranslations('InstallationAssistant');
   const portal = await getTranslations('Portal');
   const [site, t, session] = await Promise.all([
     getTranslations('Site'),
@@ -68,7 +70,11 @@ export default async function Install() {
           <p className="mx-auto mt-5 max-w-xl leading-relaxed text-pretty text-muted-foreground sm:text-lg">
             {t('intro')}
           </p>
+          <Button asChild size="lg" className="mt-6 rounded-full">
+            <a href={'/setup.html?lang=' + locale}>{setup('open')} <ArrowUpRight /></a>
+          </Button>
         </header>
+        <h2 className="mb-5 text-2xl font-semibold">{setup('full')}</h2>
         <section id="source" className="mb-8 min-w-0 scroll-mt-8 rounded-3xl bg-muted p-6 sm:p-9">
           <h2 className="text-2xl font-semibold tracking-tight">{portal('source')}</h2>
           {source ? <>

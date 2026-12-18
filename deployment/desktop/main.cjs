@@ -1,5 +1,5 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu, safeStorage, session } = require('electron');
-const { fork } = require('node:child_process');
+const { app, BrowserWindow, dialog, ipcMain, shell, Menu, safeStorage, session } = require('electron');
+const { fork, execFile } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } = require('node:fs');
 const { homedir } = require('node:os');
@@ -11,7 +11,7 @@ process.umask(0o077);
 app.setName('Overdot Community');
 const data = process.env.XDG_DATA_HOME;
 const root = join(data && isAbsolute(data) ? data : join(homedir(), '.local/share'), 'overdot-community-desktop');
-const profile = join(root, 'personal');
+let profile = join(root, 'personal');
 const runtime = join(process.resourcesPath, 'runtime');
 const hex = () => randomBytes(32).toString('hex');
 const capability = hex();
@@ -23,6 +23,109 @@ let quitting = false;
 let confirming = false;
 let restart = false;
 let done = false;
+
+const choiceFile = join(root, 'connection-mode');
+const encryptedFile = join(root, 'connection-secret');
+const chooseAgain = join(root, 'choose-on-start');
+let selectedLanguage, external, picker, pendingConfig, checking = false;
+
+function setupSource(event) {
+  return picker && event.sender === picker.webContents && event.senderFrame === picker.webContents.mainFrame;
+}
+
+function verifyDatabase(data, check) {
+  return new Promise(resolve => {
+    const dir = join(runtime, 'worker');
+    const program = execFile(join(runtime, 'node'), ['--import', 'tsx', 'node_modules/@overdot/db/src/installation-cli.ts'], {
+      cwd: dir, timeout: check ? 25000 : 180000, maxBuffer: 16384, env: { NODE_ENV: 'production', PATH: '/usr/bin:/bin' },
+    }, (error, output) => {
+      try { resolve(error ? { ok:false, reason:'failed' } : JSON.parse(output)); }
+      catch { resolve({ ok:false, reason:'failed' }); }
+    });
+    program.stdin.on('error', () => {});
+    program.stdin.end(JSON.stringify({ ...data, check }));
+  });
+}
+
+async function connectionWizard(lang) {
+  let previous;
+  if (existsSync(choiceFile)) {
+    const mode = JSON.parse(readFileSync(choiceFile, 'utf8'));
+    if (mode.id) previous = mode;
+  }
+  if (!existsSync(chooseAgain)) {
+    if (!previous && existsSync(join(root, 'personal/store/profile.json'))) return;
+    if (previous && secure && existsSync(encryptedFile)) {
+      try {
+        const { result } = await safeStorage.decryptStringAsync(readFileSync(encryptedFile));
+        const cfg = JSON.parse(result);
+        if (cfg.expected === previous.id && (await verifyDatabase(cfg, true)).ok) return { ...cfg, id: previous.id };
+      } catch {}
+    }
+  }
+  const codeFile = join(root, 'connection-owner');
+  if (!existsSync(codeFile)) writePrivate(codeFile, hex());
+  const code = readFileSync(codeFile, 'utf8');
+  if (!/^[a-f0-9]{64}$/u.test(code)) throw Error('Invalid bootstrap state');
+  picker = new BrowserWindow({ width: 990, height: 812, minWidth: 650, minHeight: 580, autoHideMenuBar: true,
+    icon: join(__dirname, 'icon.png'), webPreferences: { partition: 'setup', contextIsolation: true,
+      sandbox: true, nodeIntegration: false, devTools: false, spellcheck: false, preload: join(__dirname, 'setup-preload.cjs') } });
+  picker.removeMenu();
+  picker.webContents.setWindowOpenHandler(() => ({action:'deny'}));
+  picker.webContents.on('will-navigate', event => event.preventDefault());
+  picker.webContents.session.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
+  picker.on('close', event => {
+    if (checking) event.preventDefault();
+    else app.exit(0);
+  });
+  ipcMain.handle('setup-site', (event, origin) => {
+    if (!setupSource(event) || typeof origin !== 'string') return false;
+    const link = new URL(origin);
+    if (link.protocol !== 'https:' || link.origin !== origin || link.username || link.password) return false;
+    return shell.openExternal(link.origin + '/sign-in').then(() => true);
+  });
+  ipcMain.handle('setup-check', async (event, data) => {
+    if (!setupSource(event) || checking || !['create','connect'].includes(data?.mode) ||
+        typeof data.url !== 'string' || typeof data.ca !== 'string' || data.url.length > 8192 || data.ca.length > 32000)
+      return {ok:false,reason:'invalid'};
+    checking = true;
+    pendingConfig = undefined;
+    try {
+      const cfg = { mode: data.mode, url: data.url, ca: data.ca, code, tasks: data.mode === 'create' || data.tasks === true };
+      const result = await verifyDatabase(cfg, true);
+      if (result.ok) pendingConfig = { ...cfg, expected: result.id };
+      return result;
+    } finally { checking = false; }
+  });
+  const selected = new Promise(resolve => {
+    ipcMain.handle('setup-start', async (event, data) => {
+      if (!setupSource(event) || checking) return { ok:false, reason:'invalid' };
+      checking = true;
+      try {
+        let cfg;
+        if (data.mode !== 'local') {
+          if (!pendingConfig || data.mode !== pendingConfig.mode) return { ok:false, reason:'invalid' };
+          const result = await verifyDatabase(pendingConfig, false);
+          if (!result.ok || !result.id) return result;
+          cfg = { ...pendingConfig, expected: result.id, id: result.id };
+          if (secure) writePrivate(encryptedFile, await safeStorage.encryptStringAsync(JSON.stringify(cfg)));
+        }
+        if ((!secure || !cfg) && existsSync(encryptedFile)) unlinkSync(encryptedFile);
+        writePrivate(choiceFile, JSON.stringify({id:cfg?.id}));
+        if (existsSync(chooseAgain)) unlinkSync(chooseAgain);
+        pendingConfig = undefined;
+        if (Object.hasOwn(labels, data.lang)) selectedLanguage = data.lang;
+        picker.hide();
+        resolve(cfg);
+        return { ok:true };
+      } catch { return { ok:false, reason:'failed' }; }
+      finally { checking = false; }
+    });
+  });
+  await picker.loadFile(join(__dirname,'setup.html'), { query: { lang, secure: secure ? '1' : '0',
+    previous: previous ? '1' : '0' } });
+  return selected;
+}
 
 const providers = ['OPENAI', 'ANTHROPIC', 'GOOGLE', 'XAI'];
 let tools, action, savedAction, secure, currentOrigin, saving = false;
@@ -166,9 +269,9 @@ async function authSecret() {
 const stages = ['database', 'files', 'web', 'worker'];
 function splash(current) {
   if (!window || window.isDestroyed()) return;
-  const rows = stages.map((item, index) => {
+  const rows = stages.filter(item => item !== 'worker' || !external || external.tasks).map((item, index) => {
     const complete = index < stages.indexOf(current);
-    return '<li class="' + (complete ? 'done' : item === current ? 'now' : '') + '"><i></i>' + t[item] + '</li>';
+    return '<li class="' + (complete ? 'done' : item === current ? 'now' : '') + '"><i></i>' + (external && item === 'database' ? t.remoteDatabase : t[item]) + '</li>';
   }).join('');
   const page = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
     <title>Overdot Community</title><style>
@@ -232,6 +335,7 @@ async function finish() {
       buttons: [t.quit, t.retry], defaultId: 1, cancelId: 0,
     });
     restart = result.response === 1;
+    if (external && restart) writePrivate(chooseAgain, '1');
   }
   if (partition) await partition.cookies.flushStore().catch(() => {});
   if (window && !window.isDestroyed()) window.destroy();
@@ -255,16 +359,26 @@ async function requestClose() {
 
 async function start() {
   const locale = app.getLocale().split('-')[0];
-  const lang = labels[locale] ? locale : 'en';
+  let lang = labels[locale] ? locale : 'en';
   t = labels[lang];
   privateDirectory(profile);
+  const localAuth = await authSecret();
+  secure = localAuth.remember;
+  external = await connectionWizard(lang);
+  if (selectedLanguage) { lang = selectedLanguage; t = labels[lang]; }
+  if (external) {
+    if (!/^[a-f0-9-]{36,64}$/u.test(external.id)) throw Error('Invalid profile');
+    profile = join(root, 'external-' + external.id);
+    privateDirectory(profile);
+  }
   const statePath = join(profile, 'port');
   const preferred = existsSync(statePath) ? Number(readFileSync(statePath, 'utf8')) : 0;
   if (!Number.isInteger(preferred) || preferred < 0 || preferred > 65535 ||
-      (preferred && (preferred < 1024 || !existsSync(join(profile, 'store/profile.json'))))) throw Error('Profile mismatch');
+      (preferred && (preferred < 1024 || !external && !existsSync(join(profile, 'store/profile.json'))))) throw Error('Profile mismatch');
   server = await gateway(preferred, capability, ownerKey);
-  const { secret, remember } = await authSecret();
-  partition = session.fromPartition(remember ? 'persist:personal' : 'personal', { cache: false });
+  const { secret, remember } = external ? await authSecret() : localAuth;
+  const partitionName = external ? 'db-' + external.id : 'personal';
+  partition = session.fromPartition((remember ? 'persist:' : '') + partitionName, { cache: false });
   if (preferred && preferred !== server.port) await partition.clearStorageData();
   const url = server.origin;
   currentOrigin = url;
@@ -280,6 +394,12 @@ async function start() {
     webPreferences: { session: partition, nodeIntegration: false, contextIsolation: true, sandbox: true,
       webSecurity: true, webviewTag: false, devTools: false, spellcheck: false, navigateOnDragDrop: false },
   });
+  if (picker) {
+    picker.removeAllListeners('close');
+    picker.destroy();
+    picker = undefined;
+    for (const name of ['setup-site','setup-check','setup-start']) ipcMain.removeHandler(name);
+  }
   protect(window.webContents, partition, url);
   window.on('close', event => { event.preventDefault(); requestClose(); });
   window.webContents.once('render-process-gone', () => {
@@ -287,13 +407,28 @@ async function start() {
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: t.tools, submenu: [
     ...['credentials', 'backup', 'restore'].map((mode, index) => ({
-      label: t[mode], accelerator: ['Ctrl+Shift+K', 'Ctrl+Shift+B', 'Ctrl+Shift+R'][index],
+      label: t[mode], enabled: !external || (mode === 'credentials' && external.tasks), accelerator: ['Ctrl+Shift+K', 'Ctrl+Shift+B', 'Ctrl+Shift+R'][index],
       click: () => openTools(mode).catch(() => info(t.failedAction)),
     })),
     { type: 'separator' },
+    { label: t.changeConnection, click: async () => {
+      if (stage !== 'ready' || quitting) return;
+      const result = await dialog.showMessageBox(window, { type: 'question', message: t.changeConnection,
+        detail: t.changeDetail, buttons: [t.cancel, t.proceed], defaultId: 0, cancelId: 0 });
+      if (result.response === 1) {
+        writePrivate(chooseAgain, '1');
+        restart = true;
+        await requestClose();
+        if (!quitting) {
+          restart = false;
+          if (existsSync(chooseAgain)) unlinkSync(chooseAgain);
+        }
+      }
+    } },
     { label: t.services, accelerator: 'Ctrl+Shift+I', click: () => dialog.showMessageBox(window, {
       title: app.name, message: t.services,
-      detail: stages.map(item => t[item] + '  ·  ' + (stage === 'ready' ? t.ready : t[stage])).join('\n') + '\n\n' + profile,
+      detail: stages.filter(item => item !== 'worker' || !external || external.tasks)
+        .map(item => (external && item === 'database' ? t.remoteDatabase : t[item]) + '  ·  ' + (stage === 'ready' ? t.ready : t[stage])).join('\n') + '\n\n' + profile,
     }) },
     { label: t.quit, accelerator: 'Ctrl+Q', click: requestClose },
   ] }]));
@@ -323,7 +458,7 @@ async function start() {
       window.loadURL(url + '/sign-in').catch(() => { if (!quitting) { failure = 'web'; stop(); } });
     } catch { failure = 'web'; stop(); }
   });
-  child.send({ origin: url, secret, ownerKey, remember, credentials: keys });
+  child.send({ origin: url, secret, ownerKey, remember, credentials: keys, external });
 }
 
 privateDirectory(root);
@@ -332,6 +467,7 @@ app.setPath('sessionData', root);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => {
+    if (picker && !picker.isDestroyed()) picker.focus();
     if (window && !window.isDestroyed()) {
       if (window.isMinimized()) window.restore();
       window.focus();

@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 trap 'echo "Start Docker Desktop, check port 32871 and try again. Your data is kept." >&2; read -r -p "Enter " _ || true' ERR
 docker info >/dev/null
 docker compose version >/dev/null
+chmod 644 initialize.sql
 if [[ ! -f .overdot.env ]]; then
   echo "Preparing Overdot Community..."
   shasum -a 256 -c SHA256SUMS

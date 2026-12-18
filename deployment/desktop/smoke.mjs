@@ -24,6 +24,14 @@ let app, page;
 async function start() {
   app = await electron.launch({ executablePath, env, args, chromiumSandbox: true, timeout: 45000 });
   page = await app.firstWindow({ timeout: 30000 });
+  await page.waitForURL(/^(file:|data:|http:)/u);
+  if (page.url().startsWith('file:')) {
+    assert.equal(await page.locator('#default').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#db').isVisible(), false);
+    const next = app.waitForEvent('window');
+    await page.locator('#proceed').click();
+    page = await next;
+  }
   page.setDefaultTimeout(30000);
   await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(sign-up|sign-in|workspace)$/, { timeout: 60000 });
   await page.locator('h1').first().waitFor();

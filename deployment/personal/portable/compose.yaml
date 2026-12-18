@@ -18,7 +18,7 @@ services:
       retries: 20
     networks: [private]
   app:
-    image: overdot-personal-preview:local
+    image: overdot-personal-preview:0.3.0
     platform: linux/amd64
     pull_policy: never
     init: true
@@ -28,6 +28,7 @@ services:
     ports:
       - "127.0.0.1:${LOCAL_PORT:-32871}:3000"
     environment:
+      OVERDOT_DATABASE_MODE: bundled
       OVERDOT_APP_URL: http://127.0.0.1:${LOCAL_PORT:-32871}
       OVERDOT_PERSONAL_LOOPBACK: "1"
       OVERDOT_AUTH_SECRET: ${AUTH_SECRET:?Use the launcher}

@@ -1,4 +1,4 @@
-import { personalCommunity } from '@overdot/core/config';
+import { desktopCommunity, personalCommunity } from '@overdot/core/config';
 import { modelControl } from '@overdot/db/workspace';
 import { HardDrive, ShieldCheck } from 'lucide-react';
 import { redirect } from 'next/navigation';
@@ -13,6 +13,7 @@ import { ResetPassword } from './password-recovery';
 
 export async function DesktopAccess({ mode }: { mode: 'signIn' | 'signUp' | 'recover' }) {
   const personal = personalCommunity();
+  const remoteDesktop = personal && desktopCommunity();
   const claimed = await modelControl(getDatabase()).hasOperator();
   if (claimed && mode === 'signUp') redirect('/sign-in');
   if (!claimed && mode !== 'signUp') redirect('/sign-up');
@@ -31,8 +32,8 @@ export async function DesktopAccess({ mode }: { mode: 'signIn' | 'signUp' | 'rec
           </div>
           <h1 className="text-3xl font-semibold tracking-tight">{!claimed ? t('welcome') : mode === 'recover' ? portal('reset') : auth('signInTitle')}</h1>
           {mode === 'recover' ? <ResetPassword desktop personal={personal} /> : <>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(personal ? claimed ? 'personalLogin' : 'personalIntro' : claimed ? 'login' : 'intro')}</p>
-            <AuthForm mode={mode} desktop personal={personal} canRemember={personal || process.env.OVERDOT_REMEMBER === '1'} />
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(personal ? claimed ? 'personalLogin' : remoteDesktop ? 'remoteIntro' : 'personalIntro' : claimed ? 'login' : 'intro')}</p>
+            <AuthForm mode={mode} desktop personal={personal && !remoteDesktop} canRemember={(personal && !remoteDesktop) || process.env.OVERDOT_REMEMBER === '1'} />
           </>}
         </div>
         <aside className="hidden min-h-110 flex-col items-center justify-center gap-6 rounded-[2rem] border bg-sidebar p-8 md:flex">

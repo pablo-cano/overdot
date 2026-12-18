@@ -7,7 +7,10 @@ const env = process.env;
 const root = import.meta.dirname;
 const workerRoot = join(root, 'worker');
 const children = new Set();
+const mode = env.OVERDOT_DATABASE_MODE || 'connect';
+const serveTasks = mode !== 'connect' || env.OVERDOT_RUN_WORKER === '1';
 const shared = {
+  OVERDOT_DATABASE_MODE: mode, OVERDOT_DATABASE_CA: env.OVERDOT_DATABASE_CA, OVERDOT_PERSONAL_ID: env.OVERDOT_PERSONAL_ID,
   HOME: '/tmp', PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'C.UTF-8', NODE_ENV: 'production',
   OVERDOT_DEPLOYMENT: 'community', OVERDOT_RUNTIME: 'personal', OVERDOT_STORAGE: 'postgres',
   OVERDOT_DATABASE_URL: env.OVERDOT_DATABASE_URL || env.DATABASE_URL, NEXT_TELEMETRY_DISABLED: '1',
@@ -59,6 +62,10 @@ async function start() {
   const loader = ['--import', 'tsx'];
   for (let attempt = 1; attempt <= 4; attempt++) {
     const init = spawn(join(workerRoot, 'node_modules/@overdot/db/src/personal-start.ts'), workerRoot, web, loader, false);
+    init.on('message', data => {
+      if (typeof data?.id !== 'string') return;
+      web.OVERDOT_PERSONAL_ID = worker.OVERDOT_PERSONAL_ID = data.id;
+    });
     const [code] = await once(init, 'exit');
     if (stopping) return;
     if (code === 0) break;
@@ -66,12 +73,14 @@ async function start() {
     await delay(2500);
     if (stopping) return;
   }
-  let last = Date.now();
-  const tasks = spawn(join(workerRoot, 'src/index.ts'), workerRoot, worker, ['--max-old-space-size=150', ...loader]);
-  tasks.on('message', data => { if (data === 'ready') last = Date.now(); });
-  heartbeat = setInterval(() => { if (Date.now() - last > 65000) stop(1); }, 10000);
-  await once(tasks, 'message');
-  if (stopping) return;
+  if (serveTasks) {
+    let last = Date.now();
+    const tasks = spawn(join(workerRoot, 'src/index.ts'), workerRoot, worker, ['--max-old-space-size=150', ...loader]);
+    tasks.on('message', data => { if (data === 'ready') last = Date.now(); });
+    heartbeat = setInterval(() => { if (Date.now() - last > 65000) stop(1); }, 10000);
+    await once(tasks, 'message');
+    if (stopping) return;
+  }
   const dir = join(root, 'web/apps/web');
   spawn(join(dir, 'server.js'), dir, web, ['--max-old-space-size=160']);
 }

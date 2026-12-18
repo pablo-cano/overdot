@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "NEXT_TELEMETRY_DISABLED=1 next build"
+    "build": "node src/setup/build.mjs && NEXT_TELEMETRY_DISABLED=1 next build"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

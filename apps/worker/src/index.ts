@@ -32,7 +32,13 @@ try {
   const supervised = ['personal', 'desktop'].includes(process.env.OVERDOT_RUNTIME ?? '') && !!process.send;
   if (supervised) process.once('disconnect', () => shutdown.abort());
   const fenced=!!deploymentFence().installation;
+  const coordinator = process.env.OVERDOT_RUNTIME === 'personal' ? await connection.db.$client.connect() : undefined;
   try {
+    if (coordinator) {
+      coordinator.once('error', () => shutdown.abort());
+      const { rows } = await coordinator.query('SELECT pg_try_advisory_lock(331322610, 62) AS acquired');
+      if (!rows[0]?.acquired) throw new Error('Another worker already owns this installation.');
+    }
     const directory=artifactDirectory();
     if(fenced) await workerInstallationReady(connection.db,directory);
     console.info(JSON.stringify({ event: 'worker_started' }));
@@ -60,6 +66,7 @@ try {
       ...(deployment.localCoding?[runGitHubWorker(connection.db, shutdown.signal)]:[]),
     ]);
   } finally {
+    coordinator?.release(true);
     await connection.close();
     if (supervised && process.connected) process.disconnect();
   }

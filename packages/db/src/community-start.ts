@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { databaseUrl, managedCommunity, migrationDatabaseUrl, webConfig } from '@overdot/core/config';
 import { connectDatabase, assertDatabaseReady } from './database';
 import { migrateDatabase } from './migrate';
-import { checkStore } from './storage';
+import { configuredStore, checkStore } from './storage';
 
 async function start() {
   const role = process.argv[2];
@@ -14,11 +14,16 @@ async function start() {
     for (let attempt = 1; attempt <= 10; attempt++) {
       let stage = 'migration';
       try {
-        await migrateDatabase(migrationDatabaseUrl());
+        const connectOnly = process.env.OVERDOT_DATABASE_MODE === 'connect';
+        if (!connectOnly) await migrateDatabase(migrationDatabaseUrl());
         stage = 'schema';
         await assertDatabaseReady(db.db);
         stage = 'storage';
-        await checkStore();
+        if (connectOnly) {
+          if (!configuredStore()) throw new Error('Storage required.');
+          const owner = await db.db.$client.query('SELECT account_id FROM public.local_operator LIMIT 1');
+          if (!owner.rowCount) throw new Error('Installation has no owner.');
+        } else await checkStore();
         console.info(JSON.stringify({ event: 'community_ready', role }));
         return;
       } catch {

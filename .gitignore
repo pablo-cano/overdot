@@ -25,3 +25,5 @@ setup-token
 .overdot.env
 .overdot.*
 *.overdot
+
+/apps/web/public/setup.html

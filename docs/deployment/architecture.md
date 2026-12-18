@@ -15,7 +15,7 @@ Keep one reviewed revision across the Web, Worker and schema. Use the existing p
 
 ## Personal preview
 
-The opt-in [personal profile](personal.md) uses a dedicated PostgreSQL schema for bounded objects and a single activation code. The owner transaction provisions the account, workspace, default agent and operator together. Its two processes share one container and a deployment lifecycle. The [desktop profile](desktop.md) instead uses private filesystem objects and a per-launch proof. The full hosted profiles below keep the invitation, independent setup token and S3 requirements.
+The opt-in [personal profile](personal.md) uses a dedicated PostgreSQL schema for bounded objects and a single activation code. The owner transaction provisions the account, workspace, default agent and operator together. Its two processes share one container and a deployment lifecycle. The [standalone desktop profile](desktop.md) uses private filesystem objects and a per-launch proof. Desktop can also open a personal database with embedded files on a trusted device. A direct database connection grants administrative access. Team members use the HTTPS site with an individual account. The full hosted profiles below keep the invitation, independent setup token and S3 requirements.
 
 ## Boundaries
 

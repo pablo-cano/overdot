@@ -46,7 +46,7 @@ export function personalCommunity(env: NodeJS.ProcessEnv = process.env) {
 export const singleOwner = () => desktopCommunity() || personalCommunity();
 
 export function desktopCommunity() {
-  if (process.env.OVERDOT_RUNTIME !== 'desktop') return false;
+  if (process.env.OVERDOT_RUNTIME !== 'desktop' && !(personalCommunity() && process.env.OVERDOT_PERSONAL_LOOPBACK === '1' && process.env.OVERDOT_DESKTOP_KEY)) return false;
   if (deploymentPolicy().commercial || managedCommunity() || !/^[a-f0-9]{64}$/u.test(process.env.OVERDOT_DESKTOP_KEY ?? ''))
     throw new Error('Invalid desktop runtime.');
   return true;

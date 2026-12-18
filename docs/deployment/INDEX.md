@@ -1,6 +1,8 @@
 # Deploy Overdot Community
 
-Start with [the installation sequence](community.md) and [the portable architecture](architecture.md). Start from a clean checkout of a reviewed revision. See the [Community license](../../LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md).
+For one computer, open the [desktop preview](desktop.md) and choose **Everything on this computer**. For a second device, use your team’s HTTPS address, restore a local backup, or connect to a [personal database with embedded files](personal.md#bring-your-own-postgresql). The six-language assistant is available from `/install` or the offline `START.html` guide.
+
+For team hosting, start with [the installation sequence](community.md) and [the portable architecture](architecture.md). Start from a clean checkout of a reviewed revision. See the [Community license](../../LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md).
 
 | Target | Components | State | Requirements and cost |
 | --- | --- | --- | --- |

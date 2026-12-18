@@ -1,0 +1,26 @@
+services:
+  app:
+    image: overdot-personal-preview:0.3.0
+    platform: linux/amd64
+    pull_policy: never
+    init: true
+    ports:
+      - "127.0.0.1:${LOCAL_PORT:-32871}:3000"
+    environment:
+      OVERDOT_APP_URL: http://127.0.0.1:${LOCAL_PORT:-32871}
+      OVERDOT_PERSONAL_LOOPBACK: "1"
+      OVERDOT_DATABASE_MODE: ${OVERDOT_DATABASE_MODE:?Choose create or connect}
+      OVERDOT_DATABASE_URL: ${OVERDOT_DATABASE_URL:?Set your private URL}
+      OVERDOT_DATABASE_CA: ${OVERDOT_DATABASE_CA:-}
+      OVERDOT_AUTH_SECRET: ${OVERDOT_AUTH_SECRET:?Set a private session secret}
+      OVERDOT_OWNER_CODE: ${OVERDOT_OWNER_CODE:?Set an independent owner code}
+      OVERDOT_RUN_WORKER: ${OVERDOT_RUN_WORKER:-0}
+    stop_grace_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 6s
+      start_period: 45s
+      retries: 6

@@ -8,6 +8,11 @@ The development checkout provides a reference environment file. Do not copy it i
 | --- | --- | --- |
 | `OVERDOT_MANAGED_COMMUNITY` | Both hosted services | Set to `1` to require S3, HTTPS Web and private registration. Keep unset on loopback Compose. |
 | `OVERDOT_DATABASE_URL` | Web and Worker | Private application PostgreSQL connection. Use a dedicated database and TLS for remote traffic. |
+| `OVERDOT_DATABASE_MODE` | Web and Worker | Personal templates set `bundled` for a private database. Set `create` or `connect` for an external database with verified TLS. Managed Community can use `connect` to skip startup migrations and require a claimed installation with the same storage. Keep unset for the standard deployment. |
+| `OVERDOT_DATABASE_CA` | External connections | Optional PEM trust anchor for a private server certificate. |
+| `OVERDOT_PERSONAL_ID` | Personal processes | Optional expected installation identity. The supervisor passes the verified identity to child processes. |
+| `OVERDOT_OWNER_CODE` | Personal supervisor and Web | Independent activation secret. Keep it private and stable. |
+| `OVERDOT_RUN_WORKER` | Connecting personal supervisor | Default off. Set to `1` only when this host takes over task processing. |
 | `OVERDOT_DATABASE_POOL_MODE` | Per service | Default `direct`. Use `transaction` only with a compatible pooler. Account for up to eight connections per running application process. |
 | `OVERDOT_MIGRATION_DATABASE_URL` | Migrating processes only | Direct schema connection. Defaults to the application connection. Required for pooled runtimes. |
 | `OVERDOT_APP_URL` | Web | Exact HTTPS origin without a path. Render can use its automatic external URL. Local Docker sets a loopback URL. |

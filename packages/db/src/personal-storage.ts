@@ -1,3 +1,4 @@
+import { databaseOptions } from './connection';
 import { createHash } from 'node:crypto';
 import { Pool } from 'pg';
 import { artifactLimits, idSchema, type ArtifactStore } from '@overdot/core';
@@ -10,7 +11,7 @@ let pool: Pool | undefined;
 
 export function personalArtifactStore(probe = false): ArtifactStore {
   if (!pool) {
-    pool = new Pool({ connectionString: databaseUrl(), max: 2, allowExitOnIdle: true, statement_timeout: 10000,
+    pool = new Pool({ ...databaseOptions(databaseUrl()), max: 2, allowExitOnIdle: true, statement_timeout: 10000,
       connectionTimeoutMillis: 5000, onConnect: client => assertDatabaseTarget(client) });
     pool.on('error', () => console.error(JSON.stringify({ event: 'personal_store_unavailable' })));
   }

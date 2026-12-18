@@ -9,6 +9,8 @@ services:
     autoDeployTrigger: "off"
     healthCheckPath: /api/health
     envVars:
+      - key: OVERDOT_DATABASE_MODE
+        value: bundled
       - key: OVERDOT_AUTH_SECRET
         generateValue: true
       - key: OVERDOT_OWNER_CODE

@@ -1,36 +1,28 @@
-import { readFile } from 'node:fs/promises';
-import { Client } from 'pg';
 import { databaseUrl, personalCommunity, webConfig } from '@overdot/core/config';
-import { migrateDatabase } from './migrate';
+import { databaseOptions, SetupFailure } from './connection';
+import { setupDatabase } from './installation';
 import { checkStore } from './storage';
 import { assertDatabaseReady, connectDatabase } from './database';
 
 async function start() {
-  if (!personalCommunity()) throw new Error('Personal profile required.');
+  if (!personalCommunity()) throw new SetupFailure('invalid');
   webConfig();
-  const connectionString = databaseUrl();
-  const client = new Client({ connectionString, connectionTimeoutMillis: 6000 });
-  await client.connect();
-  try {
-    await client.query('BEGIN');
-    await client.query('SELECT pg_advisory_xact_lock(331322610, 1)');
-    const { rows: [existing] } = await client.query("SELECT to_regclass('overdot_personal.object_v1') AS store");
-    if (!existing.store) {
-      const result = await client.query("SELECT 1 FROM pg_catalog.pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema') LIMIT 1");
-      if (result.rowCount) throw new Error('A fresh personal database is required.');
-      await client.query(await readFile(new URL('../migrations/personal/0001_store.sql', import.meta.url), 'utf8'));
-    }
-    await client.query('COMMIT');
-  } finally { await client.end(); }
-  await migrateDatabase(connectionString);
-  const connection = connectDatabase(connectionString);
+  const url = databaseUrl();
+  const mode = process.env.OVERDOT_DATABASE_MODE;
+  if (mode !== 'create' && mode !== 'connect' && mode !== 'bundled') throw new SetupFailure('invalid');
+  const result = await setupDatabase(databaseOptions(url), {
+    mode, code: process.env.OVERDOT_OWNER_CODE!, expected: process.env.OVERDOT_PERSONAL_ID,
+  });
+  if (result.id) process.env.OVERDOT_PERSONAL_ID = result.id;
+  const connection = connectDatabase(url);
   try {
     await assertDatabaseReady(connection.db);
-    await checkStore();
+    if (mode !== 'connect') await checkStore();
+    if (process.send) process.send({ id: result.id });
   } finally { await connection.close(); }
 }
 
-start().catch(() => {
-  console.error(JSON.stringify({ event: 'personal_start_failed', check: 'origin, independent secrets, private database and storage' }));
+start().catch(error => {
+  console.error(JSON.stringify({ event: 'personal_start_failed', reason: error instanceof SetupFailure ? error.message : 'unavailable' }));
   process.exitCode = 1;
 });

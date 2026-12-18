@@ -6,10 +6,20 @@ This experimental profile runs Community in an Electron window on Linux x86-64. 
 
 Launch `./overdot` from the extracted directory as an ordinary user. To add a fresh per-user installation to the desktop menu, run `bash install.sh` from that directory. It copies the complete tree to `~/.local/opt/overdot-community-preview` and creates a desktop entry. It refuses to overwrite an existing installation. Use a graphical session with working Chromium sandbox support. If your system blocks unprivileged user namespaces, stop and use the [server deployment](docker.md) until a compatible signed package is available. Keep the sandbox enabled.
 
-1. Choose a language and theme. Enter a name, an email used as the local account identifier and a password of 12 to 128 characters. Save the single-use recovery code privately. The app does not send email or require an Overdot account.
+1. Choose **Create an installation → Everything on this computer → Open on this computer**. Select a language in the assistant. Enter a name, an email used as the local account identifier and a password of 12 to 128 characters. Save the single-use recovery code privately. The app does not send email or require an Overdot account.
 2. Start a deterministic conversation or task, attach a text file and request a PDF. Use the desktop tools menu for provider keys after signing in. Test the demonstration agent before enabling a model that can incur charges.
 3. Use **Ctrl+Shift+I** for service status and the profile location. Opening another instance focuses the existing window. **Ctrl+Q** or closing the window stops the runtime. An active task can trigger a confirmation. Scheduled work needs the application running and the computer awake.
 4. Sign in with the same account on return. Remembering a session requires a supported protected key store. A changed port or unavailable key store may require a new login. Use [account recovery](access.md) for a forgotten password. Keep the code outside the profile and renew it within 365 days. Docker console commands in that guide apply only to Docker.
+
+## Standalone or connected
+
+The standalone choice starts a private PostgreSQL 18 cluster on a Unix socket with TCP disabled. Web listens on another private socket. A loopback gateway only accepts this instance of the desktop window. The same computer holds the account, application data, files, job queue and execution history. The demo works offline. Optional remote models and external integrations require network access and can transmit data. No separate cron installation, broker, container service, email provider or object storage account is required.
+
+Closing the window stops the runtime. On reopening, an automation follows its missed-run policy. Skip allows a two-minute grace period. Catch-up can admit up to three occurrences from the previous 24 hours, subject to the automation's limits. A team needing unattended work should use an always-on [server](architecture.md).
+
+To move this local workspace to another computer, transfer an encrypted backup and restore on a fresh profile of the same version. Never expose the local cluster or sync a live data folder. To keep both computers connected to one installation, use a team website or set up [personal PostgreSQL](personal.md#bring-your-own-postgresql) from the start. Switching the connection keeps the original profile and does not copy data between profiles.
+
+Use **Desktop tools → Change connection** to reopen the assistant. A team member selects **Connect to an installation → Team website** and enters the trusted HTTPS origin. Sign-in opens in the system browser. Only a trusted owner should use **Custom PostgreSQL**. Test the connection and confirm the result. The application stores the private URL in the system keyring when available. Otherwise the owner enters it again next time. The remote profile has separate sessions and optional provider keys. Database backups belong to its operator. Leave the optional task engine off when another host processes jobs.
 
 ## Desktop tools
 

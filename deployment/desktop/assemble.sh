@@ -15,9 +15,12 @@ runtime="$out/resources/runtime"
 mkdir "$app" "$runtime"
 cp deployment/desktop/{main,gateway,archive,tools-preload}.cjs deployment/desktop/tools.{html,js} "$app/"
 cp apps/web/public/overdot-512.png "$app/icon.png"
+cp deployment/desktop/setup-preload.cjs "$app/"
+cp "$work/web/apps/web/public/setup.html" "$app/setup.html"
+cp "$app/setup.html" "$out/START.html"
 cp deployment/desktop/install.sh "$out/"
 chmod 700 "$out/install.sh"
-printf '%s\n' '{"name":"overdot-community-desktop","productName":"Overdot Community","version":"0.2.0","main":"main.cjs"}' > "$app/package.json"
+printf '%s\n' '{"name":"overdot-community-desktop","productName":"Overdot Community","version":"0.3.0","main":"main.cjs"}' > "$app/package.json"
 node --input-type=module - "$app" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
 const messages = Object.fromEntries(['en','es','fr','it','de','ko'].map(locale => [
