@@ -1,3 +1,4 @@
+import { platform } from 'node:os';
 export {oauthClient,validToken} from './mcp-oauth';
 export {sealMcp,openMcp} from './mcp-keys';
 import { z } from 'zod';
@@ -113,7 +114,7 @@ export const webSearchEnabled = () => webResearchEnabled() && process.env.OVERDO
 
 export function artifactDirectory(): string | undefined {
   const path = process.env.OVERDOT_ARTIFACT_DIR;
-  if (process.platform === 'win32') return path && /^[A-Za-z]:[\\/][^\\/]/u.test(path) ? path : undefined;
+  if (platform() === 'win32') return path && /^[A-Za-z]:[\\/][^\\/]/u.test(path) ? path : undefined;
   return path?.startsWith('/') && path !== '/' ? path : undefined;
 }
 
