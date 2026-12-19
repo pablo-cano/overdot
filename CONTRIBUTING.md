@@ -2,11 +2,11 @@
 
 ## Feedback during the preview
 
-Issue creation is disabled. Code contributions are currently limited to repository collaborators. Please wait for an update to this policy before submitting external patches. Follow [the security process](SECURITY.md) for sensitive issues.
+Issue creation and pull requests are disabled during the initial preview. Please wait for an update to this policy before submitting external patches. Follow [the security process](SECURITY.md) for sensitive issues.
 
 ## Maintainer workflow
 
-Branch from the current `main`. Open a draft pull request, explain the change and report how you tested it. Mark the request ready when the checks pass locally. Review the diff and automated checks before merging. Delete the merged branch. Keep stable releases and experimental previews distinct.
+When reviews reopen, branch from the current `main`. Open a draft pull request, explain the change and report how you tested it. Mark the request ready when the checks pass locally. Review the diff and automated checks before merging. Delete the merged branch. Keep stable releases and experimental previews distinct.
 
 Start with [the task index](docs/README.md) and [repository rules](AGENTS.md). Use one focused branch per change. Keep behavior, tests and the affected guide together. Link to the owning guide instead of copying its instructions.
 

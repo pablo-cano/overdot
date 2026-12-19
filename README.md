@@ -114,7 +114,7 @@ The portal is in preview. The [repository guides](docs/README.md) and local prod
 
 ## Preview access
 
-Issue creation is currently disabled. Pull requests are limited to repository collaborators.
+Issues and pull requests are closed during the initial preview.
 
 [Contribution policy](CONTRIBUTING.md) · [Release checks](docs/deployment/releases.md) · [Security reports](SECURITY.md)
 
