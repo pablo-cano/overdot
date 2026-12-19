@@ -109,8 +109,15 @@ jobs:
           $stage = Join-Path $env:RUNNER_TEMP 'StoreSource'
           Copy-Item "$env:LOCALAPPDATA\Programs\Overdot" $stage -Recurse
           Remove-Item "$stage\Uninstall.exe"
-          node deployment/desktop/windows/store.mjs $stage "$env:RUNNER_TEMP\Store"
+          $log = Join-Path $env:RUNNER_TEMP 'makeappx.log'
+          node deployment/desktop/windows/store.mjs $stage "$env:RUNNER_TEMP\Store" > $log
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content $log -Tail 30
+            throw 'Microsoft Store packaging failed'
+          }
+          Get-Content $log -Tail 4
       - name: Exercise first launch and the isolated workspace
+        timeout-minutes: 7
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node deployment/desktop/smoke.mjs "$env:LOCALAPPDATA\Programs\Overdot\Overdot.exe"
       - name: Verify uninstall and preservation of unrelated files
