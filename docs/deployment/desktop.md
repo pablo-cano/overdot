@@ -81,6 +81,18 @@ node --import tsx --test deployment/desktop/openrouter.test.mjs
 
 The staging directory must be new. The builder checks digests, materializes the runtime dependencies without pnpm links, swaps in native binaries and emits the installer and Apple Silicon archive next to the Linux tree. Keep the application folder private. For a combined release, place the six packages in one directory. Run `node deployment/desktop/kit.mjs /path/to/kit` to build the assistant, six guides and checksums. Run `node deployment/desktop/kit.test.mjs /path/to/kit/START.html` with the matching Playwright Chromium installation. Test the final installer and uninstaller under a standard account, including paths with spaces, a second launch, database recovery, key storage, downloads and a complete backup rehearsal on each native OS. Sign the installers and notarize the Mac app before public distribution.
 
+## Prepare a GitHub preview
+
+Keep the six verified packages outside the checkout. Use separate directories for a complete offline kit and for GitHub. Include the same package versions in each one. The GitHub assistant opens as a downloaded HTML file and links to the assets on its own release. It works without a web deployment. The local kit uses relative links and needs no internet connection.
+
+```sh
+node deployment/desktop/kit.mjs /path/to/release --github
+node deployment/desktop/kit.test.mjs /path/to/release/START.html --github
+(cd /path/to/release && sha256sum --check SHA256SUMS)
+```
+
+Upload only the six named packages, `START.html`, `Overdot-Guides.zip` and `SHA256SUMS`. Keep binaries out of the Git history. Check all asset digests on the draft before publishing. The guide archive includes the assistant and the six translations.
+
 ## Runtime boundaries
 
 The supervisor provisions a fresh cluster in a staging directory and checks the PostgreSQL system identifier before migration. On Linux, PostgreSQL uses a private Unix socket with peer mapping for the current OS user. The app role owns its database. The supervisor uses the bootstrap role. Next listens on a separate local endpoint. A loopback listener bound by the main process accepts only the expected host and origins with a per-launch proof added to requests from the isolated window. A separate proof limits owner creation to the setup route. A transaction under the existing operator lock creates the password account, personal workspace, default agent and operator together. Standard signup stays disabled for desktop. The server profiles retain their existing signup and setup flows.

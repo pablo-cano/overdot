@@ -19,6 +19,7 @@ type Bridge = {
 };
 declare const resources: Record<Locale, Copy>;
 declare const __KIT__: boolean;
+declare const __GITHUB__: boolean;
 declare const __TARGET__: string;
 const bridge = (window as Window & { overdotSetup?:Bridge }).overdotSetup;
 const kit = __KIT__ && !bridge && location.protocol === 'file:';
@@ -27,6 +28,7 @@ const requested = query.get('lang') as Locale;
 const platform = /Windows/.test(navigator.userAgent) ? 'win' : /Macintosh/.test(navigator.userAgent) ? 'mac' : 'linux';
 const systems:Copy = { win:'Windows 10 / 11 · x64', mac:'macOS · Apple Silicon', linux:'Ubuntu 26.04 · x64' };
 const files:Copy = {win:'Overdot-0.4.0-Setup-x64.exe',mac:'Overdot-0.4.0-mac-arm64.zip',linux:'Overdot-0.4.0-ubuntu-26.04-amd64.deb', tar:'Overdot-0.4.0-linux-x64.tar.gz', docker:'Overdot-Docker-Desktop.zip', render:'Overdot-Hosting.zip',railway:'Overdot-Hosting.zip'};
+const downloadRoot = __GITHUB__ ? 'https://github.com/pablo-cano/overdot/releases/download/v0.4.0/' : './';
 const providers:Copy = {postgres:'PostgreSQL',supabase:'Supabase',neon:'Neon'};
 const hosting:Copy = {render:'Render',railway:'Railway'};
 const links:Copy = {prices:'https://openrouter.ai/pricing',keys:'https://openrouter.ai/settings/keys',render:'https://dashboard.render.com/blueprints',railway:'https://railway.com/dashboard',github:'https://github.com/new',docker:'https://www.docker.com/products/docker-desktop/',vercel:'https://vercel.com/new'};
@@ -131,7 +133,7 @@ function Wizard() {
   });
   const button=(text:string,action:()=>void,id?:string)=><Button id={id} disabled={busy} className="mt-4 w-full rounded-full whitespace-normal" size="lg" onClick={action}>{busy?<LoaderCircle className="animate-spin motion-reduce:animate-none"/>:null}{text}<ArrowRight/></Button>;
   function download(name:string,label:string) {
-    return kit?<Button asChild size="lg" className="w-full rounded-full whitespace-normal"><a download={files[name]} href={'./'+files[name]}><Download/>{label}</a></Button> :
+    return kit?<Button asChild size="lg" className="w-full rounded-full whitespace-normal"><a download={files[name]} href={downloadRoot+files[name]} rel="noreferrer"><Download/>{label}</a></Button> :
       __TARGET__==='home'&&!bridge?<p>{t.fromKit}</p>:null;
   }
   function visit(){
@@ -170,7 +172,7 @@ function Wizard() {
           <Pick name={t.device} options={systems} value={device} change={selectDevice}/>
           <Steps items={[device==='mac'?t.installMac:t.install,t.launch,t.localAccount]}/>
           {download(device,t.download+' '+systems[device]!.split(' · ')[0])}
-          {kit&&device==='linux'&&<div className="menu"><a className="muted" href={'./'+files.tar} download>{t.portable} · .tar.gz</a></div>}
+          {kit&&device==='linux'&&<div className="menu"><a className="muted" href={downloadRoot+files.tar} rel="noreferrer" download>{t.portable} · .tar.gz</a></div>}
           <p className="mt-4 text-xs">{t.trial} {device!=='linux'&&t.winMac}</p>
         </section>
       </>;

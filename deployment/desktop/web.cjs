@@ -5,6 +5,8 @@ const dir = __dirname;
 process.chdir(dir);
 const { config } = JSON.parse(readFileSync(resolve(dir, '.next/required-server-files.json'), 'utf8'));
 config.outputFileTracingRoot = resolve(dir, '../..');
+config.repoRoot = config.outputFileTracingRoot;
+if (config.turbopack) config.turbopack.root = config.outputFileTracingRoot;
 process.env.__NEXT_PRIVATE_STANDALONE_CONFIG = JSON.stringify(config);
 require('next');
 const { getRequestHandlers } = require('next/dist/server/lib/start-server');

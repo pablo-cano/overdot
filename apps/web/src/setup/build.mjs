@@ -13,11 +13,12 @@ const resources = Object.fromEntries(locales.map(lang => {
     credentials: Desktop.credentials, noVault: Desktop.noVault, useDark: Common.useDark, useLight: Common.useLight }];
 }));
 const target = process.argv.includes('--docker') ? 'docker' : process.argv.includes('--hosting') ? 'render' : 'home';
-const kit = process.argv.includes('--kit');
+const remote = process.argv.includes('--github');
+const kit = remote || process.argv.includes('--kit');
 const script = await build({
   absWorkingDir: here, entryPoints: ['wizard.tsx'], bundle: true, minify: true, write: false,
   platform: 'browser', target: 'es2022', jsx: 'automatic', legalComments: 'inline',
-  define: { 'process.env.NODE_ENV': '"production"', __KIT__: String(kit), __TARGET__: JSON.stringify(target) },
+  define: { 'process.env.NODE_ENV': '"production"', __KIT__: String(kit), __GITHUB__: String(remote), __TARGET__: JSON.stringify(target) },
 });
 const css = await postcss([tailwind({ base:here, optimize:true })]).process(read('setup.css'),{ from:join(here,'setup.css') });
 const font = readFileSync(join(here,'../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')).toString('base64');

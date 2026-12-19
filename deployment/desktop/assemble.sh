@@ -46,12 +46,8 @@ for (const entry of readdirSync(runtime, { recursive: true, withFileTypes: true 
     throw Error('A runtime link resolves outside the package.');
   }
 }
-const configPath = join(runtime, 'web/apps/web/.next/required-server-files.json');
-const settings = JSON.parse(readFileSync(configPath, 'utf8'));
-settings.config.outputFileTracingRoot = '../..';
-settings.appDir = '.';
-writeFileSync(configPath, JSON.stringify(settings));
 JS
+node deployment/desktop/relocate.mjs "$runtime"
 rm "$runtime/web/apps/web/server.js"
 cp "$(node -p 'process.execPath')" "$runtime/node"
 cp LICENSE NOTICE.md THIRD_PARTY_NOTICES.md "$runtime/"

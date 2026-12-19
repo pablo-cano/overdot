@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
+const prefix = process.argv.includes('--github')
+  ? 'https://github.com/pablo-cano/overdot/releases/download/v0.4.0/' : './';
 const browser = await chromium.launch({ chromiumSandbox:true });
 try {
   const page = await browser.newPage({ reducedMotion:'reduce' });
@@ -29,8 +31,11 @@ try {
     await page.locator('header button').last().click();
     await page.locator('#proceed').click();
     await page.getByRole('combobox').click();
-    await page.getByRole('option',{name:/Windows/u}).click();
-    assert.match(await page.locator('a[download]').first().getAttribute('href'),/Setup-x64\.exe$/u);
+    const systems = [/Windows/u,/macOS/u,/Ubuntu/u];
+    const suffixes = ['Setup-x64.exe','mac-arm64.zip','ubuntu-26.04-amd64.deb'];
+    await page.getByRole('option',{name:systems[i%3]}).click();
+    assert.equal(await page.locator('a[download]').first().getAttribute('href'),prefix+'Overdot-0.4.0-'+suffixes[i%3]);
+    if (i%3===2) assert.equal(await page.locator('a[download]').last().getAttribute('href'),prefix+'Overdot-0.4.0-linux-x64.tar.gz');
     await widthFits();
     await button(g.ai).click();
     assert.equal(await page.locator('input,textarea').count(),0);
@@ -51,7 +56,11 @@ try {
   await page.locator('.option').first().click();
   await page.getByRole('combobox').click();
   await page.getByRole('option',{name:'Railway'}).click();
-  assert.equal(await page.locator('a[download]').getAttribute('href'),'./Overdot-Hosting.zip');
+  assert.equal(await page.locator('a[download]').getAttribute('href'),prefix+'Overdot-Hosting.zip');
+  await button('Overdot Community').click();
+  await button('More options').click();
+  await page.locator('.option').nth(2).click();
+  assert.equal(await page.locator('a[download]').getAttribute('href'),prefix+'Overdot-Docker-Desktop.zip');
   await button('Overdot Community').click();
   await page.locator('.option').nth(2).click();
   await page.locator('input').fill('http://example.invalid');
