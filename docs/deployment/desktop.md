@@ -8,7 +8,7 @@ Open `START.html` in the complete download kit. The language and theme controls 
 
 | Platform | First launch |
 | --- | --- |
-| Windows 10 or 11 x64 | Run the Setup executable as your normal user. If needed, review the Microsoft Visual C++ runtime installer. Overdot installs under Local AppData, creates a Start menu entry and launches. Removing the application keeps the profile. |
+| Windows 10 or 11 x64 | Run the Setup executable as your normal user. If needed, review the Microsoft Visual C++ runtime installer. Choose the language and application folder, review the MIT notice and select **Install**. The first launch opens maximized. [Removal options](windows.md#remove-or-reinstall) let you keep this profile or start fresh. |
 | macOS on Apple Silicon | Extract the ZIP and move Overdot Community to Applications. Signing and notarization are pending. |
 | Ubuntu 26.04 x64 | Open the Debian package with the system installer or extract the portable archive and run `./overdot`. |
 

@@ -33,6 +33,14 @@ python3 deployment/desktop/cross.py "$LINUX_APP" "$INPUTS" "$STAGE" --signed
 
 The build signs and verifies Overdot.exe, the UI plug-in, the embedded uninstaller and the completed installer. Discard incomplete outputs on failure. Confirm the publisher on a clean Windows machine. Even signed direct downloads can trigger SmartScreen while a file builds reputation. Never disable protection. Reserve `--unsigned-preview` for private tests with disposable data.
 
+## Remove or reinstall
+
+Setup starts in English. Use the language button to switch languages. The selected language carries over into the first launch. Choose a short, writable folder on a local drive. The default is `%LOCALAPPDATA%\Programs\Overdot`. Reinstallation keeps existing profiles, including remembered sessions.
+
+Close the app and open **Installed apps → Overdot Community → Uninstall**. Change the language if desired. Keep the profile to resume work after reinstalling. For a fresh start, export a backup **outside** the application and profile folders. Choose **Also delete my local data**, then confirm **Delete and uninstall**. This removes the current Windows user's Overdot profile, including local PostgreSQL data, files, sessions, saved keys and connection settings. External PostgreSQL servers and files outside the profile are untouched. Keep your server credentials and recovery codes separately. Silent removal always keeps the profile.
+
+The installer embeds a private [Korean font subset](../../deployment/desktop/windows/fonts/OFL.txt) to display the menu on systems without Korean fonts. When changing Korean setup strings, regenerate it with FontTools using `python3 deployment/desktop/windows/fonts/subset.py /path/to/NotoSansCJK-Regular.ttc` from the repository root. Check the [font attribution](../../THIRD_PARTY_NOTICES.md).
+
 ## Acceptance
 
 As the repository owner, use the private **Community checks** manual workflow with a reviewed release asset ID and its independently computed SHA-256 digest. GitHub requires write access to download unpublished release assets. Only the isolated fetch job has that permission. It checks out no sources, executes no downloaded code and passes the verified file through a one-day artifact. The read-only Windows job rechecks the digest, checks installation, packs an MSIX with a disposable test identity, exercises first launch and uninstalls. It never publishes packages. The automated test does not measure SmartScreen reputation. Check the real download separately on Windows 10 and 11. Test cancellation, current-user installation, uninstallation with the app closed, high contrast and reduced motion. Back up the profile before trying a new release. Uninstalling the direct installer keeps the local workspace, files and protected keys.

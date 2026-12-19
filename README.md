@@ -110,11 +110,11 @@ Choose **Store → Import JSON** to review a downloaded template and save a priv
 
 The portal is in preview. The [repository guides](docs/README.md) and local product guide are available independently.
 
-## Feedback
+## Preview access
 
-[Report a bug or ask for help](https://github.com/pablo-cano/overdot/issues/new/choose) · [Preview validation](https://github.com/pablo-cano/overdot/milestone/1) · [Security reports](SECURITY.md)
+Issues are disabled during private testing. Pull requests are limited to repository collaborators.
 
-Code changes are currently limited to repository collaborators. See [Contributing](CONTRIBUTING.md) for the review process.
+[Contribution policy](CONTRIBUTING.md) · [Release checks](docs/deployment/releases.md) · [Security reports](SECURITY.md)
 
 ## License
 

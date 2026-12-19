@@ -1,5 +1,6 @@
+import { homeForLocale } from '@overdot/core';
 import { desktopCommunity, personalCommunity } from '@overdot/core/config';
-import { modelControl } from '@overdot/db/workspace';
+import { modelControl, readHome } from '@overdot/db/workspace';
 import { HardDrive } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -17,13 +18,14 @@ export async function DesktopAccess({ mode }: { mode: 'signIn' | 'signUp' | 'rec
   const claimed = await modelControl(getDatabase()).hasOperator();
   if (claimed && mode === 'signUp') redirect('/sign-in');
   if (!claimed && mode !== 'signUp') redirect('/sign-up');
-  const [{ theme }, t, auth, portal] = await Promise.all([
-    getPreferences(), getTranslations('Desktop'), getTranslations('Auth'), getTranslations('Portal'),
+  const [{ theme, locale }, t, auth, portal, home] = await Promise.all([
+    getPreferences(), getTranslations('Desktop'), getTranslations('Auth'), getTranslations('Portal'), readHome(getDatabase()),
   ]);
+  const content = homeForLocale(home.content, locale);
   return (
     <div className="landing flex min-h-svh flex-col">
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
-        <Brand /><PreferenceControls theme={theme} />
+        {content.name ? <strong dir="auto" className="truncate">{content.name}</strong> : <Brand />}<PreferenceControls theme={theme} />
       </header>
       <main id="main" tabIndex={-1} className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-6 pb-12 sm:px-10 min-[820px]:grid-cols-2">
         <div className="mx-auto w-full max-w-sm">
@@ -32,7 +34,7 @@ export async function DesktopAccess({ mode }: { mode: 'signIn' | 'signUp' | 'rec
             <HardDrive className="size-4" aria-hidden="true" />{t(personal ? 'personal' : 'local')}
           </div>
           <h1 className="text-3xl font-semibold tracking-tight">{!claimed ? t('welcome') : mode === 'recover' ? portal('reset') : auth('signInTitle')}</h1>
-          {mode === 'recover' ? <ResetPassword desktop personal={personal} /> : <>
+          {mode === 'recover' ? <ResetPassword help={content.help} desktop personal={personal} /> : <>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(personal ? claimed ? 'personalLogin' : remoteDesktop ? 'remoteIntro' : 'personalIntro' : claimed ? 'login' : 'intro')}</p>
             <AuthForm mode={mode} desktop personal={personal && !remoteDesktop} canRemember={(personal && !remoteDesktop) || process.env.OVERDOT_REMEMBER === '1'} />
           </>}

@@ -1,5 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { languageOptions } from '@overdot/core/locales';
 import sharp from 'sharp';
 import { renderAvatarSvg } from '@overdot/core/appearance';
 import { cast } from '../../apps/web/src/lib/public-avatars.ts';
@@ -24,6 +26,11 @@ function scene(index) {
 }
 
 if (process.argv.includes('--windows')) {
+  const web = createRequire(new URL('../../apps/web/package.json', import.meta.url));
+  const icon = web('react-dom/server').renderToStaticMarkup(web('react').createElement(web('lucide-react').Languages, { size: 64 }));
+  const mask = await sharp(Buffer.from(icon)).ensureAlpha().extractChannel(3).raw().toBuffer();
+  writeFileSync(join(directory, 'language.raw'), mask);
+  writeFileSync(join(directory, 'languages.json'), JSON.stringify(languageOptions));
   for (let i = 0; i < 3; i++) {
     const image = await sharp(Buffer.from(scene(i))).ensureAlpha().raw().toBuffer();
     if (image.length !== 1160 * 340 * 4) throw Error('Unexpected artwork size');

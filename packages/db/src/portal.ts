@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { defaultHome, homeSchema, homeUpdateSchema, type HomeUpdate } from '@overdot/core';
+import { defaultHome, storedHomeSchema, homeUpdateSchema, type HomeUpdate } from '@overdot/core';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import type { Database } from './database';
 import { account, communityHome, localOperators, passwordRecovery, session, user } from './schema';
 
 export async function readHome(db: Database): Promise<HomeUpdate> {
   const [row] = await db.select().from(communityHome);
-  return row ? { revision: row.revision, content: homeSchema.parse(row.content) } : { revision: 0, content: defaultHome };
+  return row ? { revision: row.revision, content: storedHomeSchema.parse(row.content) } : { revision: 0, content: defaultHome };
 }
 
 export async function publishHome(db: Database, actor: string, input: HomeUpdate) {

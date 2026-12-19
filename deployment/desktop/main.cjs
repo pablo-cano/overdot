@@ -70,10 +70,12 @@ async function connectionWizard(lang) {
   if (!existsSync(codeFile)) writePrivate(codeFile, hex());
   const code = readFileSync(codeFile, 'utf8');
   if (!/^[a-f0-9]{64}$/u.test(code)) throw Error('Invalid bootstrap state');
-  picker = new BrowserWindow({ width: 990, height: 812, minWidth: 650, minHeight: 580, ...frame(),
+  picker = new BrowserWindow({ show: false, width: 990, height: 812, minWidth: 650, minHeight: 580, ...frame(),
     icon: join(__dirname, 'icon.png'), webPreferences: { partition: 'setup', contextIsolation: true,
       sandbox: true, nodeIntegration: false, devTools: false, spellcheck: false, preload: join(__dirname, 'setup-preload.cjs') } });
   decorate(picker);
+  picker.maximize();
+  picker.show();
   picker.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   picker.webContents.on('will-navigate', event => event.preventDefault());
   picker.webContents.session.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
@@ -417,8 +419,13 @@ async function requestClose() {
 
 async function start() {
   Menu.setApplicationMenu(null);
-  const locale = app.getLocale().split('-')[0];
-  let lang = labels[locale] ? locale : 'en';
+  let locale = app.getLocale().split('-')[0];
+  if (platform.windows) {
+    locale = 'en';
+    const preference = join(process.resourcesPath, 'setup-language.txt');
+    if (existsSync(preference)) locale = readFileSync(preference, 'utf8').trim();
+  }
+  let lang = Object.hasOwn(labels, locale) ? locale : 'en';
   t = labels[lang];
   privateDirectory(profile);
   const localAuth = await authSecret();
@@ -451,11 +458,13 @@ async function start() {
     httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 365 * 86400 });
   else if (Object.hasOwn(labels, language[0].value)) t = labels[language[0].value];
   window = new BrowserWindow({
-    title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, ...frame(),
+    show: false, title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, ...frame(),
     icon: join(__dirname, 'icon.png'),
     webPreferences: { session: partition, preload: join(__dirname, 'frame-preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true,
       webSecurity: true, webviewTag: false, devTools: false, spellcheck: false, navigateOnDragDrop: false },
   });
+  window.maximize();
+  window.show();
   if (picker) {
     picker.removeAllListeners('close');
     picker.destroy();

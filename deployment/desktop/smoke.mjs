@@ -174,14 +174,41 @@ try {
   await api('/api/admin/models/free', 409, { enable: true });
   await api('/api/admin/models', 200);
   await page.goto(origin + '/workspace/admin/home');
+  const language = page.locator('form [data-language]');
+  const current = await language.getAttribute('data-language');
+  const other = current === 'es' ? 'en' : 'es';
+  async function editLanguage(code) {
+    await language.click();
+    await page.locator('[role=menuitemradio][lang=' + code + ']').click();
+    await page.locator('form [data-language=' + code + ']').waitFor();
+  }
+  await page.locator('#headline').fill('Original headline');
+  await editLanguage(other);
+  assert.equal(await page.locator('#headline').inputValue(), '');
+  await page.locator('#headline').fill('Another language');
+  await editLanguage(current);
+  assert.equal(await page.locator('#headline').inputValue(), 'Original headline');
+  const [publication] = await Promise.all([
+    page.waitForResponse(response => response.url().endsWith('/api/admin/home') && response.request().method() === 'POST'),
+    page.locator('form:has(#headline) button[type=submit]').click(),
+  ]);
+  assert.equal(publication.status(), 200);
+  const published = await api('/api/admin/home', 200);
+  assert.equal(published.content.translations[current].headline, 'Original headline');
+  assert.equal(published.content.translations[other].headline, 'Another language');
+  await page.reload();
+  await editLanguage(other);
+  assert.equal(await page.locator('#headline').inputValue(), 'Another language');
   await page.locator('#headline').fill('Unpublished page');
   await page.locator('button[aria-haspopup=dialog]').last().click();
   const live = page.getByRole('dialog');
   await live.locator('a[href="/workspace"]').waitFor();
   assert.equal(await live.getByText('Unpublished page').count(), 0);
+  await live.getByText('Another language').waitFor();
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#headline').inputValue(), 'Unpublished page');
   await page.goto(origin + '/');
+  await page.getByRole('heading', { name: 'Original headline' }).waitFor();
   await page.locator('main a[href="/workspace"]').click();
   await page.waitForURL('**/workspace');
   await page.locator('.archive-desktop-rail .archive-rail-account button').click();

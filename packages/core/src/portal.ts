@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { localeSchema, type Locale } from './locales';
 
 export const homeLimits = { name: 52, headline: 100, message: 420, notice: 180, help: 320 } as const;
 
@@ -18,9 +19,19 @@ export const homeSchema = z.strictObject({
   design: z.enum(['orbit', 'horizon', 'plain']),
 });
 
+export const storedHomeSchema = homeSchema.extend({
+  translations: z.partialRecord(localeSchema, homeSchema).optional(),
+});
+
+export type StoredHome = z.infer<typeof storedHomeSchema>;
+
+export function homeForLocale({ translations, ...shared }: StoredHome, language: Locale): HomeContent {
+  return translations?.[language] ?? shared;
+}
+
 export const homeUpdateSchema = z.strictObject({
   revision: z.int().nonnegative(),
-  content: homeSchema,
+  content: storedHomeSchema,
 });
 
 export type HomeContent = z.infer<typeof homeSchema>;

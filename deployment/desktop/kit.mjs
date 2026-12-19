@@ -22,10 +22,10 @@ await mkdir(join(target,'guides'), { recursive:true });
 execFileSync(process.execPath,[join(web,'setup/build.mjs'),join(target,'START.html'),github?'--github':'--kit']);
 const files = [...packages, 'START.html'];
 for (const language of ['en','es','de','fr','it','ko']) {
-  const {InstallationAssistant:a, SetupGuide:g, Desktop:d} = JSON.parse(await readFile(join(web,'messages',language+'.json'),'utf8'));
+  const {InstallationAssistant:a, SetupGuide:g, Desktop:d, Welcome:w, Portal:p} = JSON.parse(await readFile(join(web,'messages',language+'.json'),'utf8'));
   const sections = [
     ['# Overdot Community · '+version, '['+a.title+'](../START.html?lang='+language+')',g.trial,g.winMac],
-    ['## '+g.here,a.localIntro,'**Windows** · '+g.install,'**macOS** · '+g.installMac,'**Linux** · '+a.desktopGuide,g.launch,a.account,'### '+a.jobs,a.localTasks],
+    ['## '+g.here,a.localIntro,'**Windows** · '+g.install,w.removalGuide,'**macOS** · '+g.installMac,'**Linux** · '+a.desktopGuide,g.launch,a.account,'### '+a.jobs,a.localTasks],
     ['## '+g.ai,g.freeHint,'1. '+g.manualHelp+'\n2. '+g.allow+'\n3. '+g.ask+' · '+g.privacyAI,
       '['+g.prices+'](https://openrouter.ai/pricing)', '### '+g.keyInstead,g.keyGuide,'[OpenRouter · Keys](https://openrouter.ai/settings/keys)',g.rememberAI,g.browser],
     ['## '+g.invited,a.teamGuide,g.paste,a.badSite],
@@ -33,7 +33,7 @@ for (const language of ['en','es','de','fr','it','ko']) {
     ['## Docker Desktop',a.dockerGuide,a.activationHelp,a.dockerTasks],
     ['## '+a.postgres,a.postgresHelp,a.supabaseHelp,a.neonHelp,'### '+g.newDb,a.createHint,'### '+g.oldDb,a.connectHint,a.owner,a.hostHelp,a.dbFiles,a.remoteTasks],
     ['## '+g.team,a.teamPlan,'### Vercel',a.vercelGuide],
-    ['## '+a.guide,'### '+d.tools,a.toolGuide,'### '+d.backup,a.backupGuide,'### '+a.infra,a.localPlan,a.schedule,a.dbPlan,a.privacy],
+    ['## '+a.guide,'### '+d.tools,a.toolGuide,'### '+d.backup,a.backupGuide,'### '+p.editor,p.editorIntro,'### '+a.infra,a.localPlan,a.schedule,a.dbPlan,a.privacy],
   ];
   const name = 'guides/'+language+'.md';
   await writeFile(join(target,name), sections.flat().join('\n\n')+'\n');

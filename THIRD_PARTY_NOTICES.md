@@ -8,6 +8,8 @@ Before distributing a build, check the exact dependencies in the lockfile and in
 
 The desktop runtime uses Electron, Node.js, PostgreSQL, the Vercel AI SDK and its OpenAI-compatible provider, esbuild, sharp and libvips. Preserve the accompanying runtime licenses. The Windows and Apple Silicon previews use platform archives from [embedded-postgres](https://github.com/leinelissen/embedded-postgres) and the [PostgreSQL License](https://www.postgresql.org/about/licence/). The Windows installer includes Microsoft's Visual C++ Redistributable. Review its redistribution terms before distribution.
 
+The Windows setup and removal dialogs use Overdot Setup KR, a subset of [Noto Sans CJK KR Regular](https://github.com/notofonts/noto-cjk) © 2014–2021 Adobe, distributed under the [SIL Open Font License 1.1](deployment/desktop/windows/fonts/OFL.txt). The embedded font includes the license and is loaded for the current process only.
+
 ## shadcn/ui
 
 MIT License

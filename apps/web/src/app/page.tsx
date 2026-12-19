@@ -1,10 +1,11 @@
+import { homeForLocale } from '@overdot/core';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { deploymentPolicy, singleOwner, managedCommunity } from '@overdot/core/config';
 import { modelControl, readHome } from '@overdot/db/workspace';
 import { BookOpen, ArrowUpRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { HomePanel } from '@/components/community-home';
 import { SiteHeader } from '@/components/site-header';
 import { getDatabase, readSession } from '@/server/context';
@@ -25,7 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   if (singleOwner() && !await readSession()) redirect('/sign-in');
   if (isPublicSite() || deploymentPolicy().commercial) return <OverviewPage />;
-  const [{ content }, session, t] = await Promise.all([readHome(getDatabase()), readSession(), getTranslations()]);
+  const [home, session, t, locale] = await Promise.all([readHome(getDatabase()), readSession(), getTranslations(), getLocale()]);
+  const content = homeForLocale(home.content, locale);
   const operator = session && await modelControl(getDatabase()).isOperator(session.user.id);
   return (
     <div className="landing flex min-h-svh flex-col">
