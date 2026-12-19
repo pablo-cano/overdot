@@ -121,7 +121,7 @@ def win32():
     run(sys.executable, here / 'windows/build.py', build)
     if options.signed:
         run(sys.executable, signer, build / 'OverdotPanel.dll')
-    run('makensis', '-V2', *signing, f'-DPANEL={build}', f'-DSOURCE={windows}', f'-DREDIST={archives}/vc_redist.x64.exe',
+    run('makensis', '-V2', *signing, f'-DPANEL={build}', f'-DSOURCE={windows}',
         f'-DMANIFEST={manifest}', f'-DVERSION={version}', f'-DOUTPUT={installer}', here / 'windows/installer.nsi')
     if options.signed:
         run(sys.executable, signer, installer)

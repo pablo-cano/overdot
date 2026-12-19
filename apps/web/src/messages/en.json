@@ -22,7 +22,7 @@
     "improveText": "We’re working to make your next project easier to start.",
     "returnTitle": "You’re always welcome",
     "returnText": "We’ll be here whenever you need us again.",
-    "RuntimeFailed": "Install the Microsoft Visual C++ x64 runtime and try again.",
+    "RuntimeFailed": "Overdot needs Microsoft Visual C++ x64. Open the official Microsoft download? Install it and run Overdot Setup again.",
     "CloseFirst": "Close Overdot and try again.",
     "chat": "Give each agent a role",
     "chatText": "Create a researcher, a writer or a reviewer. Pick who you want to chat with.",

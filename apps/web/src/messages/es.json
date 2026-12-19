@@ -22,7 +22,7 @@
     "improveText": "Queremos que empezar tu próximo proyecto sea aún más fácil.",
     "returnTitle": "Vuelve cuando quieras",
     "returnText": "Aquí estaremos cuando vuelvas a necesitarnos.",
-    "RuntimeFailed": "Instala Microsoft Visual C++ x64 y vuelve a intentarlo.",
+    "RuntimeFailed": "Overdot necesita Microsoft Visual C++ x64. ¿Quieres abrir la descarga oficial de Microsoft? Instala el componente y vuelve a ejecutar este instalador.",
     "CloseFirst": "Cierra Overdot y vuelve a intentarlo.",
     "chat": "Dale un papel a cada agente",
     "chatText": "Crea un investigador, un redactor o un revisor. Elige con quién quieres hablar.",
