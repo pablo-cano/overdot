@@ -1,0 +1,13 @@
+.dot-scene{width:274px;height:120px;position:relative;margin:0 auto 15px;pointer-events:none}
+.dot-scene>span{display:flex;position:absolute;filter:drop-shadow(0 9px 10px #35418c0d)}
+.dot-scene .friend1{width:78px;left:23px;top:31px;rotate:-13deg}
+.dot-scene .friend2{width:109px;left:83px;top:3px;z-index:1}
+.dot-scene .friend3{width:76px;right:24px;top:36px;rotate:13deg}
+.dot-scene>svg{position:absolute;width:100%;height:100%;overflow:visible}
+.dot-scene :is(.friend1,.friend2,.friend3){aspect-ratio:1}
+@media(prefers-reduced-motion:no-preference){
+ .dot-scene>span{animation:dot-drift 5s ease-in-out infinite}
+ .dot-scene .friend2{animation-duration:6s;animation-delay:-2.7s}
+ .dot-scene .friend3{animation-duration:5.5s;animation-delay:-1.6s}
+}
+@keyframes dot-drift{0%,100%{transform:translateY(3px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}

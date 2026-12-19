@@ -1,12 +1,14 @@
 import { constants } from 'node:fs';
 import { lstat, mkdir, open, realpath, unlink } from 'node:fs/promises';
-import { isAbsolute, join, resolve } from 'node:path';
+import { isAbsolute, join, parse, resolve } from 'node:path';
 import { artifactLimits, idSchema, type ArtifactStore } from '@overdot/core';
 import { assertArtifactTarget } from './deployment';
 
 export function localArtifactStore(base: string): ArtifactStore {
   const root = resolve(base);
-  if (!isAbsolute(base) || root === '/') throw new Error('Artifact storage requires a dedicated absolute directory.');
+  const volume = parse(root).root;
+  const windows = volume !== '/';
+  if (!isAbsolute(base) || root === volume) throw new Error('Artifact storage requires a dedicated absolute directory.');
   async function path(id: string) {
     if (!idSchema.safeParse(id).success) throw new Error('Invalid object identity.');
     await assertArtifactTarget(root);
@@ -15,7 +17,7 @@ export function localArtifactStore(base: string): ArtifactStore {
     return join(root, id);
   }
   async function syncDirectory() {
-    if (process.platform === 'win32') return;
+    if (windows) return;
     const directory = await open(root, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
     try { await directory.sync(); }
     finally { await directory.close(); }
@@ -33,7 +35,7 @@ export function localArtifactStore(base: string): ArtifactStore {
       if (!Number.isInteger(expected) || expected < 1 || expected > artifactLimits.bytes) return undefined;
       try {
         const source = await path(id);
-        if (process.platform === 'win32' && !(await lstat(source)).isFile()) return undefined;
+        if (windows && !(await lstat(source)).isFile()) return undefined;
         const file = await open(source, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
         try {
           const info = await file.stat();

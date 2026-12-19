@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { getDatabase, readSession } from '@/server/context';
 import { DesktopAccess } from './desktop-access';
 import { AuthForm } from './auth-form';
-import { BrandOrbit } from './brand-orbit';
+import { WelcomeCarousel, SmallDots } from './welcome/carousel';
 import { ResetPassword } from './password-recovery';
 import { SiteHeader } from './site-header';
 import '../app/landing.css';
@@ -24,6 +24,7 @@ export async function AuthPage({ mode }: { mode: 'signIn' | 'signUp' | 'recover'
       <SiteHeader name={page?.content.name} />
       <main id="main" tabIndex={-1} className="site-width auth-main">
         <div className="auth-content">
+          <SmallDots />
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {mode === 'recover' ? portal('reset') : t(signingUp ? 'signUpTitle' : 'signInTitle')}
           </h1>
@@ -36,7 +37,7 @@ export async function AuthPage({ mode }: { mode: 'signIn' | 'signUp' | 'recover'
             </>
           )}
         </div>
-        <BrandOrbit mode={mode} />
+        <WelcomeCarousel />
       </main>
     </div>
   );

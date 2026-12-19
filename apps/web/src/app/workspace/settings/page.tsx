@@ -1,7 +1,8 @@
 import { RecoveryKit } from '@/components/password-recovery';
 import { ArrowUpRight } from 'lucide-react';
 import { generationProviders, mayManage, modelProvider } from '@overdot/core';
-import { deploymentPolicy } from '@overdot/core/config';
+import { DesktopMenu } from '@/components/welcome/desktop-menu';
+import { deploymentPolicy, desktopCommunity } from '@overdot/core/config';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { setupAvailable } from '@/server/setup';
@@ -58,6 +59,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>)}
         </dl>
         <SettingsForm preferences={preferences} />
+        {desktopCommunity() && <DesktopMenu />}
         {preference && <ModelSettingsForm preference={preference} models={models} />}
         <RecoveryKit />
         <section aria-labelledby="account-heading" className="grid min-w-0 gap-3 border-t border-border pt-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">

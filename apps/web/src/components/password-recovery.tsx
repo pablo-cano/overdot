@@ -104,7 +104,7 @@ export function ResetPassword({ help, desktop = false, personal = false }: { per
       <details className="my-4 text-sm leading-6">
         <summary className="cursor-pointer font-semibold">{t('lost')}</summary>
         <p className="my-2">{desktop ? local('lost') : t('noCode')}</p>
-        {help && <a className="me-4 underline" href={help} rel="noreferrer">{t('support')}</a>}
+        {help && <a data-support className="me-4 underline" href={help} rel="noreferrer">{t('support')}</a>}
         {!desktop && <Link className="underline" href="/docs/installation">{t('operatorHelp')}</Link>}
       </details>
       <Link className="text-sm font-semibold underline underline-offset-4" href="/sign-in">{auth('signIn')}</Link>

@@ -156,6 +156,44 @@ export function modelControl(db: Database) {
         return 'saved';
       });
     },
+    async activateFreeAgent(actor: string) {
+      return db.transaction(async (tx) => {
+        const [operator] = await tx.select().from(localOperators).where(eq(localOperators.accountId, actor));
+        if (!operator) return 'forbidden' as const;
+        const id = modelCatalogId('openrouter', 'free');
+        const provider = eq(modelProviders.id, 'openrouter');
+        const [policy] = await tx.select().from(modelProviders).where(provider).for('update');
+        if (!policy?.credentialPresent || policy.connection !== 'ready' || policy.requested !== policy.processed)
+          return 'providerUnavailable' as const;
+        const model = and(eq(providerModels.provider, 'openrouter'), eq(providerModels.id, id));
+        const [entry] = await tx.select().from(providerModels).where(model);
+        if (!entry?.discovered) return 'providerUnavailable' as const;
+        if (!policy.enabled || !entry.enabled) {
+          const grants = await tx.select().from(modelGrants).where(eq(modelGrants.modelId, id));
+          if (grants.some(grant => grant.accountId !== actor)) return 'forbidden' as const;
+        }
+        const detail = { providerId: 'openrouter', id, accountId: actor, source: 'welcome' };
+        if (!policy.enabled) {
+          await tx.update(modelProviders).set({ enabled: true }).where(provider);
+          await tx.insert(operatorEvents).values({ actor, action: 'provider', detail: { ...detail, enabled: true } });
+        }
+        if (!entry.enabled) {
+          await tx.update(providerModels).set({ enabled: true }).where(model);
+          await tx.insert(operatorEvents).values({ actor, action: 'model', detail: { ...detail, enabled: true } });
+        }
+        const [grant] = await tx.insert(modelGrants).values({ accountId: actor, modelId: id }).onConflictDoNothing().returning();
+        if (grant) await tx.insert(operatorEvents).values({ actor, action: 'grant', detail: { ...detail, allowed: true } });
+        const [existing] = await tx.select({ id: agents.id }).from(agents).where(and(
+          eq(agents.ownerId, actor), eq(agents.provider, 'openrouter'), eq(agents.model, 'free'), eq(agents.name, 'OpenRouter Free')
+        )).limit(1);
+        if (existing) return existing;
+        const [agent] = await tx.insert(agents).values({
+          ownerId: actor, name: 'OpenRouter Free', provider: 'openrouter', model: 'free', knowledgeAccess: false,
+        }).returning({ id: agents.id });
+        if (!agent) throw Error('Could not create agent');
+        return agent;
+      });
+    },
     async pendingRefresh(target: GenerationProvider = 'openai') {
       const [row] = await db.select({ requested: modelProviders.requested }).from(modelProviders)
         .where(and(eq(modelProviders.id, target), lt(modelProviders.processed, modelProviders.requested)));

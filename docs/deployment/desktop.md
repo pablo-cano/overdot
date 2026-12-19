@@ -1,6 +1,6 @@
 # Personal desktop preview
 
-This experimental profile runs Community in an Electron window on Ubuntu 26.04 x64, Windows x64 or Apple Silicon. The user gets a separate PostgreSQL 18 cluster, a private file store, Next.js and a Worker. Docker and a system-wide Node installation are unnecessary at runtime. Use disposable or backed-up work for this preview. The preview includes encrypted cold backups for the same version. Signed distribution, automatic upgrades and cross-version migration are pending.
+This experimental profile runs Community in an Electron window on Ubuntu 26.04 x64, Windows x64 or Apple Silicon. The user gets a separate PostgreSQL 18 cluster, a private file store, Next.js and a Worker. Docker and a system-wide Node installation are unnecessary at runtime. Use disposable or backed-up work for this preview. The preview includes encrypted cold backups for the same version. Public signing, automatic upgrades and cross-version migration are pending. See [Windows distribution](windows.md) for the Store path and direct signing.
 
 ## Open a trusted local build
 
@@ -15,7 +15,7 @@ Open `START.html` in the complete download kit. The language and theme controls 
 To add the portable Linux app to the desktop menu, run `bash install.sh` from the extracted directory. It copies the complete tree to `~/.local/opt/overdot-community-preview` and creates a desktop entry. It refuses to overwrite an existing installation. Use a graphical session with working Chromium sandbox support. If your system blocks unprivileged user namespaces, stop and use the [server deployment](docker.md) until a compatible signed package is available. Keep the sandbox enabled.
 
 1. Select a language in the assistant. Choose **On this computer**. Enter a name, an email used as the local account identifier and a password of 12 to 128 characters. Save the single-use recovery code privately. The app does not send email or require an Overdot account.
-2. Start a deterministic conversation or task, attach a text file and request a PDF. Use the desktop tools menu for provider keys after signing in. Test the demonstration agent before enabling a model that can incur charges.
+2. Start a deterministic conversation or task, attach a text file and request a PDF. Open **Settings → Account and workspace → Desktop tools** for provider keys after signing in. Test the demonstration agent before enabling a model that can incur charges.
 3. Use **Ctrl+Shift+I** for service status and the profile location. Opening another instance focuses the existing window. **Ctrl+Q** or closing the window stops the runtime. An active task can trigger a confirmation. Scheduled work needs the application running and the computer awake.
 4. Sign in with the same account on return. Remembering a session requires a supported protected key store. A changed port or unavailable key store may require a new login. Use [account recovery](access.md) for a forgotten password. Keep the code outside the profile and renew it within 365 days. Docker console commands in that guide apply only to Docker.
 
@@ -27,7 +27,7 @@ Closing the window stops the runtime. On reopening, an automation follows its mi
 
 To move this local workspace to another computer, transfer an encrypted backup and restore on a fresh profile on the same platform and version. Never expose the local cluster or sync a live data folder. To keep both computers connected to one installation, use a team website or set up [personal PostgreSQL](personal.md#bring-your-own-postgresql) from the start. Switching the connection keeps the original profile and does not copy data between profiles.
 
-Use **Desktop tools → Change connection** to reopen the assistant. A team member selects **I already have an invitation** and enters the trusted HTTPS origin. Sign-in opens in the system browser. Only a trusted owner should use **More options → I have an empty database** or **My data is already there**. Test the connection and confirm the result. The application stores the private URL in the system keyring when available. Otherwise the owner enters it again next time. The remote profile has separate sessions and optional provider keys. Database backups belong to its operator. Leave the optional task engine off when another host processes jobs.
+Use **Settings → Desktop tools → Change connection** to reopen the assistant. A team member selects **I already have an invitation** and enters the trusted HTTPS origin. Sign-in opens in the system browser. Only a trusted owner should use **More options → I have an empty database** or **My data is already there**. Test the connection and confirm the result. The application stores the private URL in the system keyring when available. Otherwise the owner enters it again next time. The remote profile has separate sessions and optional provider keys. Database backups belong to its operator. Leave the optional task engine off when another host processes jobs.
 
 ## Optional setup help
 
@@ -35,7 +35,7 @@ Use **Desktop tools → Change connection** to reopen the assistant. A team memb
 
 1. Choose **Connect with OpenRouter**, sign in or register, review the permissions and approve access in the browser. The desktop helper exchanges a one-time code with [PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth) through a temporary localhost callback. If the callback is unavailable, create a private key at [Keys](https://openrouter.ai/settings/keys), then select **Use a key instead** in the desktop app.
 2. Select **Explain this step**. Only a predefined setup question and the selected language are included in the prompt. The provider receives the request and a participating model processes it. The answer is plain text and cannot make changes. The [free router](https://openrouter.ai/docs/guides/routing/routers/free-router) selects an available free model. Quotas, availability, model behavior and data policies vary. A failed request never selects a paid fallback.
-3. On a fresh local profile, opt in to encrypted storage before choosing **On this computer** to reuse the key. After signing in, check the model catalog, enable **OpenRouter → free** and grant access for the intended account. Normal agent requests can include workspace content. Review provider privacy settings before sending private material. Remove local keys in Desktop tools and revoke unwanted keys in OpenRouter.
+3. On a fresh local profile, opt in to encrypted storage before choosing **On this computer** to reuse the key. After signing in, follow **Set up AI** to verify the connection, activate the free model and open its chat. Normal agent requests can include workspace content. Review provider privacy settings before sending private material. Remove local keys in Desktop tools and revoke unwanted keys in OpenRouter.
 
 ## Desktop tools
 
@@ -71,10 +71,10 @@ The test runs a real Electron instance with Playwright, using a fresh temporary 
 
 ## Windows and macOS packaging
 
-Run from the checkout on Linux after preparing the desktop tree above. Install Python 3.11+, GNU tar, Info-ZIP and NSIS with amd64 Unicode stubs. Place the archives listed in [the distribution checksums](../../deployment/desktop/distributions.sha256) in a private input directory. Use official Electron releases, [Node binaries](https://nodejs.org/dist/v22.24.0/), the Microsoft x64 redistributable and the exact npm packages. Fetch the latter with `npm pack` using the scopes `@embedded-postgres`, `@esbuild` and `@img`. Verify provenance and review any checksum changes before use.
+Run from the checkout on Linux after preparing the desktop tree above. Install Python 3.11+, GNU tar, Info-ZIP, MinGW-w64 with the x64 GCC and windres tools, and NSIS with amd64 Unicode stubs. Place the archives listed in [the distribution checksums](../../deployment/desktop/distributions.sha256) in a private input directory. Use official Electron releases, [Node binaries](https://nodejs.org/dist/v22.24.0/), the Microsoft x64 redistributable and the exact npm packages. Fetch the latter with `npm pack` using the scopes `@embedded-postgres`, `@esbuild` and `@img`. Verify provenance and review any checksum changes before use.
 
 ```sh
-python3 deployment/desktop/cross.py "$HOME/Overdot-preview" "$HOME/desktop-inputs" "$HOME/desktop-stage"
+python3 deployment/desktop/cross.py "$HOME/Overdot-preview" "$HOME/desktop-inputs" "$HOME/desktop-stage" --unsigned-preview
 node --test deployment/desktop/assistant.test.cjs deployment/desktop/archive.test.cjs
 node --import tsx --test deployment/desktop/openrouter.test.mjs
 ```

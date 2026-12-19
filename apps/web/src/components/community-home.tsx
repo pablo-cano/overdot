@@ -41,7 +41,7 @@ export function HomePanel({ content, signedIn, invite, preview = false }: {
             {!signedIn && (preview ? <span>{t('Portal.forgot')}</span> :
               <Link href="/forgot-password" className="hover:underline">{t('Portal.forgot')}</Link>)}
             {content.help && (preview ? <span>{t('Portal.support')}</span> :
-              <a href={content.help} rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
+              <a data-support href={content.help} rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                 {t('Portal.support')} <ArrowUpRight className="size-4" />
               </a>)}
           </div>

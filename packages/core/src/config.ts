@@ -1,3 +1,4 @@
+import { isAbsolute, parse, resolve } from 'node:path';
 export {oauthClient,validToken} from './mcp-oauth';
 export {sealMcp,openMcp} from './mcp-keys';
 import { z } from 'zod';
@@ -113,8 +114,12 @@ export const webSearchEnabled = () => webResearchEnabled() && process.env.OVERDO
 
 export function artifactDirectory(): string | undefined {
   const path = process.env.OVERDOT_ARTIFACT_DIR;
-  if (process.platform === 'win32') return path && /^[A-Za-z]:[\\/][^\\/]/u.test(path) ? path : undefined;
-  return path?.startsWith('/') && path !== '/' ? path : undefined;
+  if (!path || !isAbsolute(path)) return undefined;
+  const absolute = resolve(path);
+  const volume = parse(absolute).root;
+  if (absolute === volume) return undefined;
+  if (volume === '/') return path;
+  return /^[A-Za-z]:[\\/][^\\/]/u.test(path) ? path : undefined;
 }
 
 export function remoteStorage(env: NodeJS.ProcessEnv = process.env) {

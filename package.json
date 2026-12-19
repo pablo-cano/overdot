@@ -1,6 +1,6 @@
 {
   "name": "overdot-community",
-  "version": "0.1.0",
+  "version": "0.4.1",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -35,6 +35,7 @@
     "libpg-query": "18.3.0",
     "pg": "8.23.1",
     "playwright-core": "1.66.0",
+    "sharp": "0.35.6",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite": "8.4.2",

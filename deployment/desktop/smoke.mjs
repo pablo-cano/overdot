@@ -3,7 +3,8 @@ import { execFile } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { cp, mkdtemp, readFile, rename, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, realpath, rename, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -11,30 +12,40 @@ import { _electron as electron } from 'playwright-core';
 
 process.umask(0o077);
 const executablePath = resolve(process.argv[2]);
-const home = await mkdtemp('/tmp/overdot-e2e-');
+const windows = process.platform === 'win32';
+const home = await mkdtemp(join(await realpath(tmpdir()), 'overdot-e2e-'));
 const profile = join(home, 'Datos Ñ/overdot-community-desktop/personal');
 const pid = join(profile, 'store/postgres/postmaster.pid');
 const env = { ...process.env, HOME: home, XDG_DATA_HOME: join(home, 'Datos Ñ'),
-  XDG_CONFIG_HOME: join(home, 'config'), XDG_CACHE_HOME: join(home, 'cache') };
-const args = [...(process.env.EXPECT_KEYRING === '0' ? ['--password-store=basic'] : []), '--lang=es', '--ozone-platform=x11', '--disable-gpu'];
+  ...(windows ? { LOCALAPPDATA: join(home, 'Datos Ñ') } : {}), XDG_CONFIG_HOME: join(home, 'config'), XDG_CACHE_HOME: join(home, 'cache') };
+const args = [...(process.env.EXPECT_KEYRING === '0' ? ['--password-store=basic'] : []), '--lang=es', ...(windows ? [] : ['--ozone-platform=x11']), '--disable-gpu'];
 const password = randomBytes(22).toString('hex');
 const email = 'owner@example.test';
 let app, page;
 
 async function start() {
+  console.log('Launching the packaged application');
   app = await electron.launch({ executablePath, env, args, chromiumSandbox: true, timeout: 45000 });
+  app.context().setDefaultTimeout(30000);
+  await app.evaluate(({ dialog }) => {
+    dialog.showMessageBox = async () => ({ response: 0 });
+  });
   page = await app.firstWindow({ timeout: 30000 });
   await page.waitForURL(/^(file:|data:|http:)/u);
   if (page.url().startsWith('file:')) {
     await page.locator('#proceed').waitFor();
     assert.equal(await page.locator('select:visible, #dsn, #ca').count(), 0);
     assert.equal(await page.locator('[data-slot=brand-mark]').count(), 1);
-    const next = app.waitForEvent('window');
-    await page.locator('#proceed').click();
-    page = await next;
+    console.log('Selecting the local workspace');
+    [page] = await Promise.all([app.waitForEvent('window', { timeout: 35000 }), page.locator('#proceed').click()]);
   }
-  page.setDefaultTimeout(30000);
-  await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(sign-up|sign-in|workspace)$/, { timeout: 60000 });
+  console.log('Waiting for the local services');
+  page.on('domcontentloaded', async () => {
+    if (!page.url().startsWith('data:')) return;
+    const step = await page.locator('.splash li.now').textContent({ timeout: 1200 }).catch(() => null);
+    if (step) console.log('Starting', step);
+  });
+  await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(sign-up|sign-in|workspace)$/, { timeout: windows ? 120000 : 60000 });
   await page.locator('h1').first().waitFor();
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
   assert.equal(await app.evaluate(({ BrowserWindow }) =>
@@ -49,7 +60,12 @@ async function stop() {
   if (!instance) return;
   app = undefined;
   const processHandle = instance.process();
-  await instance.close({ timeout: 45000 });
+  console.log('Checking clean shutdown');
+  const watchdog = setTimeout(() => {
+    console.error('Application did not close in time');
+    processHandle.kill();
+  }, 45000);
+  try { await instance.close(); } finally { clearTimeout(watchdog); }
   assert.equal(existsSync(pid), false);
   assert.equal(processHandle.exitCode, 0);
 }
@@ -64,7 +80,10 @@ async function tools(index) {
     dialog.showMessageBox = async () => ({ response: 0 });
   }, archive);
   const tool = app.waitForEvent('window', { timeout: 12000 });
-  await app.evaluate(({ Menu }, index) => Menu.getApplicationMenu().items[0].submenu.items[index].click(), index);
+  await app.evaluate(({ BrowserWindow }, keyCode) => {
+    const view = BrowserWindow.getAllWindows()[0].webContents;
+    for (const type of ['keyDown', 'keyUp']) view.sendInputEvent({ type, keyCode, modifiers: ['control', 'shift'] });
+  }, ['K', 'B', 'R'][index]);
   const modal = await tool;
   await modal.locator('#pass').waitFor();
   return modal;
@@ -112,6 +131,7 @@ try {
   assert.equal(new URL(page.url()).pathname, '/sign-up');
   const origin = new URL(page.url()).origin;
   if (process.env.PREVIEW_FILE) await page.screenshot({path: process.env.PREVIEW_FILE});
+  console.log('Checking window sizes and keyboard navigation');
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(730, 640));
   await page.waitForFunction(() => window.innerWidth < 768);
   await page.locator('#name').focus();
@@ -141,7 +161,33 @@ try {
   assert.ok(code.length >= 40);
   await page.locator('section button').last().click();
   await page.waitForURL('**/workspace');
+  await page.locator('[data-welcome=welcome]').waitFor();
+  if (process.env.PREVIEW_FILE) await page.screenshot({path: process.env.PREVIEW_FILE + '.guide.png'});
+  assert.equal(await app.evaluate(({ Menu }) => Menu.getApplicationMenu() === null), true);
+  await page.locator('[data-welcome=welcome] button').first().click();
+  await page.locator('[data-welcome=key] button').first().click();
+  await page.locator('[data-welcome=check]').waitFor();
+  await page.locator('[data-welcome=skip]').click();
+  await page.locator('[data-welcome=reopen]').click();
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  await api('/api/admin/models/free', 409, { enable: true });
   await api('/api/admin/models', 200);
+  await page.goto(origin + '/workspace/admin/home');
+  await page.locator('#headline').fill('Unpublished page');
+  await page.locator('button[aria-haspopup=dialog]').last().click();
+  const live = page.getByRole('dialog');
+  await live.locator('a[href="/workspace"]').waitFor();
+  assert.equal(await live.getByText('Unpublished page').count(), 0);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#headline').inputValue(), 'Unpublished page');
+  await page.goto(origin + '/');
+  await page.locator('main a[href="/workspace"]').click();
+  await page.waitForURL('**/workspace');
+  await page.locator('.archive-desktop-rail .archive-rail-account button').click();
+  await page.getByRole('alertdialog').waitFor();
+  await page.keyboard.press('Escape');
+  console.log('Setup, published page, draft preservation and sign-out cancellation passed');
   const extra = { name: 'Other', email: 'other@example.test', password };
   await api('/api/desktop/owner', 403, extra);
   await api('/api/auth/sign-up/email', 400, extra);
@@ -199,8 +245,10 @@ try {
   const reset = { email, code, password: randomBytes(22).toString('hex') };
   if (remember) await api('/api/recovery', 200, reset);
   else {
-    await api('/api/auth/sign-out', 200, {});
-    await page.goto(origin + '/sign-in');
+    await page.goto(origin + '/workspace/settings');
+    await page.locator('main section[aria-labelledby=account-heading] button').last().click();
+    await page.getByRole('alertdialog').getByRole('button').last().click();
+    await page.waitForURL('**/sign-in');
     await page.locator('a[href="/forgot-password"]').click();
     await page.waitForURL('**/forgot-password');
     await page.locator('main details summary').click();
@@ -265,6 +313,6 @@ try {
   }
   console.log('Desktop checks passed');
 } finally {
-  await stop();
+  if (app?.process().exitCode === null) await stop();
   if (!existsSync(pid)) await rm(home, { recursive: true, force: true });
 }
