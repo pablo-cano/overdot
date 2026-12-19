@@ -9,6 +9,10 @@ import { type FormEvent, type ReactNode, useState, useTransition } from 'react';
 import { type Preferences } from '@/i18n/preferences';
 import { savePreferences } from '@/i18n/actions';
 import { authClient } from '@/lib/auth-client';
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription,
+  AlertDialogCancel, AlertDialogFooter, AlertDialogHeader,
+} from './ui/alert-dialog';
 import { Button } from './ui/button';
 import { Label } from './ui/fields';
 import { Choice } from './ui/choice';
@@ -89,11 +93,24 @@ export function SignOutButton({ compactLabel }: { compactLabel?: string }) {
     }
   }
   return (
-    <div>
-      <Button type="button" variant={compactLabel ? 'ghost' : 'outline'} size={compactLabel ? 'icon' : 'default'} className={compactLabel ? 'size-9' : undefined} aria-label={compactLabel} title={compactLabel} disabled={pending} onClick={signOut}>
-        <LogOut aria-hidden="true" />{!compactLabel && t('Auth.signOut')}
-      </Button>
-      {failed && <p role="alert" className="mt-2 text-sm text-danger">{t('Errors.unexpected')}</p>}
-    </div>
+    <AlertDialog onOpenChange={() => setFailed(false)}>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant={compactLabel ? 'ghost' : 'outline'} size={compactLabel ? 'icon' : 'default'}
+          className={compactLabel ? 'size-9' : undefined} aria-label={compactLabel} title={compactLabel} disabled={pending}>
+          <LogOut aria-hidden="true" />{!compactLabel && t('Auth.signOut')}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="rounded-2xl" onEscapeKeyDown={event => { if (pending) event.preventDefault(); }}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('Welcome.signOut')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('Welcome.signOutText')}</AlertDialogDescription>
+        </AlertDialogHeader>
+        {failed && <p role="alert" className="text-sm text-danger">{t('Errors.unexpected')}</p>}
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>{t('Common.cancel')}</AlertDialogCancel>
+          <Button type="button" disabled={pending} onClick={signOut}><LogOut />{t('Auth.signOut')}</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

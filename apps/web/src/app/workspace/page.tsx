@@ -8,7 +8,8 @@ import { getTranslations } from 'next-intl/server';
 import { projectRepository } from '@overdot/db/workspace';
 import { BrandMark } from '@/components/brand';
 import { AgentAvatar } from '@/components/agent-avatar';
-import { artifactStorageEnabled, webSearchEnabled } from '@overdot/core/config';
+import { FirstModel } from '@/components/welcome/first-model';
+import { artifactStorageEnabled, webSearchEnabled, desktopCommunity, deploymentPolicy } from '@overdot/core/config';
 import { NewConversation } from '@/components/new-conversation';
 import { getDatabase, requireWorkspace } from '@/server/context';
 import { setupAvailable } from '@/server/setup';
@@ -21,7 +22,7 @@ export default async function WorkspacePage({
 }: {
   searchParams: Promise<{ agent?: string; q?: string; day?: string }>;
 }) {
-  const { repository, models, ownerId,scope } = await requireWorkspace();
+  const { repository, models, ownerId, scope, operator } = await requireWorkspace();
   const [{ agent, q, day }, agents, t, setup, prefs] = await Promise.all([
     searchParams,
     repository.listAgents(),
@@ -76,6 +77,10 @@ export default async function WorkspacePage({
           </p>
         )}
       </header>
+      {!selected && !filtered && !models.length && !deploymentPolicy().commercial && (
+        <FirstModel key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
+          desktop={desktopCommunity() && process.env.OVERDOT_DESKTOP_TASKS === '1'} />
+      )}
       {setup && !selected && (
         <div className="mb-4 text-center">
           <Button asChild variant="outline">

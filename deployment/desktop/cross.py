@@ -1,3 +1,4 @@
+import argparse
 import json
 import plistlib
 import shutil
@@ -8,7 +9,15 @@ import zipfile
 from pathlib import Path, PureWindowsPath
 
 here = Path(__file__).resolve().parent
-linux, archives, build = (Path(arg).resolve() for arg in sys.argv[1:])
+parser = argparse.ArgumentParser()
+for name in ['linux', 'archives', 'build']:
+    parser.add_argument(name, type=Path)
+mode = parser.add_mutually_exclusive_group(required=True)
+mode.add_argument('--signed', action='store_true')
+mode.add_argument('--unsigned-preview', action='store_true')
+mode.add_argument('--store-only', action='store_true')
+options = parser.parse_args()
+linux, archives, build = options.linux.resolve(), options.archives.resolve(), options.build.resolve()
 version = json.loads((linux / 'resources/app/package.json').read_text())['version']
 release = linux.parent
 windows = build / 'windows'
@@ -96,14 +105,26 @@ def win32():
     with zipfile.ZipFile(archives / 'node-v22.24.0-win-x64.zip') as node:
         for path, dest in [('node.exe', 'node.exe'), ('LICENSE', 'NODE-LICENSE')]:
             (runtime / dest).write_bytes(node.read('node-v22.24.0-win-x64/' + path))
+    if options.store_only:
+        return
+    signer = here / 'windows/sign.py'
+    signing = []
+    if options.signed:
+        run(sys.executable, signer, windows / 'Overdot.exe')
+        signing = [f'-DSIGNER={signer}']
     manifest = build / 'uninstall.nsh'
     with manifest.open('w', encoding='utf-8') as output:
         for path in sorted(windows.rglob('*'), reverse=True):
             name = str(PureWindowsPath(path.relative_to(windows)))
             verb = 'RMDir' if path.is_dir() else 'Delete'
             print(f'{verb} "$INSTDIR\\{name.replace("$", "$$")}"', file=output)
-    run('makensis', '-V2', f'-DSOURCE={windows}', f'-DREDIST={archives}/vc_redist.x64.exe',
-        f'-DMANIFEST={manifest}', f'-DVERSION={version}', f'-DOUTPUT={installer}', here / 'windows.nsi')
+    run(sys.executable, here / 'windows/build.py', build)
+    if options.signed:
+        run(sys.executable, signer, build / 'OverdotPanel.dll')
+    run('makensis', '-V2', *signing, f'-DPANEL={build}', f'-DSOURCE={windows}', f'-DREDIST={archives}/vc_redist.x64.exe',
+        f'-DMANIFEST={manifest}', f'-DVERSION={version}', f'-DOUTPUT={installer}', here / 'windows/installer.nsi')
+    if options.signed:
+        run(sys.executable, signer, installer)
     print(installer)
 
 
@@ -132,9 +153,10 @@ def darwin():
 
 
 if __name__ == '__main__':
-    if installer.exists() or bundle.exists():
+    if not options.store_only and (installer.exists() or bundle.exists()):
         raise FileExistsError('Use a clean release directory')
     build.mkdir()
     run('sha256sum', '-c', here / 'distributions.sha256', cwd=archives)
     win32()
-    darwin()
+    if not options.store_only:
+        darwin()

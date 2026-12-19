@@ -1,18 +1,29 @@
 'use client';
 
 import { defaultHome, homeLimits, homeSchema, homeUpdateSchema, type HomeUpdate } from '@overdot/core';
-import { ArrowUpRight, Check, RotateCcw } from 'lucide-react';
+import { Eye, Check, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { post } from '@/lib/http-client';
 import { HomePanel } from './community-home';
+import { ActionDialog } from './ui/action-dialog';
 import { Button } from './ui/button';
 import { Input, Label, Textarea } from './ui/fields';
 
 export function HomeEditor({ initial, invite }: { initial: HomeUpdate; invite: boolean }) {
   const t = useTranslations('Portal');
   const router = useRouter();
+  const common = useTranslations();
+  const [live, setLive] = useState<HomeUpdate | 'loading' | 'failed'>();
+  async function viewCurrent() {
+    setLive('loading');
+    try {
+      const result = await fetch('/api/admin/home', { cache: 'no-store' });
+      if (!result.ok) throw Error();
+      setLive(homeUpdateSchema.parse(await result.json()));
+    } catch { setLive('failed'); }
+  }
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial.content);
   const [state, setState] = useState<'publishing' | 'published' | 'conflict' | 'failed' | 'invalidHelp'>();
@@ -64,11 +75,17 @@ export function HomeEditor({ initial, invite }: { initial: HomeUpdate; invite: b
         {state && <p className="text-sm" role={pending || state === 'published' ? 'status' : 'alert'}>{t(state)}</p>}
       </form>
       <section className="grid min-w-0 gap-3">
-        <div className="flex flex-wrap justify-between gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <h3 className="font-semibold">{t('preview')}</h3>
-          <a href="/" className="inline-flex items-center gap-1 hover:underline" target="_blank" rel="noopener noreferrer">
-            {t('view')}<ArrowUpRight className="size-4" />
-          </a>
+          <ActionDialog wide label={t('view')} trigger={<><Eye />{t('view')}</>}
+            onOpenChange={open => { if (open) void viewCurrent(); }}>
+            {live === 'failed' ? <p role="alert">{common('Errors.unexpected')}</p> :
+              !live || live === 'loading' ? <p role="status">{common('InstallationAssistant.waiting')}</p> :
+              <div className="grid gap-5">
+                <strong dir="auto">{live.content.name || 'Overdot Community'}</strong>
+                <HomePanel content={live.content} signedIn />
+              </div>}
+          </ActionDialog>
         </div>
         <div className="min-w-0 rounded-2xl border bg-background p-5"><HomePanel content={draft} invite={invite} preview /></div>
       </section>

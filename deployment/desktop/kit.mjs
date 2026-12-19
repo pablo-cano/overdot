@@ -1,3 +1,4 @@
+import { version } from './version.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const target = resolve(process.argv[2]);
 const web = fileURLToPath(new URL('../../apps/web/src/', import.meta.url));
-const version = '0.4.0';
+
 const github = process.argv.includes('--github');
 const guides = [];
 const packages = ['Setup-x64.exe', 'mac-arm64.zip', 'linux-x64.tar.gz', 'ubuntu-26.04-amd64.deb']

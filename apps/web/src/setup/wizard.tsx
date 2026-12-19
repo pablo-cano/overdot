@@ -3,11 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronRight, CircleHelp, Cloud, Database, Download, FilePlus2, Globe, Laptop, LoaderCircle, Monitor, Settings2, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { type Locale, locales } from '@overdot/core/locales';
 import { BrandMark } from '../components/brand-mark';
-import { AgentAvatar } from '../components/agent-avatar';
+import { Dots } from '../components/welcome/dots';
 import { PreferenceMenu } from '../components/preference-menu';
 import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { cast } from '../lib/public-avatars';
 
 type Copy = Record<string,string>;
 type Result = { ok:boolean; reason?:string; kind?:string; reply?:string };
@@ -18,6 +17,7 @@ type Bridge = {
   assistant:(options:Record<string,unknown>)=>Promise<Result>;
 };
 declare const resources: Record<Locale, Copy>;
+declare const __VERSION__: string;
 declare const __KIT__: boolean;
 declare const __GITHUB__: boolean;
 declare const __TARGET__: string;
@@ -27,33 +27,12 @@ const query = new URLSearchParams(location.search);
 const requested = query.get('lang') as Locale;
 const platform = /Windows/.test(navigator.userAgent) ? 'win' : /Macintosh/.test(navigator.userAgent) ? 'mac' : 'linux';
 const systems:Copy = { win:'Windows 10 / 11 · x64', mac:'macOS · Apple Silicon', linux:'Ubuntu 26.04 · x64' };
-const files:Copy = {win:'Overdot-0.4.0-Setup-x64.exe',mac:'Overdot-0.4.0-mac-arm64.zip',linux:'Overdot-0.4.0-ubuntu-26.04-amd64.deb', tar:'Overdot-0.4.0-linux-x64.tar.gz', docker:'Overdot-Docker-Desktop.zip', render:'Overdot-Hosting.zip',railway:'Overdot-Hosting.zip'};
-const downloadRoot = __GITHUB__ ? 'https://github.com/pablo-cano/overdot/releases/download/v0.4.0/' : './';
+const files:Copy = {win:'Overdot-'+__VERSION__+'-Setup-x64.exe',mac:'Overdot-'+__VERSION__+'-mac-arm64.zip',linux:'Overdot-'+__VERSION__+'-ubuntu-26.04-amd64.deb', tar:'Overdot-'+__VERSION__+'-linux-x64.tar.gz', docker:'Overdot-Docker-Desktop.zip', render:'Overdot-Hosting.zip',railway:'Overdot-Hosting.zip'};
+const downloadRoot = __GITHUB__ ? 'https://github.com/pablo-cano/overdot/releases/download/v'+__VERSION__+'/' : './';
 const providers:Copy = {postgres:'PostgreSQL',supabase:'Supabase',neon:'Neon'};
 const hosting:Copy = {render:'Render',railway:'Railway'};
 const links:Copy = {prices:'https://openrouter.ai/pricing',keys:'https://openrouter.ai/settings/keys',render:'https://dashboard.render.com/blueprints',railway:'https://railway.com/dashboard',github:'https://github.com/new',docker:'https://www.docker.com/products/docker-desktop/',vercel:'https://vercel.com/new'};
 const initial = bridge ? query.get('previous') === '1' ? 'connect' : 'home' : __TARGET__;
-
-function Dots() {
-  const [still,setStill] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(()=>{
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const update=()=>setStill(motion.matches);
-    motion.addEventListener('change',update);
-    return ()=>motion.removeEventListener('change',update);
-  },[]);
-  return <div aria-hidden className="scene">
-    <svg viewBox="0 0 274 120" fill="none">
-      <ellipse cx="137" cy="68" rx="125" ry="33" stroke="currentColor" opacity=".14" strokeDasharray="3 5" transform="rotate(-8 137 68)"/>
-      <path d="M66 2Q66 13 77 13Q66 13 66 24Q66 13 55 13Q66 13 66 2" fill="#ffb132"/>
-      <path d="M250 74Q250 83 259 83Q250 83 250 92Q250 83 241 83Q250 83 250 74" fill="#8d75ef"/>
-      <circle cx="199" cy="19" r="4" fill="#3ec3a0"/><circle cx="15" cy="53" r="3" fill="#648ef9"/><circle cx="86" cy="111" r="3" fill="#ff8b67"/>
-    </svg>
-    {[cast.documents,cast.research,cast.automations].map((cycle,i)=><span key={i} className={'friend'+(i+1)}>
-      <AgentAvatar className="size-full" agentId={'setup-'+i} cycle={cycle} animated paused={still}/>
-    </span>)}
-  </div>;
-}
 
 function Choice({ icon:Icon, title, hint, tone, picked, id, action }: { icon:LucideIcon; title:string; hint:string; tone:string; picked?:string; id?:string; action:()=>void }) {
   return <button id={id} type="button" className="option" onClick={action} style={{'--tone':tone} as CSSProperties}>

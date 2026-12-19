@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  if (singleOwner()) redirect('/sign-in');
+  if (singleOwner() && !await readSession()) redirect('/sign-in');
   if (isPublicSite() || deploymentPolicy().commercial) return <OverviewPage />;
   const [{ content }, session, t] = await Promise.all([readHome(getDatabase()), readSession(), getTranslations()]);
   const operator = session && await modelControl(getDatabase()).isOperator(session.user.id);

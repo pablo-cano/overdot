@@ -7,6 +7,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      windows_asset:
+        description: Private release asset ID for native acceptance
+        type: string
+      windows_sha256:
+        description: Reviewed Windows installer SHA-256
+        type: string
 
 permissions:
   contents: read
@@ -17,7 +24,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && !inputs.windows_asset
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -40,3 +47,58 @@ jobs:
           node apps/web/src/setup/build.mjs "$RUNNER_TEMP/START.html" --github
       - name: Build Community
         run: corepack pnpm build
+
+  windows:
+    if: github.event_name == 'workflow_dispatch' && github.event.repository.private && inputs.windows_asset
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.24.0
+          package-manager-cache: false
+      - name: Fetch and verify the reviewed private build
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ inputs.windows_asset }}
+          DIGEST: ${{ inputs.windows_sha256 }}
+        run: |
+          if ($env:ASSET -notmatch '^[0-9]+$' -or $env:DIGEST -notmatch '^[a-f0-9]{64}$') { throw 'Invalid asset request' }
+          $exe = Join-Path $env:RUNNER_TEMP 'Overdot-Setup.exe'
+          $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' }
+          Invoke-WebRequest "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/assets/$env:ASSET" -Headers $headers -OutFile $exe
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $env:DIGEST) { throw 'Installer digest mismatch' }
+      - name: Test installation
+        id: install
+        shell: pwsh
+        run: |
+          $process = Start-Process "$env:RUNNER_TEMP\Overdot-Setup.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Installation failed' }
+          corepack pnpm install --frozen-lockfile
+      - name: Validate Microsoft Store packaging with a test identity
+        shell: pwsh
+        env:
+          STORE_IDENTITY: Overdot.Validation
+          STORE_PUBLISHER: CN=Validation
+          STORE_DISPLAY_NAME: Validation
+        run: |
+          $env:MAKEAPPX = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+          $stage = Join-Path $env:RUNNER_TEMP 'StoreSource'
+          Copy-Item "$env:LOCALAPPDATA\Programs\Overdot" $stage -Recurse
+          Remove-Item "$stage\Uninstall.exe"
+          node deployment/desktop/windows/store.mjs $stage "$env:RUNNER_TEMP\Store"
+      - name: Exercise first launch and the isolated workspace
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node deployment/desktop/smoke.mjs "$env:LOCALAPPDATA\Programs\Overdot\Overdot.exe"
+      - name: Verify uninstall and preservation of unrelated files
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        shell: pwsh
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Overdot"
+          Set-Content "$dir\unrelated.txt" 'test'
+          $process = Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0 -or (Test-Path "$dir\Overdot.exe") -or !(Test-Path "$dir\unrelated.txt")) { throw 'Uninstall failed' }

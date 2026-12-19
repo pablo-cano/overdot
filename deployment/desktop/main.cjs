@@ -1,3 +1,4 @@
+const { frame, decorate } = require('./frame.cjs');
 const platform = require('./platform.cjs');
 const { app, BrowserWindow, dialog, ipcMain, shell, Menu, safeStorage, session } = require('electron');
 const { fork, execFile } = require('node:child_process');
@@ -69,10 +70,10 @@ async function connectionWizard(lang) {
   if (!existsSync(codeFile)) writePrivate(codeFile, hex());
   const code = readFileSync(codeFile, 'utf8');
   if (!/^[a-f0-9]{64}$/u.test(code)) throw Error('Invalid bootstrap state');
-  picker = new BrowserWindow({ width: 990, height: 812, minWidth: 650, minHeight: 580, autoHideMenuBar: true,
+  picker = new BrowserWindow({ width: 990, height: 812, minWidth: 650, minHeight: 580, ...frame(),
     icon: join(__dirname, 'icon.png'), webPreferences: { partition: 'setup', contextIsolation: true,
       sandbox: true, nodeIntegration: false, devTools: false, spellcheck: false, preload: join(__dirname, 'setup-preload.cjs') } });
-  picker.removeMenu();
+  decorate(picker);
   picker.webContents.setWindowOpenHandler(() => ({action:'deny'}));
   picker.webContents.on('will-navigate', event => event.preventDefault());
   picker.webContents.session.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
@@ -211,10 +212,10 @@ async function openTools(mode) {
   if (!allowed) return info(t.signedIn);
   if (tools || quitting) return;
   action = mode;
-  tools = new BrowserWindow({ parent: window, modal: true, width: 510, height: 525, autoHideMenuBar: true,
+  tools = new BrowserWindow({ parent: window, modal: true, width: 510, height: 525, ...frame(),
     webPreferences: { partition: 'tools', contextIsolation: true, nodeIntegration: false, sandbox: true,
       devTools: false, spellcheck: false, preload: join(__dirname, 'tools-preload.cjs') } });
-  tools.removeMenu();
+  decorate(tools);
   tools.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   tools.webContents.on('will-navigate', event => event.preventDefault());
   tools.once('closed', () => { tools = undefined; });
@@ -318,21 +319,33 @@ function splash(current) {
     const complete = index < stages.indexOf(current);
     return '<li class="' + (complete ? 'done' : item === current ? 'now' : '') + '"><i></i>' + (external && item === 'database' ? t.remoteDatabase : t[item]) + '</li>';
   }).join('');
-  const page = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  const scene = readFileSync(join(__dirname, 'scene.svg'), 'utf8');
+  const page = `<!doctype html><html lang="${Object.keys(labels).find(key => labels[key] === t)}" data-theme="${selectedTheme || 'system'}"><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
     <title>Overdot Community</title><style>
-    :root{color-scheme:light dark}body{display:grid;place-items:center;min-height:100vh;margin:0;font:15px system-ui}
-    main{width:330px}strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}
-    strong img{width:37px;height:37px}
-    h1{font-size:24px;letter-spacing:-.7px;margin:32px 0 16px}ul{padding:0}li{list-style:none;padding:9px 0;opacity:.62;display:flex;align-items:center;gap:12px}
-    i{display:block;width:9px;height:9px;border-radius:50%;border:1px solid currentColor}.done i{background:#269e70;border-color:#269e70}.now{opacity:1;font-weight:650}.now i{background:currentColor}
-    </style><main><strong><svg width="40" height="40" viewBox="46 50 164 164" fill="currentColor"><circle cx="128" cy="132" r="72" stroke="currentColor" opacity=".24" stroke-width="1.2" fill="none"/><circle cx="128" cy="132" r="49"/><g fill="Canvas"><ellipse cx="116" cy="132" rx="7.4" ry="14"/><ellipse cx="140" cy="132" rx="7.4" ry="14"/></g><circle cx="162.24" cy="68.69" r="8"/></svg>overdot</strong><h1>${current === 'closing' ? t.closing : t.preparing}</h1>
-    ${current === 'closing' ? '' : '<ul>' + rows + '</ul>'}</main>`;
+    :root{color-scheme:light dark} [data-theme=dark]{color-scheme:dark} [data-theme=light]{color-scheme:light}
+    body{display:grid;place-items:center;min-height:100vh;margin:0;font:15px system-ui;background:radial-gradient(ellipse at 50% 30%,#6596ff14,transparent 58%),Canvas}
+    main{width:min(90%,490px);text-align:center}svg{width:100%;height:auto}
+    h1{font-size:30px;letter-spacing:-1.3px;margin:12px 0 24px;text-wrap:balance}
+    ul{display:grid;gap:8px;max-width:326px;margin:auto;padding:0}
+    li{list-style:none;padding:11px 20px;opacity:.62;display:flex;align-items:center;gap:14px;border:1px solid transparent;border-radius:16px}
+    i{display:block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
+    .done i{background:#269e70;border-color:#269e70}.now{background:Canvas;border-color:#458aff55;opacity:1;font-weight:600;box-shadow:0 6px 25px #5a85cc12}
+    .now i{border-color:#458aff44;border-top-color:#458aff}
+    @media(prefers-reduced-motion:no-preference){svg{animation:drift 4s ease-in-out infinite}.now i{animation:spin 1s linear infinite}}
+    @keyframes drift{50%{transform:translateY(-7px)}}@keyframes spin{to{transform:rotate(360deg)}}
+    </style><body class="splash"><main>${scene}<h1>${current === 'closing' ? t.closing : t.preparing}</h1>
+    ${current === 'closing' ? '' : '<ul>' + rows + '</ul>'}</main></body></html>`;
   window.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(page)).catch(() => {});
 }
 
 function protect(view, ses, origin) {
   const local = url => new URL(url).origin === origin;
-  view.setWindowOpenHandler(() => ({ action: 'deny' }));
+  view.setWindowOpenHandler(({ url }) => {
+    if (local(view.getURL()) && ['https://openrouter.ai/settings/keys', 'https://openrouter.ai/pricing'].includes(url))
+      shell.openExternal(url).catch(() => info(t.failedAction));
+    return { action: 'deny' };
+  });
   for (const event of ['will-navigate', 'will-redirect']) view.on(event, (e, url) => {
     if (!local(url)) e.preventDefault();
   });
@@ -403,6 +416,7 @@ async function requestClose() {
 }
 
 async function start() {
+  Menu.setApplicationMenu(null);
   const locale = app.getLocale().split('-')[0];
   let lang = labels[locale] ? locale : 'en';
   t = labels[lang];
@@ -430,14 +444,16 @@ async function start() {
   secure = remember;
   const keys = await credentials().catch(() => ({}));
   const language = await partition.cookies.get({ url, name: 'overdot_locale' });
+  if (!selectedTheme) selectedTheme = (await partition.cookies.get({ url, name: 'overdot_theme' }))[0]?.value;
+  if (!['light', 'dark'].includes(selectedTheme)) selectedTheme = undefined;
   if (selectedTheme) await partition.cookies.set({url,name:'overdot_theme',value:selectedTheme,path:'/',httpOnly:true,sameSite:'lax',expirationDate:Date.now()/1000+31536000});
   if (!language.length || selectedLanguage) await partition.cookies.set({ url, name: 'overdot_locale', value: lang, path: '/',
     httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 365 * 86400 });
   else if (Object.hasOwn(labels, language[0].value)) t = labels[language[0].value];
   window = new BrowserWindow({
-    title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, autoHideMenuBar: false,
+    title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, ...frame(),
     icon: join(__dirname, 'icon.png'),
-    webPreferences: { session: partition, nodeIntegration: false, contextIsolation: true, sandbox: true,
+    webPreferences: { session: partition, preload: join(__dirname, 'frame-preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true,
       webSecurity: true, webviewTag: false, devTools: false, spellcheck: false, navigateOnDragDrop: false },
   });
   if (picker) {
@@ -451,7 +467,8 @@ async function start() {
   window.webContents.once('render-process-gone', () => {
     if (!quitting && !done) { failure = 'web'; stop(); }
   });
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: t.tools, submenu: [
+  Menu.setApplicationMenu(null);
+  const commands = () => [
     ...['credentials', 'backup', 'restore'].map((mode, index) => ({
       label: t[mode], enabled: !external || (mode === 'credentials' && external.tasks), accelerator: ['Ctrl+Shift+K', 'Ctrl+Shift+B', 'Ctrl+Shift+R'][index],
       click: () => openTools(mode).catch(() => info(t.failedAction)),
@@ -477,7 +494,31 @@ async function start() {
         .map(item => (external && item === 'database' ? t.remoteDatabase : t[item]) + '  ·  ' + (stage === 'ready' ? t.ready : t[stage])).join('\n') + '\n\n' + profile,
     }) },
     { label: t.quit, accelerator: 'Ctrl+Q', click: requestClose },
-  ] }]));
+  ];
+  decorate(window, lang => { if (typeof lang === 'string' && Object.hasOwn(labels, lang)) t = labels[lang]; });
+  window.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown' || !input.control || input.alt || input.isAutoRepeat) return;
+    const chord = 'Ctrl+' + (input.shift ? 'Shift+' : '') + input.key.toUpperCase();
+    const item = commands().find(item => item.accelerator === chord);
+    if (!item || item.enabled === false) return;
+    event.preventDefault();
+    item.click();
+  });
+  const trusted = event => !quitting && stage === 'ready' && event.sender === window.webContents &&
+    event.senderFrame === window.webContents.mainFrame && new URL(event.senderFrame.url).origin === url;
+  ipcMain.on('desktop-command', (event, command) => {
+    if (!trusted(event)) return;
+    if (command === 'menu') Menu.buildFromTemplate(commands()).popup({ window });
+    if (command === 'keys' && (!external || external.tasks)) openTools('credentials').catch(() => info(t.failedAction));
+  });
+  ipcMain.on('desktop-support', async (event, href) => {
+    if (!trusted(event) || typeof href !== 'string' || href.length > 320 || !URL.canParse(href)) return;
+    const target = new URL(href);
+    if (target.protocol !== 'https:' || target.username || target.password) return;
+    const answer = await dialog.showMessageBox(window, { type: 'question', message: target.hostname, detail: target.href,
+      buttons: [t.cancel, t.proceed], defaultId: 0, cancelId: 0 });
+    if (answer.response === 1 && !quitting) shell.openExternal(target.href).catch(() => info(t.failedAction));
+  });
   splash(stage);
   child = fork(join(runtime, 'services.mjs'), [], {
     cwd: runtime, execPath: join(runtime, platform.node), execArgv: [], windowsHide:true, env: { ...platform.base, PROFILE: profile },

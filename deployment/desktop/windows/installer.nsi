@@ -10,15 +10,41 @@ SetCompressor /SOLID zlib
 AutoCloseWindow true
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
-Page instfiles
-UninstPage uninstConfirm
-UninstPage instfiles
+ManifestDPIAware true
+ManifestSupportedOS all
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "Overdot Community"
+VIAddVersionKey "FileDescription" "Overdot Community"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "LegalCopyright" "Overdot Community contributors"
+!addplugindir /amd64-unicode "${PANEL}"
+Page instfiles "" Installing
+UninstPage uninstConfirm "" un.Confirm
+UninstPage instfiles "" un.Removing
+
+Function Installing
+  OverdotPanel::Install /NOUNLOAD
+FunctionEnd
+
+Function un.Confirm
+  OverdotPanel::Confirm /NOUNLOAD
+FunctionEnd
+
+Function un.Removing
+  OverdotPanel::Remove /NOUNLOAD
+FunctionEnd
+
 LoadLanguageFile "${NSISDIR}/Contrib/Language files/English.nlf"
 LoadLanguageFile "${NSISDIR}/Contrib/Language files/Spanish.nlf"
 LoadLanguageFile "${NSISDIR}/Contrib/Language files/French.nlf"
 LoadLanguageFile "${NSISDIR}/Contrib/Language files/German.nlf"
 LoadLanguageFile "${NSISDIR}/Contrib/Language files/Italian.nlf"
 LoadLanguageFile "${NSISDIR}/Contrib/Language files/Korean.nlf"
+
+!ifdef SIGNER
+  !uninstfinalize 'python3 "${SIGNER}" "%1"' = 0
+!endif
+!include "${PANEL}/errors.nsh"
 
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OverdotCommunity"
 
@@ -36,10 +62,12 @@ Section
     ExecShellWait "open" "$PLUGINSDIR\vc_redist.x64.exe" "/install /norestart"
     IfErrors failed
     IfFileExists "$SYSDIR\vcruntime140.dll" 0 failed
+    IfFileExists "$SYSDIR\vcruntime140_1.dll" 0 failed
     IfFileExists "$SYSDIR\msvcp140.dll" install
   failed:
+    MessageBox MB_OK|MB_ICONSTOP "$(RuntimeFailed)" /SD IDOK
     SetErrorLevel 1
-    Abort
+    Quit
   install:
     SetOutPath "$INSTDIR"
     File /r "${SOURCE}/*"
@@ -57,14 +85,16 @@ Section
 SectionEnd
 
 Section "Uninstall"
+  SetAutoClose true
   SetShellVarContext current
   SetRegView 64
   IfFileExists "$INSTDIR\Overdot.exe" 0 removeFiles
   ClearErrors
   Delete "$INSTDIR\Overdot.exe"
   IfErrors 0 removeFiles
+  MessageBox MB_OK|MB_ICONSTOP "$(un.CloseFirst)" /SD IDOK
   SetErrorLevel 1
-  Abort
+  Quit
   removeFiles:
   Delete "$SMPROGRAMS\Overdot Community.lnk"
   DeleteRegKey HKCU "${APPKEY}"
