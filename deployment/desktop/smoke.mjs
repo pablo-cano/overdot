@@ -36,6 +36,7 @@ async function start() {
     await page.locator('#proceed').waitFor();
     assert.equal(await page.locator('select:visible, #dsn, #ca').count(), 0);
     assert.equal(await page.locator('[data-slot=brand-mark]').count(), 1);
+    if (windows) assert.equal(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()), true);
     console.log('Selecting the local workspace');
     [page] = await Promise.all([app.waitForEvent('window', { timeout: 35000 }), page.locator('#proceed').click()]);
   }
@@ -132,6 +133,15 @@ try {
   const origin = new URL(page.url()).origin;
   if (process.env.PREVIEW_FILE) await page.screenshot({path: process.env.PREVIEW_FILE});
   console.log('Checking window sizes and keyboard navigation');
+  const maximized = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized());
+  if (windows) assert.equal(maximized, true);
+  if (maximized) {
+    await app.evaluate(({ BrowserWindow }) => new Promise(resolve => {
+      const window = BrowserWindow.getAllWindows()[0];
+      window.once('unmaximize', () => resolve(true));
+      window.unmaximize();
+    }));
+  }
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(730, 640));
   await page.waitForFunction(() => window.innerWidth < 768);
   await page.locator('#name').focus();

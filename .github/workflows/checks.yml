@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: community-${{ github.workflow }}-${{ github.ref }}
+  group: community-${{ github.workflow }}-${{ github.ref }}-${{ inputs.windows_asset && 'windows' || 'source' }}
   cancel-in-progress: true
 
 jobs:
