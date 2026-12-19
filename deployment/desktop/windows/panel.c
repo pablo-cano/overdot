@@ -1,21 +1,30 @@
+#define COBJMACROS
+#define STRSAFE_NO_DEPRECATE
 #define UNICODE
 #define _UNICODE
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
 #include <commctrl.h>
 #include <stdio.h>
+#include <shobjidl.h>
+#include "storage.h"
 #include "translations.h"
 
-enum Screen { INSTALL, CONFIRM, REMOVE };
+enum Screen { INSTALL, REMOVE };
 static enum Screen screen;
 static HWND surface, progress;
 static int dpi, percent, slide;
 static DWORD started;
 static BOOL motion;
-static const Strings *copy;
+static const Strings *copy = languages;
 static HMODULE module;
 static COLORREF ink, muted, paper, accent, track;
 static HBITMAP scenes[3];
+static HANDLE korean;
+static const wchar_t *face(const wchar_t *text) {
+    for (; *text; text++) if (*text >= 0xAC00 && *text <= 0xD7AF) return korean ? L"Overdot Setup KR" : L"Malgun Gothic";
+    return L"Segoe UI";
+}
 
 static int px(int logical) {
     return MulDiv(logical, dpi, 96);
@@ -35,7 +44,7 @@ static void label(HDC dc, const wchar_t *text, int y, int height, int size, int 
     int pad = size == 16 ? 72 : 38;
     RECT area = {px(pad), px(y), px(580-pad), px(y + height)};
     HFONT font = CreateFontW(-px(size), 0, 0, 0, weight, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-        OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+        OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, face(text));
     HGDIOBJ old = SelectObject(dc, font);
     SetTextColor(dc, color);
     DrawTextW(dc, text, -1, &area, align | DT_NOPREFIX | DT_WORDBREAK);
@@ -49,31 +58,17 @@ static void draw(HWND target, HDC dc, int width, int height) {
     FillRect(dc, &rect, brush);
     DeleteObject(brush);
     SetBkMode(dc, TRANSPARENT);
-    if (target != surface) {
-        BOOL primary = GetDlgCtrlID(target) == IDOK;
-        if (GetFocus() == target) pill(dc, 0, 0, width, height, accent);
-        pill(dc, px(3), px(3), width-px(6), height-px(6), paper);
-        pill(dc, px(5), px(5), width-px(10), height-px(10), primary ? ink : track);
-        if (SendMessageW(target, BM_GETSTATE, 0, 0) & BST_PUSHED) OffsetRect(&rect, 0, px(1));
-        HFONT font = CreateFontW(-px(15), 0, 0, 0, 600, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-        HGDIOBJ old = SelectObject(dc, font);
-        SetTextColor(dc, primary ? paper : ink);
-        DrawTextW(dc, primary ? copy->uninstall : copy->cancel, -1, &rect, DT_CENTER | DT_SINGLELINE | DT_VCENTER);
-        SelectObject(dc, old);
-        DeleteObject(font);
-        return;
-    }
     HDC image = CreateCompatibleDC(dc);
     SelectObject(image, scenes[slide]);
     AlphaBlend(dc, 0, px(16), px(580), px(170), image, 0, 0, 1160, 340, (BLENDFUNCTION){ AC_SRC_OVER, 0, 255, AC_SRC_ALPHA });
     DeleteDC(image);
     const wchar_t *headline[] = {copy->chat, copy->files, copy->tasks};
     const wchar_t *details[] = {copy->chatText, copy->filesText, copy->tasksText};
-    label(dc, screen == INSTALL ? headline[slide] : screen == CONFIRM ? copy->remove : copy->removing, 199, 61, 25, 700, ink, DT_CENTER);
-    label(dc, screen == INSTALL ? details[slide] : copy->removeText, 248, 78, 16, 400, muted, DT_CENTER);
-    if (screen == CONFIRM) return;
-    if (screen == INSTALL && motion) {
+    const wchar_t *farewell[] = {copy->bye, copy->improve, copy->returnTitle};
+    const wchar_t *message[] = {copy->byeText, copy->improveText, copy->returnText};
+    label(dc, screen == INSTALL ? headline[slide] : farewell[slide], 191, 61, 24, 700, ink, DT_CENTER);
+    label(dc, screen == INSTALL ? details[slide] : message[slide], 248, 78, 16, 400, muted, DT_CENTER);
+    if (motion) {
         for (int i = 0; i < 3; i++)
             pill(dc, px(256 + 26 * i), px(318), px(i == slide ? 19 : 8), px(8), i == slide ? accent : track);
     }
@@ -111,14 +106,14 @@ static LRESULT CALLBACK panel(HWND target, UINT msg, WPARAM w, LPARAM l, UINT_PT
         if (w == 2) {
             HWND parent = GetParent(surface);
             for (HWND item = GetWindow(parent, GW_CHILD); item; item = GetWindow(item, GW_HWNDNEXT)) {
-                if (item != surface && (screen != CONFIRM || (item != GetDlgItem(parent, IDOK) && item != GetDlgItem(parent, IDCANCEL))))
+                if (item != surface)
                     ShowWindow(item, SW_HIDE);
             }
             KillTimer(surface, 2);
             InvalidateRect(surface, NULL, FALSE);
             return 0;
         }
-        int next = motion && screen == INSTALL ? ((GetTickCount()-started)/5000)%3 : 0;
+        int next = motion ? ((GetTickCount()-started)/5000)%3 : 0;
         int range = SendMessageW(progress, PBM_GETRANGE, FALSE, 0);
         int position = SendMessageW(progress, PBM_GETPOS, 0, 0);
         int current = range > 0 ? min(100, MulDiv(position, 100, range)) : 0;
@@ -141,16 +136,13 @@ static BOOL CALLBACK findProgress(HWND child, LPARAM unused) {
     return FALSE;
 }
 
-static void show(HWND parent, enum Screen mode) {
-    HIGHCONTRASTW contrast = { .cbSize = sizeof(HIGHCONTRASTW) };
-    SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0);
-    if (contrast.dwFlags & HCF_HIGHCONTRASTON) return;
-    if (mode != CONFIRM) {
-        progress = NULL;
-        EnumChildWindows(parent, findProgress, 0);
-        if (!progress) return;
+static void palette(HWND parent) {
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)palette, &module);
+    if (!korean) {
+        HRSRC res = FindResourceW(module, MAKEINTRESOURCEW(106), RT_RCDATA);
+        DWORD count;
+        if (res) korean = AddFontMemResourceEx(LockResource(LoadResource(module, res)), SizeofResource(module, res), NULL, &count);
     }
-    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)show, &module);
     for (int i = 0; i < 3; i++) {
         if (scenes[i]) continue;
         HRSRC res = FindResourceW(module, MAKEINTRESOURCEW(101+i), RT_RCDATA);
@@ -170,9 +162,19 @@ static void show(HWND parent, enum Screen mode) {
     muted = light ? RGB(81,88,102) : RGB(191,194,204);
     track = light ? RGB(232,236,245) : RGB(54,58,68);
     accent = light ? RGB(61,113,236) : RGB(128,162,255);
-    dpi = GetDpiForWindow(parent);
+    dpi = parent ? GetDpiForWindow(parent) : GetDpiForSystem();
     if (!dpi) dpi = 96;
-    copy = stringsFor(PRIMARYLANGID(GetUserDefaultUILanguage()));
+}
+
+static void show(HWND parent, enum Screen mode) {
+    HIGHCONTRASTW contrast = { .cbSize = sizeof(HIGHCONTRASTW) };
+    SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0);
+    if (contrast.dwFlags & HCF_HIGHCONTRASTON) return;
+    progress = NULL;
+    EnumChildWindows(parent, findProgress, 0);
+    if (!progress) return;
+    palette(parent);
+    if (!scenes[0] || !scenes[1] || !scenes[2]) return;
     if (surface) DestroyWindow(surface);
     screen = mode;
     started = GetTickCount();
@@ -184,28 +186,19 @@ static void show(HWND parent, enum Screen mode) {
     SetWindowPos(parent, NULL, (area.left+area.right-width)/2, (area.top+area.bottom-height)/2,
         width, height, SWP_NOZORDER | SWP_NOACTIVATE);
     HWND ok = GetDlgItem(parent, IDOK), cancel = GetDlgItem(parent, IDCANCEL);
-    const wchar_t *title = mode == INSTALL ? copy->install : mode == CONFIRM ? copy->remove : copy->removing;
+    const wchar_t *title = mode == INSTALL ? copy->install : copy->removing;
     SetWindowTextW(parent, title);
-    surface = CreateWindowExW(0, L"STATIC", mode == INSTALL ? title : copy->removeText, WS_CHILD | WS_CLIPSIBLINGS,
+    surface = CreateWindowExW(0, L"STATIC", title, WS_CHILD | WS_CLIPSIBLINGS,
         0, 0, px(580), px(446), parent, NULL, module, NULL);
     SetWindowSubclass(surface, panel, 1, 0);
     SetWindowPos(surface, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
     SetTimer(surface, 2, 1, NULL);
-    if (mode == CONFIRM) {
-        SetWindowTextW(ok, copy->uninstall);
-        SetWindowTextW(cancel, copy->cancel);
-        SetWindowSubclass(ok, panel, 1, 0);
-        SetWindowSubclass(cancel, panel, 1, 0);
-        SetWindowPos(ok, HWND_TOP, px(293), px(351), px(210), px(58), SWP_SHOWWINDOW);
-        SetWindowPos(cancel, HWND_TOP, px(77), px(351), px(210), px(58), SWP_SHOWWINDOW);
-        SetFocus(cancel);
-    } else {
-        ShowWindow(ok, SW_HIDE);
-        ShowWindow(cancel, SW_HIDE);
-        SetTimer(surface, 1, 120, NULL);
-    }
+    ShowWindow(ok, SW_HIDE);
+    ShowWindow(cancel, SW_HIDE);
+    SetTimer(surface, 1, 120, NULL);
 }
 
 __declspec(dllexport) void Install(HWND parent) { show(parent, INSTALL); }
-__declspec(dllexport) void Confirm(HWND parent) { show(parent, CONFIRM); }
 __declspec(dllexport) void Remove(HWND parent) { show(parent, REMOVE); }
+
+#include "wizard.h"

@@ -1,7 +1,8 @@
+import { homeForLocale } from '@overdot/core';
 import { deploymentPolicy, singleOwner, managedCommunity } from '@overdot/core/config';
 import { readHome } from '@overdot/db/workspace';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getDatabase, readSession } from '@/server/context';
 import { DesktopAccess } from './desktop-access';
 import { AuthForm } from './auth-form';
@@ -18,17 +19,18 @@ export async function AuthPage({ mode }: { mode: 'signIn' | 'signUp' | 'recover'
     getTranslations('Portal'),
     deploymentPolicy().commercial ? null : readHome(getDatabase()),
   ]);
+  const content = page && homeForLocale(page.content, await getLocale());
   const signingUp = mode === 'signUp';
   return (
     <div className="landing auth-landing">
-      <SiteHeader name={page?.content.name} />
+      <SiteHeader name={content?.name} />
       <main id="main" tabIndex={-1} className="site-width auth-main">
         <div className="auth-content">
           <SmallDots />
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {mode === 'recover' ? portal('reset') : t(signingUp ? 'signUpTitle' : 'signInTitle')}
           </h1>
-          {mode === 'recover' ? <ResetPassword help={page?.content.help} /> : (
+          {mode === 'recover' ? <ResetPassword help={content?.help} /> : (
             <>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {t(signingUp ? 'signUpText' : 'signInText')}

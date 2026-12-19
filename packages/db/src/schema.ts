@@ -1,4 +1,4 @@
-import type { HomeContent } from '@overdot/core';
+import type { StoredHome } from '@overdot/core';
 import { locales, limits, providers, turnStates, attemptStates, maxTaskAttempts, taskEventKinds, taskFailures, taskStates, knowledgeKinds, projectLimits, reasoningEfforts, modelConnectionStates, type ReasoningEffort, approvalStates, controlledTools, type ControlledTool, type ToolArguments, type ToolOutput, executionLimits, researchLimits, reportLimits, reportFormats, type ModelUsage, type ResearchSource, type SearchEvidence, type ReportFormat, type ArtifactFormat, type DocumentFormat, type DocumentCitation, artifactLimits, artifactFormats } from '@overdot/core';
 import { skillLimits, type RealtimeModel, type SkillRevision } from '@overdot/core';
 import type { AgentAppearance } from '@overdot/core/appearance';
@@ -802,7 +802,7 @@ export const taskEvents = pgTable('task_event', {
 export const communityHome = pgTable('community_home', {
   singleton: boolean('singleton').primaryKey().default(true),
   revision: integer('revision').notNull(),
-  content: jsonb('content').$type<HomeContent>().notNull(),
+  content: jsonb('content').$type<StoredHome>().notNull(),
 });
 
 export const passwordRecovery = pgTable('password_recovery', {
