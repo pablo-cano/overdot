@@ -1,12 +1,12 @@
 # Deploy Overdot Community
 
-For one computer, open the [desktop preview](desktop.md) and choose **Everything on this computer**. For a second device, use your team’s HTTPS address, restore a local backup, or connect to a [personal database with embedded files](personal.md#bring-your-own-postgresql). The six-language assistant is available from `/install` or the offline `START.html` guide.
+For one computer, open the [desktop preview](desktop.md) and choose **On this computer**. For a second device, use your team’s HTTPS address, restore a local backup, or connect to a [personal database with embedded files](personal.md#bring-your-own-postgresql). The six-language assistant is available from `/install` or the offline `START.html` guide.
 
 For team hosting, start with [the installation sequence](community.md) and [the portable architecture](architecture.md). Start from a clean checkout of a reviewed revision. See the [Community license](../../LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md).
 
 | Target | Components | State | Requirements and cost |
 | --- | --- | --- | --- |
-| [Desktop](desktop.md) | Electron, Web, Worker, PostgreSQL, local files | Private Ubuntu x86-64 preview | A graphical session and a compatible sandbox |
+| [Desktop](desktop.md) | Electron, Web, Worker, PostgreSQL, local files | Ubuntu x64 preview, experimental Windows x64 and macOS arm64 | A graphical session and a compatible sandbox |
 | [Personal hosting and Docker Desktop](personal.md) | One app container and PostgreSQL with file storage | Single-owner preview, host acceptance pending | Trial limits, database expiry and service sleep apply |
 | [Docker Compose](docker.md) | Web, Worker, PostgreSQL, private SeaweedFS S3 | Full local installation | Linux Docker host, no external account or model key |
 | [Railway](railway.md) | Two Docker services, Postgres and a private bucket | Guided template assembly, provider test pending | Trial credit can run out. Verify quotas and container size first |

@@ -37,7 +37,8 @@ async function inspect(client: Client) {
   if (!db.operators || !db.journal) throw new SetupFailure('incompatible');
   const history = await client.query('SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY id');
   const entries = migrations();
-  if (history.rows.length !== entries.length || entries.some((entry,i) =>
+  const previous = entries.length === 41 && history.rows.length === 40;
+  if ((!previous && history.rows.length !== entries.length) || entries.slice(0,history.rows.length).some((entry,i) =>
     entry.hash !== history.rows[i].hash || entry.folderMillis !== Number(history.rows[i].created_at)))
     throw new SetupFailure('revision');
   const owner = (await client.query('SELECT account_id FROM public.local_operator LIMIT 2')).rows;
@@ -53,7 +54,7 @@ async function inspect(client: Client) {
   if (!access.writable || access.exposed) throw new SetupFailure('permissions');
   const identity = db.identified ? (await client.query('SELECT installation, creator_digest FROM overdot_personal.identity_v1 WHERE singleton')).rows[0] : undefined;
   if (db.identified && !identity) throw new SetupFailure('incompatible');
-  return { kind: 'existing' as const, claimed: owner.length === 1,
+  return { kind: 'existing' as const, previous, claimed: owner.length === 1,
     id: identity?.installation ?? (owner.length ? digest('legacy:' + owner[0].account_id) : undefined),
     creator: identity?.creator_digest };
 }
@@ -64,16 +65,20 @@ async function provision(client: Client, code: string) {
   await client.query(await readFile(folder + '/personal/0002_identity.sql','utf8'));
   await client.query('INSERT INTO overdot_personal.identity_v1(installation,creator_digest) VALUES($1,$2)', [id, digest(code)]);
   await client.query('CREATE SCHEMA drizzle; CREATE TABLE drizzle.__drizzle_migrations(id serial PRIMARY KEY, hash text NOT NULL, created_at bigint)');
-  for (const entry of migrations()) {
-    for (const statement of entry.sql) await client.query(statement);
-    await client.query('INSERT INTO drizzle.__drizzle_migrations(hash,created_at) VALUES($1,$2)', [entry.hash, entry.folderMillis]);
-  }
+  await applyMigrations(client, 0);
   const roles = (await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')")).rows;
   const recipients = ['PUBLIC', ...roles.map(row => row.rolname)].join(',');
   for (const type of ['TABLES', 'SEQUENCES', 'FUNCTIONS'])
     await client.query('REVOKE ALL ON ALL ' + type + ' IN SCHEMA public,drizzle,overdot_personal FROM ' + recipients);
   await client.query('REVOKE ALL ON SCHEMA drizzle,overdot_personal FROM ' + recipients);
   return id;
+}
+
+async function applyMigrations(client: Client, offset: number) {
+  for (const entry of migrations().slice(offset)) {
+    for (const statement of entry.sql) await client.query(statement);
+    await client.query('INSERT INTO drizzle.__drizzle_migrations(hash,created_at) VALUES($1,$2)', [entry.hash, entry.folderMillis]);
+  }
 }
 
 export async function setupDatabase(config: ClientConfig, request: Request) {
@@ -100,6 +105,13 @@ export async function setupDatabase(config: ClientConfig, request: Request) {
       if (request.mode === 'connect' && !state.claimed) throw new SetupFailure('unclaimed');
       if (request.mode === 'create' && state.creator !== digest(request.code)) throw new SetupFailure('occupied');
       if (!state.claimed && state.creator && state.creator !== digest(request.code)) throw new SetupFailure('unclaimed');
+      if (state.previous) {
+        if (request.mode === 'connect' || state.creator !== digest(request.code)) throw new SetupFailure('revision');
+        if (!request.check) {
+          await applyMigrations(client, 40);
+          await inspect(client);
+        }
+      }
     }
     await client.query('COMMIT');
     return { id, kind: state.kind };

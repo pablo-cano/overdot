@@ -1,3 +1,4 @@
+const platform = require('./platform.cjs');
 const { app, BrowserWindow, dialog, ipcMain, shell, Menu, safeStorage, session } = require('electron');
 const { fork, execFile } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
@@ -10,7 +11,8 @@ const labels = require('./messages.json');
 process.umask(0o077);
 app.setName('Overdot Community');
 const data = process.env.XDG_DATA_HOME;
-const root = join(data && isAbsolute(data) ? data : join(homedir(), '.local/share'), 'overdot-community-desktop');
+const root = join(platform.windows ? process.env.LOCALAPPDATA : process.platform === 'darwin' ? app.getPath('appData') :
+  data && isAbsolute(data) ? data : join(homedir(), '.local/share'), 'overdot-community-desktop');
 let profile = join(root, 'personal');
 const runtime = join(process.resourcesPath, 'runtime');
 const hex = () => randomBytes(32).toString('hex');
@@ -27,7 +29,7 @@ let done = false;
 const choiceFile = join(root, 'connection-mode');
 const encryptedFile = join(root, 'connection-secret');
 const chooseAgain = join(root, 'choose-on-start');
-let selectedLanguage, external, picker, pendingConfig, checking = false;
+let selectedLanguage, selectedTheme, external, picker, pendingConfig, checking = false;
 
 function setupSource(event) {
   return picker && event.sender === picker.webContents && event.senderFrame === picker.webContents.mainFrame;
@@ -36,8 +38,8 @@ function setupSource(event) {
 function verifyDatabase(data, check) {
   return new Promise(resolve => {
     const dir = join(runtime, 'worker');
-    const program = execFile(join(runtime, 'node'), ['--import', 'tsx', 'node_modules/@overdot/db/src/installation-cli.ts'], {
-      cwd: dir, timeout: check ? 25000 : 180000, maxBuffer: 16384, env: { NODE_ENV: 'production', PATH: '/usr/bin:/bin' },
+    const program = execFile(join(runtime, platform.node), ['--import', 'tsx', 'node_modules/@overdot/db/src/installation-cli.ts'], {
+      cwd: dir, timeout: check ? 25000 : 180000, maxBuffer: 16384, windowsHide:true, env: { ...platform.base, NODE_ENV: 'production' },
     }, (error, output) => {
       try { resolve(error ? { ok:false, reason:'failed' } : JSON.parse(output)); }
       catch { resolve({ ok:false, reason:'failed' }); }
@@ -78,8 +80,44 @@ async function connectionWizard(lang) {
     if (checking) event.preventDefault();
     else app.exit(0);
   });
+  let helper, credential;
+  const failed = {ok:false,reason:'aiFailed'};
+  picker.on('closed',()=>helper?.kill());
+  ipcMain.handle('setup-assistant',async(event,data)=>{
+    if(!setupSource(event)||checking||!data) return failed;
+    if(data.action==='cancel'){helper?.kill();return {ok:true};}
+    if(helper||!['authorize','key','explain'].includes(data.action)||!Object.hasOwn(labels,data.locale))return failed;
+    return new Promise(resolve=>{
+      const proc=fork(join(__dirname,'assistant.cjs'),[],{execPath:join(runtime,platform.node),execArgv:[],windowsHide:true,
+        env:platform.base,stdio:['ignore','ignore','ignore','ipc']});
+      helper=proc;
+      const timer=setTimeout(()=>proc.kill(),180000);
+      const finish=result=>{
+        clearTimeout(timer);
+        if(helper===proc)helper=undefined;
+        resolve(result);
+      };
+      proc.once('exit',()=>finish(failed));
+      proc.once('error',()=>finish(failed));
+      proc.on('message',data=>{
+        if(proc!==helper)return;
+        if(data.href?.startsWith('https://openrouter.ai/auth?')){
+          shell.openExternal(data.href).catch(()=>proc.kill());
+          return;
+        }
+        if(data.key)credential=data.key;
+        finish(data.key||data.reply?{ok:true,reply:data.reply}:failed);
+        proc.kill();
+      });
+      proc.send({action:data.action,locale:data.locale,topic:data.topic,back:labels[data.locale].returnToSetup,
+        key:data.action==='key'?data.key:credential});
+    });
+  });
   ipcMain.handle('setup-site', (event, origin) => {
     if (!setupSource(event) || typeof origin !== 'string') return false;
+    if (['https://openrouter.ai/pricing','https://openrouter.ai/settings/keys','https://dashboard.render.com/blueprints',
+      'https://railway.com/dashboard','https://github.com/new','https://www.docker.com/products/docker-desktop/','https://vercel.com/new'].includes(origin))
+      return shell.openExternal(origin).then(()=>true);
     const link = new URL(origin);
     if (link.protocol !== 'https:' || link.origin !== origin || link.username || link.password) return false;
     return shell.openExternal(link.origin + '/sign-in').then(() => true);
@@ -110,6 +148,13 @@ async function connectionWizard(lang) {
           cfg = { ...pendingConfig, expected: result.id, id: result.id };
           if (secure) writePrivate(encryptedFile, await safeStorage.encryptStringAsync(JSON.stringify(cfg)));
         }
+        if (!cfg && data.saveKey && secure && credential) {
+          const keyPath=join(profile,'key-OPENROUTER');
+          if (existsSync(keyPath) || existsSync(join(profile,'store/profile.json'))) return {ok:false,reason:'aiFailed'};
+          writePrivate(keyPath,await safeStorage.encryptStringAsync(credential));
+        }
+        credential=undefined;
+        selectedTheme=data.dark?'dark':'light';
         if ((!secure || !cfg) && existsSync(encryptedFile)) unlinkSync(encryptedFile);
         writePrivate(choiceFile, JSON.stringify({id:cfg?.id}));
         if (existsSync(chooseAgain)) unlinkSync(chooseAgain);
@@ -122,12 +167,12 @@ async function connectionWizard(lang) {
       finally { checking = false; }
     });
   });
-  await picker.loadFile(join(__dirname,'setup.html'), { query: { lang, secure: secure ? '1' : '0',
+  await picker.loadFile(join(__dirname,'setup.html'), { query: { lang, secure: secure ? '1' : '0', saveAI: secure && !existsSync(join(profile,'store/profile.json')) && !existsSync(join(profile,'key-OPENROUTER')) ? '1' : '0',
     previous: previous ? '1' : '0' } });
   return selected;
 }
 
-const providers = ['OPENAI', 'ANTHROPIC', 'GOOGLE', 'XAI'];
+const providers = ['OPENAI', 'ANTHROPIC', 'GOOGLE', 'XAI', 'OPENROUTER'];
 let tools, action, savedAction, secure, currentOrigin, saving = false;
 
 function info(message) {
@@ -238,7 +283,7 @@ async function credentials() {
 function privateDirectory(path) {
   mkdirSync(path, { mode: 0o700, recursive: true });
   const stat = lstatSync(path);
-  if (!stat.isDirectory() || stat.uid !== process.getuid() || (stat.mode & 0o077) || realpathSync(path) !== path)
+  if (!stat.isDirectory() || !platform.windows && (stat.uid !== process.getuid() || (stat.mode & 0o077)) || realpathSync(path) !== path)
     throw Error('Invalid private directory');
 }
 
@@ -252,7 +297,7 @@ async function authSecret() {
   const file = join(profile, 'session-key');
   try {
     if (await safeStorage.isAsyncEncryptionAvailable() &&
-        !['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend())) {
+        (process.platform !== 'linux' || !['basic_text', 'unknown'].includes(safeStorage.getSelectedStorageBackend()))) {
       if (existsSync(file)) {
         const { result } = await safeStorage.decryptStringAsync(readFileSync(file));
         if (/^[a-f0-9]{64}$/u.test(result)) return { secret: result, remember: true };
@@ -277,10 +322,10 @@ function splash(current) {
     <title>Overdot Community</title><style>
     :root{color-scheme:light dark}body{display:grid;place-items:center;min-height:100vh;margin:0;font:15px system-ui}
     main{width:330px}strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}
-    strong:before{content:'••';text-align:center;line-height:28px;letter-spacing:1px;color:Canvas;background:CanvasText;width:28px;height:28px;border-radius:100%;font-size:16px}
+    strong img{width:37px;height:37px}
     h1{font-size:24px;letter-spacing:-.7px;margin:32px 0 16px}ul{padding:0}li{list-style:none;padding:9px 0;opacity:.62;display:flex;align-items:center;gap:12px}
     i{display:block;width:9px;height:9px;border-radius:50%;border:1px solid currentColor}.done i{background:#269e70;border-color:#269e70}.now{opacity:1;font-weight:650}.now i{background:currentColor}
-    </style><main><strong>overdot</strong><h1>${current === 'closing' ? t.closing : t.preparing}</h1>
+    </style><main><strong><svg width="40" height="40" viewBox="46 50 164 164" fill="currentColor"><circle cx="128" cy="132" r="72" stroke="currentColor" opacity=".24" stroke-width="1.2" fill="none"/><circle cx="128" cy="132" r="49"/><g fill="Canvas"><ellipse cx="116" cy="132" rx="7.4" ry="14"/><ellipse cx="140" cy="132" rx="7.4" ry="14"/></g><circle cx="162.24" cy="68.69" r="8"/></svg>overdot</strong><h1>${current === 'closing' ? t.closing : t.preparing}</h1>
     ${current === 'closing' ? '' : '<ul>' + rows + '</ul>'}</main>`;
   window.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(page)).catch(() => {});
 }
@@ -385,7 +430,8 @@ async function start() {
   secure = remember;
   const keys = await credentials().catch(() => ({}));
   const language = await partition.cookies.get({ url, name: 'overdot_locale' });
-  if (!language.length) await partition.cookies.set({ url, name: 'overdot_locale', value: lang, path: '/',
+  if (selectedTheme) await partition.cookies.set({url,name:'overdot_theme',value:selectedTheme,path:'/',httpOnly:true,sameSite:'lax',expirationDate:Date.now()/1000+31536000});
+  if (!language.length || selectedLanguage) await partition.cookies.set({ url, name: 'overdot_locale', value: lang, path: '/',
     httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 365 * 86400 });
   else if (Object.hasOwn(labels, language[0].value)) t = labels[language[0].value];
   window = new BrowserWindow({
@@ -398,7 +444,7 @@ async function start() {
     picker.removeAllListeners('close');
     picker.destroy();
     picker = undefined;
-    for (const name of ['setup-site','setup-check','setup-start']) ipcMain.removeHandler(name);
+    for (const name of ['setup-site','setup-check','setup-start','setup-assistant']) ipcMain.removeHandler(name);
   }
   protect(window.webContents, partition, url);
   window.on('close', event => { event.preventDefault(); requestClose(); });
@@ -434,7 +480,7 @@ async function start() {
   ] }]));
   splash(stage);
   child = fork(join(runtime, 'services.mjs'), [], {
-    cwd: runtime, execPath: join(runtime, 'node'), execArgv: [], env: { PROFILE: profile },
+    cwd: runtime, execPath: join(runtime, platform.node), execArgv: [], windowsHide:true, env: { ...platform.base, PROFILE: profile },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
   });
   child.on('error', () => { failure = 'preparing'; if (child.pid) stop(); else finish(); });

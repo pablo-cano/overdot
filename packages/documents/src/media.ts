@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -43,7 +44,7 @@ function path(value:string|undefined,fallback:string) {
 
 export async function recognizePages(bytes:Uint8Array,format:'pdf'|StillImageFormat,pages:number[],language:Locale, signal:AbortSignal) {
   if(!pages.length || pages.length>mediaLimits.ocrPages || pages.some((page)=>!Number.isInteger(page)||page<1||page>pdfLimits.pages)) throw new Error('OCR page budget exceeded.');
-  const directory=await mkdtemp('/tmp/overdot-ocr-');
+  const directory=await mkdtemp(tmpdir() + '/overdot-ocr-');
   const execute=async (binary:string,args:string[],maxBuffer:number,fileSize:number) => (await run('/usr/bin/prlimit',[
     '--as=536870912','--cpu=6','--nofile=64',`--fsize=${fileSize}`,'--core=0','--',binary,...args,
   ],{cwd:directory,env:{PATH:'/usr/bin:/bin',HOME:directory,LC_ALL:'C.UTF-8',OMP_THREAD_LIMIT:'1',NODE_ENV:'production',

@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import platform from './platform.cjs';
+import { portableDatabase } from './portable-database.mjs';
 import { execFile, fork } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -11,9 +14,9 @@ process.umask(0o077);
 const runtime = import.meta.dirname;
 const workerDir = join(runtime, 'worker');
 const children = new Set();
-const socket = await mkdtemp('/tmp/overdot-');
-const db = localDatabase(runtime, process.env.PROFILE, socket);
-const webSocket = join(socket, 'web.sock');
+const socket = await mkdtemp(platform.windows ? join(process.env.PROFILE,'runtime-') : '/tmp/overdot-');
+const db = (process.platform === 'linux' ? localDatabase : portableDatabase)(runtime, process.env.PROFILE, socket);
+const webSocket = platform.windows ? '\\\\.\\pipe\\Overdot-'+randomUUID() : join(socket, 'web.sock');
 const send = data => { if (process.connected) process.send(data); };
 let heartbeat = 0;
 let remote;
@@ -30,7 +33,7 @@ function progress(value) {
 
 function service(name, file, options) {
   return new Promise((resolve, reject) => {
-    const child = fork(file, [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], ...options });
+    const child = fork(file, [], { windowsHide:true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'], ...options });
     children.add(child);
     const timeout = setTimeout(() => reject(Error('Startup timeout')), 35000);
     child.on('message', data => {
@@ -70,17 +73,17 @@ async function start({ origin, secret, ownerKey, remember, credentials, external
     OVERDOT_DATABASE_CA: external.ca, OVERDOT_DATABASE_MODE: external.mode, OVERDOT_PERSONAL_ID: external.id,
   } : await db.open();
   const env = {
-    PATH: '/usr/bin:/bin', HOME: socket, TMPDIR: socket, LANG: 'C.UTF-8',
+    ...platform.base, HOME: socket, TMPDIR: socket, LANG: 'C.UTF-8',
     NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', OVERDOT_DEPLOYMENT: 'community',
     OVERDOT_RUNTIME: 'desktop', ...settings,
   };
   const exec = promisify(execFile);
   if (!external) await exec(process.execPath, ['--import', 'tsx', 'node_modules/@overdot/db/src/migrate-cli.ts'],
-    { cwd: workerDir, env, timeout: 60000 });
+    { cwd: workerDir, env, windowsHide:true, timeout: 60000 });
   progress('files');
   if (!external) await exec(process.execPath, ['--import', 'tsx', '--input-type=module', '-e',
     "import { checkStore } from './node_modules/@overdot/db/src/storage.ts'; await checkStore()"],
-    { cwd: workerDir, env, timeout: 20000 });
+    { cwd: workerDir, env, windowsHide:true, timeout: 20000 });
   progress('web');
   await service('web', join(runtime, 'web/apps/web/desktop.cjs'), {
     env: { ...env, ...(external ? { OVERDOT_OWNER_CODE: external.code, OVERDOT_PERSONAL_LOOPBACK: '1' } : {}), OVERDOT_APP_URL: origin, OVERDOT_AUTH_SECRET: secret, OVERDOT_DESKTOP_KEY: ownerKey,
@@ -146,7 +149,7 @@ process.on('message', message => {
     if (!remote.tasks) return send({busy: false});
     return promisify(execFile)(process.execPath, ['--import','tsx','--input-type=module','-e',
       "import {connectDatabase} from '@overdot/db'; const pool=connectDatabase(process.env.OVERDOT_DATABASE_URL); const r=await pool.db.$client.query(\"select exists(select from task where state in ('running','cancel_requested') union all select from conversation_turn where state='running') busy\");console.log(r.rows[0].busy);await pool.close()"],
-      { cwd: workerDir, timeout: 5000, env: { OVERDOT_RUNTIME:'personal', OVERDOT_STORAGE:'postgres',
+      { cwd: workerDir, timeout: 5000, env: { ...platform.base, OVERDOT_RUNTIME:'personal', OVERDOT_STORAGE:'postgres',
         OVERDOT_DATABASE_URL:remote.url, OVERDOT_DATABASE_MODE:remote.mode, OVERDOT_DATABASE_CA:remote.ca,
         OVERDOT_PERSONAL_ID:remote.id }}).then(({stdout})=>send({busy:stdout.trim()!=='false'}),()=>send({busy:true}));
   }

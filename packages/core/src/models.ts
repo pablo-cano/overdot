@@ -1,4 +1,4 @@
-export const generationProviders = ['openai', 'anthropic', 'google', 'xai'] as const;
+export const generationProviders = ['openai', 'anthropic', 'google', 'xai', 'openrouter'] as const;
 export const providers = ['deterministic', ...generationProviders] as const;
 export type GenerationProvider = (typeof generationProviders)[number];
 export type Provider = (typeof providers)[number];
@@ -18,6 +18,7 @@ export const supportedOpenAIModels: readonly CatalogModel[] = [
 export const supportedAdapterModels: readonly (CatalogModel & { provider: Exclude<GenerationProvider, 'openai'> })[] = [
   { provider: 'anthropic', id: 'claude-sonnet-4-6', efforts: ['low', 'medium', 'high', 'max'], defaultEffort: 'medium', maximum: 'max' },
   { provider: 'google', id: 'gemini-3.5-flash', efforts: ['minimal', 'low', 'medium', 'high'], defaultEffort: 'low', maximum: 'high' },
+  { provider: 'openrouter', id: 'free', efforts: [] },
   { provider: 'xai', id: 'grok-4.6', efforts: ['low', 'medium', 'high', 'xhigh'], defaultEffort: 'low', maximum: 'xhigh' },
 ];
 

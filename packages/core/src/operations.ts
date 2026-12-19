@@ -8,7 +8,7 @@ export const noticeSchema=z.strictObject({id:z.string().regex(/^(?:t:\d+|p:[a-f0
 export const noticesSchema=z.array(noticeSchema).max(40);
 export type WorkspaceNotice=z.infer<typeof noticeSchema>;
 
-export const readinessServices=['openai','anthropic','google','xai','brave','github','mcp','postgresql','stripe','storage','transcription','realtime','execution','notifications'] as const;
+export const readinessServices=['openai','anthropic','google','xai','openrouter','brave','github','mcp','postgresql','stripe','storage','transcription','realtime','execution','notifications'] as const;
 export const readinessState=z.enum(['off','needsConfiguration','configured','local','fixture','blocked']);
 const readinessService=z.enum([...readinessServices,'voice']);
 export const readinessObservation=z.strictObject({service:readinessService,state:readinessState,credential:z.enum(['present','missing','notRequired','notObserved']),detail:z.enum(['none','noCredential','disabledHere']).default('none')});

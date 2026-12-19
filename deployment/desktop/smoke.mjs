@@ -26,8 +26,9 @@ async function start() {
   page = await app.firstWindow({ timeout: 30000 });
   await page.waitForURL(/^(file:|data:|http:)/u);
   if (page.url().startsWith('file:')) {
-    assert.equal(await page.locator('#default').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('#db').isVisible(), false);
+    await page.locator('#proceed').waitFor();
+    assert.equal(await page.locator('select:visible, #dsn, #ca').count(), 0);
+    assert.equal(await page.locator('[data-slot=brand-mark]').count(), 1);
     const next = app.waitForEvent('window');
     await page.locator('#proceed').click();
     page = await next;
@@ -222,7 +223,7 @@ try {
     const fake = randomBytes(32).toString('hex');
     await modal.locator('#pass').fill(fake);
     await Promise.all([modal.waitForEvent('close'), modal.locator('#submit').click()]);
-    const encrypted = await readFile(join(profile, 'key-OPENAI'));
+    const encrypted = await readFile(join(profile, 'key-OPENROUTER'));
     assert.equal(encrypted.includes(fake), false);
     await stop();
   } else {
@@ -255,7 +256,7 @@ try {
       await checkFiles();
       const modal = await tools(0);
       await Promise.all([modal.waitForEvent('close'), modal.locator('#remove').click()]);
-      assert.equal(existsSync(join(profile, 'key-OPENAI')), false);
+      assert.equal(existsSync(join(profile, 'key-OPENROUTER')), false);
       console.log('Protected key storage and removal passed');
       await stop();
       assert.equal(foreignConnection, false);

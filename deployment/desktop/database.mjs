@@ -10,7 +10,7 @@ const execute = promisify(execFile);
 
 export async function assertPrivate(directory) {
   const stat = await lstat(directory);
-  if (!stat.isDirectory() || stat.uid !== process.getuid() || (stat.mode & 0o077) || await realpath(directory) !== directory)
+  if (!stat.isDirectory() || process.platform !== 'win32' && (stat.uid !== process.getuid() || (stat.mode & 0o077)) || await realpath(directory) !== directory)
     throw Error('Unsafe profile directory');
 }
 

@@ -172,7 +172,7 @@ export function modelControl(db: Database) {
           .where(and(eq(modelProviders.id, target), eq(modelProviders.requested, version), lt(modelProviders.processed, version))).returning({ id: modelProviders.id });
         if (!updated || status !== 'ready') return;
         await tx.update(providerModels).set({ discovered: false }).where(eq(providerModels.provider, target));
-        const safeIds = [...new Set(ids.filter((id) => (target === 'openai' ? /^(?!(?:anthropic|google|xai):)[a-zA-Z0-9._:-]{1,140}$/u : /^[a-zA-Z0-9._-]{1,120}$/u).test(id)))].slice(0, 1000);
+        const safeIds = [...new Set(ids.filter((id) => (target === 'openai' ? /^(?!(?:anthropic|google|xai|openrouter):)[a-zA-Z0-9._:-]{1,140}$/u : /^[a-zA-Z0-9._-]{1,120}$/u).test(id)))].slice(0, 1000);
         if (safeIds.length) await tx.insert(providerModels).values(safeIds.map((id) => ({ id: modelCatalogId(target, id), provider: target, discovered: true, efforts: [...(curatedModel(target, id)?.efforts ?? [])] })))
           .onConflictDoUpdate({ target: providerModels.id, set: { discovered: true }, setWhere: eq(providerModels.provider, target) });
       });

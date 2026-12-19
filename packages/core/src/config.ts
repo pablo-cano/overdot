@@ -113,6 +113,7 @@ export const webSearchEnabled = () => webResearchEnabled() && process.env.OVERDO
 
 export function artifactDirectory(): string | undefined {
   const path = process.env.OVERDOT_ARTIFACT_DIR;
+  if (process.platform === 'win32') return path && /^[A-Za-z]:[\\/][^\\/]/u.test(path) ? path : undefined;
   return path?.startsWith('/') && path !== '/' ? path : undefined;
 }
 

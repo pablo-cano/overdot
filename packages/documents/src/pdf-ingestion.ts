@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os';
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -39,7 +40,7 @@ export async function inspectPdf(bytes: Buffer, signal?: AbortSignal): Promise<P
   let scratch:string|undefined;
   try {
     const limit=signal ? AbortSignal.any([signal,AbortSignal.timeout(7000)]) : AbortSignal.timeout(7000);
-    scratch=await mkdtemp('/tmp/overdot-pdf-');
+    scratch=await mkdtemp(tmpdir() + '/overdot-pdf-');
     const input=join(scratch,'source.pdf');
     await writeFile(input,bytes,{flag:'wx',mode:0o600});
     const command=async (binary:string,args:string[],maxBuffer:number) => {

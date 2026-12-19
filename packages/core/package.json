@@ -8,6 +8,7 @@
     "./config": "./src/config.ts",
     "./public-request": "./src/public-request.ts",
     "./automation": "./src/automation.ts",
+    "./locales": "./src/locales.ts",
     "./appearance": "./src/appearance.ts",
     "./recurrence": "./src/recurrence.ts",
     "./coding": "./src/coding.ts",

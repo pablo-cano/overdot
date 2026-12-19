@@ -2,7 +2,7 @@
 
 This experimental profile supports a single owner and small test projects. The app runs Next.js and a supervised Worker in one container with a dedicated PostgreSQL database. Both files and application data live in PostgreSQL. There is a 64 MiB total file limit in addition to the normal per-file limits. Use synthetic data. Keep the [full deployment](https://github.com/pablo-cano/overdot) for shared installations or independent object storage.
 
-Open `START.html` in the extracted kit for the offline assistant in English, Spanish, German, French, Italian or Korean. The same guide is on the installation page of a running site. On Ubuntu 26.04 x64, the native .deb includes the database and task engine. Choose **Everything on this computer** for a standalone profile. Docker Desktop is an alternative for systems with Linux amd64 container support.
+Open `START.html` in the extracted kit for the offline assistant in English, Spanish, German, French, Italian or Korean. The same guide is on the installation page of a running site. The Windows x64 installer, macOS Apple Silicon ZIP and Ubuntu 26.04 x64 packages include the database and task engine. Windows and macOS need native acceptance and signing. Choose **On this computer** for a standalone profile. Docker Desktop is an alternative for systems with Linux amd64 container support.
 
 ## Open a local Docker package
 
@@ -27,6 +27,8 @@ Choose **Create** with an empty public schema. Provisioning is transactional, wi
 On a hosted service keep credentials in private service settings. The public guide never accepts a database password. Set `OVERDOT_DATABASE_MODE` to `create` or `connect` and supply `OVERDOT_DATABASE_URL`. Leave `bundled` to the included private templates. Generate separate random values of at least 32 characters for `OVERDOT_AUTH_SECRET` and `OVERDOT_OWNER_CODE`. A connected host starts Web only. Set `OVERDOT_RUN_WORKER=1` on a replacement host only after stopping the original Worker. Use a single replica. A second personal Worker fails to start while the first holds the database lock.
 
 For Docker with external PostgreSQL, verify and load the supplied archive with `docker load -i images.tar.gz`. Store the settings above in a private environment file outside the checkout. Run `docker compose --env-file /private/overdot.env -f compose.external.yaml up -d --wait` in the extracted directory. Open `http://127.0.0.1:32871`. Use the same command with `stop` in place of `up -d --wait` to stop it. The normal Start and Stop launchers are for the bundled database.
+
+The original provisioning host can upgrade an intact 0.3.0 personal schema to 0.4.0 with its original owner code. Back up first and stop all other hosts. Connection checks and secondary devices never apply migrations. Upgrade the original host first and keep all devices on the same version.
 
 ## Try a hosting provider
 

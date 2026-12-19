@@ -2,7 +2,8 @@ async function load() {
   const { action, t, saved } = await window.desktop.load();
   const credentials = action === 'credentials';
   const get = selector => document.querySelector(selector);
-  const pass = get('#pass'), repeat = get('#repeat'), provider = get('select');
+  const pass = get('#pass'), repeat = get('#repeat'), provider = get('#providers');
+  const selected = () => get('input[name=provider]:checked').value;
   get('h1').textContent = t[action];
   get('p').textContent = credentials ? t.credentialHint : action === 'backup' ? t.backupHint : t.restoreHint;
   pass.parentNode.firstChild.textContent = credentials ? t.credentials : t.passphrase;
@@ -17,7 +18,7 @@ async function load() {
   get('#remove').textContent = t.removeKey;
   function refresh() {
     pass.value = '';
-    get('#remove').hidden = !credentials || !saved.includes(provider.value);
+    get('#remove').hidden = !credentials || !saved.includes(selected());
   }
   provider.onchange = refresh;
   refresh();
@@ -27,7 +28,7 @@ async function load() {
       return;
     }
     get('#submit').disabled = get('#remove').disabled = true;
-    const result = await window.desktop.save({ provider: provider.value, pass: remove ? '' : pass.value, remove });
+    const result = await window.desktop.save({ provider: selected(), pass: remove ? '' : pass.value, remove });
     get('#status').textContent = result ? t[result] : '';
     get('#submit').disabled = get('#remove').disabled = false;
   }

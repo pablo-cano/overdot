@@ -26,7 +26,7 @@ const worker = {
   ...shared, OVERDOT_SETUP_ONLY: '1', OPENAI_AGENTS_DONT_LOG_MODEL_DATA: '1', OPENAI_AGENTS_DONT_LOG_TOOL_DATA: '1',
   OVERDOT_TASK_GLOBAL_LIMIT: '1', OVERDOT_TASK_LOCAL_LIMIT: '1', OVERDOT_TASK_ACCOUNT_LIMIT: '1',
 };
-for (const provider of ['OPENAI', 'ANTHROPIC', 'GOOGLE', 'XAI']) {
+for (const provider of ['OPENAI', 'ANTHROPIC', 'GOOGLE', 'XAI', 'OPENROUTER']) {
   const name = 'OVERDOT_' + provider + '_API_KEY';
   if (env[name]) worker[name] = env[name];
 }

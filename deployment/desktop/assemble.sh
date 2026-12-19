@@ -13,14 +13,14 @@ rm -f "$out/resources/default_app.asar"
 app="$out/resources/app"
 runtime="$out/resources/runtime"
 mkdir "$app" "$runtime"
-cp deployment/desktop/{main,gateway,archive,tools-preload}.cjs deployment/desktop/tools.{html,js} "$app/"
+cp deployment/desktop/{main,gateway,archive,tools-preload,platform,assistant}.cjs deployment/desktop/tools.{html,js} "$app/"
 cp apps/web/public/overdot-512.png "$app/icon.png"
 cp deployment/desktop/setup-preload.cjs "$app/"
 cp "$work/web/apps/web/public/setup.html" "$app/setup.html"
 cp "$app/setup.html" "$out/START.html"
 cp deployment/desktop/install.sh "$out/"
 chmod 700 "$out/install.sh"
-printf '%s\n' '{"name":"overdot-community-desktop","productName":"Overdot Community","version":"0.3.0","main":"main.cjs"}' > "$app/package.json"
+printf '%s\n' '{"name":"overdot-community-desktop","productName":"Overdot Community","version":"0.4.0","main":"main.cjs"}' > "$app/package.json"
 node --input-type=module - "$app" <<'JS'
 import { readFileSync, writeFileSync } from 'node:fs';
 const messages = Object.fromEntries(['en','es','fr','it','de','ko'].map(locale => [
@@ -30,7 +30,7 @@ writeFileSync(process.argv[2] + '/messages.json', JSON.stringify(messages));
 JS
 cp -a "$work/web" "$work/worker" "$runtime/"
 cp deployment/desktop/web.cjs "$runtime/web/apps/web/desktop.cjs"
-cp deployment/desktop/{services,database}.mjs "$runtime/"
+cp deployment/desktop/{services,database,portable-database}.mjs deployment/desktop/platform.cjs "$runtime/"
 cp -a "$pg" "$runtime/pgsql"
 rm -f "$runtime/worker/node_modules/.modules.yaml" "$runtime/worker/node_modules/.pnpm/node_modules/@overdot/worker"
 find "$runtime/worker/node_modules" -type d -name .bin -prune -exec rm -rf -- {} +

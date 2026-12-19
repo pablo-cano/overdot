@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { mkdir, open, realpath, unlink } from 'node:fs/promises';
+import { lstat, mkdir, open, realpath, unlink } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import { artifactLimits, idSchema, type ArtifactStore } from '@overdot/core';
 import { assertArtifactTarget } from './deployment';
@@ -15,6 +15,7 @@ export function localArtifactStore(base: string): ArtifactStore {
     return join(root, id);
   }
   async function syncDirectory() {
+    if (process.platform === 'win32') return;
     const directory = await open(root, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
     try { await directory.sync(); }
     finally { await directory.close(); }
@@ -31,7 +32,9 @@ export function localArtifactStore(base: string): ArtifactStore {
     async get(id, expected) {
       if (!Number.isInteger(expected) || expected < 1 || expected > artifactLimits.bytes) return undefined;
       try {
-        const file = await open(await path(id), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+        const source = await path(id);
+        if (process.platform === 'win32' && !(await lstat(source)).isFile()) return undefined;
+        const file = await open(source, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
         try {
           const info = await file.stat();
           if (!info.isFile() || info.size !== expected) return undefined;

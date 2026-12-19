@@ -1,7 +1,7 @@
 const { createCipheriv, createDecipheriv, randomBytes, scrypt } = require('node:crypto');
 const { existsSync, createReadStream, createWriteStream } = require('node:fs');
 const { copyFile, link, lstat, mkdir, mkdtemp, open, readFile, readdir, realpath, rename, rm, unlink, writeFile } = require('node:fs/promises');
-const { dirname, join, relative, resolve } = require('node:path');
+const { dirname, join, relative, resolve, sep } = require('node:path');
 const { pipeline } = require('node:stream/promises');
 const { promisify } = require('node:util');
 const { createGzip, createGunzip } = require('node:zlib');
@@ -25,14 +25,14 @@ function pathFor(root, path) {
 async function validate(root) {
   const get = path => readFile(join(root, path), 'utf8');
   const profile = JSON.parse(await get('profile.json'));
-  if (existsSync(join(root, 'postgres/postmaster.pid')) || profile.version !== 1 || !/^[0-9]+$/u.test(profile.system) ||
+  if ((profile.platform ?? 'linux') !== process.platform || existsSync(join(root, 'postgres/postmaster.pid')) || profile.version !== 1 || !/^[0-9]+$/u.test(profile.system) ||
       !/^[a-f0-9]{64}$/u.test(profile.id) || await get('objects/.desktop-profile') !== profile.id ||
       (await get('postgres/PG_VERSION')).trim() !== '18' || !(await lstat(join(root, 'postgres/global/pg_control'))).isFile()) invalid();
 }
 
 async function* records(root, directory = root, limit = { bytes: 0, entries: 0 }) {
   for (const name of await readdir(directory)) {
-    const path = relative(root, join(directory, name));
+    const path = relative(root, join(directory, name)).split(sep).join('/');
     const file = pathFor(root, path);
     const stat = await lstat(file);
     if (!stat.isFile() && !stat.isDirectory()) invalid();
@@ -52,7 +52,7 @@ async function* records(root, directory = root, limit = { bytes: 0, entries: 0 }
 async function backup(profile, target, pass) {
   const root = join(profile, 'store');
   await validate(root);
-  if (existsSync(target) || (await realpath(dirname(target)) + '/').startsWith(resolve(profile) + '/')) invalid();
+  if (existsSync(target) || (await realpath(dirname(target)) + sep).startsWith(resolve(profile) + sep)) invalid();
   const salt = randomBytes(16), iv = randomBytes(12);
   const header = Buffer.concat([magic, salt, iv]);
   const cipher = createCipheriv('aes-256-gcm', await key(pass, salt), iv);

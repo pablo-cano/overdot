@@ -281,6 +281,13 @@
       "when": 1797498000000,
       "tag": "0039_community_portal",
       "breakpoints": false
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797670800000,
+      "tag": "0040_openrouter",
+      "breakpoints": false
     }
   ]
 }

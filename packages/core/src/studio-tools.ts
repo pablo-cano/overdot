@@ -27,7 +27,7 @@ export const studioTool = z.discriminatedUnion('action', [
     agent: z.uuid(),
     primary: text(140),
     secondary: text(140).nullable(),
-    secondaryProvider: z.enum(['openai', 'google', 'anthropic', 'xai']).optional(),
+    secondaryProvider: z.enum(['openai', 'google', 'anthropic', 'xai', 'openrouter']).optional(),
   }),
   z.strictObject({
     action: z.literal('trial'),

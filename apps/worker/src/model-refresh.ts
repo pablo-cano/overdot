@@ -4,6 +4,7 @@ import type { modelControl } from '@overdot/db/workspace';
 import { generationCredential } from './provider-credentials';
 
 const endpoints: Record<GenerationProvider, string> = {
+  openrouter: 'https://openrouter.ai/api/v1/key',
   openai: 'https://api.openai.com/v1/models', anthropic: 'https://api.anthropic.com/v1/models?limit=100',
   google: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', xai: 'https://api.x.ai/v1/models',
 };
@@ -36,6 +37,9 @@ export async function checkModels(provider: GenerationProvider, key: string, sto
         return { state: response.status === 401 || response.status === 403 ? 'authentication' : response.status === 429 ? 'rateLimited' : 'unavailable', ids: [] };
       }
       const payload = await jsonWithin(response);
+      if (provider === 'openrouter') {
+        return record(payload?.data) ? { state: 'ready', ids: ['free'] } : { state: 'unavailable', ids: [] };
+      }
       const items = (provider === 'google' ? payload?.models : payload?.data);
       if (!Array.isArray(items)) return { state: 'unavailable', ids: [] };
       for (const raw of items) {

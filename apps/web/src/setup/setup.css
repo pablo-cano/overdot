@@ -1,0 +1,75 @@
+@import 'tailwindcss' source(none);
+@import '../app/theme.css';
+@source './wizard.tsx';
+@source '../components/preference-menu.tsx';
+@source '../components/ui/button.tsx';
+@source '../components/ui/select.tsx';
+@source '../components/agent-avatar.tsx';
+@source '../components/brand-mark.tsx';
+
+@font-face{font-family:'Inter Variable';src:url('data:font/woff2;base64,__INTER__') format('woff2');font-weight:100 900;font-display:swap}
+html{scrollbar-gutter:stable;--tint:color-mix(in srgb,var(--theme-primary) 3%,var(--theme-background))}
+body{letter-spacing:-.016em}
+#root{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 34%,var(--theme-background) 12%,transparent 73%),var(--tint)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,4.2vw,72px);gap:10px}
+.wordmark{display:flex;align-items:center;gap:6px;letter-spacing:-.06em;font-size:23px;font-weight:720;line-height:1}
+.wordmark small{font-size:13px;letter-spacing:-.02em;color:var(--theme-muted);font-weight:500;line-height:1.55;border-left:1px solid var(--theme-border);padding-left:12px;margin-left:8px}
+main{width:min(100% - 38px,560px);margin:auto;padding:0 0 30px}
+.scene{width:274px;height:120px;position:relative;margin:0 auto 15px;pointer-events:none}
+.scene>span{display:flex;position:absolute;filter:drop-shadow(0 9px 10px #35418c0d)}
+.friend1{width:78px;left:23px;top:31px;rotate:-13deg}
+.friend2{width:109px;left:83px;top:3px;z-index:1}
+.friend3{width:76px;right:24px;top:36px;rotate:13deg}
+.scene>svg{position:absolute;width:100%;height:100%;overflow:visible}
+.scene :is(.friend1,.friend2,.friend3){aspect-ratio:1}
+@media(prefers-reduced-motion:no-preference){
+ .scene>span{animation:drift 5s ease-in-out infinite}
+ .scene .friend2{animation-duration:6s;animation-delay:-2.7s}
+ .scene .friend3{animation-duration:5.5s;animation-delay:-1.6s}
+ .page{animation:enter .21s ease-out}
+}
+@keyframes drift{0%,100%{transform:translateY(3px) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}}
+h1{font-size:clamp(28px,5vw,39px);line-height:1.1;letter-spacing:-.055em;font-weight:680;outline:none;text-wrap:balance;text-align:center}
+p{color:var(--theme-muted);font-size:14px;line-height:1.55;text-wrap:pretty;overflow-wrap:anywhere}
+.intro{text-align:center;margin:12px auto 26px;max-width:455px;font-size:15px;line-height:1.55;text-wrap:balance}
+.stack{display:grid;gap:11px}
+.option{display:flex;align-items:center;text-align:left;background:var(--theme-card);border:1px solid var(--theme-border);border-radius:20px;gap:16px;padding:17px 19px;box-shadow:0 2px 3px #00000004;transition:border-color .15s,box-shadow .15s;min-width:0;width:100%}
+.option:hover,.option:focus-visible{border-color:color-mix(in srgb,currentColor 52%,transparent);box-shadow:0 5px 16px #00000009}
+.option strong{display:block;font-size:16px;font-weight:630;line-height:1.4;letter-spacing:-.03em}
+.option .hint{display:block;font-size:13px;color:var(--theme-muted);margin-top:3px;line-height:1.42}
+.option .tile{display:grid;place-items:center;width:47px;height:47px;border-radius:15px;flex-shrink:0;color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,transparent)}
+.option .tile svg{width:23px;height:23px;stroke-width:1.8}
+.option .arrow{color:var(--theme-muted);width:19px;flex-shrink:0;margin-left:auto}
+.option em{font-size:11px;color:light-dark(#226848,#87e0ae);background:light-dark(#e6f7ee,#173f2b);border-radius:30px;font-weight:560;font-style:normal;padding:4px 8px;white-space:nowrap;margin-left:8px;display:inline-block;vertical-align:1px;letter-spacing:-.01em}
+section.box{background:var(--theme-card);padding:22px;border:1px solid var(--theme-border);border-radius:22px;margin-top:12px}
+h2{font-size:17px;font-weight:650;letter-spacing:-.03em;margin:0 0 6px}
+h3{font-size:15px;font-weight:610;margin-top:15px;margin-bottom:4px}
+label{display:grid;gap:7px;margin:15px 0;font-size:14px;font-weight:570}
+input:not([type=checkbox]),textarea,code{width:100%;background:var(--theme-background);color:var(--theme-foreground);border:1px solid var(--theme-border);border-radius:12px;padding:11px 13px;font-size:14px;font-weight:430;min-width:0}
+label.check{display:flex;align-items:flex-start;font-weight:460;gap:9px}
+input[type=checkbox]{width:17px;height:17px;flex-shrink:0;accent-color:var(--theme-primary);margin-top:1px}
+code{font-size:12px;white-space:pre-wrap;display:block;margin:10px 0;overflow-wrap:anywhere;background:var(--theme-sidebar)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--theme-ring);outline-offset:3px}
+button:disabled{opacity:.55}
+.steps{padding:8px 0;counter-reset:step}
+.steps li{display:flex;gap:13px;font-size:14px;padding:11px 0;align-items:flex-start;line-height:1.55;text-wrap:pretty}
+.steps li:before{content:counter(step);counter-increment:step;display:grid;place-items:center;width:24px;height:24px;flex-shrink:0;background:var(--theme-sidebar);font-weight:620;font-size:12px;border-radius:50%}
+.subnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.subnav>div{display:flex;gap:5px}
+.subnav i{display:block;width:25px;height:4px;border-radius:20px;background:var(--theme-border)}
+.subnav i.active{background:var(--theme-primary)}
+.menu{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:19px;flex-wrap:wrap}
+.menu button,.muted{color:var(--theme-muted);font-size:13px;font-weight:520}
+.menu button:hover,.muted:hover{color:var(--theme-foreground)}
+footer{padding:8px 22px 18px;font-size:12px;text-align:center;color:var(--theme-muted)}
+footer button{font-weight:510}
+footer button:hover{text-decoration:underline}
+section.box a:not([data-slot]),.inline-link{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px),(max-height:690px){
+ header{padding:14px 18px}main{width:min(100% - 30px,530px);padding-bottom:18px}.scene{zoom:.78;margin-bottom:12px}
+ .option{padding:14px 13px;gap:11px;border-radius:17px}.option strong{font-size:15px}.option .tile{width:40px;height:40px;border-radius:13px}.option .hint{font-size:12.5px}
+ .intro{font-size:14px;margin:10px auto 20px}.menu{margin-top:14px;gap:3px}.menu button{font-size:12px}
+ section.box{padding:16px}.subnav{margin:8px 0 20px}.wordmark small{display:none}.subnav i{width:20px}
+}
+@media(max-width:375px){.option em{display:none}.option .tile{width:35px;height:35px}.menu{gap:0}}
