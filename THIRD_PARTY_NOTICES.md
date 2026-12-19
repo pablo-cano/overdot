@@ -4,6 +4,10 @@ Parts of `apps/web/src/components/ui` are adapted from the [shadcn/ui New York r
 
 Before distributing a build, check the exact dependencies in the lockfile and installed packages, embedded assets, font licenses, native libraries and any operating system packages included in the image. Retain applicable notices and provide corresponding source or relinking materials where required. The source notices below do not replace that review.
 
+## Desktop preview
+
+The desktop runtime uses Electron, Node.js, PostgreSQL, the Vercel AI SDK and its OpenAI-compatible provider, esbuild, sharp and libvips. Preserve the accompanying runtime licenses. The Windows and Apple Silicon previews use platform archives from [embedded-postgres](https://github.com/leinelissen/embedded-postgres) and the [PostgreSQL License](https://www.postgresql.org/about/licence/). The Windows installer includes Microsoft's Visual C++ Redistributable. Review its redistribution terms before distribution.
+
 ## shadcn/ui
 
 MIT License

@@ -1,5 +1,6 @@
+import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { deploymentPolicy, managedCommunity } from '@overdot/core/config';
+import { deploymentPolicy, singleOwner, managedCommunity } from '@overdot/core/config';
 import { modelControl, readHome } from '@overdot/db/workspace';
 import { BookOpen, ArrowUpRight, Pencil } from 'lucide-react';
 import Link from 'next/link';
@@ -22,6 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
+  if (singleOwner()) redirect('/sign-in');
   if (isPublicSite() || deploymentPolicy().commercial) return <OverviewPage />;
   const [{ content }, session, t] = await Promise.all([readHome(getDatabase()), readSession(), getTranslations()]);
   const operator = session && await modelControl(getDatabase()).isOperator(session.user.id);

@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: overdot-personal
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./deployment/personal/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      - key: OVERDOT_DATABASE_MODE
+        value: bundled
+      - key: OVERDOT_AUTH_SECRET
+        generateValue: true
+      - key: OVERDOT_OWNER_CODE
+        generateValue: true
+      - key: OVERDOT_DATABASE_URL
+        fromDatabase:
+          name: overdot-personal-db
+          property: connectionString
+databases:
+  - name: overdot-personal-db
+    region: frankfurt
+    plan: free
+    postgresMajorVersion: "18"
+    databaseName: overdot
+    user: overdot_app
+    ipAllowList: []

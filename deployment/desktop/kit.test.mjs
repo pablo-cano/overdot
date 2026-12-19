@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const prefix = process.argv.includes('--github')
+  ? 'https://github.com/pablo-cano/overdot/releases/download/v0.4.0/' : './';
+const browser = await chromium.launch({ chromiumSandbox:true });
+try {
+  const page = await browser.newPage({ reducedMotion:'reduce' });
+  const errors = [];
+  page.on('pageerror',error => errors.push(error.message));
+  page.on('request',req => { if (/^https?:/u.test(req.url())) errors.push('Unexpected request'); });
+  page.setDefaultTimeout(5000);
+  const target = pathToFileURL(resolve(process.argv[2]));
+  const button = name => page.getByRole('button',{name,exact:true});
+  await page.goto(target.href);
+  await page.locator('#proceed').waitFor();
+  assert.equal(await page.locator('[data-slot=brand-mark] circle').count(),3);
+  assert.equal(await page.locator('select:visible,input').count(),0);
+  const widthFits = async () => assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+  for (const [i,lang] of ['es','de','it','fr','ko','en'].entries()) {
+    const { SetupGuide:g, InstallationAssistant:a } = JSON.parse(await readFile(new URL('../../apps/web/src/messages/'+lang+'.json',import.meta.url),'utf8'));
+    await page.setViewportSize({width:[390,708,1280][i%3],height:797});
+    await page.locator('header [aria-haspopup="menu"]').click();
+    assert.equal(await page.getByRole('menuitemradio').count(),6);
+    await page.locator('[role=menuitemradio][lang='+lang+']').click();
+    await page.getByRole('heading',{name:g.where}).waitFor();
+    await widthFits();
+    await page.locator('header button').last().click();
+    await page.locator('#proceed').click();
+    await page.getByRole('combobox').click();
+    const systems = [/Windows/u,/macOS/u,/Ubuntu/u];
+    const suffixes = ['Setup-x64.exe','mac-arm64.zip','ubuntu-26.04-amd64.deb'];
+    await page.getByRole('option',{name:systems[i%3]}).click();
+    assert.equal(await page.locator('a[download]').first().getAttribute('href'),prefix+'Overdot-0.4.0-'+suffixes[i%3]);
+    if (i%3===2) assert.equal(await page.locator('a[download]').last().getAttribute('href'),prefix+'Overdot-0.4.0-linux-x64.tar.gz');
+    await widthFits();
+    await button(g.ai).click();
+    assert.equal(await page.locator('input,textarea').count(),0);
+    assert.equal(await page.locator('a[href="https://openrouter.ai/pricing"]').count(),1);
+    await widthFits();
+    await button(g.back).click();
+    await button(g.back).click();
+    await button(g.more).click();
+    await page.locator('.option').nth(1).click();
+    await page.getByRole('combobox').click();
+    await page.getByRole('option',{name:'Neon'}).click();
+    assert.ok((await page.locator('main').textContent()).includes(a.neonHelp));
+    assert.equal(await page.locator('input,textarea').count(),0);
+    await widthFits();
+    await button('Overdot Community').click();
+  }
+  await page.locator('.option').nth(1).click();
+  await page.locator('.option').first().click();
+  await page.getByRole('combobox').click();
+  await page.getByRole('option',{name:'Railway'}).click();
+  assert.equal(await page.locator('a[download]').getAttribute('href'),prefix+'Overdot-Hosting.zip');
+  await button('Overdot Community').click();
+  await button('More options').click();
+  await page.locator('.option').nth(2).click();
+  assert.equal(await page.locator('a[download]').getAttribute('href'),prefix+'Overdot-Docker-Desktop.zip');
+  await button('Overdot Community').click();
+  await page.locator('.option').nth(2).click();
+  await page.locator('input').fill('http://example.invalid');
+  await page.locator('input').press('Enter');
+  await page.getByRole('status').waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('Offline navigation, six languages, both themes, package selection and input boundaries passed.');
+} finally { await browser.close(); }

@@ -9,7 +9,7 @@ import { documentWorker, maintainArtifacts } from './document-work';
 import { runAutomationTriggers } from './automation-trigger';
 import { runGitHubWorker } from './github-worker';
 import { discoverIntegrations } from './integration-discovery';
-import { recordReadiness, workerInstallationReady } from './readiness';
+import { serviceHeartbeat, recordReadiness, workerInstallationReady } from './readiness';
 import { configuredTranscription, runMedia } from './media-worker';
 import { refreshModelCatalog } from './model-refresh';
 import { realtimeWorker } from './realtime-server';
@@ -29,8 +29,16 @@ try {
   const limits = taskCapacity();
   const deployment=deploymentPolicy();
   const connection = connectDatabase(databaseUrl(),{transactionPooling:transactionPooling()});
+  const supervised = ['personal', 'desktop'].includes(process.env.OVERDOT_RUNTIME ?? '') && !!process.send;
+  if (supervised) process.once('disconnect', () => shutdown.abort());
   const fenced=!!deploymentFence().installation;
+  const coordinator = process.env.OVERDOT_RUNTIME === 'personal' ? await connection.db.$client.connect() : undefined;
   try {
+    if (coordinator) {
+      coordinator.once('error', () => shutdown.abort());
+      const { rows } = await coordinator.query('SELECT pg_try_advisory_lock(331322610, 62) AS acquired');
+      if (!rows[0]?.acquired) throw new Error('Another worker already owns this installation.');
+    }
     const directory=artifactDirectory();
     if(fenced) await workerInstallationReady(connection.db,directory);
     console.info(JSON.stringify({ event: 'worker_started' }));
@@ -42,6 +50,7 @@ try {
     const documents = storage ? documentWorker(connection.db, storage) : undefined;
     const visuals=storage?visualInputs(connection.db,storage):undefined;
     await Promise.all([
+      ...(supervised ? [serviceHeartbeat(connection.db, shutdown.signal)] : []),
       ...(fenced?[recordReadiness(connection.db,directory,shutdown.signal)]:[]),
       realtimeWorker(connection.db,shutdown.signal),
       runServiceObservation(connection.db,shutdown.signal),
@@ -57,7 +66,9 @@ try {
       ...(deployment.localCoding?[runGitHubWorker(connection.db, shutdown.signal)]:[]),
     ]);
   } finally {
+    coordinator?.release(true);
     await connection.close();
+    if (supervised && process.connected) process.disconnect();
   }
 } catch (error) {
   console.error(JSON.stringify({ event: 'worker_failed', kind: error instanceof Error ? error.name : 'Unknown' }));

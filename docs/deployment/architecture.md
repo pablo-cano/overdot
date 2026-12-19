@@ -13,6 +13,10 @@ Keep one reviewed revision across the Web, Worker and schema. Use the existing p
 | Operator | One-time claim | Authenticated account and independent setup token |
 | Optional tools | Per feature | Dedicated credentials, approval rules, isolated runtimes and provider access as applicable |
 
+## Personal preview
+
+The opt-in [personal profile](personal.md) uses a dedicated PostgreSQL schema for bounded objects and a single activation code. The owner transaction provisions the account, workspace, default agent and operator together. Its two processes share one container and a deployment lifecycle. The [standalone desktop profile](desktop.md) uses private filesystem objects and a per-launch proof. Desktop can also open a personal database with embedded files on a trusted device. A direct database connection grants administrative access. Team members use the HTTPS site with an individual account. The full hosted profiles below keep the invitation, independent setup token and S3 requirements.
+
 ## Boundaries
 
 Web and Worker use the same artifact interface. Keys contain a workspace digest and an object UUID. Reads check scope, byte count and SHA-256 metadata. Preserve metadata when migrating. Local S3 uses an internal network and a separate bootstrap identity. Hosted S3 requires HTTPS. The filesystem profile remains the default for existing installations. Never switch stores on an existing dataset without copying and checking its objects.

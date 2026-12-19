@@ -20,3 +20,11 @@ export async function recordReadiness(db:Database,directory:string|undefined,sig
     await delay(7000,undefined,{signal}).catch(()=>undefined);
   }
 }
+
+export async function serviceHeartbeat(db: Database, signal: AbortSignal) {
+  while (!signal.aborted) {
+    await assertDatabaseReady(db);
+    if (process.connected) process.send?.('ready');
+    await delay(5000, undefined, { signal }).catch(() => undefined);
+  }
+}

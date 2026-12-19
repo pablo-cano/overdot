@@ -1,3 +1,4 @@
+import { singleOwner } from '@overdot/core/config';
 import { modelControl } from '@overdot/db/workspace';
 import { z } from 'zod';
 import { getDatabase } from '@/server/context';
@@ -7,6 +8,7 @@ import { matchesSetupToken } from '@/server/setup';
 const input = z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/u) });
 
 export function POST(request: Request) {
+  if (singleOwner()) return apiError('notFound');
   return withMutation(request, input, async (workspace, ownerId, { token }) => {
     if (!matchesSetupToken(token)) return apiError('forbidden');
     await workspace.ensure();

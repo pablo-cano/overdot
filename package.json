@@ -9,9 +9,11 @@
     "node": ">=22.13.0 <23"
   },
   "scripts": {
+    "desktop:package": "bash deployment/desktop/package.sh",
+    "desktop:test": "node deployment/desktop/smoke.mjs",
     "build": "corepack pnpm --filter @overdot/web build",
     "db:migrate": "node --env-file-if-exists=.env.local --import tsx packages/db/src/migrate-cli.ts",
-    "web:dev": "node --env-file-if-exists=.env.local apps/web/node_modules/next/dist/bin/next dev apps/web --hostname 127.0.0.1 --port 3210",
+    "web:dev": "node apps/web/src/setup/build.mjs && node --env-file-if-exists=.env.local apps/web/node_modules/next/dist/bin/next dev apps/web --hostname 127.0.0.1 --port 3210",
     "web:start": "node --env-file-if-exists=.env.local apps/web/node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1 --port 3210",
     "worker": "node --env-file-if-exists=.env.local --import tsx apps/worker/src/index.ts"
   },
@@ -32,6 +34,7 @@
     "eslint-config-next": "16.5.1",
     "libpg-query": "18.3.0",
     "pg": "8.23.1",
+    "playwright-core": "1.66.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite": "8.4.2",

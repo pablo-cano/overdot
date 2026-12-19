@@ -1,3 +1,4 @@
+import { databaseOptions } from './connection';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
@@ -9,7 +10,7 @@ export { assertArtifactTarget, assertDatabaseTarget } from './deployment';
 
 export function connectDatabase(connectionString: string,options:{transactionPooling?:boolean}={}) {
   const identity=deploymentFence();
-  const pool = new Pool({connectionString,max:8,connectionTimeoutMillis:5000,onConnect:(client)=>assertDatabaseTarget(client,identity),...(options.transactionPooling?{query_timeout:9500}:{statement_timeout:8000})});
+  const pool = new Pool({...databaseOptions(connectionString),max:8,connectionTimeoutMillis:5000,onConnect:(client)=>assertDatabaseTarget(client,identity),...(options.transactionPooling?{query_timeout:9500}:{statement_timeout:8000})});
   pool.on('error', () => console.error(JSON.stringify({ event: 'database_idle_connection_error' })));
   return { db: drizzle(pool), close: () => pool.end() };
 }

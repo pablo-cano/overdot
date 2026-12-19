@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Overdot Community</title>
+<style>
+:root{color-scheme:light dark}body{font:15px/1.5 system-ui;margin:28px}form,label{display:grid;gap:12px}h1{font-size:22px;letter-spacing:-.5px;margin:0}p{margin:0;opacity:.8}input,button{box-sizing:border-box;font:inherit;width:100%;border-radius:11px;padding:10px 12px;color:CanvasText;background:Canvas;border:1px solid GrayText}button{background:CanvasText;color:Canvas;cursor:pointer}button:disabled{opacity:.5}footer{display:flex;gap:8px}#cancel,#remove{background:Canvas;color:CanvasText}#remove{color:#cb4a40}#status{color:#ca5334}[hidden]{display:none!important}
+#providers{display:flex;flex-wrap:wrap;gap:6px}
+#providers label{position:relative;cursor:pointer}
+#providers input{position:absolute;width:1px;opacity:0}
+#providers span{padding:5px 10px;border:1px solid color-mix(in srgb,CanvasText 18%,Canvas);border-radius:18px;font-size:13px}
+#providers input:checked+span{color:Canvas;background:CanvasText}
+#providers input:focus-visible+span{outline:2px solid Highlight;outline-offset:2px}
+</style>
+<script src="tools.js" defer></script>
+</head>
+<body>
+<form>
+<h1></h1>
+<p></p>
+<div id="providers" hidden role="radiogroup" aria-label="AI"><label><input type="radio" name="provider" value="OPENROUTER" checked><span>OpenRouter</span></label><label><input type="radio" name="provider" value="OPENAI"><span>OpenAI</span></label><label><input type="radio" name="provider" value="ANTHROPIC"><span>Anthropic</span></label><label><input type="radio" name="provider" value="GOOGLE"><span>Google</span></label><label><input type="radio" name="provider" value="XAI"><span>xAI</span></label></div>
+<label><span></span><input id="pass" type="password" maxlength="4096" autocomplete="off" required></label>
+<label hidden><span></span><input id="repeat" type="password" maxlength="256" autocomplete="off"></label>
+<div id="status" role="alert"></div>
+<footer><button id="cancel" type="button"></button><button type="submit" id="submit"></button></footer>
+<button type="button" id="remove" hidden></button>
+</form>
+</body></html>

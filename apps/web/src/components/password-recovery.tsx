@@ -59,7 +59,8 @@ export function RecoveryKit() {
   );
 }
 
-export function ResetPassword({ help }: { help?: string }) {
+export function ResetPassword({ help, desktop = false, personal = false }: { personal?: boolean; help?: string; desktop?: boolean }) {
+  const local = useTranslations('Desktop');
   const t = useTranslations('Portal');
   const auth = useTranslations('Auth');
   const [state, setState] = useState<'pending' | 'mismatch' | 'invalidCode' | 'failed' | 'done' | 'length'>();
@@ -84,7 +85,7 @@ export function ResetPassword({ help }: { help?: string }) {
 
   return (
     <>
-      <p className="mt-3 text-sm leading-6 text-muted-foreground">{t('how')}</p>
+      <p className="mt-3 text-sm leading-6 text-muted-foreground">{personal ? local('personalRecover') : desktop ? local('recover') : t('how')}</p>
       <form className="mt-5 grid gap-3" noValidate onSubmit={submit}>
         {(['email', 'code', 'password', 'confirm'] as const).map((field) => (
           <div className="grid gap-1.5" key={field}>
@@ -102,9 +103,9 @@ export function ResetPassword({ help }: { help?: string }) {
       </form>
       <details className="my-4 text-sm leading-6">
         <summary className="cursor-pointer font-semibold">{t('lost')}</summary>
-        <p className="my-2">{t('noCode')}</p>
+        <p className="my-2">{desktop ? local('lost') : t('noCode')}</p>
         {help && <a className="me-4 underline" href={help} rel="noreferrer">{t('support')}</a>}
-        <Link className="underline" href="/docs/installation">{t('operatorHelp')}</Link>
+        {!desktop && <Link className="underline" href="/docs/installation">{t('operatorHelp')}</Link>}
       </details>
       <Link className="text-sm font-semibold underline underline-offset-4" href="/sign-in">{auth('signIn')}</Link>
     </>

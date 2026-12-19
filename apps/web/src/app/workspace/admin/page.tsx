@@ -9,7 +9,7 @@ import { ModelAdministration } from '@/components/model-administration';
 import { SystemSettings } from '@/components/system-settings';
 import { getDatabase, requireWorkspace } from '@/server/context';
 
-const providerIcons = { openai: Hexagon, anthropic: Asterisk, google: Sparkle, xai: Orbit };
+const providerIcons = { openai: Hexagon, anthropic: Asterisk, google: Sparkle, xai: Orbit, openrouter: Orbit };
 
 export default async function AdministrationPage({ searchParams }: { searchParams: Promise<{ provider?: string; section?: string }> }) {
   const [{ operator }, query] = await Promise.all([requireWorkspace(), searchParams]);

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: overdot-personal
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./deployment/personal/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health
+    envVars:
+      - key: OVERDOT_DATABASE_MODE
+        sync: false
+      - key: OVERDOT_AUTH_SECRET
+        generateValue: true
+      - key: OVERDOT_OWNER_CODE
+        generateValue: true
+      - key: OVERDOT_DATABASE_URL
+        sync: false

@@ -25,3 +25,8 @@
 **/node_modules
 **/.local
 **/*.log
+
+!deployment/personal/start.mjs
+!LICENSE
+!NOTICE.md
+!THIRD_PARTY_NOTICES.md

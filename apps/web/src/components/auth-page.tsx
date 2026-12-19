@@ -1,8 +1,9 @@
-import { deploymentPolicy, managedCommunity } from '@overdot/core/config';
+import { deploymentPolicy, singleOwner, managedCommunity } from '@overdot/core/config';
 import { readHome } from '@overdot/db/workspace';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { getDatabase, readSession } from '@/server/context';
+import { DesktopAccess } from './desktop-access';
 import { AuthForm } from './auth-form';
 import { BrandOrbit } from './brand-orbit';
 import { ResetPassword } from './password-recovery';
@@ -11,6 +12,7 @@ import '../app/landing.css';
 
 export async function AuthPage({ mode }: { mode: 'signIn' | 'signUp' | 'recover' }) {
   if (await readSession()) redirect('/workspace');
+  if (singleOwner()) return <DesktopAccess mode={mode} />;
   const [t, portal, page] = await Promise.all([
     getTranslations('Auth'),
     getTranslations('Portal'),

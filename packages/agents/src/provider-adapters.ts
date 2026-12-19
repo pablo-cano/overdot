@@ -1,3 +1,4 @@
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { createAnthropic, type AnthropicProviderOptions } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI, type GoogleGenerativeAIProviderOptions } from '@ai-sdk/google';
 import { createXai, type XaiResponsesProviderOptions } from '@ai-sdk/xai';
@@ -11,12 +12,18 @@ export function adapterEndpoint(provider: AdapterProvider, model: string) {
   switch (provider) {
     case 'anthropic': return 'https://api.anthropic.com/v1/messages';
     case 'google': return `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`;
+    case 'openrouter': return 'https://openrouter.ai/api/v1/chat/completions';
     case 'xai': return 'https://api.x.ai/v1/responses';
   }
 }
 
 export function bindAdapter(provider: AdapterProvider, id: string, effort: ReasoningEffort | undefined | null, apiKey: string, fetch: typeof globalThis.fetch) {
   const entry = curatedModel(provider, id);
+  if (provider === 'openrouter') {
+    if (!entry || id !== 'free' || effort) throw new Error('Unsupported OpenRouter model.');
+    const router = createOpenAICompatible({ name: 'openrouter', baseURL: 'https://openrouter.ai/api/v1', apiKey, fetch, includeUsage: true });
+    return { model: aisdk(router('openrouter/free')), providerOptions: {} };
+  }
   const selected = effort ?? entry?.defaultEffort;
   if (!entry || !selected || !entry.efforts.includes(selected)) throw new Error('Unsupported provider reasoning.');
   switch (provider) {

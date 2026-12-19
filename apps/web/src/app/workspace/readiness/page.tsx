@@ -27,6 +27,7 @@ const setup: Partial<Record<ReadinessService, readonly string[]>> = {
   openai: ['compose.community-openai.yaml', 'OVERDOT_OPENAI_PRIVATE_KEY_FILE'],
   anthropic: ['compose.providers.yaml', 'OVERDOT_PROVIDER_SECRETS_DIRECTORY', 'anthropic.key'],
   google: ['compose.providers.yaml', 'OVERDOT_PROVIDER_SECRETS_DIRECTORY', 'google.key'],
+  openrouter: ['compose.providers.yaml', 'OVERDOT_PROVIDER_SECRETS_DIRECTORY', 'openrouter.key'],
   xai: ['compose.providers.yaml', 'OVERDOT_PROVIDER_SECRETS_DIRECTORY', 'xai.key'],
   brave: ['compose.search.yaml', 'OVERDOT_BRAVE_PRIVATE_KEY_FILE', 'OVERDOT_ENABLE_WEB_RESEARCH=1', 'OVERDOT_SEARCH_PROVIDER=brave'],
   github: ['compose.github.yaml', 'OVERDOT_GITHUB_APP_ID', 'OVERDOT_GITHUB_PRIVATE_KEY_FILE'],

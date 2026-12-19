@@ -8,6 +8,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import {
   allowedOpenAIModels,
   databaseUrl,
+  singleOwner,
   managedCommunity,
   deploymentFence,
   deploymentPolicy,
@@ -65,7 +66,7 @@ function createAuth() {
           },
         }
       : undefined,
-    emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
+    emailAndPassword: { enabled: true, disableSignUp: singleOwner(), minPasswordLength: 12, maxPasswordLength: 128 },
     session: { expiresIn: 60 * 60 * 24 * 7, cookieCache: { enabled: false } },
     advanced: { useSecureCookies: origin.startsWith('https:'), cookiePrefix },
     logger: { level: 'error', log: () => console.error(JSON.stringify({ event: 'auth_error' })) },

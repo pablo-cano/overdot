@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { curatedModel, modelCatalogId, modelExternalId, modelProvider, supportedOpenAIModels, type CatalogModel, type GenerationProvider, type ModelAdminAction, type ModelConnectionState } from '@overdot/core';
 import { and, asc, desc, eq, lt, sql } from 'drizzle-orm';
 import type { Database } from './database';
-import { localOperators, modelGrants, modelProviders, operatorEvents, providerModels, user, workspaces } from './schema';
+import { account, agents, localOperators, modelGrants, modelProviders, operatorEvents, providerModels, user, workspaces } from './schema';
 import type { TaskTransaction } from './task-storage';
 import { platformRole } from './platform';
 
@@ -26,6 +27,18 @@ export async function effectiveOpenAIModels(db: Database | TaskTransaction, acco
   return (await effectiveAccountModels(db, accountId, beforeBootstrap)).filter((model) => modelProvider(model) === 'openai');
 }
 
+async function claimOperator(tx: TaskTransaction, accountId: string, method: 'desktop' | 'personal' | 'setup-token') {
+  await tx.execute(sql`select pg_advisory_xact_lock(331322610, 3)`);
+  const [existing] = await tx.select({ id: localOperators.accountId }).from(localOperators).limit(1);
+  if (existing) return false;
+  const [workspace] = await tx.select({ id: workspaces.ownerId }).from(workspaces).where(eq(workspaces.ownerId, accountId));
+  if (!workspace) return false;
+  await tx.insert(localOperators).values({ accountId });
+  await tx.insert(modelProviders).values({ id: 'openai' }).onConflictDoNothing();
+  await tx.insert(operatorEvents).values({ actor: accountId, action: 'bootstrap', detail: { method, models: [] } });
+  return true;
+}
+
 export function modelControl(db: Database) {
   return {
     async isOperator(accountId: string) {
@@ -37,15 +50,18 @@ export function modelControl(db: Database) {
       return !!row;
     },
     async claimInitialOperator(accountId: string) {
+      return db.transaction((tx) => claimOperator(tx, accountId, 'setup-token'));
+    },
+    async createPersonalOwner(name: string, email: string, passwordHash: string, method: 'desktop' | 'personal') {
       return db.transaction(async (tx) => {
         await tx.execute(sql`select pg_advisory_xact_lock(331322610, 3)`);
-        const [existing] = await tx.select({ id: localOperators.accountId }).from(localOperators).limit(1);
-        if (existing) return false;
-        const [workspace] = await tx.select({ id: workspaces.ownerId }).from(workspaces).where(eq(workspaces.ownerId, accountId));
-        if (!workspace) return false;
-        await tx.insert(localOperators).values({ accountId });
-        await tx.insert(modelProviders).values({ id: 'openai' }).onConflictDoNothing();
-        await tx.insert(operatorEvents).values({ actor: accountId, action: 'bootstrap', detail: { method: 'setup-token', models: [] } });
+        if ((await tx.select({ id: user.id }).from(user).limit(1)).length) return false;
+        const id = randomUUID();
+        await tx.insert(user).values({ id, name, email, emailVerified: false });
+        await tx.insert(account).values({ id: randomUUID(), accountId: id, userId: id, providerId: 'credential', password: passwordHash });
+        await tx.insert(workspaces).values({ ownerId: id });
+        await tx.insert(agents).values({ ownerId: id });
+        if (!await claimOperator(tx, id, method)) throw new Error('Cannot initialize desktop owner.');
         return true;
       });
     },
@@ -156,7 +172,7 @@ export function modelControl(db: Database) {
           .where(and(eq(modelProviders.id, target), eq(modelProviders.requested, version), lt(modelProviders.processed, version))).returning({ id: modelProviders.id });
         if (!updated || status !== 'ready') return;
         await tx.update(providerModels).set({ discovered: false }).where(eq(providerModels.provider, target));
-        const safeIds = [...new Set(ids.filter((id) => (target === 'openai' ? /^(?!(?:anthropic|google|xai):)[a-zA-Z0-9._:-]{1,140}$/u : /^[a-zA-Z0-9._-]{1,120}$/u).test(id)))].slice(0, 1000);
+        const safeIds = [...new Set(ids.filter((id) => (target === 'openai' ? /^(?!(?:anthropic|google|xai|openrouter):)[a-zA-Z0-9._:-]{1,140}$/u : /^[a-zA-Z0-9._-]{1,120}$/u).test(id)))].slice(0, 1000);
         if (safeIds.length) await tx.insert(providerModels).values(safeIds.map((id) => ({ id: modelCatalogId(target, id), provider: target, discovered: true, efforts: [...(curatedModel(target, id)?.efforts ?? [])] })))
           .onConflictDoUpdate({ target: providerModels.id, set: { discovered: true }, setWhere: eq(providerModels.provider, target) });
       });

@@ -12,7 +12,7 @@ const readKey=(service:ReadinessService,enabled:boolean,present:boolean):Readine
   state:!enabled?'off':present?'configured':'needsConfiguration',credential:present?'present':'missing',detail:enabled&&!present?'noCredential':'none',
 });
 const available=(service:ReadinessService,state:ReadinessObservation['state']):ReadinessObservation=>({service,state,credential:'notRequired',detail:'none'});
-const providers=['openai','anthropic','google','xai'] as const satisfies readonly GenerationProvider[];
+const providers=['openai','anthropic','google','xai','openrouter'] as const satisfies readonly GenerationProvider[];
 
 export async function inspectServices(db:Database){
   const {commercial,localCoding}=deploymentPolicy();
