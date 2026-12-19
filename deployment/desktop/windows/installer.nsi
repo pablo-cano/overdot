@@ -79,16 +79,9 @@ Section
   IfFileExists "$SYSDIR\msvcp140.dll" install
   runtime:
     IfSilent failed
-    InitPluginsDir
-    File "/oname=$PLUGINSDIR\vc_redist.x64.exe" "${REDIST}"
-    ClearErrors
-    ExecShellWait "open" "$PLUGINSDIR\vc_redist.x64.exe" "/install /norestart"
-    IfErrors failed
-    IfFileExists "$SYSDIR\vcruntime140.dll" 0 failed
-    IfFileExists "$SYSDIR\vcruntime140_1.dll" 0 failed
-    IfFileExists "$SYSDIR\msvcp140.dll" install
+    MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONINFORMATION "$(RuntimeFailed)" /SD IDNO IDNO failed
+    ExecShell "open" "https://aka.ms/vc14/vc_redist.x64.exe"
   failed:
-    MessageBox MB_OK|MB_ICONSTOP "$(RuntimeFailed)" /SD IDOK
     SetErrorLevel 1
     Quit
   install:

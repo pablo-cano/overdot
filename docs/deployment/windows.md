@@ -31,7 +31,7 @@ From WSL, provide Windows SDK SignTool through the Windows PATH or set OVERDOT_S
 python3 deployment/desktop/cross.py "$LINUX_APP" "$INPUTS" "$STAGE" --signed
 ```
 
-The build signs and verifies Overdot.exe, the UI plug-in, the embedded uninstaller and the completed installer. Discard incomplete outputs on failure. Confirm the publisher on a clean Windows machine. Even signed direct downloads can trigger SmartScreen while a file builds reputation. Never disable protection. Reserve `--unsigned-preview` for private tests with disposable data.
+The build signs and verifies Overdot.exe, the UI plug-in, the embedded uninstaller and the completed installer. Discard incomplete outputs on failure. Confirm the publisher on a clean Windows machine. Even signed direct downloads can trigger SmartScreen while a file builds reputation. Never disable protection. Label `--unsigned-preview` builds clearly and use them only for testing with disposable data. If a runtime component is missing, the installer asks before opening the Microsoft download. Install that component and run setup again.
 
 ## Remove or reinstall
 

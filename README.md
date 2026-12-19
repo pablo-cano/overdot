@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.4.1/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.4.2/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.4.1"><strong>Downloads · 0.4.1 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.4.2"><strong>Downloads · 0.4.2 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -33,13 +33,15 @@ The screenshots show the **overdot.dev** portal. Your installation has its own [
 
 ## Quick start
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.4.1/START.html) and open `START.html` in your browser. Choose your language.
+Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
+
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.4.2/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.4.1) for direct downloads. Back up your workspace before upgrading and use sample data during the preview.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.4.2) for direct downloads. Back up your workspace before upgrading and use sample data during the preview.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.4.1/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.4.1/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.4.2/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.4.2/SHA256SUMS)
 
 For a personal Render trial use the hosting ZIP. The root Blueprint selects paid resources.
 
@@ -112,7 +114,7 @@ The portal is in preview. The [repository guides](docs/README.md) and local prod
 
 ## Preview access
 
-Issues are disabled during private testing. Pull requests are limited to repository collaborators.
+Issue creation is currently disabled. Pull requests are limited to repository collaborators.
 
 [Contribution policy](CONTRIBUTING.md) · [Release checks](docs/deployment/releases.md) · [Security reports](SECURITY.md)
 

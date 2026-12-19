@@ -22,7 +22,7 @@
     "improveText": "Dein nächstes Projekt soll noch leichter starten.",
     "returnTitle": "Bis zum nächsten Mal",
     "returnText": "Wir sind für dich da, wenn du uns wieder brauchst.",
-    "RuntimeFailed": "Installiere die Microsoft Visual C++ x64-Laufzeit und versuche es erneut.",
+    "RuntimeFailed": "Overdot benötigt Microsoft Visual C++ x64. Möchtest du den offiziellen Microsoft-Download öffnen? Installiere die Komponente und starte das Setup erneut.",
     "CloseFirst": "Schließe Overdot und versuche es erneut.",
     "chat": "Gib jedem Agenten eine Rolle",
     "chatText": "Erstelle Agenten für Recherche, Texte oder Korrekturen und wähle deinen Gesprächspartner.",
