@@ -1,0 +1,42 @@
+name: Report a bug
+description: Help us reproduce a problem in Overdot Community.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use sample data. Omit keys, passwords, database URLs, personal files and raw logs.
+        For sensitive reports, follow the [security policy](https://github.com/pablo-cano/overdot/security/policy).
+  - type: input
+    id: version
+    attributes:
+      label: Overdot version and platform
+      placeholder: 0.4.0 on Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: How are you using Overdot?
+      options:
+        - Desktop
+        - Docker
+        - Hosted website
+        - Setup assistant
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How can we reproduce this?
+      description: List the steps starting with a fresh workspace or sample project.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include a short, redacted error message if one appeared.
+    validations:
+      required: true

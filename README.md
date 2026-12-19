@@ -6,7 +6,12 @@
 </p>
 
 <p align="center">
-  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.4.0/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.4.0"><strong>Downloads · 0.4.0 preview</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
   <a href="#agent-packs">Agent packs</a> ·
@@ -24,7 +29,15 @@ The screenshots show the **overdot.dev** portal. Your installation has its own [
 
 ## Quick start
 
-For a single owner, see the [desktop preview](docs/deployment/desktop.md) or the [personal Docker and hosting preview](docs/deployment/personal.md). The personal Render Blueprint uses a separate path. The root Blueprint selects paid resources.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.4.0/START.html) and open `START.html` in your browser. Choose your language.
+2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
+3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
+
+**Preview** · Use test data. Desktop packages are unsigned. Windows and macOS still need native testing. Keep operating system protections enabled. If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.4.0) for direct downloads.
+
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.4.0/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.4.0/SHA256SUMS)
+
+For a personal Render trial use the hosting ZIP. The root Blueprint selects paid resources.
 
 ### Full installation
 
@@ -92,6 +105,12 @@ Choose **Store → Import JSON** to review a downloaded template and save a priv
 </p>
 
 The portal is in preview. The [repository guides](docs/README.md) and local product guide are available independently.
+
+## Feedback
+
+[Report a bug or ask for help](https://github.com/pablo-cano/overdot/issues/new/choose) · [Preview validation](https://github.com/pablo-cano/overdot/milestone/1) · [Security reports](SECURITY.md)
+
+Code changes are currently limited to repository collaborators. See [Contributing](CONTRIBUTING.md) for the review process.
 
 ## License
 

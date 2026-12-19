@@ -1,0 +1,34 @@
+name: Get help with setup
+description: Ask about installation, first login, hosting or recovery.
+labels: ["question", "setup", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never share passwords, API keys, connection strings, recovery codes or private URLs.
+        Check the [installation guides](https://github.com/pablo-cano/overdot/blob/main/docs/deployment/INDEX.md) first.
+  - type: dropdown
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      options:
+        - Install on my computer
+        - Use Overdot on several devices
+        - Join an existing workspace
+        - Connect a database
+        - Sign in or recover access
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Device or hosting provider
+      placeholder: Windows 11, Mac with Apple Silicon, Ubuntu, Docker Desktop, Render or Railway
+  - type: textarea
+    id: question
+    attributes:
+      label: Where did you get stuck?
+      description: Tell us the last step that worked and what you see now.
+    validations:
+      required: true

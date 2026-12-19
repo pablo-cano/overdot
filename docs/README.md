@@ -6,7 +6,7 @@ Start with the row for the requested change. Paths are relative to the repositor
 | --- | --- | --- |
 | First local installation | [Docker and storage](deployment/docker.md) | `deployment/community/install.mjs` |
 | Personal hosting and Docker Desktop | [Personal preview](deployment/personal.md) | `deployment/personal` |
-| Personal desktop preview | [Linux desktop](deployment/desktop.md) | `deployment/desktop/main.cjs` |
+| Personal desktop preview | [Desktop installation](deployment/desktop.md) | `deployment/desktop/main.cjs` |
 | Hosting or topology | [Deployment options](deployment/INDEX.md) and [components](deployment/architecture.md) | `compose.yaml`, `deployment/community/start.sh` |
 | Home, sign-in or recovery | [Access](deployment/access.md) | `apps/web/src/app`, `apps/web/src/server` |
 | Agent behavior, memory or tools | [Instruction ownership](agent-behavior.md) | `packages/agents/src/runtime.ts`, `apps/worker/src` |
@@ -16,6 +16,6 @@ Start with the row for the requested change. Paths are relative to the repositor
 | Copy or localization | [Contribution workflow](../CONTRIBUTING.md) | `apps/web/src/messages`, `packages/core/src/runtime-text.ts` |
 | Data or schema | [Backup and recovery](deployment/backups.md) | `packages/db/src`, `packages/db/migrations` |
 | Configuration failure | [Environment](deployment/environment-variables.md) and [diagnostics](deployment/troubleshooting.md) | `packages/core/src/config.ts` |
-| Release review | [Acceptance](deployment/verification.md) | `scripts/check-repository.mjs` |
+| Release review | [Acceptance](deployment/verification.md) and [repository releases](deployment/releases.md) | `scripts/check-repository.mjs` |
 
 For setup commands see the [README](../README.md). For sensitive issues follow [security reporting](../SECURITY.md).
