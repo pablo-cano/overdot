@@ -99,8 +99,7 @@ def populate(resources, arch):
 
 def win32():
     run('unzip', '-q', archives / 'electron-v45.8.2-win32-x64.zip', '-d', windows)
-    (windows / 'electron.exe').rename(windows / 'Overdot.exe')
-    shutil.copy(here / '../../apps/web/public/favicon.ico', windows / 'overdot.ico')
+    run('node', here / 'windows/brand.mjs', windows, version)
     runtime = populate(windows / 'resources', 'win32-x64')
     with zipfile.ZipFile(archives / 'node-v22.24.0-win-x64.zip') as node:
         for path, dest in [('node.exe', 'node.exe'), ('LICENSE', 'NODE-LICENSE')]:

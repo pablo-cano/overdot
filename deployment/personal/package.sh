@@ -19,13 +19,13 @@ if [[ "${2:-}" = --hosting-only ]]; then
   (cd "$destination"; sha256sum Overdot-Hosting.zip > SHA256SUMS)
   exit 0
 fi
-docker build --platform linux/amd64 -t overdot-personal-preview:0.4.2 -f deployment/personal/Dockerfile .
+docker build --platform linux/amd64 -t overdot-personal-preview:0.4.3 -f deployment/personal/Dockerfile .
 docker pull --platform linux/amd64 postgres:18.7-bookworm
 cp deployment/personal/portable/{initialize.sql,compose.yaml,compose.external.yaml,Start.cmd,Start.command,Stop.cmd,Stop.command} "$work/Overdot/"
 chmod 644 "$work/Overdot/initialize.sql"
 cp docs/deployment/personal.md "$work/Overdot/README.md"
 node apps/web/src/setup/build.mjs "$work/Overdot/START.html" --docker
-docker image save overdot-personal-preview:0.4.2 postgres:18.7-bookworm | gzip -1 > "$work/Overdot/images.tar.gz"
+docker image save overdot-personal-preview:0.4.3 postgres:18.7-bookworm | gzip -1 > "$work/Overdot/images.tar.gz"
 (cd "$work/Overdot"; sha256sum images.tar.gz > SHA256SUMS)
 (cd "$work"; zip -q -0 -r "$destination/Overdot-Docker-Desktop.zip" Overdot)
 (cd "$destination"; sha256sum *.zip > SHA256SUMS)

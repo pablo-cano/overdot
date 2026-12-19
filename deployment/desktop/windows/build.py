@@ -35,7 +35,7 @@ def build(directory):
         print('};', file=header)
     (directory / 'errors.nsh').write_text('\n'.join(errors) + '\n', encoding='utf-8-sig')
     font = here / 'fonts/OverdotSetupKR.otf'
-    icon = root / 'apps/web/public/favicon.ico'
+    icon = directory / 'windows/overdot.ico'
     (directory / 'images.rc').write_text(f'106 RCDATA "{font}"\n105 RCDATA "language.raw"\n104 ICON "{icon}"\n' + ''.join(f'{101+i} RCDATA "scene{i}.raw"\n' for i in range(3)))
     subprocess.run(['x86_64-w64-mingw32-windres', '--preprocessor=cat', 'images.rc', 'images.o'], cwd=directory, check=True)
     subprocess.run([os.environ.get('MINGW_CC', 'x86_64-w64-mingw32-gcc'), '-Os', '-Wall', '-Werror', '-shared',

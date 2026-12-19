@@ -1,10 +1,12 @@
 const { ipcMain, nativeTheme } = require('electron');
+const { dirname, join } = require('node:path');
 
 const mac = process.platform === 'darwin';
 const overlay = dark => ({ height: 32, color: '#00000000', symbolColor: dark ? '#eeeeee' : '#212124' });
 
 function frame() {
   return {
+    icon: process.platform === 'win32' ? join(dirname(process.execPath), 'overdot.ico') : join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: mac ? true : overlay(nativeTheme.shouldUseDarkColors),
@@ -30,7 +32,7 @@ function decorate(target, locale) {
       #root>header,.landing>header,.archive-desktop-bar,.archive-mobile-bar { ${inset} !important }
       ${mac ? '.archive-desktop-rail {padding-top:26px}' : ''}
       body:has(.studio-chat) .studio-chat {padding-top:32px}
-      body:not(:has(.landing,.archive-workspace,#root,.splash)) {padding-top:32px}
+      body:not(.splash):not(:has(.landing,.archive-workspace,#root)) {padding-top:32px}
       .splash::before {height:42px}
       .sheet-window {padding-top:16px}
     `).catch(() => {});

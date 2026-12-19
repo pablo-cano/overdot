@@ -11,6 +11,8 @@ const labels = require('./messages.json');
 
 process.umask(0o077);
 app.setName('Overdot Community');
+const modelId = 'dev.overdot.Community';
+if (platform.windows && !process.windowsStore) app.setAppUserModelId(modelId);
 const data = process.env.XDG_DATA_HOME;
 const root = join(platform.windows ? process.env.LOCALAPPDATA : process.platform === 'darwin' ? app.getPath('appData') :
   data && isAbsolute(data) ? data : join(homedir(), '.local/share'), 'overdot-community-desktop');
@@ -71,7 +73,7 @@ async function connectionWizard(lang) {
   const code = readFileSync(codeFile, 'utf8');
   if (!/^[a-f0-9]{64}$/u.test(code)) throw Error('Invalid bootstrap state');
   picker = new BrowserWindow({ show: false, width: 990, height: 812, minWidth: 650, minHeight: 580, ...frame(),
-    icon: join(__dirname, 'icon.png'), webPreferences: { partition: 'setup', contextIsolation: true,
+    webPreferences: { partition: 'setup', contextIsolation: true,
       sandbox: true, nodeIntegration: false, devTools: false, spellcheck: false, preload: join(__dirname, 'setup-preload.cjs') } });
   decorate(picker);
   picker.maximize();
@@ -326,14 +328,15 @@ function splash(current) {
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
     <title>Overdot Community</title><style>
     :root{color-scheme:light dark} [data-theme=dark]{color-scheme:dark} [data-theme=light]{color-scheme:light}
-    body{display:grid;place-items:center;min-height:100vh;margin:0;font:15px system-ui;background:radial-gradient(ellipse at 50% 30%,#6596ff14,transparent 58%),Canvas}
-    main{width:min(90%,490px);text-align:center}svg{width:100%;height:auto}
+    body{display:grid;place-items:center;box-sizing:border-box;min-height:100dvh;padding:32px 0;margin:0;font:15px system-ui;background:radial-gradient(ellipse at 50% 30%,#6596ff14,transparent 58%),Canvas}
+    main{width:min(90%,490px);text-align:center}svg{display:block;width:100%;height:auto;max-height:24dvh}
     h1{font-size:30px;letter-spacing:-1.3px;margin:12px 0 24px;text-wrap:balance}
     ul{display:grid;gap:8px;max-width:326px;margin:auto;padding:0}
     li{list-style:none;padding:11px 20px;opacity:.62;display:flex;align-items:center;gap:14px;border:1px solid transparent;border-radius:16px}
     i{display:block;width:12px;height:12px;border-radius:50%;border:2px solid currentColor}
     .done i{background:#269e70;border-color:#269e70}.now{background:Canvas;border-color:#458aff55;opacity:1;font-weight:600;box-shadow:0 6px 25px #5a85cc12}
     .now i{border-color:#458aff44;border-top-color:#458aff}
+    @media(max-height:600px){h1{font-size:24px;margin:6px 0 14px}ul{gap:4px}li{padding-block:6px}svg{max-height:18dvh}}
     @media(prefers-reduced-motion:no-preference){svg{animation:drift 4s ease-in-out infinite}.now i{animation:spin 1s linear infinite}}
     @keyframes drift{50%{transform:translateY(-7px)}}@keyframes spin{to{transform:rotate(360deg)}}
     </style><body class="splash"><main>${scene}<h1>${current === 'closing' ? t.closing : t.preparing}</h1>
@@ -419,6 +422,15 @@ async function requestClose() {
 
 async function start() {
   Menu.setApplicationMenu(null);
+  if (platform.windows && !process.windowsStore) {
+    const shortcut = join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Overdot Community.lnk');
+    try {
+      const link = shell.readShortcutLink(shortcut);
+      if (link.target.toLowerCase() === process.execPath.toLowerCase() && link.appUserModelId !== modelId) {
+        shell.writeShortcutLink(shortcut, 'update', { appUserModelId: modelId });
+      }
+    } catch {}
+  }
   let locale = app.getLocale().split('-')[0];
   if (platform.windows) {
     locale = 'en';
@@ -459,7 +471,6 @@ async function start() {
   else if (Object.hasOwn(labels, language[0].value)) t = labels[language[0].value];
   window = new BrowserWindow({
     show: false, title: app.name, width: 1240, height: 830, minWidth: 720, minHeight: 610, ...frame(),
-    icon: join(__dirname, 'icon.png'),
     webPreferences: { session: partition, preload: join(__dirname, 'frame-preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true,
       webSecurity: true, webviewTag: false, devTools: false, spellcheck: false, navigateOnDragDrop: false },
   });

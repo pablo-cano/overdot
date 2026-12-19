@@ -41,12 +41,26 @@ async function start() {
     [page] = await Promise.all([app.waitForEvent('window', { timeout: 35000 }), page.locator('#proceed').click()]);
   }
   console.log('Waiting for the local services');
+  const splashSizes = [];
   page.on('domcontentloaded', async () => {
     if (!page.url().startsWith('data:')) return;
-    const step = await page.locator('.splash li.now').textContent({ timeout: 1200 }).catch(() => null);
-    if (step) console.log('Starting', step);
+    const size = await page.waitForFunction(() => {
+      const step = document.querySelector('.splash li.now');
+      if (!step || getComputedStyle(document.body, '::before').height !== '42px') return false;
+      const { scrollHeight, scrollWidth, clientHeight, clientWidth } = document.documentElement;
+      return { step: step.textContent, scrollHeight, scrollWidth, clientHeight, clientWidth };
+    }, null, { timeout: 1500 }).then(handle => handle.jsonValue()).catch(() => null);
+    if (size) {
+      splashSizes.push(size);
+      console.log('Starting', size.step, size.clientWidth, size.clientHeight);
+    }
   });
   await page.waitForURL(/^http:\/\/127\.0\.0\.1:\d+\/(sign-up|sign-in|workspace)$/, { timeout: windows ? 120000 : 60000 });
+  assert.ok(splashSizes.length, 'Expected a decorated startup screen');
+  for (const size of splashSizes) {
+    assert.equal(size.scrollHeight, size.clientHeight, size.step);
+    assert.equal(size.scrollWidth, size.clientWidth, size.step);
+  }
   await page.locator('h1').first().waitFor();
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined');
   assert.equal(await app.evaluate(({ BrowserWindow }) =>

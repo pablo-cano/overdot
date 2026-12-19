@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       windows_asset:
-        description: Private release asset ID for native acceptance
+        description: Windows release asset ID for native acceptance
         type: string
       windows_sha256:
         description: Reviewed Windows installer SHA-256
@@ -74,6 +74,10 @@ jobs:
 
   windows:
     needs: fetch-preview
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.windows_asset &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      (needs.fetch-preview.result == 'success' || (!github.event.repository.private && github.ref == 'refs/heads/main'))
     runs-on: windows-latest
     timeout-minutes: 14
     steps:
@@ -88,6 +92,17 @@ jobs:
         with:
           name: windows-preview
           path: ${{ runner.temp }}
+        if: github.event.repository.private
+      - name: Fetch a published installer with read-only permissions
+        if: ${{ !github.event.repository.private }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ inputs.windows_asset }}
+        run: |
+          if ($env:ASSET -notmatch '^[0-9]+$') { throw 'Invalid asset ID' }
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/assets/$env:ASSET" -H "Accept: application/octet-stream" > "$env:RUNNER_TEMP\Overdot-Setup.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Download failed' }
       - name: Test installation
         id: install
         env:
@@ -97,6 +112,19 @@ jobs:
           if ((Get-FileHash "$env:RUNNER_TEMP\Overdot-Setup.exe" -Algorithm SHA256).Hash -ne $env:DIGEST) { throw 'Installer digest mismatch' }
           $process = Start-Process "$env:RUNNER_TEMP\Overdot-Setup.exe" -ArgumentList '/S' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw 'Installation failed' }
+          $dir = "$env:LOCALAPPDATA\Programs\Overdot"
+          $info = (Get-Item "$dir\Overdot.exe").VersionInfo
+          if ($info.ProductName -ne 'Overdot Community' -or $info.OriginalFilename -ne 'Overdot.exe') { throw 'Unexpected desktop identity' }
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon("$dir\Overdot.exe")
+          $expected = [System.Drawing.Icon]::new("$dir\overdot.ico", $icon.Size)
+          foreach ($image in @($icon, $expected)) {
+            $stream = [System.IO.MemoryStream]::new()
+            $image.ToBitmap().Save($stream, [System.Drawing.Imaging.ImageFormat]::Png)
+            $hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($stream.ToArray()))
+            if ($previous -and $previous -ne $hash) { throw 'Embedded icon mismatch' }
+            $previous = $hash
+          }
           corepack pnpm install --frozen-lockfile
       - name: Validate Microsoft Store packaging with a test identity
         shell: pwsh

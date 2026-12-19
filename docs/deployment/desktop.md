@@ -79,6 +79,8 @@ node --test deployment/desktop/assistant.test.cjs deployment/desktop/archive.tes
 node --import tsx --test deployment/desktop/openrouter.test.mjs
 ```
 
+The Windows builder generates the installer, shortcut and application icons from the same 512 px mark. It replaces the executable resources before signing and compares every embedded size with the source icon. The desktop smoke test checks the startup window after the title bar styles have loaded.
+
 The staging directory must be new. The builder checks digests, materializes the runtime dependencies without pnpm links, swaps in native binaries and emits the installer and Apple Silicon archive next to the Linux tree. Keep the application folder private. For a combined release, place the six packages in one directory. Run `node deployment/desktop/kit.mjs /path/to/kit` to build the assistant, six guides and checksums. Run `node deployment/desktop/kit.test.mjs /path/to/kit/START.html` with the matching Playwright Chromium installation. Test the final installer and uninstaller under a standard account, including paths with spaces, a second launch, database recovery, key storage, downloads and a complete backup rehearsal on each native OS. Sign the installers and notarize the Mac app before public distribution.
 
 ## Prepare a GitHub preview
@@ -92,6 +94,8 @@ node deployment/desktop/kit.test.mjs /path/to/release/START.html --github
 ```
 
 Upload only the six named packages, `START.html`, `Overdot-Guides.zip` and `SHA256SUMS`. Keep binaries out of the Git history. Check all asset digests on the draft before publishing. The guide archive includes the assistant and the six translations.
+
+On the public repository, the owner can run Community checks on main with the published Windows asset ID and its reviewed SHA-256 digest. The Windows job uses read-only permissions and verifies the installed product name, icon, startup layout and uninstaller. Draft access is restricted to private repositories.
 
 ## Runtime boundaries
 

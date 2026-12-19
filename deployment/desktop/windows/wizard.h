@@ -333,6 +333,7 @@ static void beginDialog(HWND dialog) {
 static INT_PTR CALLBACK welcome(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
     switch (msg) {
     case WM_INITDIALOG:
+        windowIcons(dialog);
         beginDialog(dialog);
         return FALSE;
     case WM_CLOSE:

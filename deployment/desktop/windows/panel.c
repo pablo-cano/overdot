@@ -136,8 +136,18 @@ static BOOL CALLBACK findProgress(HWND child, LPARAM unused) {
     return FALSE;
 }
 
+static void windowIcons(HWND window) {
+    int scale = GetDpiForWindow(window);
+    for (int kind = ICON_SMALL; kind <= ICON_BIG; ++kind) {
+        int size = GetSystemMetricsForDpi(kind == ICON_SMALL ? SM_CXSMICON : SM_CXICON, scale);
+        HICON icon = LoadImageW(module, MAKEINTRESOURCEW(104), IMAGE_ICON, size, size, LR_SHARED);
+        if (icon) SendMessageW(window, WM_SETICON, kind, (LPARAM)icon);
+    }
+}
+
 static void palette(HWND parent) {
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN, (LPCWSTR)palette, &module);
+    if (parent) windowIcons(parent);
     if (!korean) {
         HRSRC res = FindResourceW(module, MAKEINTRESOURCEW(106), RT_RCDATA);
         DWORD count;
