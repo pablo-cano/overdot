@@ -1,5 +1,15 @@
 # Contributing
 
+## Feedback during the preview
+
+Use [Issues](https://github.com/pablo-cano/overdot/issues/new/choose) for reproducible bugs and setup questions. Share the package version, platform and steps using sample data. Keep passwords, recovery codes, connection strings, model keys, personal information and unredacted logs out of reports. Follow [the security process](SECURITY.md) for sensitive issues.
+
+Code contributions are currently limited to repository collaborators. Please wait for an update to this policy before submitting external patches. Reporting an issue does not require writing code.
+
+## Maintainer workflow
+
+Branch from the current `main`. Open a draft pull request, explain the change and link the relevant issue. Mark the request ready when the checks pass locally. Review the diff and automated checks before merging. Delete the merged branch. Keep stable releases and experimental previews distinct.
+
 Start with [the task index](docs/README.md) and [repository rules](AGENTS.md). Use one focused branch per change. Keep behavior, tests and the affected guide together. Link to the owning guide instead of copying its instructions.
 
 ## Local checks

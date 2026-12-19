@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Installation assistant and downloads
+    url: https://github.com/pablo-cano/overdot/releases
+    about: Find the setup assistant, platform packages and release notes.
+  - name: Report a security concern privately
+    url: https://github.com/pablo-cano/overdot/security/policy
+    about: Read the security policy before sharing sensitive information.
