@@ -58,7 +58,7 @@ export function ReportPanel({ taskId, initial, documents = false, manage }: { ta
     </div>}
     {status && <p role={status === 'saved' ? 'status' : 'alert'} className="text-sm">{status === 'saved' ? t('Reports.saved') : t(`Errors.${status}`)}</p>}
     {!!reports.length && <ul className="grid gap-2">
-      {reports.map((report) => <li key={report.id} className="grid min-w-0 gap-2 rounded-lg border border-border p-3">
+      {reports.map((report) => <li id={'report-'+report.id} key={report.id} className="grid min-w-0 gap-2 rounded-lg border border-border p-3">
         <p className="text-sm font-semibold">{t(`Reports.formats.${report.format}`)} · {t('Reports.bytes', { count: report.bytes })}</p>
         <p className="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]" dir="ltr">SHA-256 {report.sha256}</p>
         <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} type="button" onClick={() => void show(report)}><FileText aria-hidden="true" />{t('Reports.preview')}</Button>

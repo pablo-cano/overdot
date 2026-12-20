@@ -75,6 +75,16 @@ async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number]) {
   if (input?.text) return { agentId, eventData: { sourceStep: step.source, sourceResult: input.text } };
 }
 
+async function recordStep(tx: TaskTransaction, owner: string, id: string, task: string, kind: string, result?: string) {
+  await tx.execute(sql`insert into workflow_history(chain_id,revision,owner_id,task_id,step,kind,result,next_task,source_task,reviewer)
+    select id,revision,owner_id,${task},position+case when current_task=${task} or ${kind}='recovered' then 1 else 0 end,
+      ${kind},${result ?? null},nullif(current_task,${task}::uuid),
+      case when current_task<>${task} and ${kind}<>'recovered'
+        then (history->>(coalesce((plan->position->>'source')::int,position)-1))::uuid end,
+      coalesce((plan->position->>'independent')::boolean,false)
+    from work_chain where owner_id=${owner} and id=${id}`);
+}
+
 async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission, approval?: boolean) {
   const step = run.plan[run.position + 1];
   const receipt = {task: run.task, step: run.position+1, result: await verifyResult(tx, run)};
@@ -115,6 +125,9 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
   }
   await tx.execute(sql`update work_chain set receipts=${JSON.stringify(receipts)}::jsonb,blocked=${blocked},revision=revision+1,held=false,direction=case when ${status}='waiting' then direction else '' end,status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
  history=case when current_task=${task}::uuid then history else history||jsonb_build_array(current_task) end where id=${run.id}`);
+  const kind = blocked ? 'blocked' : approval === false ? 'rejected' : status === 'waiting' ? 'review'
+    : status === 'running' ? (approval ? 'approved' : 'handoff') : status;
+  await recordStep(tx, run.owner, run.id, run.task, kind, receipt.result);
 }
 export async function advanceFlow(db: Database, available: (owner: string) => readonly CatalogModel[]) {
   return db.transaction(async (tx) => {
@@ -179,13 +192,19 @@ export async function startFlow(
         if ('error' in retry) return retry.error;
         await tx.execute(sql`update work_chain set status='running',current_task=${retry.id},
           revision=revision+1,recoveries=recoveries+1 where id=${id}`);
+        await recordStep(tx, owner, id, action.task, 'recovered');
         return {id};
       }
       if (action.action === 'supervise') {
+        const [before] = (await tx.execute<{held:boolean}>(sql`select held from work_chain
+          where owner_id=${owner} and id=${id} and revision=${action.revision} for update`)).rows;
+        if (!before) return 'revisionConflict' as const;
         const updated = await tx.execute(sql`update work_chain set held=${action.held}, direction=${action.direction}, revision=revision+1
           where owner_id=${owner} and id=${id} and current_task=${action.task} and revision=${action.revision}
           and status in ('waiting','running') and position+1<jsonb_array_length(plan)`);
-        return updated.rowCount ? { id } : 'revisionConflict' as const;
+        if (!updated.rowCount) return 'revisionConflict' as const;
+        await recordStep(tx, owner, id, action.task, before.held === action.held ? 'edited' : action.held ? 'held' : 'resumed');
+        return {id};
       }
       if (action.action === 'decision') {
         const [run] = (
@@ -291,6 +310,7 @@ export async function startFlow(
       await tx.execute(
         sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap) values(${id},${owner},${action.agent},${JSON.stringify(action.steps)}::jsonb,${first.id},'running',${action.requestCap ?? 16})`,
       );
+      await recordStep(tx,owner,id,first.id,'assigned');
       return { id };
     });
   } catch (e) {

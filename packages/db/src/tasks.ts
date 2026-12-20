@@ -218,9 +218,15 @@ export function taskRepository(db: Database, ownerId: string) {
         const meter = codingId ? await tx.select({ attempt: codingRequests.attempt, sequence: codingRequests.sequence, reserved: codingRequests.reserved,
           state: codingRequests.state, usage: codingRequests.usage, startedAt: codingRequests.startedAt, finishedAt: codingRequests.finishedAt,
         }).from(codingRequests).where(eq(codingRequests.taskId, taskId)).orderBy(asc(codingRequests.attempt), asc(codingRequests.sequence)) : [];
+        type History = NonNullable<TaskSnapshot['workflow']>[number];
+        const history = await tx.execute<History & {at:string}>(sql`
+          select revision, step, recorded_at as at, kind, result, reviewer,
+            coalesce(source_task,case when next_task=${taskId} then task_id end) as source, next_task as next
+          from workflow_history where owner_id=${ownerId} and (task_id=${taskId} or next_task=${taskId})
+          order by revision desc limit 64`);
         const search = observedSearch(await searchForTask(tx, ownerId, taskId), row.state);
         return {
-          search,
+          search, workflow: history.rows.reverse().map(({at,...event}) => ({...event,createdAt:new Date(at).toISOString()})),
           research: search?.sources ?? researchSnapshots(researchUrls, researchLedger),
           codingMode: codingId ? codingBudget ? 'gateway' : 'fixture' : null,
           codingConsent: codingConsentId && codingConsentAgentId && consent ? { agentId: codingConsentAgentId, repositoryId: codingConsentId, revision: consent.revision, includeRepositoryKnowledge } : null,

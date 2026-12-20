@@ -147,6 +147,12 @@ export const taskSnapshotSchema = taskSummarySchema.extend({
   finishedAt: date.nullable(),
   attempts: z.array(attemptSnapshotSchema).max(maxTaskAttempts),
   events: z.array(taskEventSchema),
+  workflow: z.array(z.object({
+    revision: z.int().nonnegative(), step: z.int().positive(), createdAt: date,
+    kind: z.enum(['assigned','held','resumed','edited','review','approved','rejected','handoff','recovered','blocked','done','failed','stopped']),
+    result: z.enum(['checked','recorded','failed','loop','mismatch']).nullable(),
+    source: idSchema.nullable(), next: idSchema.nullable(), reviewer: z.boolean(),
+  })).max(64).optional(),
   toolWork: toolWorkSchema.nullable(),
   codingRepository: codingRepositorySchema.nullable(),
   codingMode: z.enum(['fixture', 'gateway']).nullable(),

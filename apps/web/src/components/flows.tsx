@@ -384,6 +384,7 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
               <Button variant="outline" disabled={pending}>{t('Supervision.save')}</Button>
             </form>
           </details>
+          {reviewing && !c.held && <p className="text-xs text-muted-foreground">{t('Playback.consequence')}</p>}
           <div className="flex flex-wrap gap-2">
             {reviewing && !c.held ? [true, false].map(approve => (
               <Button key={String(approve)} disabled={pending} variant={approve ? 'default' : 'outline'}

@@ -15,6 +15,7 @@ import { TaskStatus, taskEventKeys, taskFailureKeys } from './status';
 import { AssistantText } from '../assistant-text';
 import { Lessons, Recall } from './lessons';
 import { ReportPanel } from './report-panel';
+import { RunHistory } from './run-history';
 import { ResearchResults } from './research-results';
 
 const activeTask = (task: TaskSnapshot) => isTaskActive(task.state);
@@ -112,6 +113,7 @@ export function TaskDetail({ initial, reports = [], configuredTimeZone, document
           {task.state === 'retry_wait' && <p className="text-xs text-muted-foreground">{t('Tasks.retryAt')} · <LocalTimestamp value={task.availableAt} configuredTimeZone={configuredTimeZone} /></p>}
         </div>
       </header>
+      <RunHistory task={task} reports={reports} zone={configuredTimeZone} />
       {active && paused && (
         <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-sidebar p-3 text-sm text-muted-foreground">
           <span role="status">{t('Tasks.interruptedStream')}</span><Button type="button" size="sm" variant="outline" onClick={() => { setPaused(false); setConnection((prior) => prior + 1); }}>{t('Tasks.reconnect')}</Button>

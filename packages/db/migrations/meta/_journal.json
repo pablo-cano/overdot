@@ -309,6 +309,13 @@
       "when": 1797681600000,
       "tag": "0043_agent_evaluations",
       "breakpoints": false
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797685200000,
+      "tag": "0044_workflow_history",
+      "breakpoints": false
     }
   ]
 }
