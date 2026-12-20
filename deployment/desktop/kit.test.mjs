@@ -28,6 +28,7 @@ try {
     assert.equal(await page.getByRole('menuitemradio').count(),6);
     await page.locator('[role=menuitemradio][lang='+lang+']').click();
     await page.getByRole('heading',{name:g.where}).waitFor();
+    assert.equal(await page.locator('footer span').textContent(), 'v' + version);
     await widthFits();
     await page.locator('header button').last().click();
     await page.locator('#proceed').click();

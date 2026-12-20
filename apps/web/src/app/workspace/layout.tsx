@@ -7,6 +7,8 @@ import { Brand, BrandMark } from '@/components/brand';
 import { AgentActivity } from '@/components/agent-activity';
 import { WorkspaceAlerts } from '@/components/notification-controls';
 import { PreferenceControls } from '@/components/preference-controls';
+import { CommunityUpdates } from '@/components/community-updates';
+import { previews, version } from '@/server/community-release';
 import { WorkspaceFrame } from '@/components/workspace-frame';
 import { WorkspaceSessionProvider } from '@/components/workspace-session';
 import { getPreferences } from '@/i18n/request';
@@ -25,7 +27,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const platformAvailable = !!platform && (!!await platform.role() || await platform.claimAvailable());
   const workspace = scope.organizationId ?? 'personal';
   const initials = user.name.trim().split(/\s+/u).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join('').toLocaleUpperCase(locale);
-  return (
+  const content = (
     <WorkspaceSessionProvider key={`${user.id}:${workspace}:${invalidSelection}`}>
       <WorkspaceAlerts actor={user.id} workspace={workspace} />
       <AgentActivity initial={activity}>
@@ -41,4 +43,6 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
       </AgentActivity>
     </WorkspaceSessionProvider>
   );
+  if (!operator || policy.commercial || process.env.OVERDOT_DESKTOP_PACKAGE === 'store') return content;
+  return <CommunityUpdates key={user.id} actor={user.id} version={version} previews={previews}>{content}</CommunityUpdates>;
 }

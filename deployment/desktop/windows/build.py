@@ -10,6 +10,7 @@ root = here.parents[2]
 
 def build(directory):
     subprocess.run(['node', '--import', 'tsx', here.parent / 'art.mjs', directory, '--windows'], cwd=root, check=True)
+    version = json.loads((directory / 'windows/resources/app/package.json').read_text(encoding='utf-8'))['version']
     languages = json.loads((directory / 'languages.json').read_text(encoding='utf-8'))
     ids = {'en': 1033, 'es': 1034, 'de': 1031, 'fr': 1036, 'it': 1040, 'ko': 1042}
     errors = []
@@ -18,6 +19,7 @@ def build(directory):
             'chat chatText files filesText tasks tasksText install removing remove removeText uninstall cancel').split()
     with (directory / 'translations.h').open('w', encoding='utf-8') as header:
         license_text = (root / 'LICENSE').read_text(encoding='utf-8').strip().replace('\n\n', '\r\r').replace('\n', ' ').replace('\r', '\r\n')
+        print('static const wchar_t productLabel[] = L' + json.dumps('overdot   v' + version) + ';', file=header)
         print('static const wchar_t licenseText[] = L' + json.dumps(license_text, ensure_ascii=False) + ';', file=header)
         print('typedef struct { int id; const wchar_t *code, *name;', file=header)
         for key in keys:
@@ -27,7 +29,7 @@ def build(directory):
             locale, native_name = option['value'], option['label']
             copy = json.loads((root / 'apps/web/src/messages' / f'{locale}.json').read_text(encoding='utf-8'))
             source = {**copy['Welcome'], 'cancel': copy['Common']['cancel'], 'language': copy['Common']['language']}
-            for name in ['RuntimeFailed', 'un.CloseFirst']:
+            for name in ['RuntimeFailed', 'CloseFirst', 'un.CloseFirst']:
                 label = source[name.split('.')[-1]].replace('$', '$$').replace('"', '$\\"')
                 errors.append(f'LangString {name} {ids[locale]} "{label}"')
             values = ','.join('L' + json.dumps(source[key], ensure_ascii=False) for key in keys)

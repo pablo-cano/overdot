@@ -52,3 +52,13 @@ node --import tsx packages/db/src/recover-cli.ts
 Where Web has no interactive shell, use a trusted container with the same revision and database configuration in the private network. Do not expose a public reset job or print codes in a build log. Without a saved code or trusted access to the installation there is no password bypass.
 
 Recovery records and the home page are part of PostgreSQL backups. Restoring an older backup can restore earlier password hashes, sessions and unspent codes. Before reopening a restored installation, invalidate those sessions and recovery records in the restored database and use fresh credentials as described in [backup procedures](backups.md).
+
+## Install the web app
+
+Serve Community at its configured HTTPS origin. Forward the manifest, service worker, icons and public offline page on the same origin. On a private network, each device needs access to the site and must trust its certificate. A loopback URL belongs to one device. Keep the desktop runtime private.
+
+Choose **Install Overdot** on the home page, at sign-in or under **Settings → Account and workspace**. Confirm in the browser or follow the device instructions. On iOS and iPadOS, open Safari and choose **Share → Add to Home Screen**. For a second device the dialog generates a QR code locally from the HTTPS origin. It excludes paths, query strings, invitation codes and credentials. Loopback sites omit the QR code.
+
+Set the public site name under **Settings → Home page** before installing. The manifest uses the published name for the selected language. The application ID stays at the root of that origin and the installed app starts at the workspace. A user may have to sign in again. Access follows the same server permissions. A server update reaches clients on reload.
+
+The service worker caches only the public offline notice. Conversations, files and account screens require a connection. Device notifications require a visible workspace. For browser-specific behavior see [installability](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) and [the install prompt](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event).

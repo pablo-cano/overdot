@@ -882,7 +882,7 @@
       "settings": {
         "title": "Sprache und Einstellungen",
         "summary": "Wähle Sprache, Design und Zeitzone. Du kannst auch das Aussehen eines Agenten anpassen und Vorgaben für neue Agenten festlegen.",
-        "first": "Öffne in den Einstellungen „Konto und Workspace“. Wähle Sprache, Design und Zeitzone und prüfe eine Uhrzeit unter „Aktivität“.",
+        "first": "Öffne in den Einstellungen „Konto und Workspace“. Wähle Sprache, Design und Zeitzone und prüfe eine Uhrzeit unter „Aktivität“. Unter „Über Overdot“ siehst du deine Community-Version. In der Desktop-App oder als Serverbetreiber kannst du auf GitHub nach Updates suchen oder die tägliche Prüfung aktivieren.",
         "second": "Öffne das Erscheinungsbild eines Agenten. Wähle Figur, Farbe und Bewegung. Prüfe die Vorschau und speichere.",
         "third": "Wenn du den Workspace verwaltest, wähle den Standardanbieter für neue Agenten. Ändere bestehende Agenten einzeln.",
         "limit": "Jede Routine hat ihre eigene Zeitzone. Ein angezeigter Anbieter bedeutet noch keinen Modellzugriff."
@@ -1109,7 +1109,15 @@
         "first": "Öffne START.html und wähle deine Sprache. Wähle diesen Computer für einen privaten Arbeitsbereich, mehrere Geräte für das Hosting oder eine Einladung für dein Team.",
         "second": "Windows · Wähle Sprache und Installationsordner, lies die MIT-Lizenz und klicke auf Installieren. macOS · Entpacke die Datei und verschiebe Overdot Community nach Programme. Linux · Unter Ubuntu 26.04 x64 das .deb öffnen und Overdot Community installieren oder .tar.gz entpacken und overdot starten. Erste Option für den lokalen Betrieb wählen.",
         "third": "Öffne Overdot und wähle „Auf diesem Computer“. E-Mail und Passwort wählen. Einmaligen Wiederherstellungscode separat sichern. Es wird keine E-Mail gesendet. Für geplante Aufgaben muss die Desktop-App geöffnet und der Computer wach bleiben. Auf dem Server muss der Aufgabendienst laufen.",
-        "limit": "App und Daten werden getrennt gespeichert. Unter Windows bleibt dein Profil beim Deinstallieren standardmäßig erhalten. Für einen Neustart sichere deine Daten außerhalb des Profils, schließe Overdot, wähle das Löschen der lokalen Daten und bestätige. Externe Datenbanken bleiben unverändert."
+        "limit": "Lies vor dem Update die Versionshinweise, sichere deine Daten und beende Overdot. Führe unter Windows das neue Installationsprogramm im selben Ordner aus, ohne Overdot zu deinstallieren. App und Daten werden getrennt gespeichert. Unter Windows bleibt dein Profil beim Deinstallieren standardmäßig erhalten. Für einen Neustart sichere deine Daten außerhalb des Profils, schließe Overdot, wähle das Löschen der lokalen Daten und bestätige. Externe Datenbanken bleiben unverändert."
+      },
+      "pwa": {
+        "title": "Die Web-App deines Teams installieren",
+        "summary": "Öffne deinen Overdot-Workspace über ein Symbol auf dem Smartphone, Tablet oder Computer. Diese progressive Web-App (PWA) verwendet denselben Server, dieselben Konten und Berechtigungen.",
+        "first": "Öffne die HTTPS-Adresse deines Teams. Wähle auf der Startseite, bei der Anmeldung oder unter Einstellungen → Konto und Workspace die Option Overdot installieren. Du kannst den QR-Code auf dem Computer mit deinem Smartphone scannen. Er enthält nur die Adresse der Website.",
+        "second": "Bestätige die Installation im Browser. Wähle auf dem iPhone oder iPad in Safari Teilen → Zum Home-Bildschirm und aktiviere falls vorhanden Als Web-App öffnen. Wähle unter Android im Chrome-Menü Zum Startbildschirm hinzufügen → Installieren. Suche auf dem Computer in Chrome oder Edge nach dem Installationssymbol.",
+        "third": "Öffne das neue Symbol und melde dich bei Bedarf an. Prüfe vor der Anmeldung die Adresse. Zur Unterscheidung mehrerer Installationen kann die Serververwaltung unter Einstellungen → Startseite den Namen der Website veröffentlichen. Öffne die App nach einem Serverupdate erneut oder lade die Seite neu.",
+        "limit": "Das Gerät muss den Server erreichen können, gegebenenfalls über das VPN deines Teams. Eine localhost-Adresse funktioniert nur auf diesem Computer. Offline erscheint ein Hinweis. Der Offline-Cache speichert weder private Dateien noch Chats. Für Benachrichtigungen muss der Workspace geöffnet und sichtbar sein."
       }
     }
   },
@@ -2402,7 +2410,18 @@
   "Pwa": {
     "offlineTitle": "Du bist offline",
     "offlineDetail": "Stell die Verbindung wieder her, um Overdot zu öffnen. Private Workspace-Inhalte werden nicht für die Offline-Nutzung zwischengespeichert.",
-    "reconnect": "Wieder verbinden, um Updates fortzusetzen. Bereits eingereichte Arbeit kann auf dem Server weiterlaufen."
+    "reconnect": "Wieder verbinden, um Updates fortzusetzen. Bereits eingereichte Arbeit kann auf dem Server weiterlaufen.",
+    "install": "Overdot installieren",
+    "account": "Verwende dein Konto auf diesem Server.",
+    "confirm": "Auf diesem Gerät installieren",
+    "ios": "Tippe in Safari auf Teilen und dann auf Zum Home-Bildschirm. Aktiviere, falls verfügbar, Als Web-App öffnen und tippe auf Hinzufügen.",
+    "android": "Tippe im Chrome-Menü auf Zum Startbildschirm hinzufügen und dann auf Installieren.",
+    "computer": "Suche in Chrome oder Edge in der Adressleiste oder im App-Menü nach dem Installationssymbol. Ist Overdot bereits installiert, öffne es über deine Apps.",
+    "insecure": "Öffne diese Website zur Installation über HTTPS. Frage die Serververwaltung nach der sicheren Adresse.",
+    "qr": "QR-Code für diese Website",
+    "mobile": "Auf dem Smartphone öffnen",
+    "scan": "Scanne den Code mit der Kamera, prüfe die Adresse und wähle Overdot installieren. Der Code enthält nur die Adresse der Website.",
+    "online": "Du brauchst eine Verbindung zu diesem Server. Private Dateien und Chats werden nicht im Offline-Cache gespeichert."
   },
   "Files": {
     "pdfSearch": "In Projekt-PDFs suchen",
@@ -3013,6 +3032,32 @@
     "grant": "Modellzugriff gewähren",
     "revoke": "Modellzugriff entziehen",
     "enableBeforeGrant": "Dieses Modell zuerst finden und aktivieren, bevor du Zugriff gewährst."
+  },
+  "Updates": {
+    "about": "Über Overdot",
+    "running": "Ausgeführte Version · {version}",
+    "check": "Nach Updates suchen",
+    "checking": "Auf GitHub wird nach Updates gesucht…",
+    "current": "Es ist keine neuere Version verfügbar.",
+    "available": "Version {version} verfügbar",
+    "checked": "Letzte erfolgreiche Prüfung · {time}",
+    "failed": "Die Suche nach Updates ist fehlgeschlagen. Prüfe die Verbindung oder versuche es später erneut.",
+    "preview": "Vorabversion",
+    "automatic": "Täglich prüfen, solange Overdot auf diesem Gerät geöffnet ist",
+    "privacy": "Overdot fragt öffentliche Versionen auf GitHub ab, ohne Konto- oder Workspace-Daten zu senden. Download und Installation erfolgen manuell.",
+    "includesPreviews": "Diese Ausgabe sucht auch nach Vorabversionen.",
+    "managed": "Der Serverbetreiber verwaltet die Updates.",
+    "releases": "Versionen auf GitHub",
+    "notes": "Versionshinweise auf GitHub",
+    "download": "Download für {platform}",
+    "prepare": "Lies die Versionshinweise und prüfe die Kompatibilität. Schließe laufende Aufgaben ab und sichere deine Daten vor dem Update.",
+    "windows": "Beende Overdot und führe das neue Installationsprogramm im selben Ordner aus. Eine Deinstallation ist nicht nötig. Behalte dein Profil.",
+    "mac": "Beende Overdot und entpacke den Download. Ersetze Overdot Community im Ordner „Programme“ und behalte dein Profil.",
+    "ubuntu": "Beende Overdot und öffne die neue .deb-Datei mit dem Installationsprogramm des Systems, um das Paket zu aktualisieren.",
+    "linux": "Beende Overdot, entpacke das Archiv in einen neuen Ordner und starte dort overdot. Behalte dein Profil. Der Menüeintrag verweist weiterhin auf den alten Ordner.",
+    "server": "Aktualisiere Server und Worker zusammen. Behalte die Konfiguration, die Datenbank und den Dateispeicher.",
+    "store": "Aktualisiere diese Installation über den Microsoft Store.",
+    "guide": "Unter Einstellungen → Über Overdot siehst du deine Version und kannst nach Updates suchen. Du kannst die tägliche Prüfung auf diesem Gerät aktivieren."
   },
   "Settings": {
     "accountAccess": "Deine Administratorin oder dein Administrator verwaltet Provider-Anmeldeinformationen und Zugriff. Wähle einen Standard aus den für dein Konto verfügbaren Modellen.",

@@ -4,6 +4,7 @@ import type { Provider } from '@overdot/core';
 import type { AgentAppearance } from '@overdot/core/appearance';
 import {
   Bell,
+  ArrowUpCircle,
   ChevronRight,
   Store,
   BookOpen,
@@ -30,6 +31,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useId, useSyncExternalStore, type ReactNode } from 'react';
+import { useAvailableUpdate } from './community-updates';
 import { cn } from '@/lib/utils';
 import { AgentAvatar } from './agent-avatar';
 import { ActivityAvatar } from './agent-activity';
@@ -347,8 +349,11 @@ export function WorkspaceNav({
 export function WorkspaceFooter({ onNavigate, children }: { onNavigate?: () => void; children: ReactNode }) {
   const t = useTranslations();
   const pathname = usePathname();
+  const update = useAvailableUpdate();
   return (
     <footer className="archive-rail-footer">
+      {update && <NavigationLink href="/workspace/settings?section=about" icon={ArrowUpCircle}
+        label={t('Updates.available', { version: update.version })} className="bg-accent text-foreground" onNavigate={onNavigate} />}
       <NavigationLink href="/" icon={Globe} label={t('Workspace.website')} onNavigate={onNavigate} />
       <NavigationLink href="/docs" icon={BookOpen} label={t('Site.documentation')} onNavigate={onNavigate} />
       <NavigationLink

@@ -19,6 +19,19 @@ To add the portable Linux app to the desktop menu, run `bash install.sh` from th
 3. Use **Ctrl+Shift+I** for service status and the profile location. Opening another instance focuses the existing window. **Ctrl+Q** or closing the window stops the runtime. An active task can trigger a confirmation. Scheduled work needs the application running and the computer awake.
 4. Sign in with the same account on return. Remembering a session requires a supported protected key store. A changed port or unavailable key store may require a new login. Use [account recovery](access.md) for a forgotten password. Keep the code outside the profile and renew it within 365 days. Docker console commands in that guide apply only to Docker.
 
+## Check for updates
+
+Find the running version under **Settings → About Overdot** or press **Ctrl+Shift+I**. Choose **Check for updates** or enable daily checks for this profile. To update a shared site, ask its operator to follow the [server procedure](backups.md#updates-and-rollback). The desktop app asks before opening a release or package link in your browser. It never replaces files or runs a downloaded installer on its own.
+
+Read the release notes and verify compatibility with your current profile. Finish active work, make an encrypted [backup](#desktop-tools) outside the profile and retain the original package. Back up external databases separately. Keep system protections enabled. Quit Overdot completely before changing application files.
+
+- **Windows direct download** — Run the new installer in the [same folder](windows.md#remove-or-reinstall). Keep the existing profile. Microsoft Store installations update through the Store.
+- **macOS** — Unzip the package and replace the app in Applications.
+- **Ubuntu** — Open the new Debian package with the system installer.
+- **Portable Linux** — Extract to a new folder and launch `./overdot` there. An existing menu entry keeps its old target. To update that entry, move the old application directory aside and place the complete new tree at the original path.
+
+Reopen the app with your existing account. Check the version and open a previous file. A desktop backup requires its matching platform and version. If recovery is needed, use a fresh profile and the original package. Avoid starting an old runtime on a migrated database.
+
 ## Standalone or connected
 
 The standalone choice starts a private PostgreSQL 18 cluster. Linux uses a Unix socket with TCP disabled. Windows and macOS use a random IPv4 loopback port and separate randomly generated SCRAM credentials for the bootstrap and application roles. Web listens on a local socket or a random named pipe on Windows. A loopback gateway only accepts this instance of the desktop window. The same computer holds the account, application data, files, job queue and execution history. The demo works offline. Optional remote models and external integrations require network access and can transmit data. No separate cron installation, broker, container service, email provider or object storage account is required.

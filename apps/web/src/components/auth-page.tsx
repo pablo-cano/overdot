@@ -1,3 +1,4 @@
+import { InstallOverdot } from '@/components/pwa';
 import { homeForLocale } from '@overdot/core';
 import { deploymentPolicy, singleOwner, managedCommunity } from '@overdot/core/config';
 import { readHome } from '@overdot/db/workspace';
@@ -36,6 +37,7 @@ export async function AuthPage({ mode }: { mode: 'signIn' | 'signUp' | 'recover'
                 {t(signingUp ? 'signUpText' : 'signInText')}
               </p>
               <AuthForm mode={mode} invite={signingUp && managedCommunity()} />
+              {mode === 'signIn' && <div className="mt-4"><InstallOverdot /></div>}
             </>
           )}
         </div>

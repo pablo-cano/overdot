@@ -43,7 +43,7 @@ jobs:
         run: |
           corepack pnpm exec tsc --noEmit --incremental false
           node deployment/personal/check.mjs
-          node --import tsx --test deployment/desktop/assistant.test.cjs deployment/desktop/archive.test.cjs deployment/desktop/openrouter.test.mjs
+          node --import tsx --test deployment/community/updates.test.mjs deployment/desktop/assistant.test.cjs deployment/desktop/archive.test.cjs deployment/desktop/openrouter.test.mjs
           node apps/web/src/setup/build.mjs "$RUNNER_TEMP/START.html" --github
       - name: Build Community
         run: corepack pnpm build

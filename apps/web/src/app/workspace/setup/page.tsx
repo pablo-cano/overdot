@@ -6,6 +6,7 @@ import { CommunitySetup } from '@/components/community-setup';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { requireWorkspace } from '@/server/context';
+import { version } from '@/server/community-release';
 import { setupAvailable } from '@/server/setup';
 
 export default async function SetupPage() {
@@ -13,7 +14,7 @@ export default async function SetupPage() {
   if (!operator && !await setupAvailable()) notFound();
   const t = await getTranslations('Setup');
   return <div className="mx-auto grid max-w-3xl gap-5 p-5 sm:p-8">
-    <header><h1 className="text-3xl font-semibold sm:text-4xl">{t('heading')}</h1><p className="mt-2 text-muted-foreground">{t('intro')}</p></header>
+    <header><Badge variant="outline" className="mb-3">Overdot Community · v{version}</Badge><h1 className="text-3xl font-semibold sm:text-4xl">{t('heading')}</h1><p className="mt-2 text-muted-foreground">{t('intro')}</p></header>
     {!operator ? <CommunitySetup /> : <>
       <section className="grid gap-3 rounded-xl border border-border bg-card p-5" aria-labelledby="setup-status">
         <h2 id="setup-status" className="text-lg font-semibold">{t('status')}</h2>

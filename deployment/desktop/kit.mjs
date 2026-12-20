@@ -22,10 +22,13 @@ await mkdir(join(target,'guides'), { recursive:true });
 execFileSync(process.execPath,[join(web,'setup/build.mjs'),join(target,'START.html'),github?'--github':'--kit']);
 const files = [...packages, 'START.html'];
 for (const language of ['en','es','de','fr','it','ko']) {
-  const {InstallationAssistant:a, SetupGuide:g, Desktop:d, Welcome:w, Portal:p} = JSON.parse(await readFile(join(web,'messages',language+'.json'),'utf8'));
+  const {InstallationAssistant:a, SetupGuide:g, Desktop:d, Welcome:w, Portal:p, Updates:u, ProductDocs:docs} = JSON.parse(await readFile(join(web,'messages',language+'.json'),'utf8'));
+  const app = docs.topic.pwa;
   const sections = [
     ['# Overdot Community · '+version, '['+a.title+'](../START.html?lang='+language+')',g.trial,g.winMac],
     ['## '+g.here,a.localIntro,'**Windows** · '+g.install,w.removalGuide,'**macOS** · '+g.installMac,'**Linux** · '+a.desktopGuide,g.launch,a.account,'### '+a.jobs,a.localTasks],
+    ['## '+u.about,u.guide,u.prepare,'**Windows** · '+u.windows,'**macOS** · '+u.mac,'**Ubuntu** · '+u.ubuntu,'**Linux** · '+u.linux,u.server],
+    ['## '+app.title,app.summary,app.first,app.second,app.third,app.limit],
     ['## '+g.ai,g.freeHint,'1. '+g.manualHelp+'\n2. '+g.allow+'\n3. '+g.ask+' · '+g.privacyAI,
       '['+g.prices+'](https://openrouter.ai/pricing)', '### '+g.keyInstead,g.keyGuide,'[OpenRouter · Keys](https://openrouter.ai/settings/keys)',g.rememberAI,g.browser],
     ['## '+g.invited,a.teamGuide,g.paste,a.badSite],

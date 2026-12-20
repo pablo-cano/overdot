@@ -878,7 +878,7 @@
       "settings": {
         "title": "Idioma, aspecto y preferencias",
         "summary": "Elige tu idioma, tema y zona horaria. También puedes personalizar la apariencia de un agente y elegir valores predeterminados para los nuevos.",
-        "first": "Abre Configuración → Cuenta y espacio. Elige idioma, tema y zona horaria y comprueba la hora de un registro en Actividad.",
+        "first": "Abre Configuración → Cuenta y espacio. Elige idioma, tema y zona horaria y comprueba la hora de un registro en Actividad. En Community, abre Acerca de Overdot para ver tu versión. Si usas la aplicación de escritorio o administras el servidor, puedes buscar actualizaciones en GitHub o activar la comprobación diaria.",
         "second": "Para dar identidad a un agente, ábrelo desde Agentes y entra en Aspecto. Elige el personaje, el color y el movimiento. Revisa la vista previa y guarda.",
         "third": "Si administras el espacio, elige el proveedor predeterminado para los agentes nuevos. Modifica los agentes existentes por separado.",
         "limit": "El horario de cada automatización tiene su propia zona horaria. Ver un proveedor en la lista no concede permiso para utilizarlo."
@@ -1008,7 +1008,15 @@
       "documents":{"title":"Documentos y archivos","summary":"Usa archivos privados admitidos y exporta un resultado editable.","first":"Sube un documento pasivo o una imagen. Previsualízalo y elige exactamente qué adjuntar.","second":"Elige una página del PDF o solicita OCR local para un escaneo apto y revisa el texto.","third":"Genera o exporta PDF, DOCX, XLSX o PPTX desde conversaciones y tareas compatibles.","limit":"Los adjuntos y archivos multimedia tienen límites. El audio requiere una transcripción revisada; solo los modelos compatibles admiten imágenes. No se admiten funciones activas de Office ni de PDF."},
       "community":{"title":"Community","summary":"Aloja tu propio espacio independiente sin cuenta ni suscripción de Cloud.","first":"Usa la demostración sin claves con una aplicación web, un proceso de trabajo, PostgreSQL y almacenamiento privado locales.","second":"Configura el primer operador localmente. Añade servicios opcionales solo con credenciales dedicadas.","third":"Realiza y restaura copias de la base de datos y de los archivos juntos antes de actualizar.","limit":"El código de Community usa la licencia MIT. Las versiones de prueba de Windows y macOS no están firmadas. Mantén activas las protecciones del sistema. Usa datos de prueba y haz una copia antes de actualizar."},
       "cloud":{"title":"Desarrollo de Cloud","summary":"Cloud es un entorno de desarrollo independiente. Sus informes de uso y planes de ejemplo no están disponibles en Community.","first":"Crea una organización, invita a una cuenta existente y cambia entre espacios de trabajo.","second":"Si administras el espacio, abre Configuración → Uso del espacio. Elige los últimos 7, 30 o 90 días.","third":"Compara el uso registrado con los límites actuales. Las capturas de planes y suscripciones muestran datos de prueba.","limit":"No se ofrece servicio de producción, pagos reales, precios para clientes, ejecución alojada ni garantías de disponibilidad."},
-      "installation":{"title":"Instalación","summary":"Usa Community en Windows, macOS o Linux, alójalo con Docker o un proveedor, o entra en un espacio existente. No necesitas una cuenta de overdot.dev.","first":"Abre START.html y elige el idioma. Selecciona este equipo para un espacio privado, varios dispositivos para alojarlo o una invitación para unirte a tu equipo.","second":"Windows · Elige el idioma y la carpeta, revisa la licencia MIT y pulsa Instalar. macOS · Descomprime el archivo y mueve Overdot Community a Aplicaciones. Linux · En Ubuntu 26.04 x64 abre el .deb e instala Overdot Community, o extrae el .tar.gz y ejecuta overdot. Elige la primera opción para trabajar íntegramente en local.","third":"Abre Overdot y elige «En este ordenador». Elige correo y contraseña. Guarda aparte el código de recuperación de un uso. No se envían correos. En escritorio, las tareas programadas necesitan la aplicación abierta y el equipo despierto. En el servidor debe estar activo el motor de tareas.","limit":"La aplicación y tus datos se guardan por separado. En Windows, la desinstalación conserva el perfil por defecto. Para empezar de cero, guarda una copia fuera del perfil, cierra Overdot, elige borrar los datos locales y confirma. Las bases de datos externas no se modifican."}
+      "installation":{"title":"Instalación","summary":"Usa Community en Windows, macOS o Linux, alójalo con Docker o un proveedor, o entra en un espacio existente. No necesitas una cuenta de overdot.dev.","first":"Abre START.html y elige el idioma. Selecciona este equipo para un espacio privado, varios dispositivos para alojarlo o una invitación para unirte a tu equipo.","second":"Windows · Elige el idioma y la carpeta, revisa la licencia MIT y pulsa Instalar. macOS · Descomprime el archivo y mueve Overdot Community a Aplicaciones. Linux · En Ubuntu 26.04 x64 abre el .deb e instala Overdot Community, o extrae el .tar.gz y ejecuta overdot. Elige la primera opción para trabajar íntegramente en local.","third":"Abre Overdot y elige «En este ordenador». Elige correo y contraseña. Guarda aparte el código de recuperación de un uso. No se envían correos. En escritorio, las tareas programadas necesitan la aplicación abierta y el equipo despierto. En el servidor debe estar activo el motor de tareas.","limit":"Antes de actualizar, lee las notas de la versión, haz una copia de seguridad y cierra Overdot. En Windows, ejecuta el nuevo instalador en la misma carpeta sin desinstalar. La aplicación y tus datos se guardan por separado. En Windows, la desinstalación conserva el perfil por defecto. Para empezar de cero, guarda una copia fuera del perfil, cierra Overdot, elige borrar los datos locales y confirma. Las bases de datos externas no se modifican."},
+      "pwa": {
+        "title": "Instalar la aplicación web de tu equipo",
+        "summary": "Abre el espacio de Overdot desde un icono en el móvil, la tableta o el ordenador. Esta aplicación web progresiva (PWA) utiliza el mismo servidor, las mismas cuentas y los mismos permisos.",
+        "first": "Abre la dirección HTTPS que te ha dado tu equipo. Pulsa Instalar Overdot en la portada, al iniciar sesión o en Configuración → Cuenta y espacio. Desde el ordenador puedes mostrar un código QR para escanearlo con el móvil. Solo contiene la dirección del sitio.",
+        "second": "Confirma la instalación en el navegador. En iPhone o iPad, abre Safari → Compartir → Añadir a pantalla de inicio y activa Abrir como app web si aparece. En Android, abre el menú de Chrome y pulsa Añadir a pantalla de inicio → Instalar. En el ordenador, busca el icono de instalación de Chrome o Edge.",
+        "third": "Abre el nuevo icono e inicia sesión si se te solicita. Comprueba la dirección antes de introducir tus datos. Quien administra el servidor puede publicar el nombre del sitio en Configuración → Portada para distinguir instalaciones. Cuando se actualice el servidor, vuelve a abrir la app o recarga la página.",
+        "limit": "El dispositivo necesita acceso al servidor y, si procede, a la VPN del equipo. Una dirección localhost solo funciona en ese ordenador. Sin conexión verás un aviso. La caché sin conexión no guarda archivos privados ni conversaciones. Los avisos del dispositivo requieren que el espacio esté abierto y visible."
+      }
     }
   },
   "PrivateBeta": {
@@ -1638,7 +1646,22 @@
     "end": { "stopped": "Sesión de voz finalizada.", "expired": "La sesión de voz alcanzó su límite de tiempo.", "interrupted": "Se interrumpió la conexión de voz. Las transcripciones guardadas siguen disponibles.", "unavailable": "No se pudo iniciar o continuar la voz en tiempo real. Comprueba los permisos del micrófono, el Worker y la configuración del modelo.", "revoked": "El acceso de voz ya no está autorizado.", "budget": "La sesión de voz alcanzó su límite o no tiene cuota disponible.", "invalidStream": "No se pudo verificar el flujo de voz y se detuvo." },
     "inputPaused": "Se detuvo el micrófono. La última respuesta aún puede terminar.", "saved": "{count, plural, one {# intercambio guardado} other {# intercambios guardados}} en esta conversación.", "pickTranscript": "Buscar una transcripción en tiempo real", "useTaskDraft": "Copiar transcripción al borrador de tarea"
   },
-  "Pwa": { "offlineTitle": "No hay conexión", "offlineDetail": "Vuelve a conectarte para abrir Overdot. No se guarda contenido privado para usarlo sin conexión.", "reconnect": "Vuelve a conectarte para recibir actualizaciones. El trabajo en cola puede continuar en el servidor." },
+  "Pwa": {
+    "offlineTitle": "No hay conexión",
+    "offlineDetail": "Vuelve a conectarte para abrir Overdot. No se guarda contenido privado para usarlo sin conexión.",
+    "reconnect": "Vuelve a conectarte para recibir actualizaciones. El trabajo en cola puede continuar en el servidor.",
+    "install": "Instalar Overdot",
+    "account": "Usa tu cuenta de este servidor.",
+    "confirm": "Instalar en este dispositivo",
+    "ios": "En Safari, pulsa Compartir y luego Añadir a pantalla de inicio. Activa Abrir como app web si aparece y pulsa Añadir.",
+    "android": "En el menú de Chrome, pulsa Añadir a pantalla de inicio y después Instalar.",
+    "computer": "En Chrome o Edge, busca el icono de instalación en la barra de direcciones o en el menú de aplicaciones. Si ya tienes Overdot, ábrelo desde tus aplicaciones.",
+    "insecure": "Abre este sitio por HTTPS para instalarlo. Pide la dirección segura a quien administra el servidor.",
+    "qr": "Código QR de este sitio",
+    "mobile": "Abrir en el móvil",
+    "scan": "Escanea el código con la cámara, comprueba la dirección y pulsa Instalar Overdot. El código solo comparte la dirección del sitio.",
+    "online": "Necesitas conexión con este servidor. La caché sin conexión no guarda tus conversaciones ni tus archivos privados."
+  },
   "Files": {
     "pdfSearch": "Buscar en los PDF del proyecto", "pdfFind": "Buscar páginas", "pdfNoResults": "Ninguna página PDF coincide con la búsqueda.", "pdfPages": "{count, plural, one {# página} other {# páginas}}", "pdfPage": "Página {page, number}", "pdfPageOf": "Página {page, number} de {total, number}", "pdfPrevious": "Página anterior", "pdfNext": "Página siguiente", "pdfOcr": "Página con solo imágenes; todavía no hay texto reconocido", "pdfNoText": "No hay texto utilizable en esta página o documento", "pdfSave": "Copiar página al conocimiento del proyecto", "pdfSaved": "Abrir página copiada",
     "loading": "Cargando archivos…",
@@ -1918,6 +1941,32 @@
     "status": "Estado", "actions": "Acciones", "discovered": "Detectado", "notDiscovered": "No detectado actualmente", "compatible": "Compatible", "enabled": "Habilitado", "noMatches": "Ningún modelo coincide con los filtros.",
     "manage": "Gestionar", "manageModel": "Gestionar {model}", "modelPolicy": "Habilita este modelo y elige qué niveles de razonamiento pueden usar las cuentas.", "enable": "Habilitar este modelo", "defaultModel": "Modelo predeterminado del proveedor", "allowedEfforts": "Niveles de razonamiento permitidos", "save": "Guardar política", "saved": "Configuración guardada.",
     "account": "Cuenta", "grant": "Conceder acceso al modelo", "revoke": "Revocar acceso al modelo", "enableBeforeGrant": "Detecta y habilita este modelo antes de conceder acceso."
+  },
+  "Updates": {
+    "about": "Acerca de Overdot",
+    "running": "Versión en uso · {version}",
+    "check": "Buscar actualizaciones",
+    "checking": "Buscando actualizaciones en GitHub…",
+    "current": "No hay una versión más reciente.",
+    "available": "Versión {version} disponible",
+    "checked": "Última comprobación correcta · {time}",
+    "failed": "No se han podido buscar actualizaciones. Revisa la conexión o inténtalo más tarde.",
+    "preview": "Versión preliminar",
+    "automatic": "Comprobar a diario mientras Overdot esté abierto en este dispositivo",
+    "privacy": "Overdot consulta las versiones públicas en GitHub sin enviar datos de tu cuenta ni de tu espacio. La descarga y la instalación son manuales.",
+    "includesPreviews": "Esta edición también busca versiones preliminares.",
+    "managed": "El operador del servidor gestiona las actualizaciones.",
+    "releases": "Versiones en GitHub",
+    "notes": "Notas de la versión en GitHub",
+    "download": "Descargar para {platform}",
+    "prepare": "Lee las notas de la versión y comprueba la compatibilidad. Termina las tareas activas y haz una copia de seguridad antes de actualizar.",
+    "windows": "Cierra Overdot y ejecuta el nuevo instalador en la misma carpeta. No hace falta desinstalar. Conserva tu perfil.",
+    "mac": "Cierra Overdot y descomprime la descarga. Sustituye Overdot Community en Aplicaciones y conserva tu perfil.",
+    "ubuntu": "Cierra Overdot y abre el nuevo archivo .deb con el instalador del sistema para actualizar el paquete existente.",
+    "linux": "Cierra Overdot, extrae el archivo en una carpeta nueva y ejecuta overdot desde allí. Conserva tu perfil. El acceso directo del menú seguirá apuntando a la carpeta anterior.",
+    "server": "Actualiza el servidor y el motor de tareas juntos. Conserva la configuración, la base de datos y el almacenamiento de archivos.",
+    "store": "Actualiza esta instalación desde Microsoft Store.",
+    "guide": "Abre Configuración → Acerca de Overdot para ver tu versión y buscar actualizaciones. Puedes activar la comprobación diaria en este dispositivo."
   },
   "Settings": {
     "accountAccess": "El administrador gestiona las credenciales y los permisos. Puedes elegir un modelo predeterminado entre los asignados a tu cuenta.",

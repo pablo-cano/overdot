@@ -1,3 +1,4 @@
+import { version } from '@/server/community-release';
 import { communitySource } from '@/server/site';
 import { Download, GitBranch } from 'lucide-react';
 import Link from 'next/link';
@@ -62,7 +63,7 @@ export default async function Install() {
       <main id="main" tabIndex={-1} className="site-width pb-20">
         <header className="mx-auto max-w-4xl py-12 text-center lg:py-18">
           <Link href="/community" className="text-sm font-medium text-muted-foreground hover:underline">
-            Overdot Community
+            Overdot Community · v{version}
           </Link>
           <h1 className="mt-5 text-[clamp(2.4rem,5.6vw,5.5rem)] leading-[1.04] font-semibold tracking-[-.058em] text-balance">
             {t('title')}

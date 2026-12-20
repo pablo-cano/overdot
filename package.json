@@ -1,6 +1,7 @@
 {
   "name": "overdot-community",
-  "version": "0.4.3",
+  "version": "0.4.4",
+  "releaseChannel": "preview",
   "private": true,
   "license": "MIT",
   "type": "module",

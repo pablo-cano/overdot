@@ -882,7 +882,7 @@
       "settings": {
         "title": "Lingua e preferenze",
         "summary": "Scegli lingua, tema e fuso orario. Puoi anche personalizzare l’aspetto di un agente e scegliere le impostazioni predefinite per i nuovi agenti.",
-        "first": "In Impostazioni apri Account e workspace. Scegli lingua, tema e fuso orario, poi verifica l’ora di un evento in Attività.",
+        "first": "In Impostazioni apri Account e workspace. Scegli lingua, tema e fuso orario, poi verifica l’ora di un evento in Attività. In Community, apri Informazioni su Overdot per vedere la versione. Se usi l’app desktop o gestisci il server, puoi cercare aggiornamenti su GitHub o attivare il controllo giornaliero.",
         "second": "Apri l’aspetto di un agente. Scegli personaggio, colore e movimento. Controlla l’anteprima e salva.",
         "third": "Se gestisci il workspace, scegli il provider predefinito per i nuovi agenti. Modifica singolarmente quelli esistenti.",
         "limit": "Ogni routine usa il proprio fuso orario. Vedere un fornitore non concede l’accesso."
@@ -1109,7 +1109,15 @@
         "first": "Apri START.html e scegli la lingua. Scegli questo computer per uno spazio privato, più dispositivi per ospitarlo o un invito per unirti al team.",
         "second": "Windows · Scegli la lingua e la cartella, leggi la licenza MIT e premi Installa. macOS · Estrai il file e sposta Overdot Community in Applicazioni. Linux · Su Ubuntu 26.04 x64 apri il .deb e installa Overdot Community oppure estrai il .tar.gz ed esegui overdot. Scegli la prima opzione per lavorare interamente in locale.",
         "third": "Apri Overdot e scegli “Su questo computer”. Scegli email e password. Conserva separatamente il codice di recupero monouso. Nessuna email inviata. Sul desktop le attività pianificate richiedono l’app aperta e il computer attivo. Sul server serve un motore delle attività in esecuzione.",
-        "limit": "App e dati sono separati. Su Windows la disinstallazione conserva il profilo per impostazione predefinita. Per ricominciare, esporta un backup fuori dal profilo, chiudi Overdot, scegli di eliminare i dati locali e conferma. I database esterni restano intatti."
+        "limit": "Prima di aggiornare, leggi le note di rilascio, esegui un backup e chiudi Overdot. Su Windows esegui il nuovo programma di installazione nella stessa cartella senza disinstallare Overdot. App e dati sono separati. Su Windows la disinstallazione conserva il profilo per impostazione predefinita. Per ricominciare, esporta un backup fuori dal profilo, chiudi Overdot, scegli di eliminare i dati locali e conferma. I database esterni restano intatti."
+      },
+      "pwa": {
+        "title": "Installare l’app web del team",
+        "summary": "Apri il workspace di Overdot da un’icona sul telefono, sul tablet o sul computer. Questa app web progressiva (PWA) usa lo stesso server, gli stessi account e le stesse autorizzazioni.",
+        "first": "Apri l’indirizzo HTTPS fornito dal team. Seleziona Installa Overdot nella pagina iniziale, all’accesso o in Impostazioni → Account e workspace. Puoi inquadrare con il telefono il codice QR mostrato sul computer. Contiene solo l’indirizzo del sito.",
+        "second": "Conferma nel browser. Su iPhone o iPad, apri Safari → Condividi → Aggiungi alla schermata Home e attiva Apri come app web se disponibile. Su Android, nel menu di Chrome scegli Aggiungi a schermata Home → Installa. Sul computer cerca l’icona di installazione in Chrome o Edge.",
+        "third": "Apri la nuova icona e accedi se richiesto. Verifica l’indirizzo prima di inserire le credenziali. Per distinguere le installazioni, chi amministra il server può pubblicare il nome del sito in Impostazioni → Pagina iniziale. Dopo un aggiornamento del server, riapri l’app o ricarica la pagina.",
+        "limit": "Il dispositivo deve raggiungere il server, se necessario tramite la VPN del team. Un indirizzo localhost funziona solo su quel computer. Senza connessione vedrai un avviso. La cache offline non conserva file privati o conversazioni. Gli avvisi richiedono un workspace aperto e visibile."
       }
     }
   },
@@ -2402,7 +2410,18 @@
   "Pwa": {
     "offlineTitle": "Sei offline",
     "offlineDetail": "Riconnettiti per aprire Overdot. I contenuti privati dell’area di lavoro non vengono memorizzati nella cache per l’uso offline.",
-    "reconnect": "Riconnettiti per riprendere gli aggiornamenti. Il lavoro già in coda può proseguire sul server."
+    "reconnect": "Riconnettiti per riprendere gli aggiornamenti. Il lavoro già in coda può proseguire sul server.",
+    "install": "Installa Overdot",
+    "account": "Usa il tuo account su questo server.",
+    "confirm": "Installa su questo dispositivo",
+    "ios": "In Safari tocca Condividi e poi Aggiungi alla schermata Home. Attiva Apri come app web se disponibile e tocca Aggiungi.",
+    "android": "Nel menu di Chrome tocca Aggiungi a schermata Home e poi Installa.",
+    "computer": "In Chrome o Edge cerca l’icona di installazione nella barra degli indirizzi o nel menu delle app. Se hai già installato Overdot, aprilo dalle tue app.",
+    "insecure": "Apri il sito tramite HTTPS per installarlo. Chiedi l’indirizzo sicuro a chi gestisce il server.",
+    "qr": "Codice QR del sito",
+    "mobile": "Apri sul telefono",
+    "scan": "Inquadra il codice con la fotocamera, controlla l’indirizzo e scegli Installa Overdot. Il codice contiene solo l’indirizzo del sito.",
+    "online": "Devi essere connesso a questo server. La cache offline non conserva conversazioni o file privati."
   },
   "Files": {
     "pdfSearch": "Cerca nei PDF del progetto",
@@ -3013,6 +3032,32 @@
     "grant": "Concedi accesso al modello",
     "revoke": "Revoca accesso al modello",
     "enableBeforeGrant": "Scopri e abilita questo modello prima di concedere l’accesso."
+  },
+  "Updates": {
+    "about": "Informazioni su Overdot",
+    "running": "Versione in uso · {version}",
+    "check": "Cerca aggiornamenti",
+    "checking": "Ricerca di aggiornamenti su GitHub…",
+    "current": "Non è disponibile una versione più recente.",
+    "available": "Versione {version} disponibile",
+    "checked": "Ultimo controllo riuscito · {time}",
+    "failed": "Impossibile cercare aggiornamenti. Controlla la connessione o riprova più tardi.",
+    "preview": "Versione preliminare",
+    "automatic": "Controlla ogni giorno mentre Overdot è aperto su questo dispositivo",
+    "privacy": "Overdot consulta le versioni pubbliche su GitHub senza inviare dati del tuo account o spazio di lavoro. Il download e l’installazione sono manuali.",
+    "includesPreviews": "Questa edizione cerca anche le versioni preliminari.",
+    "managed": "Gli aggiornamenti sono gestiti da chi amministra il server.",
+    "releases": "Versioni su GitHub",
+    "notes": "Note di rilascio su GitHub",
+    "download": "Scarica per {platform}",
+    "prepare": "Leggi le note di rilascio e verifica la compatibilità. Termina le attività in corso ed esegui un backup prima di aggiornare.",
+    "windows": "Chiudi Overdot ed esegui il nuovo programma di installazione nella stessa cartella. Non occorre disinstallare. Conserva il tuo profilo.",
+    "mac": "Chiudi Overdot e decomprimi il file scaricato. Sostituisci Overdot Community in Applicazioni e conserva il tuo profilo.",
+    "ubuntu": "Chiudi Overdot e apri il nuovo file .deb con il programma di installazione del sistema per aggiornare il pacchetto esistente.",
+    "linux": "Chiudi Overdot, estrai l’archivio in una nuova cartella e avvia overdot da lì. Conserva il tuo profilo. Il collegamento nel menu punta ancora alla vecchia cartella.",
+    "server": "Aggiorna insieme il server e il motore delle attività. Conserva la configurazione, il database e lo spazio di archiviazione dei file.",
+    "store": "Aggiorna questa installazione tramite Microsoft Store.",
+    "guide": "Apri Impostazioni → Informazioni su Overdot per vedere la versione e cercare aggiornamenti. Puoi attivare il controllo giornaliero su questo dispositivo."
   },
   "Settings": {
     "accountAccess": "L’amministratore gestisce le credenziali e l’accesso del provider. Scegli un valore predefinito tra i modelli disponibili per il tuo account.",

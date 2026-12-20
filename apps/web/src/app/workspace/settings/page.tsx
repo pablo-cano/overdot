@@ -1,3 +1,6 @@
+import { InstallOverdot } from '@/components/pwa';
+import { AboutOverdot } from '@/components/community-updates';
+import { previews, version } from '@/server/community-release';
 import { RecoveryKit } from '@/components/password-recovery';
 import { ArrowUpRight } from 'lucide-react';
 import { generationProviders, mayManage, modelProvider } from '@overdot/core';
@@ -19,6 +22,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   ]);
   const policy = deploymentPolicy();
   const manage = mayManage(scope);
+  if (section === 'about' && !policy.commercial) {
+    const target = process.env.OVERDOT_DESKTOP_PACKAGE;
+    const platform = desktopCommunity() && (target === 'windows' || target === 'mac' || target === 'linux' ||
+      target === 'ubuntu' || target === 'store') ? target : 'server';
+    return <SystemSettings active="about" heading={t('Updates.about')} help="/docs/installation">
+      <AboutOverdot version={version} previews={previews} platform={platform} />
+    </SystemSettings>;
+  }
   if (section === 'tools') redirect('/workspace/integrations');
   if (section === 'models' && operator) redirect('/workspace/admin');
   const preference = manage ? await repository.modelPreference() : undefined;
@@ -48,7 +59,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     { label: t('Auth.name'), value: user.name },
     { label: t('Auth.email'), value: user.email },
     { label: t('Settings.workspaceName'), value: scope.name ?? t('Workspace.personal') },
-    { label: t('Site.installation'), value: t(policy.commercial ? 'Site.cloud' : 'Site.community') },
+    { label: t('Site.installation'), value: policy.commercial ? t('Site.cloud') :
+      <Link className="underline underline-offset-4" href="/workspace/settings?section=about">{t('Site.community')} · {version}</Link> },
   ];
   return (
     <SystemSettings active="workspace" heading={t('Settings.workspaceSection')} intro={t('Settings.intro')}>
@@ -58,6 +70,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <dt className="text-xs text-muted-foreground">{label}</dt><dd dir="auto" className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{value}</dd>
           </div>)}
         </dl>
+        <InstallOverdot />
         <SettingsForm preferences={preferences} />
         {desktopCommunity() && <DesktopMenu />}
         {preference && <ModelSettingsForm preference={preference} models={models} />}

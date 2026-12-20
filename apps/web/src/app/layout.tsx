@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Meta');
   return {
     description: t('description'),
-    manifest: isPublicSite() ? undefined : '/manifest.webmanifest',
+    manifest: isPublicSite() || desktopCommunity() ? undefined : '/manifest.webmanifest?lang=' + (await getPreferences()).locale,
     icons: {
       icon: [
         { url: '/favicon.ico', type: 'image/x-icon', sizes: '16x16 32x32 48x48' },
@@ -40,7 +40,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {children}
               <PublicMotion />
             </div>
-          ) : <>{children}{!desktopCommunity() && <PwaConnection />}</>}
+          ) : desktopCommunity() ? children : <PwaConnection>{children}</PwaConnection>}
         </NextIntlClientProvider>
       </body>
     </html>

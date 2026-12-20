@@ -8,8 +8,8 @@ const here = import.meta.dirname;
 const read = file => readFileSync(join(here, file), 'utf8');
 const locales = ['en','es','de','fr','it','ko'];
 const resources = Object.fromEntries(locales.map(lang => {
-  const { InstallationAssistant, SetupGuide, Desktop, Common } = JSON.parse(read('../messages/' + lang + '.json'));
-  return [lang, { ...InstallationAssistant, ...SetupGuide, tools: Desktop.tools, backup: Desktop.backup,
+  const { InstallationAssistant, SetupGuide, Desktop, Common, Updates } = JSON.parse(read('../messages/' + lang + '.json'));
+  return [lang, { ...InstallationAssistant, ...SetupGuide, about: Updates.about, updateGuide: Updates.guide, tools: Desktop.tools, backup: Desktop.backup,
     credentials: Desktop.credentials, noVault: Desktop.noVault, useDark: Common.useDark, useLight: Common.useLight }];
 }));
 const target = process.argv.includes('--docker') ? 'docker' : process.argv.includes('--hosting') ? 'render' : 'home';

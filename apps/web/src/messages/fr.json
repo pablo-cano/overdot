@@ -882,7 +882,7 @@
       "settings": {
         "title": "Langue et préférences",
         "summary": "Choisissez votre langue, votre thème et votre fuseau horaire. Vous pouvez aussi personnaliser l’apparence d’un agent et choisir les réglages par défaut des nouveaux agents.",
-        "first": "Dans Paramètres, ouvrez Compte et espace de travail. Choisissez la langue, le thème et le fuseau horaire, puis vérifiez l’heure d’un événement dans Activité.",
+        "first": "Dans Paramètres, ouvrez Compte et espace de travail. Choisissez la langue, le thème et le fuseau horaire, puis vérifiez l’heure d’un événement dans Activité. Dans Community, ouvrez À propos d’Overdot pour voir votre version. Sur ordinateur ou en tant qu’administrateur du serveur, vous pouvez rechercher des mises à jour sur GitHub ou activer la vérification quotidienne.",
         "second": "Ouvrez l’apparence d’un agent, choisissez le personnage, la couleur et le mouvement puis enregistrez l’aperçu.",
         "third": "Si vous gérez l’espace, choisissez le fournisseur par défaut des nouveaux agents. Modifiez chaque agent existant séparément.",
         "limit": "Chaque routine a son propre fuseau. Voir un fournisseur ne donne pas accès à ses modèles."
@@ -1109,7 +1109,15 @@
         "first": "Ouvrez START.html et choisissez la langue. Choisissez cet ordinateur pour un espace privé, plusieurs appareils pour l’hébergement ou une invitation pour rejoindre votre équipe.",
         "second": "Windows · Choisissez la langue et le dossier, consultez la licence MIT et cliquez sur Installer. macOS · Décompressez le fichier et déplacez Overdot Community dans Applications. Linux · Sous Ubuntu 26.04 x64, ouvrez le .deb et installez Overdot Community ou extrayez le .tar.gz et lancez overdot. Choisissez la première option pour tout garder en local.",
         "third": "Ouvrez Overdot et choisissez « Sur cet ordinateur ». Choisissez une adresse et un mot de passe. Conservez séparément le code de récupération à usage unique. Aucun courriel envoyé. Sur ordinateur, les tâches planifiées nécessitent une application ouverte et un ordinateur éveillé. Sur un serveur, le moteur de tâches doit fonctionner.",
-        "limit": "Les données sont séparées de l’application. Sous Windows, la désinstallation conserve le profil par défaut. Pour repartir de zéro, exportez une sauvegarde hors du profil, fermez Overdot, choisissez d’effacer les données locales et confirmez. Les bases externes restent intactes."
+        "limit": "Avant la mise à jour, lisez les notes de version, sauvegardez vos données et quittez Overdot. Sous Windows, lancez le nouvel installateur dans le même dossier sans désinstaller Overdot. Les données sont séparées de l’application. Sous Windows, la désinstallation conserve le profil par défaut. Pour repartir de zéro, exportez une sauvegarde hors du profil, fermez Overdot, choisissez d’effacer les données locales et confirmez. Les bases externes restent intactes."
+      },
+      "pwa": {
+        "title": "Installer l’application web de votre équipe",
+        "summary": "Ouvrez votre espace Overdot depuis une icône sur votre téléphone, tablette ou ordinateur. Cette application web progressive (PWA) utilise le même serveur, les mêmes comptes et les mêmes droits.",
+        "first": "Ouvrez l’adresse HTTPS fournie par votre équipe. Choisissez Installer Overdot sur la page d’accueil, à la connexion ou dans Paramètres → Compte et espace de travail. Vous pouvez scanner le code QR de l’ordinateur avec votre téléphone. Il contient uniquement l’adresse du site.",
+        "second": "Confirmez dans le navigateur. Sur iPhone ou iPad, dans Safari, choisissez Partager → Sur l’écran d’accueil et activez l’ouverture comme app web si l’option apparaît. Sur Android, ouvrez le menu de Chrome et choisissez Ajouter à l’écran d’accueil → Installer. Sur ordinateur, cherchez l’icône d’installation dans Chrome ou Edge.",
+        "third": "Ouvrez la nouvelle icône et connectez-vous si nécessaire. Vérifiez l’adresse avant de saisir vos identifiants. Pour distinguer les installations, l’administrateur peut publier le nom du site dans Paramètres → Page d’accueil. Après une mise à jour du serveur, rouvrez l’application ou rechargez la page.",
+        "limit": "L’appareil doit pouvoir joindre le serveur, via le VPN de votre équipe si nécessaire. Une adresse localhost fonctionne uniquement sur cet ordinateur. Hors ligne, un avertissement apparaît. Le cache hors ligne ne conserve ni fichiers privés ni conversations. Les alertes exigent que l’espace reste ouvert et visible."
       }
     }
   },
@@ -2402,7 +2410,18 @@
   "Pwa": {
     "offlineTitle": "Vous êtes hors ligne",
     "offlineDetail": "Reconnectez-vous pour ouvrir Overdot. Le contenu privé de l’espace de travail n’est pas mis en cache pour une utilisation hors ligne.",
-    "reconnect": "Reconnectez-vous pour reprendre les mises à jour. Le travail déjà en file d’attente peut continuer sur le serveur."
+    "reconnect": "Reconnectez-vous pour reprendre les mises à jour. Le travail déjà en file d’attente peut continuer sur le serveur.",
+    "install": "Installer Overdot",
+    "account": "Utilisez votre compte sur ce serveur.",
+    "confirm": "Installer sur cet appareil",
+    "ios": "Dans Safari, touchez Partager puis Sur l’écran d’accueil. Activez l’ouverture comme app web si cette option est proposée, puis touchez Ajouter.",
+    "android": "Dans le menu de Chrome, touchez Ajouter à l’écran d’accueil, puis Installer.",
+    "computer": "Dans Chrome ou Edge, cherchez l’icône d’installation dans la barre d’adresse ou le menu des applications. Si Overdot est déjà installé, ouvrez-le depuis vos applications.",
+    "insecure": "Ouvrez ce site en HTTPS pour l’installer. Demandez l’adresse sécurisée à votre administrateur.",
+    "qr": "Code QR de ce site",
+    "mobile": "Ouvrir sur le téléphone",
+    "scan": "Scannez le code avec l’appareil photo, vérifiez l’adresse et choisissez Installer Overdot. Le code contient uniquement l’adresse du site.",
+    "online": "Une connexion au serveur est nécessaire. Le cache hors ligne ne conserve ni conversations ni fichiers privés."
   },
   "Files": {
     "pdfSearch": "Rechercher dans les PDF du projet",
@@ -3013,6 +3032,32 @@
     "grant": "Accorder l’accès au modèle",
     "revoke": "Révoquer l’accès au modèle",
     "enableBeforeGrant": "Découvrez et activez ce modèle avant d’accorder l’accès."
+  },
+  "Updates": {
+    "about": "À propos d’Overdot",
+    "running": "Version en cours · {version}",
+    "check": "Rechercher des mises à jour",
+    "checking": "Recherche de mises à jour sur GitHub…",
+    "current": "Aucune version plus récente n’est disponible.",
+    "available": "Version {version} disponible",
+    "checked": "Dernière vérification réussie · {time}",
+    "failed": "La recherche de mises à jour a échoué. Vérifiez la connexion ou réessayez plus tard.",
+    "preview": "Préversion",
+    "automatic": "Vérifier chaque jour quand Overdot est ouvert sur cet appareil",
+    "privacy": "Overdot consulte les versions publiques sur GitHub sans envoyer de données de votre compte ni de votre espace. Le téléchargement et l’installation sont manuels.",
+    "includesPreviews": "Cette édition recherche aussi les préversions.",
+    "managed": "L’opérateur du serveur gère les mises à jour.",
+    "releases": "Versions sur GitHub",
+    "notes": "Notes de version sur GitHub",
+    "download": "Télécharger pour {platform}",
+    "prepare": "Lisez les notes de version et vérifiez la compatibilité. Terminez les tâches en cours et sauvegardez vos données avant la mise à jour.",
+    "windows": "Quittez Overdot et lancez le nouvel installateur dans le même dossier. Aucune désinstallation n’est nécessaire. Conservez votre profil.",
+    "mac": "Quittez Overdot et décompressez l’archive. Remplacez Overdot Community dans Applications et conservez votre profil.",
+    "ubuntu": "Quittez Overdot et ouvrez le nouveau fichier .deb avec l’installateur du système pour mettre à jour le paquet existant.",
+    "linux": "Quittez Overdot, extrayez l’archive dans un nouveau dossier et lancez overdot depuis ce dossier. Conservez votre profil. Le raccourci du menu pointe toujours vers l’ancien dossier.",
+    "server": "Mettez à jour le serveur et le moteur de tâches ensemble. Conservez la configuration, la base de données et le stockage des fichiers.",
+    "store": "Mettez cette installation à jour depuis le Microsoft Store.",
+    "guide": "Ouvrez Paramètres → À propos d’Overdot pour voir votre version et rechercher des mises à jour. Vous pouvez activer la vérification quotidienne sur cet appareil."
   },
   "Settings": {
     "accountAccess": "Votre administrateur gère les credentials et les accès du fournisseur. Choisissez un modèle par défaut parmi ceux disponibles pour votre compte.",

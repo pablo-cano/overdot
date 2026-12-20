@@ -64,7 +64,7 @@ function webReady(origin) {
   });
 }
 
-async function start({ origin, secret, ownerKey, remember, credentials, external }) {
+async function start({ origin, secret, ownerKey, remember, credentials, external, desktopPackage }) {
   if (external) remote = external;
   progress('database');
   await assertPrivate(process.env.PROFILE);
@@ -87,7 +87,7 @@ async function start({ origin, secret, ownerKey, remember, credentials, external
   progress('web');
   await service('web', join(runtime, 'web/apps/web/desktop.cjs'), {
     env: { ...env, ...(external ? { OVERDOT_OWNER_CODE: external.code, OVERDOT_PERSONAL_LOOPBACK: '1' } : {}), OVERDOT_APP_URL: origin, OVERDOT_AUTH_SECRET: secret, OVERDOT_DESKTOP_KEY: ownerKey,
-      OVERDOT_DESKTOP_TASKS: !external || external.tasks ? '1' : '0', OVERDOT_REMEMBER: remember ? '1' : '0', OVERDOT_WEB_SOCKET: webSocket },
+      OVERDOT_DESKTOP_PACKAGE: desktopPackage, OVERDOT_DESKTOP_TASKS: !external || external.tasks ? '1' : '0', OVERDOT_REMEMBER: remember ? '1' : '0', OVERDOT_WEB_SOCKET: webSocket },
   });
   await webReady(origin);
   progress('worker');

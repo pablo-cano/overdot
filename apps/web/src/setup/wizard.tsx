@@ -234,7 +234,7 @@ function Wizard() {
       </>;
       default:return <>
         {intro(t.guide,t.notice)}
-        <section className="box">{[[t.local,t.localPlan],[t.jobs,t.schedule],[t.access,t.account],[t.tools,t.toolGuide],[t.backup,t.backupGuide],[t.postgres,t.dbPlan],[t.full,t.teamPlan],[t.infra,t.privacy],[t.ai,t.manualHelp]].map(([key,text])=><div key={key}><h3>{key}</h3><p>{text}</p></div>)}</section>
+        <section className="box">{[[t.local,t.localPlan],[t.jobs,t.schedule],[t.access,t.account],[t.tools,t.toolGuide],[t.backup,t.backupGuide],[t.about,t.updateGuide],[t.postgres,t.dbPlan],[t.full,t.teamPlan],[t.infra,t.privacy],[t.ai,t.manualHelp]].map(([key,text])=><div key={key}><h3>{key}</h3><p>{text}</p></div>)}</section>
       </>;
     }
   }
@@ -249,7 +249,7 @@ function Wizard() {
       <div key={page} className="page">{content()}</div>
       {message&&<p className={'mt-4 text-center font-medium '+(message==='waiting'||verified?'':'text-destructive')} role="status">{t[message]||t.failed}</p>}
     </main>
-    <footer><button onClick={()=>page==='guide'?move(['home']):go('guide')}>{page==='guide'?t.startHere:t.guide}</button></footer>
+    <footer><span>v{__VERSION__}</span> · <button onClick={()=>page==='guide'?move(['home']):go('guide')}>{page==='guide'?t.startHere:t.guide}</button></footer>
   </>;
 }
 

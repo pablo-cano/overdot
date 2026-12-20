@@ -1,3 +1,4 @@
+import { InstallOverdot } from '@/components/pwa';
 import type { HomeContent } from '@overdot/core';
 import { ArrowRight, ArrowUpRight, Megaphone } from 'lucide-react';
 import Link from 'next/link';
@@ -36,6 +37,7 @@ export function HomePanel({ content, signedIn, invite, preview = false }: {
                 {preview ? <span>{label}</span> : <Link href={href}>{label}{!index && <ArrowRight />}</Link>}
               </Button>
             ))}
+            {!preview && <InstallOverdot />}
           </div>
           <div className="flex flex-wrap gap-4 text-sm underline-offset-4">
             {!signedIn && (preview ? <span>{t('Portal.forgot')}</span> :

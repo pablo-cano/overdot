@@ -19,6 +19,8 @@ mode.add_argument('--store-only', action='store_true')
 options = parser.parse_args()
 linux, archives, build = options.linux.resolve(), options.archives.resolve(), options.build.resolve()
 version = json.loads((linux / 'resources/app/package.json').read_text())['version']
+if version != json.loads((here.parents[1] / 'package.json').read_text())['version']:
+    raise ValueError('Use a matching desktop release tree.')
 release = linux.parent
 windows = build / 'windows'
 apple = build / 'darwin'

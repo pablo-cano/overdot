@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 if (process.isMainFrame && location.protocol === 'http:') {
   contextBridge.exposeInMainWorld('overdotDesktop', {
+    updateChecks: enabled => ipcRenderer.invoke('desktop-update-checks', enabled),
     keys: () => ipcRenderer.send('desktop-command', 'keys'),
     menu: () => ipcRenderer.send('desktop-command', 'menu'),
   });

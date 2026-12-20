@@ -49,6 +49,7 @@ assert.deepEqual(external.services[0].envVars.filter(v => v.sync === false).map(
 const connected = parse(file('portable/compose.external.yaml'));
 assert.deepEqual(Object.keys(connected.services), ['app']);
 assert.deepEqual(connected.services.app.ports, portable.services.app.ports);
+assert.equal(portable.services.app.image, 'overdot-personal-preview:' + JSON.parse(file('../../package.json')).version);
 assert.equal(connected.services.app.image, portable.services.app.image);
 assert.equal(portable.services.app.environment.OVERDOT_DATABASE_MODE, 'bundled');
 assert.match(file('railway-external.env.template'), /^OVERDOT_DATABASE_MODE=connect\nOVERDOT_DATABASE_URL=\n/u);

@@ -878,7 +878,7 @@
       "settings": {
         "title": "Language and preferences",
         "summary": "Set your language, theme and time zone. You can also customize an agent’s appearance and choose defaults for new agents.",
-        "first": "In Settings, open Account and workspace. Choose your language, theme and time zone, then check a timestamp in Activity.",
+        "first": "In Settings, open Account and workspace. Choose your language, theme and time zone, then check a timestamp in Activity. In Community, open About Overdot to see your version. Desktop users and server operators can check GitHub for updates or turn on daily checks.",
         "second": "Open an agent and choose Appearance. Pick a character, color and motion. Check the preview and save.",
         "third": "If you manage the workspace, choose the default provider for new agents. Edit existing agents individually.",
         "limit": "Each routine has its own time zone. Seeing a provider does not grant model access."
@@ -1008,7 +1008,15 @@
       "documents":{"title":"Documents and files","summary":"Use supported private files and export an editable result.","first":"Upload a passive document or image. Preview it and choose exactly what to attach.","second":"Select a PDF page, or ask local OCR to extract text from an eligible scan, then review the text.","third":"Generate or export PDF, DOCX, XLSX or PPTX from supported conversations and tasks.","limit":"Attachments and media are bounded. Audio needs a reviewed text transcript; only compatible models accept still images. Active Office and PDF features are not supported."},
       "community":{"title":"Community","summary":"Run an independent, self-hosted workspace without a Cloud account or subscription.","first":"Use the no-key demo with a local Web, Worker, PostgreSQL and private artifact storage.","second":"Claim the initial operator locally. Add optional services only with dedicated credentials.","third":"Back up and restore the database and artifact bytes as one pair before upgrades.","limit":"The Community source is MIT licensed. Windows and macOS previews are unsigned. Keep system protections enabled. Use test data and back up before updating."},
       "cloud":{"title":"Cloud development","summary":"Cloud development is a separate test environment. Its usage reports and sample plans are unavailable in Community.","first":"Create an organization, invite an existing account, and switch between workspaces.","second":"If you manage the workspace, open Settings → Workspace usage. Choose the last 7, 30 or 90 days.","third":"Compare recorded usage with current allowances. The plan and subscription screenshots show test data.","limit":"No production service, live payments, customer pricing, hosted coding or availability guarantees are offered."},
-      "installation":{"title":"Installation","summary":"Run Community on Windows, macOS or Linux, host it with Docker or a provider, or join an existing workspace. You don’t need an overdot.dev account.","first":"Open START.html and pick a language. Choose this computer for a private workspace, several devices for hosting or an invitation to join your team.","second":"Windows · Choose your language and installation folder, review the MIT license and select Install. macOS · Unzip the file and move Overdot Community to Applications. Linux · On Ubuntu 26.04 x64 open the .deb and install Overdot Community, or extract the .tar.gz and run overdot. Choose the first option for a fully local installation.","third":"Open Overdot and choose “On this computer”. Choose an email and password. Save the single-use recovery code separately. No email is sent. On the desktop, the app must stay open and the computer awake for scheduled tasks. A hosted workspace needs a running worker.","limit":"The app and your data are stored separately. On Windows, uninstall keeps your profile by default. To start fresh, export a backup outside the profile, close Overdot, choose to delete local data and confirm. Remote databases are never changed."}
+      "installation":{"title":"Installation","summary":"Run Community on Windows, macOS or Linux, host it with Docker or a provider, or join an existing workspace. You don’t need an overdot.dev account.","first":"Open START.html and pick a language. Choose this computer for a private workspace, several devices for hosting or an invitation to join your team.","second":"Windows · Choose your language and installation folder, review the MIT license and select Install. macOS · Unzip the file and move Overdot Community to Applications. Linux · On Ubuntu 26.04 x64 open the .deb and install Overdot Community, or extract the .tar.gz and run overdot. Choose the first option for a fully local installation.","third":"Open Overdot and choose “On this computer”. Choose an email and password. Save the single-use recovery code separately. No email is sent. On the desktop, the app must stay open and the computer awake for scheduled tasks. A hosted workspace needs a running worker.","limit":"Before updating, read the release notes, back up your data and quit Overdot. On Windows, run the new installer in the same folder without uninstalling. The app and your data are stored separately. On Windows, uninstall keeps your profile by default. To start fresh, export a backup outside the profile, close Overdot, choose to delete local data and confirm. Remote databases are never changed."},
+      "pwa": {
+        "title": "Install your team’s web app",
+        "summary": "Open a hosted Overdot workspace from an icon on your phone, tablet or computer. This progressive web app (PWA) uses the same server, accounts and permissions.",
+        "first": "Open the HTTPS address your team gave you. Choose Install Overdot on the home page, at sign-in or under Settings → Account and workspace. On a computer you can scan the QR code with your phone. The code only contains the site address.",
+        "second": "Confirm the browser prompt. On iPhone or iPad, use Safari → Share → Add to Home Screen and enable Open as Web App if offered. On Android, open the Chrome menu and choose Add to Home screen → Install. On a computer, look for the install icon in Chrome or Edge.",
+        "third": "Open the new icon and sign in if prompted. Check the site address before entering your credentials. Operators can publish a site name under Settings → Home page to distinguish installations. The app follows server updates when you reopen or reload it.",
+        "limit": "Your device must be able to reach the server, over your team’s VPN if needed. A localhost address only works on that computer. Offline, the app shows a connection notice and keeps no private files or chats in its offline cache. Device alerts require an open, visible workspace."
+      }
     }
   },
   "PrivateBeta": {
@@ -1638,7 +1646,22 @@
     "end": { "stopped": "Voice session ended.", "expired": "The voice session reached its time limit.", "interrupted": "Voice disconnected. Saved transcripts are still available.", "unavailable": "Could not open or continue realtime voice. Check microphone permissions, the Worker, and the model configuration.", "revoked": "Voice access is no longer authorized.", "budget": "The voice session reached its limit or has no available allowance.", "invalidStream": "The voice stream could not be verified and was stopped." },
     "inputPaused": "Microphone stopped. The final reply can still finish.", "saved": "{count, plural, one {# exchange saved} other {# exchanges saved}} in this conversation.", "pickTranscript": "Find a realtime transcript", "useTaskDraft": "Copy transcript to task draft"
   },
-  "Pwa": { "offlineTitle": "You're offline", "offlineDetail": "Reconnect to open Overdot. Private workspace content is not cached for offline use.", "reconnect": "Reconnect to resume updates. Already queued work can proceed on the server." },
+  "Pwa": {
+    "offlineTitle": "You're offline",
+    "offlineDetail": "Reconnect to open Overdot. Private workspace content is not cached for offline use.",
+    "reconnect": "Reconnect to resume updates. Already queued work can proceed on the server.",
+    "install": "Install Overdot",
+    "account": "Use your existing account on this server.",
+    "confirm": "Install on this device",
+    "ios": "In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if available and tap Add.",
+    "android": "In Chrome, open the menu and choose Add to Home screen, then Install.",
+    "computer": "In Chrome or Edge, look for the install icon in the address bar or the apps menu. If Overdot is already installed, open it from your apps.",
+    "insecure": "Open this site over HTTPS to install it. Ask the administrator for the secure address.",
+    "qr": "QR code for this site",
+    "mobile": "Open on your phone",
+    "scan": "Scan the code with your camera, check the address and choose Install Overdot. The code only shares the site address.",
+    "online": "You need a connection to this server. Your chats and private files stay out of the offline cache."
+  },
   "Files": {
     "pdfSearch": "Search inside project PDFs", "pdfFind": "Find pages", "pdfNoResults": "No PDF pages match your search.", "pdfPages": "{count, plural, one {# page} other {# pages}}", "pdfPage": "Page {page, number}", "pdfPageOf": "Page {page, number} of {total, number}", "pdfPrevious": "Previous page", "pdfNext": "Next page", "pdfOcr": "Image-only page; no recognized text is available yet", "pdfNoText": "No usable text on this page or document", "pdfSave": "Copy page to project knowledge", "pdfSaved": "Open copied page",
     "loading": "Loading files…",
@@ -1918,6 +1941,32 @@
     "status": "Status", "actions": "Actions", "discovered": "Discovered", "notDiscovered": "Not currently discovered", "compatible": "Compatible", "enabled": "Enabled", "noMatches": "No models match your filters.",
     "manage": "Manage", "manageModel": "Manage {model}", "modelPolicy": "Enable this model and choose which reasoning levels accounts may use.", "enable": "Enable this model", "defaultModel": "Provider default model", "allowedEfforts": "Allowed reasoning levels", "save": "Save policy", "saved": "Configuration saved.",
     "account": "Account", "grant": "Grant model access", "revoke": "Revoke model access", "enableBeforeGrant": "Discover and enable this model before granting access."
+  },
+  "Updates": {
+    "about": "About Overdot",
+    "running": "Running version {version}",
+    "check": "Check for updates",
+    "checking": "Checking GitHub for updates…",
+    "current": "No newer version is available.",
+    "available": "Version {version} available",
+    "checked": "Last successful check · {time}",
+    "failed": "Could not check for updates. Check your connection or try again later.",
+    "preview": "Pre-release",
+    "automatic": "Check daily while Overdot is open on this device",
+    "privacy": "Overdot checks public releases on GitHub without sending your account or workspace data. Downloads and installation are manual.",
+    "includesPreviews": "This build also checks for pre-releases.",
+    "managed": "Your server operator manages updates.",
+    "releases": "Releases on GitHub",
+    "notes": "Release notes on GitHub",
+    "download": "Download for {platform}",
+    "prepare": "Read the release notes and check compatibility. Finish active tasks and make a backup before updating.",
+    "windows": "Quit Overdot and run the new installer in the same folder. There is no need to uninstall. Keep your profile.",
+    "mac": "Quit Overdot and unzip the download. Replace Overdot Community in Applications and keep your profile.",
+    "ubuntu": "Quit Overdot and open the new .deb in the system installer to update the existing package.",
+    "linux": "Quit Overdot, extract the archive to a new folder and run overdot there. Keep your profile. The menu shortcut still points to the old folder.",
+    "server": "Update the server and Worker together. Keep the existing configuration, database and file storage.",
+    "store": "Use Microsoft Store to update this installation.",
+    "guide": "Open Settings → About Overdot to see your version and check for updates. You can turn on daily checks on this device."
   },
   "Settings": {
     "accountAccess": "Your administrator manages provider credentials and access. Choose a default from the models available to your account.",

@@ -1,3 +1,5 @@
+import { InstallOverdot } from '@/components/pwa';
+import { version } from '@/server/community-release';
 import { homeForLocale } from '@overdot/core';
 import { desktopCommunity, personalCommunity } from '@overdot/core/config';
 import { modelControl, readHome } from '@overdot/db/workspace';
@@ -31,12 +33,13 @@ export async function DesktopAccess({ mode }: { mode: 'signIn' | 'signUp' | 'rec
         <div className="mx-auto w-full max-w-sm">
           <SmallDots />
           <div className="mb-4 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <HardDrive className="size-4" aria-hidden="true" />{t(personal ? 'personal' : 'local')}
+            <HardDrive className="size-4" aria-hidden="true" />{t(personal ? 'personal' : 'local')} · v{version}
           </div>
           <h1 className="text-3xl font-semibold tracking-tight">{!claimed ? t('welcome') : mode === 'recover' ? portal('reset') : auth('signInTitle')}</h1>
           {mode === 'recover' ? <ResetPassword help={content.help} desktop personal={personal} /> : <>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(personal ? claimed ? 'personalLogin' : remoteDesktop ? 'remoteIntro' : 'personalIntro' : claimed ? 'login' : 'intro')}</p>
             <AuthForm mode={mode} desktop personal={personal && !remoteDesktop} canRemember={(personal && !remoteDesktop) || process.env.OVERDOT_REMEMBER === '1'} />
+            {mode === 'signIn' && <div className="mt-4"><InstallOverdot /></div>}
           </>}
         </div>
         <WelcomeCarousel privacy={t(personal ? 'personalData' : 'privacy')} />

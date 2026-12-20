@@ -19,6 +19,16 @@ Only the repository owner maintains the upstream preview. Keep Issues and pull r
 4. Create a draft prerelease with an explicit target commit. Include installation steps, known limitations, the exact platforms tested and recovery instructions. Upload only the files on the release checksum list and the checksum list itself. Verify each remote asset name, size and digest.
 5. Publish the prerelease to the intended audience. Download the assistant from Releases and test the versioned links. Update the README through a checked maintainer branch. Never silently replace a published installer. Use a new version for corrections.
 
+## In-app update checks
+
+Set `version` in the root package manifest before building. Use a new numeric `MAJOR.MINOR.PATCH` and publish a GitHub Release tagged `vMAJOR.MINOR.PATCH` in the public Community repository. Pushing a commit or a tag alone does not trigger an offer. The installation assistant, Windows setup panel, desktop shell and Community settings use this build version. Previously published builds without the checker need one manual upgrade.
+
+Set the manifest’s `releaseChannel` to `preview` for preview builds or `stable` for stable builds. The checker reads the [public releases list](https://docs.github.com/en/rest/releases/releases#list-releases) because previews can be marked as prereleases. It compares the numeric tags of the 30 most recent entries, ignores drafts and unpublished entries, and offers only higher versions. Stable builds exclude prereleases. Keep previews marked correctly. Verify each supported package has its expected versioned filename and is fully uploaded before publication. A missing package leaves the link to the release notes available.
+
+The operator can use **Settings → About Overdot** in the personal workspace. The same-origin endpoint requires a signed-in operator. Web requests public metadata from `api.github.com` over HTTPS without GitHub credentials, account data or workspace content. It shares concurrent checks and caches results per process for two minutes, or 30 seconds after failure. The browser keeps a successful result for up to a day. Daily checks are opt-in and run while a workspace is visible. An ephemeral desktop session may check again on the next launch. Members can see their server version. Microsoft Store builds use Store updates.
+
+Run `node --import tsx --test deployment/community/updates.test.mjs` and the isolated browser test in `deployment/community/welcome.test.mjs` with the desktop runtime directory as its argument. Check the [desktop upgrade procedure](desktop.md#check-for-updates) and [hosted backup and rollback](backups.md#updates-and-rollback) on the intended platforms. A notification does not guarantee data compatibility. Publish upgrade constraints and recovery steps in the release notes.
+
 ## Before widening access
 
 - Review Git history, release files, workflow logs, issues, pull requests, collaborators and linked services. Remove private material before any visibility change. If a secret was exposed, revoke it first.

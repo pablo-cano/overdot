@@ -1,6 +1,6 @@
 import { mayManage } from '@overdot/core';
 import { deploymentPolicy } from '@overdot/core/config';
-import { PanelsTopLeft, Building2, GitBranch, ChartNoAxesColumn, CircleHelp, CreditCard, KeyRound, Plug, ShieldCheck, UsersRound, Wrench } from 'lucide-react';
+import { Info, PanelsTopLeft, Building2, GitBranch, ChartNoAxesColumn, CircleHelp, CreditCard, KeyRound, Plug, ShieldCheck, UsersRound, Wrench } from 'lucide-react';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
@@ -18,6 +18,7 @@ const icons = {
   people: UsersRound,
   home: PanelsTopLeft,
   billing: CreditCard,
+  about: Info,
 };
 
 type Section = keyof typeof icons;
@@ -39,8 +40,9 @@ export async function SystemSettings({ active, heading, intro, eyebrow, help = '
   if (operator && !policy.commercial) sections.push({ id: 'home', label: t('Portal.editor'), href: '/workspace/admin/home' });
   if (operator) sections.push({ id: 'people', label: t('Access.title'), href: '/workspace/admin?section=users' });
   if (policy.commercial && (scope.role === 'owner' || scope.role === 'personal')) sections.push({ id: 'billing', label: t('Billing.heading'), href: '/workspace/settings/billing' });
+  if (!policy.commercial) sections.push({ id: 'about', label: t('Updates.about'), href: '/workspace/settings?section=about' });
   const ActiveIcon = icons[active];
-  const compact = active === 'connections' || active === 'usage' || active === 'tools';
+  const compact = active === 'about' || active === 'connections' || active === 'usage' || active === 'tools';
 
   return (
     <div className="mx-auto w-full max-w-[108rem] min-w-0 px-3 pt-5 pb-4 sm:px-5 sm:pt-[22px] xl:px-9" data-slot="system-settings">

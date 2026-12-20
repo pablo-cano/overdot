@@ -1,7 +1,7 @@
 Unicode true
 Target amd64-unicode
 RequestExecutionLevel user
-Name "Overdot Community"
+Name "Overdot Community v${VERSION}"
 OutFile "${OUTPUT}"
 !define APPKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OverdotCommunity"
 InstallDirRegKey HKCU "${APPKEY}" "InstallLocation"
@@ -85,6 +85,15 @@ Section
     SetErrorLevel 1
     Quit
   install:
+    IfFileExists "$INSTDIR\Overdot.exe" 0 copyFiles
+    System::Call 'kernel32::CreateFileW(w "$INSTDIR\Overdot.exe", i 0x40000000, i 0, p 0, i 3, i 0x00200000, p 0) p.r0'
+    StrCmp $0 -1 locked
+    System::Call 'kernel32::CloseHandle(p r0)'
+    Goto copyFiles
+  locked:
+    MessageBox MB_OK|MB_ICONSTOP "$(CloseFirst)" /SD IDOK
+    Goto failed
+  copyFiles:
     SetOutPath "$INSTDIR"
     File /r "${SOURCE}/*"
     FileOpen $0 "$INSTDIR\resources\setup-language.txt" w

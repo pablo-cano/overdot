@@ -22,7 +22,7 @@ export const chapters = {
   web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
   routines: ['automations', 'events', 'pages'],
   collaboration: ['documents', 'voice', 'teams', 'store', 'github', 'coding'],
-  system: ['community', 'installation', 'providers', 'cloud', 'beta'],
+  system: ['community', 'installation', 'pwa', 'providers', 'cloud', 'beta'],
 } as const;
 export type Chapter = keyof typeof chapters;
 export type Topic = (typeof chapters)[Chapter][number];
@@ -60,6 +60,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   github: { path: '/workspace/github', shots: ['github', 'project-git'] },
   coding: { path: '/workspace/coding', shots: ['coding'] },
   community: { path: '/community', shots: ['community', 'setup-ready'] },
+  pwa: { path: '/workspace/settings', shots: [] },
   installation: { path: '/workspace/setup', shots: ['setup', 'setup-ready'] },
   providers: { path: '/workspace/admin', shots: ['providers', 'readiness'] },
   cloud: { path: '/workspace/settings', shots: ['platformOverview', 'plans', 'testSubscription'] },
@@ -108,7 +109,10 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   events: ['automations', 'activity'],
   pages: ['projects', 'trials'],
   documents: ['research', 'voice', 'beta'],
-  community: ['installation', 'providers'],
+  community: ['installation', 'pwa', 'providers'],
+  installation: ['pwa', 'settings'],
+  pwa: ['installation', 'settings', 'community'],
+  settings: ['pwa', 'installation'],
   providers: ['installation', 'agents'],
 };
 

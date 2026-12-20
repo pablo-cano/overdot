@@ -115,7 +115,7 @@ static void promptArt(HWND dialog, HDC dc) {
     HICON icon = LoadImageW(module, MAKEINTRESOURCEW(104), IMAGE_ICON, px(32), px(32), LR_SHARED);
     DrawIconEx(layer, px(32), px(18), icon, px(32), px(32), 0, NULL, DI_NORMAL);
     SetViewportOrgEx(layer, px(34), 0, NULL);
-    label(layer, L"overdot", 20, 32, 22, 700, ink, DT_LEFT);
+    label(layer, productLabel, 20, 32, 22, 700, ink, DT_LEFT);
     SetViewportOrgEx(layer, 0, 0, NULL);
     if (!licenseOpen) {
         HDC art = CreateCompatibleDC(dc);

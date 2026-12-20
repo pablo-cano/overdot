@@ -1,3 +1,4 @@
+import { version } from '../desktop/version.mjs';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -25,6 +26,7 @@ const docker = (args, output = false) =>
     env: { HOME: process.env.HOME, PATH: process.env.PATH, LANG: 'C.UTF-8' },
   });
 const fresh = action === 'install' || action === 'init';
+if (fresh || action === 'up') console.log('Overdot Community · v' + version);
 if (fresh) {
   if (existsSync(root) || !name || !port || !/^[a-z][a-z0-9_-]{2,44}$/u.test(name))
     throw Error('Use a new private directory and project.');

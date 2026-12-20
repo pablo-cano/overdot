@@ -35,7 +35,7 @@ The build signs and verifies Overdot.exe, the UI plug-in, the embedded uninstall
 
 ## Remove or reinstall
 
-Setup starts in English. Use the language button to switch languages. The selected language carries over into the first launch. Choose a short, writable folder on a local drive. The default is `%LOCALAPPDATA%\Programs\Overdot`. Reinstallation keeps existing profiles, including remembered sessions.
+Setup starts in English. Use the language button to switch languages. The selected language carries over into the first launch. Choose a short, writable folder on a local drive. The default is `%LOCALAPPDATA%\Programs\Overdot`. The setup header shows the incoming package version. For a compatible upgrade, back up your data, quit Overdot and run the new installer in the existing application folder. Setup checks whether it can open the installed executable exclusively before copying files. If the check fails, close the app and retry. Reinstallation keeps existing profiles, including remembered sessions.
 
 Close the app and open **Installed apps → Overdot Community → Uninstall**. Change the language if desired. Keep the profile to resume work after reinstalling. For a fresh start, export a backup **outside** the application and profile folders. Choose **Also delete my local data**, then confirm **Delete and uninstall**. This removes the current Windows user's Overdot profile, including local PostgreSQL data, files, sessions, saved keys and connection settings. External PostgreSQL servers and files outside the profile are untouched. Keep your server credentials and recovery codes separately. Silent removal always keeps the profile.
 

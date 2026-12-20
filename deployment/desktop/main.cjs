@@ -509,7 +509,7 @@ async function start() {
       }
     } },
     { label: t.services, accelerator: 'Ctrl+Shift+I', click: () => dialog.showMessageBox(window, {
-      title: app.name, message: t.services,
+      title: app.name, message: t.services + ' · v' + app.getVersion(),
       detail: stages.filter(item => item !== 'worker' || !external || external.tasks)
         .map(item => (external && item === 'database' ? t.remoteDatabase : t[item]) + '  ·  ' + (stage === 'ready' ? t.ready : t[stage])).join('\n') + '\n\n' + profile,
     }) },
@@ -530,6 +530,15 @@ async function start() {
     if (!trusted(event)) return;
     if (command === 'menu') Menu.buildFromTemplate(commands()).popup({ window });
     if (command === 'keys' && (!external || external.tasks)) openTools('credentials').catch(() => info(t.failedAction));
+  });
+  ipcMain.handle('desktop-update-checks', async (event, enabled) => {
+    if (!trusted(event) || process.windowsStore) return false;
+    const file = join(profile, 'daily-update-checks');
+    try {
+      if (enabled === true) writePrivate(file, '1');
+      if (enabled === false && existsSync(file)) unlinkSync(file);
+    } catch { await info(t.failedAction); }
+    return existsSync(file);
   });
   ipcMain.on('desktop-support', async (event, href) => {
     if (!trusted(event) || typeof href !== 'string' || href.length > 320 || !URL.canParse(href)) return;
@@ -565,7 +574,9 @@ async function start() {
       window.loadURL(url + '/sign-in').catch(() => { if (!quitting) { failure = 'web'; stop(); } });
     } catch { failure = 'web'; stop(); }
   });
-  child.send({ origin: url, secret, ownerKey, remember, credentials: keys, external });
+  const desktopPackage = process.windowsStore ? 'store' : platform.windows ? 'windows' :
+    process.platform === 'darwin' ? 'mac' : existsSync(join(process.resourcesPath, '../install.sh')) ? 'linux' : 'ubuntu';
+  child.send({ origin: url, secret, ownerKey, remember, credentials: keys, external, desktopPackage });
 }
 
 privateDirectory(root);

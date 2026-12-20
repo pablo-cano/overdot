@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 
 declare global {
   interface Window {
-    overdotDesktop?: { keys(): void; menu(): void };
+    overdotDesktop?: { keys(): void; menu(): void; updateChecks(enabled?: boolean): Promise<boolean> };
   }
 }
 
