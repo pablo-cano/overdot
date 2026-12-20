@@ -159,8 +159,8 @@ export function taskRepository(db: Database, ownerId: string) {
           attemptCount: ranked.attemptCount, agentId: ranked.agentId, projectId: ranked.projectId, lane: ranked.lane,
           total: ranked.total, availableAt: ranked.availableAt,
         },
-        children: sql<number>`(select count(*) from task child where child.parent_id = ${ranked.id} and child.owner_id = ${ownerId})`.mapWith(Number),
-        done: sql<number>`(select count(*) from task child where child.parent_id = ${ranked.id} and child.owner_id = ${ownerId} and child.state = 'completed')`.mapWith(Number),
+        children: sql<number>`(select count(*) from task child where child.parent_id = ranked.id and child.owner_id = ${ownerId})`.mapWith(Number),
+        done: sql<number>`(select count(*) from task child where child.parent_id = ranked.id and child.owner_id = ${ownerId} and child.state = 'completed')`.mapWith(Number),
       }).from(ranked).where(sql`${ranked.position} <= 6`).orderBy(asc(ranked.position));
       return cards.map(({run, children, done}) => ({
         ...toSummary(run), agentId: run.agentId, projectId: run.projectId, lane: run.lane,
