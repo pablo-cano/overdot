@@ -1,4 +1,19 @@
 {
+  "Evaluate": {
+    "title": "Compare agents",
+    "help": "Run the same example twice without connected tools. Both tasks count toward usage. A text match does not prove accuracy.",
+    "add": "Create another agent",
+    "expected": "Expected text",
+    "run": "Run comparison",
+    "history": "Versions",
+    "version": "Revision {n}",
+    "proposal": "Review suggested improvement",
+    "review": "Review the complete instructions before saving.",
+    "suggestion": "When relevant, check whether the result covers “{expected}”. If evidence is missing, explain what is missing.",
+    "apply": "Save as new revision",
+    "scope": "Restoring creates a revision with the saved name, description, instructions, appearance and model. Current permissions, skills and limits stay in place.",
+    "restore": "Restore as a new revision"
+  },
   "Handoff": {
     "assign": "Assigned agent",
     "source": "Use the result of",
@@ -827,6 +842,8 @@
       "tip": "What to check"
     },
     "screens": {
+      "evaluations": "Two agents missing the expected phrase, with a proposed change for each",
+      "supervision": "A workflow awaiting approval before Leo checks Vera’s result",
       "sequence": "Steps, conditions and approval",
       "bulk": "One source per task",
       "computer": "Local files and tools",
@@ -895,6 +912,22 @@
       "testSubscription": "Test subscription"
     },
     "topic": {
+      "evaluations": {
+        "title": "Compare agents and restore a profile",
+        "summary": "Give two agents the same example, check their replies and decide which instructions to keep.",
+        "first": "In your personal workspace, go to Learning and expand Compare agents. Choose two different agents, enter one objective and a phrase you expect in both replies. Start the comparison.",
+        "second": "Review the results side by side. Each shows the profile revision, model requests and an automatic text check. Open the full task for evidence. If a reply lacks the phrase, review the suggested change, edit the full instructions and save a new revision.",
+        "third": "Open the agent and select Versions. Inspect an earlier revision and restore it as a new one. The name, description, instructions, appearance and model return together. Current permissions, skills and limits stay in force.",
+        "limit": "The last ten comparisons are shown. Both tasks run without connected tools and may incur costs. A match does not establish accuracy. A changed profile requires a fresh comparison before applying a suggestion."
+      },
+      "supervision": {
+        "title": "Supervise a workflow",
+        "summary": "Assign steps to different agents, choose the result each one needs and decide when to intervene.",
+        "first": "In your personal workspace, open Tasks and expand the workflow panel. Set two to eight objectives and a model request limit. For each new step, select an agent and a previous result. For an independent check, pick a reviewer who has taken no earlier step.",
+        "second": "Ask for approval before a handoff or pause a running flow. The current step finishes. Open Decisions from Tasks for pending reviews, active tasks and totals for the last 24 hours. Replace the next instruction if needed. Resume the flow and confirm any required approval separately.",
+        "third": "Open a step to inspect its task and result. An empty reply, missing expected text or a repeated objective and reply from the same agent stops the flow. Correct the failed step and retry it up to twice per flow while requests remain. Earlier results are kept.",
+        "limit": "Steps run in order without connected tools. Matching ignores case and cannot verify facts. The shared cap counts model requests across attempts. Token use and charges can vary."
+      },
       "map": {
         "title": "Context map",
         "summary": "Trace a file back to a task, find the agent in a chat or check which version of a skill was attached.",

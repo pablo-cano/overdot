@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
   type FlowAction,
   type ModelPermission,
@@ -9,6 +9,7 @@ import {
   type CatalogModel,
 } from '@overdot/core';
 import type { Database } from './database';
+import { agents } from './schema';
 import { enqueueTask } from './tasks';
 import { effectiveAccountModels } from './model-control';
 import type { TaskTransaction } from './task-storage';
@@ -139,6 +140,31 @@ export async function startFlow(
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
+      if (action.action === 'restoreAgent' || action.action === 'improve') {
+        const [agent] = (await tx.execute<{ revision:number }>(sql`
+          select profile_revision revision from agent where id=${id} and owner_id=${owner} for update`)).rows;
+        if (!agent || agent.revision!==action.current) return 'revisionConflict' as const;
+        const where = and(eq(agents.id,id),eq(agents.ownerId,owner));
+        if (action.action === 'improve') {
+          const failed = await tx.execute(sql`
+            select 1 from agent_evaluation e join task t on t.owner_id=e.owner_id and t.id in (e.first_task,e.second_task)
+            join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+            where e.owner_id=${owner} and t.id=${action.task} and t.agent_id=${id} and t.state='completed'
+            and (case when t.id=e.first_task then e.first_revision else e.second_revision end)=${agent.revision}
+            and strpos(lower(a.reply),lower(e.expected))=0`);
+          if (!failed.rowCount) return 'revisionConflict' as const;
+          await tx.update(agents).set({ instructions:action.instructions }).where(where);
+        } else {
+          const [record] = (await tx.execute<{profile:Profile}>(sql`
+            select profile from agent_profile_revision where owner_id=${owner} and agent_id=${id}
+            and revision=${action.revision} and revision<${agent.revision}`)).rows;
+          if (!record) return 'revisionConflict' as const;
+          const {name,description,instructions,appearance,provider,model,reasoningEffort} = record.profile;
+          if (!permit({provider,model,reasoningEffort})) return 'providerUnavailable' as const;
+          await tx.update(agents).set({name,description,instructions,appearance,provider,model,reasoningEffort}).where(where);
+        }
+        return {id};
+      }
       if (action.action === 'recover') {
         const [run] = (await tx.execute<Chain & { executor: string; input: Record<string, unknown> | null }>(sql`
           select q.*, t.agent_id executor,t.event_data input from (${candidate}
@@ -200,11 +226,27 @@ export async function startFlow(
       if (
         (
           await tx.execute(
-            sql`select 1 from task where owner_id=${owner} and request_id=${id} union all select 1 from work_chain where id=${id} union all select 1 from research_group where id=${id}`,
+            sql`select 1 from task where owner_id=${owner} and request_id=${id} union all select 1 from work_chain where id=${id} union all select 1 from research_group where id=${id} union all select 1 from agent_evaluation where id=${id}`,
           )
         ).rowCount
       )
         return 'idempotencyConflict' as const;
+      if (action.action === 'compare') {
+        const pair = (await tx.execute<{id:string; revision:number}>(sql`
+          select id, profile_revision revision from agent where owner_id=${owner}
+          and id in (${action.agent},${action.other}) order by id for share`)).rows;
+        if (pair.length!==2) return 'invalid' as const;
+        const tasks = [];
+        for (const agentId of [action.agent,action.other]) {
+          const task = await enqueueTask(tx,owner,{agentId,locale,requestId:randomUUID(),objective:action.objective},permit,isolated);
+          if ('error' in task) throw new Denied(task.error);
+          tasks.push({id:task.id,revision:pair.find(a=>a.id===agentId.toLowerCase())!.revision});
+        }
+        const [a,b]=tasks;
+        await tx.execute(sql`insert into agent_evaluation(id,owner_id,expected,first_task,second_task,first_revision,second_revision)
+          values(${id},${owner},${action.expected},${a!.id},${b!.id},${a!.revision},${b!.revision})`);
+        return {id};
+      }
       const base = { agentId: action.agent, locale, requestId: id };
       if (action.action === 'batch') {
         await tx.execute(
@@ -288,4 +330,31 @@ export async function flowView(db: Database, owner: string) {
  select g.id,t.id task,g.objective,i.url,coalesce(t.research_ledger->0->'content'->>'finalUrl',i.url) source,t.state,left(a.reply,1200) reply,coalesce(t.research_ledger->0->>'state'='retrieved',false) ok from recent g join research_item i on g.id=i.group_id join task t on t.id=i.task_id and t.owner_id=g.owner_id left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count order by g.created_at desc,g.id,i.url`)
   ).rows;
   return { chains, batches };
+}
+
+type Profile = Pick<typeof agents.$inferSelect, 'name' | 'description' | 'instructions' | 'appearance' | 'provider' |
+  'model' | 'reasoningEffort' | 'knowledgeAccess' | 'acceptDelegation' | 'maxChildren' | 'toolLimit' | 'skillAssignmentsVersion'>;
+
+export async function agentVersions(db:Database, owner:string, agent:string) {
+  return (await db.execute<{revision:number; saved:string; profile:Profile}>(sql`
+    select revision, saved_at::text saved, profile from agent_profile_revision
+    where owner_id=${owner} and agent_id=${agent} order by revision desc`)).rows;
+}
+
+export async function evaluations(db:Database, owner:string) {
+  return (await db.execute<{
+    id:string; task:string; agent:string; name:string|null; state:import('@overdot/core').TaskState;
+    objective:string; expected:string; reply:string|null; matched:boolean|null; revision:number; current:number;
+    instructions:string; requests:number; model:string|null;
+  }>(sql`
+    with recent as (select * from agent_evaluation where owner_id=${owner} order by created_at desc limit 10)
+    select e.id,t.id task,t.agent_id agent,t.agent_name name,t.state,t.objective,t.model,e.expected,left(a.reply,1200) reply,
+      case when t.state='completed' then strpos(lower(a.reply),lower(e.expected))>0 end matched,
+      case when e.first_task=t.id then first_revision else second_revision end revision,
+      g.profile_revision as current,g.instructions,
+      (select coalesce(sum(model_requests),0)::int from task_attempt where task_id=t.id) requests
+    from recent e join task t on t.owner_id=e.owner_id and t.id in(e.first_task,e.second_task)
+    join agent g on g.id=t.agent_id and g.owner_id=e.owner_id
+    left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    order by e.created_at desc,e.id,(e.first_task=t.id) desc`)).rows;
 }

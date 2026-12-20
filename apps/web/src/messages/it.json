@@ -1,4 +1,19 @@
 {
+  "Evaluate": {
+    "title": "Confronta agenti",
+    "help": "Prova lo stesso esempio con due agenti senza strumenti connessi. Entrambe le attività incidono sui consumi. La presenza del testo non garantisce la correttezza.",
+    "add": "Crea un altro agente",
+    "expected": "Testo atteso",
+    "run": "Avvia confronto",
+    "history": "Versioni",
+    "version": "Revisione {n}",
+    "proposal": "Esamina la proposta di miglioramento",
+    "review": "Verifica tutte le istruzioni prima di salvarle.",
+    "suggestion": "Quando opportuno, verifica se il risultato tratta «{expected}». Indica le prove mancanti.",
+    "apply": "Salva come nuova revisione",
+    "scope": "Il ripristino crea una revisione con nome, descrizione, istruzioni, aspetto e modello salvati. Permessi, competenze e limiti attuali restano invariati.",
+    "restore": "Ripristina come nuova revisione"
+  },
   "Handoff": {
     "assign": "Agente responsabile",
     "source": "Usa il risultato di",
@@ -831,6 +846,8 @@
       "tip": "Cosa controllare"
     },
     "screens": {
+      "evaluations": "Due risposte prive del testo atteso con un miglioramento proposto per ciascun agente",
+      "supervision": "Flusso in attesa di approvazione prima che Leo controlli il risultato di Vera",
       "sequence": "Passaggi, condizioni e approvazione",
       "bulk": "Una fonte per attività",
       "computer": "File e strumenti locali",
@@ -899,6 +916,22 @@
       "testSubscription": "Abbonamento di prova"
     },
     "topic": {
+      "evaluations": {
+        "title": "Confrontare gli agenti e ripristinare un profilo",
+        "summary": "Proponi lo stesso esempio a due agenti, controlla le risposte e scegli quali istruzioni conservare.",
+        "first": "Nello spazio personale apri Apprendimento ed espandi il confronto tra agenti. Scegli due agenti diversi, inserisci un obiettivo e una frase che ti aspetti in entrambe le risposte. Avvia il confronto.",
+        "second": "Confronta i risultati affiancati. Ciascuno mostra la revisione del profilo, le richieste al modello e la verifica automatica del testo. Apri l’attività per leggere la risposta completa. Se la frase manca, esamina la proposta, modifica le istruzioni complete e salva una nuova revisione.",
+        "third": "Apri l’agente e scegli le versioni. Ripristina una revisione precedente come nuova. Recuperi nome, descrizione, istruzioni, aspetto e modello. Restano in vigore autorizzazioni, competenze e limiti attuali.",
+        "limit": "Vedi gli ultimi dieci confronti. Le due attività vengono eseguite senza strumenti collegati e possono comportare costi. Una corrispondenza non garantisce l’esattezza. Se il profilo cambia, ripeti il confronto prima di applicare la proposta."
+      },
+      "supervision": {
+        "title": "Supervisionare un flusso",
+        "summary": "Distribuisci i passaggi tra gli agenti, scegli quale risultato trasmettere e decidi quando intervenire.",
+        "first": "Nello spazio personale apri il pannello dei flussi in Attività. Imposta da due a otto obiettivi e un limite di richieste al modello. Per ogni nuovo passaggio scegli un agente e un risultato precedente. Per una verifica indipendente scegli un agente che non abbia già partecipato.",
+        "second": "Richiedi l’approvazione prima di passare il lavoro o sospendi il flusso. Il passaggio corrente viene completato. Da Attività apri Decisioni per consultare le verifiche in sospeso, le attività in corso e il riepilogo delle ultime 24 ore. Puoi sostituire l’istruzione successiva. Alla ripresa conferma separatamente le approvazioni necessarie.",
+        "third": "Apri un passaggio per vedere l’attività e il risultato. Il flusso si ferma se manca la risposta o il testo atteso oppure se lo stesso agente ripete obiettivo e risposta. Correggi il passaggio e riprova fino a due volte per flusso se restano richieste disponibili. I risultati precedenti vengono conservati.",
+        "limit": "I passaggi si susseguono senza strumenti collegati. La ricerca ignora maiuscole e minuscole e non verifica i fatti. Il limite include le richieste al modello di tutti i tentativi. I token e i costi possono variare."
+      },
       "map": {
         "title": "Mappa del contesto",
         "summary": "Risali dal file all’attività, trova l’agente di una chat o controlla la versione di una competenza inclusa.",

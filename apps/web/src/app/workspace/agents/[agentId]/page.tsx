@@ -1,5 +1,6 @@
 import { deploymentPolicy } from '@overdot/core/config';
-import { projectAccess, connectorRepository } from '@overdot/db/workspace';
+import { ProfileHistory } from '@/components/evaluations';
+import { agentVersions, projectAccess, connectorRepository } from '@overdot/db/workspace';
 import { connectionOffersTool, idSchema, mayManage, modelProvider, permitsModel } from '@overdot/core';
 import { collaborationRepository, integrationRepository, skillRepository } from '@overdot/db/workspace';
 import { ArrowLeft, MessageSquare, Network } from 'lucide-react';
@@ -31,6 +32,8 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ ag
     getTranslations('Agents'), getTranslations('Models'), getTranslations('Workspace'),
   ]);
   const { id, name, description, instructions, provider, model, reasoningEffort, assignments, skillVersion } = agent;
+  const versions = manage && scope.actorId===ownerId ? await agentVersions(db,ownerId,id) : [];
+  const evaluate = await getTranslations('Evaluate');
   const remote=(await connectorRepository(db,ownerId).list()).filter(conn=>conn.agentId===id&&conn.enabled);
   const github = await getTranslations('GitAccess');
   const projects = deploymentPolicy().localCoding ? await projectAccess(db,ownerId).forAgent(id) : [];
@@ -84,6 +87,7 @@ export default async function AgentDetailPage({ params }: { params: Promise<{ ag
           id: other.id, name: other.name, accepted: other.acceptDelegation && permitsModel(other, models) && (provider !== 'deterministic' || other.provider === 'deterministic'),
         }))} /> }] : []),
       { id: 'tools', label: t('sections.tools'), content: <>{projects.map(project=><Link className="mb-3 block rounded-xl border p-3 text-sm hover:bg-sidebar" key={project.id} href={`/workspace/projects/${project.id}#github`}>{github('heading')} · {project.name}</Link>)}{remote.map(conn=><Link className="mb-3 block rounded-xl border p-3 text-sm hover:bg-sidebar" key={conn.id} href={`/workspace/integrations?agent=${id}#remote-${conn.id}`}>{conn.name} · {conn.profile} ↗</Link>)}<AgentTools agentId={id} inventory={inventory} provider={provider} permitted={permitted} toolLimit={agent.toolLimit} acceptsDelegation={agent.acceptDelegation} manage={manage} /></> },
+      ...(versions.length ? [{id:'history' as const,label:evaluate('history'),content:<ProfileHistory id={id} versions={versions} />}] : []),
     ]} />
   </div>;
 }

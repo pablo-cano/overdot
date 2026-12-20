@@ -2,7 +2,8 @@ import { Computer } from '@/components/computer';
 import { mayManage } from '@overdot/core';
 import { navigationAllowed } from '@overdot/core/config';
 import { WorkflowControls, Trials, MemoryTools } from '@/components/studio-tools';
-import { workflowSettings, toolView, practiceView, projectRepository } from '@overdot/db/workspace';
+import { EvaluationPanel } from '@/components/evaluations';
+import { evaluations, workflowSettings, toolView, practiceView, projectRepository } from '@overdot/db/workspace';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -41,6 +42,7 @@ export default async function PracticePage() {
           <Link href="/workspace/integrations">{t('Workspace.integrations')}</Link>
         </div>
       </header>
+      {personal && <EvaluationPanel agents={groups.agents} results={await evaluations(db,ownerId)} />}
       {personal && process.env.OVERDOT_COMPUTER_SOCKET && <Computer agent={agents[0]?.id ?? ''} />}
       <WorkflowControls
         settings={await workflowSettings(db, ownerId)}

@@ -18,7 +18,7 @@ import { Choice } from './ui/choice';
 import { Textarea, Input } from './ui/fields';
 import { TaskStatus } from './tasks/status';
 
-function useFlow() {
+export function useFlow() {
   const [pending, start] = useTransition();
   const [error, set] = useState<ApiError>();
   const router = useRouter();

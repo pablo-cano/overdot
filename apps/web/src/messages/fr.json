@@ -1,4 +1,19 @@
 {
+  "Evaluate": {
+    "title": "Comparer les agents",
+    "help": "Testez le même exemple avec deux agents sans outils connectés. Les deux tâches sont comptabilisées. La présence du texte ne garantit pas l’exactitude.",
+    "add": "Créer un autre agent",
+    "expected": "Texte attendu",
+    "run": "Lancer la comparaison",
+    "history": "Versions",
+    "version": "Révision {n}",
+    "proposal": "Examiner l’amélioration proposée",
+    "review": "Vérifiez les instructions complètes avant de les enregistrer.",
+    "suggestion": "Si pertinent, vérifiez que le résultat traite de « {expected} ». Précisez les éléments de preuve manquants.",
+    "apply": "Enregistrer une nouvelle révision",
+    "scope": "La restauration crée une révision avec le nom, la description, les instructions, l’apparence et le modèle enregistrés. Les autorisations, compétences et limites actuelles restent en vigueur.",
+    "restore": "Restaurer dans une nouvelle révision"
+  },
   "Handoff": {
     "assign": "Agent responsable",
     "source": "Utiliser le résultat de",
@@ -831,6 +846,8 @@
       "tip": "À vérifier"
     },
     "screens": {
+      "evaluations": "Deux réponses sans la phrase attendue et une amélioration proposée pour chaque agent",
+      "supervision": "Flux en attente de validation avant que Leo ne vérifie le résultat de Vera",
       "sequence": "Étapes, conditions et validation",
       "bulk": "Une source par tâche",
       "computer": "Fichiers et outils locaux",
@@ -899,6 +916,22 @@
       "testSubscription": "Abonnement de test"
     },
     "topic": {
+      "evaluations": {
+        "title": "Comparer des agents et restaurer un profil",
+        "summary": "Soumettez le même exemple à deux agents, vérifiez leurs réponses et choisissez les consignes à conserver.",
+        "first": "Dans votre espace personnel, ouvrez Apprentissage et dépliez la comparaison des agents. Choisissez deux agents différents, indiquez un objectif et une phrase attendue dans les deux réponses. Lancez la comparaison.",
+        "second": "Comparez les résultats côte à côte. Chacun indique la révision du profil, les requêtes au modèle et le résultat du contrôle automatique du texte. Ouvrez la tâche pour lire la réponse complète. Si la phrase manque, examinez la proposition, modifiez les consignes et enregistrez une nouvelle révision.",
+        "third": "Ouvrez la fiche de l’agent puis ses versions. Restaurez une révision antérieure comme nouvelle version. Vous retrouvez le nom, la description, les consignes, l’apparence et le modèle. Les autorisations, les compétences et les limites en vigueur sont conservées.",
+        "limit": "Les dix dernières comparaisons sont affichées. Les deux tâches s’exécutent sans outils connectés et peuvent entraîner des frais. La présence de la phrase ne garantit pas l’exactitude. Si le profil change, relancez la comparaison avant d’appliquer la proposition."
+      },
+      "supervision": {
+        "title": "Superviser un flux",
+        "summary": "Répartissez les étapes entre plusieurs agents, choisissez le résultat à transmettre et décidez quand intervenir.",
+        "first": "Dans votre espace personnel, ouvrez le panneau des flux dans Tâches. Définissez deux à huit objectifs et une limite de requêtes au modèle. Pour chaque nouvelle étape, choisissez un agent et un résultat antérieur. Pour une relecture indépendante, choisissez un agent qui n’a participé à aucune étape précédente.",
+        "second": "Demandez une validation avant de passer le relais ou suspendez le flux. L’étape en cours se termine. Depuis Tâches, ouvrez Décisions pour consulter les validations en attente, les tâches actives et le bilan des dernières 24 heures. Remplacez si besoin la consigne suivante. À la reprise, confirmez séparément les validations requises.",
+        "third": "Ouvrez une étape pour consulter la tâche et son résultat. Le flux s’arrête si la réponse est vide, si le texte attendu manque ou si le même agent répète un objectif et une réponse. Corrigez l’étape en échec et réessayez dans la limite de deux reprises par flux et des requêtes restantes. Les résultats précédents sont conservés.",
+        "limit": "Les étapes se suivent sans outils connectés. La recherche ignore la casse et ne vérifie pas les faits. La limite couvre les requêtes au modèle de tous les essais. Le nombre de jetons et le coût peuvent varier."
+      },
       "map": {
         "title": "Carte du contexte",
         "summary": "Remontez d’un fichier à sa tâche, retrouvez l’agent d’une discussion ou vérifiez la version d’une compétence.",

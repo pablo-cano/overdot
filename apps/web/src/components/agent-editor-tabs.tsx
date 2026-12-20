@@ -1,10 +1,10 @@
 'use client';
 
-import { Palette, Settings2, Sparkles, UsersRound, Wrench } from 'lucide-react';
+import { History, Palette, Settings2, Sparkles, UsersRound, Wrench } from 'lucide-react';
 import { type ReactNode, useSyncExternalStore } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
-const icons = { instructions: Settings2, appearance: Palette, skills: Sparkles, team: UsersRound, tools: Wrench };
+const icons = { history: History, instructions: Settings2, appearance: Palette, skills: Sparkles, team: UsersRound, tools: Wrench };
 type Section = { id: keyof typeof icons; label: string; content: ReactNode };
 const desktopQuery = '(min-width: 1024px)';
 

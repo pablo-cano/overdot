@@ -1,4 +1,19 @@
 {
+  "Evaluate": {
+    "title": "Agenten vergleichen",
+    "help": "Teste dasselbe Beispiel mit zwei Agenten ohne verbundene Werkzeuge. Beide Aufgaben zählen zum Verbrauch. Ein Texttreffer garantiert keine Richtigkeit.",
+    "add": "Weiteren Agenten anlegen",
+    "expected": "Erwarteter Text",
+    "run": "Vergleich starten",
+    "history": "Versionen",
+    "version": "Stand {n}",
+    "proposal": "Verbesserungsvorschlag prüfen",
+    "review": "Prüfe die vollständigen Anweisungen vor dem Speichern.",
+    "suggestion": "Prüfe bei Bedarf, ob das Ergebnis „{expected}“ abdeckt. Benenne fehlende Belege.",
+    "apply": "Als neuen Stand speichern",
+    "scope": "Beim Wiederherstellen entsteht ein neuer Stand mit gespeichertem Namen, Beschreibung, Anweisungen, Aussehen und Modell. Aktuelle Rechte, Fähigkeiten und Grenzen bleiben erhalten.",
+    "restore": "Als neuen Stand wiederherstellen"
+  },
   "Handoff": {
     "assign": "Zuständiger Agent",
     "source": "Ergebnis verwenden von",
@@ -831,6 +846,8 @@
       "tip": "Worauf du achten solltest"
     },
     "screens": {
+      "evaluations": "Zwei Antworten ohne den erwarteten Text mit je einem Verbesserungsvorschlag",
+      "supervision": "Der Ablauf wartet auf die Freigabe, bevor Leo das Ergebnis von Vera prüft",
       "sequence": "Schritte, Bedingungen und Freigabe",
       "bulk": "Eine Quelle pro Aufgabe",
       "computer": "Lokale Dateien und Werkzeuge",
@@ -899,6 +916,22 @@
       "testSubscription": "Testabonnement"
     },
     "topic": {
+      "evaluations": {
+        "title": "Agenten vergleichen und ein Profil wiederherstellen",
+        "summary": "Gib zwei Agenten dasselbe Beispiel, prüfe die Antworten und entscheide, welche Anweisungen bleiben.",
+        "first": "Öffne im persönlichen Arbeitsbereich unter Lernen den Agentenvergleich. Wähle zwei verschiedene Agenten, gib ein Ziel und eine in beiden Antworten erwartete Formulierung ein. Starte den Vergleich.",
+        "second": "Vergleiche die Ergebnisse nebeneinander. Du siehst jeweils die Profilversion, die Modellanfragen und die automatische Textprüfung. Öffne die Aufgabe für die vollständige Antwort. Fehlt der Text, prüfe den Vorschlag, bearbeite die gesamten Anweisungen und speichere eine neue Version.",
+        "third": "Öffne beim Agenten die Versionen. Stelle eine frühere Version als neue wieder her. Name, Beschreibung, Anweisungen, Aussehen und Modell werden übernommen. Aktuelle Berechtigungen, Fähigkeiten und Limits bleiben erhalten.",
+        "limit": "Du siehst die letzten zehn Vergleiche. Beide Aufgaben laufen ohne verbundene Werkzeuge und können Kosten verursachen. Ein Treffer garantiert keine korrekte Antwort. Wiederhole nach Profiländerungen den Vergleich, bevor du einen Vorschlag übernimmst."
+      },
+      "supervision": {
+        "title": "Einen Ablauf beaufsichtigen",
+        "summary": "Verteile Schritte auf mehrere Agenten, wähle das benötigte Ergebnis aus und entscheide, wann du eingreifst.",
+        "first": "Öffne in deinem persönlichen Arbeitsbereich unter Aufgaben die Abläufe. Lege zwei bis acht Ziele und ein Limit für Modellanfragen fest. Wähle für jeden weiteren Schritt einen Agenten und ein früheres Ergebnis. Für eine unabhängige Prüfung brauchst du einen bisher unbeteiligten Agenten.",
+        "second": "Fordere vor einer Übergabe eine Freigabe an oder pausiere den Ablauf. Der aktuelle Schritt wird noch abgeschlossen. Öffne unter Aufgaben die Entscheidungen für ausstehende Prüfungen, aktive Aufgaben und die Bilanz der letzten 24 Stunden. Ersetze bei Bedarf die nächste Anweisung. Bestätige nötige Freigaben nach dem Fortsetzen separat.",
+        "third": "Öffne einen Schritt, um Aufgabe und Ergebnis zu prüfen. Bei leerer Antwort, fehlendem Text oder identischem Ziel und identischer Antwort desselben Agenten stoppt der Ablauf. Korrigiere den fehlgeschlagenen Schritt. Solange Anfragen übrig sind, hast du zwei Wiederholungen pro Ablauf. Vorherige Ergebnisse bleiben erhalten.",
+        "limit": "Die Schritte laufen nacheinander ohne verbundene Werkzeuge. Die Textsuche ignoriert die Großschreibung und prüft keine Fakten. Das Limit umfasst die Modellanfragen aller Versuche. Tokenverbrauch und Kosten können variieren."
+      },
       "map": {
         "title": "Kontextkarte",
         "summary": "Verfolge eine Datei bis zur Aufgabe zurück, finde den Agenten eines Chats oder prüfe die Version einer Fähigkeit.",

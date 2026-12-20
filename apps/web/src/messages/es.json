@@ -1,4 +1,19 @@
 {
+  "Evaluate": {
+    "title": "Comparar agentes",
+    "help": "Prueba el mismo ejemplo con dos agentes sin herramientas conectadas. Ambas tareas cuentan para el consumo. Encontrar el texto no garantiza la exactitud.",
+    "add": "Crear otro agente",
+    "expected": "Texto esperado",
+    "run": "Iniciar comparación",
+    "history": "Versiones",
+    "version": "Revisión {n}",
+    "proposal": "Revisar mejora propuesta",
+    "review": "Revisa las instrucciones completas antes de guardarlas.",
+    "suggestion": "Cuando proceda, comprueba si el resultado cubre «{expected}». Si faltan pruebas, explica cuáles.",
+    "apply": "Guardar como nueva revisión",
+    "scope": "Al restaurar se crea una revisión con el nombre, la descripción, las instrucciones, el aspecto y el modelo guardados. Se conservan los permisos, habilidades y límites actuales.",
+    "restore": "Restaurar como nueva revisión"
+  },
   "Handoff": {
     "assign": "Agente responsable",
     "source": "Usar el resultado de",
@@ -827,6 +842,8 @@
       "tip": "Qué debes tener en cuenta"
     },
     "screens": {
+      "evaluations": "Dos agentes sin el texto esperado y una mejora propuesta para cada uno",
+      "supervision": "Flujo pendiente de aprobación antes de que Leo revise el resultado de Vera",
       "sequence": "Pasos, condiciones y aprobación",
       "bulk": "Una fuente por tarea",
       "computer": "Archivos y herramientas locales",
@@ -895,6 +912,22 @@
       "testSubscription": "Suscripción de prueba"
     },
     "topic": {
+      "evaluations": {
+        "title": "Comparar agentes y restaurar un perfil",
+        "summary": "Prueba el mismo ejemplo con dos agentes, comprueba sus respuestas y decide qué instrucciones conservar.",
+        "first": "En tu espacio personal, abre Aprendizaje y despliega Comparar agentes. Elige dos agentes distintos, escribe un objetivo y una frase que esperas encontrar en ambas respuestas. Inicia la comparación.",
+        "second": "Revisa los resultados en paralelo. Cada uno muestra la revisión del perfil, las solicitudes al modelo y la comprobación automática del texto. Abre la tarea para ver el resultado completo. Si falta la frase, revisa la mejora propuesta, edita las instrucciones completas y guarda una nueva revisión.",
+        "third": "Abre el agente y elige Versiones. Consulta una revisión anterior y restáurala como nueva. Recuperarás el nombre, la descripción, las instrucciones, el aspecto y el modelo. Se mantienen los permisos, las habilidades y los límites actuales.",
+        "limit": "Se muestran las diez últimas comparaciones. Las dos tareas se ejecutan sin herramientas conectadas y pueden generar costes. Una coincidencia no garantiza la exactitud. Si el perfil cambia, repite la comparación antes de aplicar una propuesta."
+      },
+      "supervision": {
+        "title": "Supervisar un flujo",
+        "summary": "Reparte los pasos entre agentes, elige qué resultado necesita cada uno y decide cuándo intervenir.",
+        "first": "En tu espacio personal, abre Tareas y despliega Flujos e investigación. Define entre dos y ocho objetivos y un límite de solicitudes al modelo. Para cada paso nuevo elige un agente y un resultado anterior. Para una revisión independiente, elige a alguien que no haya participado en los pasos previos.",
+        "second": "Pide aprobación antes de pasar al siguiente agente o pausa un flujo en curso. El paso actual termina. Abre Decisiones desde Tareas para ver las revisiones pendientes, las tareas activas y el balance de las últimas 24 horas. Puedes sustituir la siguiente instrucción. Al continuar, confirma por separado las aprobaciones pendientes.",
+        "third": "Abre un paso para consultar la tarea y su resultado. El flujo se detiene si falta la respuesta o el texto esperado, o si un agente repite objetivo y respuesta. Corrige el paso fallido y reinténtalo hasta dos veces por flujo mientras queden solicitudes. Los resultados anteriores se conservan.",
+        "limit": "Los pasos se ejecutan en orden y sin herramientas conectadas. La comprobación ignora mayúsculas y minúsculas y no verifica los hechos. El límite cuenta solicitudes al modelo entre todos los intentos. El consumo de tokens y el coste pueden variar."
+      },
       "map": {
         "title": "Mapa de contexto",
         "summary": "Rastrea el origen de un archivo, localiza al agente de un chat o comprueba qué versión de una habilidad se incluyó en una tarea.",

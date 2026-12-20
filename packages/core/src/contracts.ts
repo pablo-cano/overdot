@@ -43,6 +43,9 @@ export const createAgentSchema = z.strictObject({
   reasoningEffort: z.enum(reasoningEfforts).optional(),
 });
 export const flowAction=z.discriminatedUnion('action',[
+ z.strictObject({action:z.literal('compare'),id:idSchema,agent:idSchema,other:idSchema,objective:promptSchema,expected:safeText(160).refine(Boolean)}),
+ z.strictObject({action:z.literal('restoreAgent'),id:idSchema,revision:z.int().positive(),current:z.int().positive()}),
+ z.strictObject({action:z.literal('improve'),id:idSchema,task:idSchema,current:z.int().positive(),instructions:promptSchema.refine(s=>s.length<=limits.instructions)}),
  z.strictObject({action:z.literal('dryRun'),id:idSchema,agent:idSchema,draft:createAgentSchema,objective:promptSchema}),
  z.strictObject({action:z.literal('batch'),id:idSchema,agent:idSchema,objective:promptSchema,urls:z.array(researchUrlsSchema.element).min(1).max(25).refine(a=>a.length===new Set(a).size)}),
  z.strictObject({action:z.literal('retry'),id:idSchema,task:idSchema}),
