@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.4.5/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.4.9/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.4.5"><strong>Downloads · 0.4.5 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.4.9"><strong>Downloads · 0.4.9 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -31,17 +31,25 @@ Overdot brings conversations, tasks, files and agents into one private workspace
 
 The screenshots show the **overdot.dev** portal. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
+## Supervise a workflow
+
+Open **Tasks** in your personal workspace to assign each step to an agent, pause before a handoff or request an independent review. **Decisions** shows what needs your input. Inspect a step’s result and retry just that step if it fails.
+
+In **Learning**, give two agents the same example and check their responses for an expected phrase. Review any suggested changes before saving a new profile revision. Restoring an earlier profile preserves current permissions and limits.
+
+[Supervise a workflow](https://overdot.dev/docs/supervision) · [Compare agents and restore a profile](https://overdot.dev/docs/evaluations)
+
 ## Quick start
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.4.5/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.4.9/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.4.5) for direct downloads. Back up your workspace before upgrading and use sample data during the preview.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.4.9) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.4.5/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.4.5/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.4.9/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.4.9/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
