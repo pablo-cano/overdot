@@ -1,5 +1,6 @@
 import { mayManage, toolTranslationKeys } from '@overdot/core';
-import { publicationRepository, toolWorkRepository } from '@overdot/db/workspace';
+import { FlowCard } from '@/components/flows';
+import { decisionView, publicationRepository, toolWorkRepository } from '@overdot/db/workspace';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ApprovalControls } from '@/components/approval-controls';
@@ -10,14 +11,21 @@ import { getDatabase, requireWorkspace } from '@/server/context';
 export default async function ApprovalsPage() {
   const { ownerId, scope } = await requireWorkspace();
   const manage = mayManage(scope);
+  const inbox = scope.actorId === ownerId ? await decisionView(getDatabase(), ownerId) : null;
   const [approvals, publications, t] = await Promise.all([toolWorkRepository(getDatabase(), ownerId).list(), publicationRepository(getDatabase(), ownerId).list(), getTranslations()]);
   return (
     <div className="mx-auto max-w-260 px-5 py-9 sm:px-8 sm:py-14">
       <Link href="/workspace/activity" className="mb-3 inline-block text-sm font-medium underline underline-offset-4">{t('Activity.heading')}</Link>
       <h1 className="text-4xl font-bold tracking-tight">{t('Approvals.headline')}</h1>
       <p className="mt-2 mb-7 text-muted-foreground">{t('Approvals.intro')}</p>
+      {inbox && <section className="mb-6 grid gap-3">
+        <h2 className="text-xl font-semibold">{t('Supervision.inbox')} · {inbox.decisions.length +
+          approvals.filter(item => item.state === 'pending').length + publications.filter(item => item.state === 'pending').length}</h2>
+        <Link className="text-sm text-muted-foreground hover:underline" href="/workspace/activity">{t('Supervision.summary', inbox.activity)}</Link>
+        {inbox.decisions.map(chain => <FlowCard key={chain.id} chain={chain} />)}
+      </section>}
       {!manage && <p className="mb-5 text-sm text-muted-foreground">{t('Approvals.readOnly')}</p>}
-      {!approvals.length && !publications.length && <p className="text-sm text-muted-foreground">{t('Approvals.empty')}</p>}
+      {!inbox?.decisions.length && !approvals.length && !publications.length && <p className="text-sm text-muted-foreground">{t('Approvals.empty')}</p>}
       <div className="grid items-start gap-4 xl:grid-cols-2">
         {publications.map(({ id, taskId, state, parameters, fingerprint, expiresAt, receipt }) => <Card key={id} id={`publication-${id}`} className="min-w-0 scroll-mt-20 target:ring-2 target:ring-ring">
           <CardHeader><CardTitle className="[overflow-wrap:anywhere]">{t('Publication.proposal')} · {parameters.title}</CardTitle></CardHeader>

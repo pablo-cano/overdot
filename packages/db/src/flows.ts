@@ -30,9 +30,12 @@ type Chain = {
   reply: string;
   state: string;
   locale: Locale;
+  held: boolean;
+  revision: number;
+  direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.position,w.status,t.id as task,t.state,t.locale,a.reply
+const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.position,w.status,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
  from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count`;
 async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission, approval?: boolean) {
   const step = run.plan[run.position + 1];
@@ -51,7 +54,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
         run.owner,
         {
           requestId: randomUUID(),
-          objective,
+          objective: run.direction || objective,
           agentId: run.agent,
           locale: run.locale,
           eventData: { previousResult: run.reply.slice(0, 4000) },
@@ -66,14 +69,14 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
       }
     }
   }
-  await tx.execute(sql`update work_chain set status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
+  await tx.execute(sql`update work_chain set revision=revision+1,held=false,direction=case when ${status}='waiting' then direction else '' end,status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
  history=case when ${status}='waiting' then history else history||jsonb_build_array(current_task) end where id=${run.id}`);
 }
 export async function advanceFlow(db: Database, available: (owner: string) => readonly CatalogModel[]) {
   return db.transaction(async (tx) => {
     const [run] = (
       await tx.execute<Chain>(
-        sql`${candidate} where w.status='running' and t.state in ('completed','cancelled','failed') order by w.created_at limit 1 for update of w skip locked`,
+        sql`${candidate} where w.status='running' and (not w.held or t.state<>'completed') and t.state in ('completed','cancelled','failed') order by w.created_at limit 1 for update of w skip locked`,
       )
     ).rows;
     if (!run) return false;
@@ -93,10 +96,16 @@ export async function startFlow(
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
+      if (action.action === 'supervise') {
+        const updated = await tx.execute(sql`update work_chain set held=${action.held}, direction=${action.direction}, revision=revision+1
+          where owner_id=${owner} and id=${id} and current_task=${action.task} and revision=${action.revision}
+          and status in ('waiting','running') and position+1<jsonb_array_length(plan)`);
+        return updated.rowCount ? { id } : 'revisionConflict' as const;
+      }
       if (action.action === 'decision') {
         const [run] = (
           await tx.execute<Chain>(
-            sql`${candidate} where w.owner_id=${owner} and w.id=${id} and w.current_task=${action.task} and w.status='waiting' for update of w`,
+            sql`${candidate} where w.owner_id=${owner} and w.id=${id} and w.current_task=${action.task} and w.status='waiting' and not w.held and w.revision=${action.revision} for update of w`,
           )
         ).rows;
         if (!run) return 'revisionConflict' as const;
@@ -176,10 +185,22 @@ export async function startFlow(
     throw e;
   }
 }
+export async function decisionView(db: Database, owner: string) {
+  const [activity] = (await db.execute<{ completed: number; failed: number; active: number }>(sql`
+    select count(*) filter(where state='completed')::int completed,
+    count(*) filter(where state='failed')::int failed,
+    count(*) filter(where state='running')::int active
+    from task where owner_id=${owner} and (state='running' or finished_at>=now()-interval '24 hours')`)).rows;
+  const decisions = (await db.execute<Chain & { history: string[] }>(sql`
+    select q.*,w.history from (${candidate} where w.owner_id=${owner} and (w.held or w.status='waiting')) q
+    join work_chain w on w.id=q.id order by w.created_at`)).rows;
+  return { activity: activity!, decisions };
+}
+
 export async function flowView(db: Database, owner: string) {
   const chains = (
     await db.execute<Chain & { history: string[] }>(
-      sql`select q.*,w.history from (${candidate} where w.owner_id=${owner}) q join work_chain w on w.id=q.id order by (q.status='waiting') desc,w.created_at desc limit 25`,
+      sql`select q.*,w.history from (${candidate} where w.owner_id=${owner}) q join work_chain w on w.id=q.id order by (q.held or q.status='waiting') desc,(q.status='running') desc,w.created_at desc limit 60`,
     )
   ).rows;
   const batches = (

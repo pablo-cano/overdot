@@ -1,4 +1,15 @@
 {
+  "Supervision": {
+    "inbox": "Décisions",
+    "summary": "{active} en cours · Dernières 24 h · {completed} terminées · {failed} en échec",
+    "hold": "Suspendre après cette étape",
+    "resume": "Reprendre le flux",
+    "held": "En pause",
+    "pending": "Pause demandée",
+    "change": "Remplacer la consigne suivante",
+    "note": "L’étape en cours se termine. Laissez vide pour utiliser le plan. Les conditions et validations restent en vigueur.",
+    "save": "Enregistrer la consigne"
+  },
   "Board": {
     "title": "Tableau des tâches",
     "view": "Vue des tâches",

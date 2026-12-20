@@ -1,4 +1,15 @@
 {
+  "Supervision": {
+    "inbox": "Decisiones",
+    "summary": "{active} en curso · Últimas 24 h · {completed} completadas · {failed} fallidas",
+    "hold": "Pausar después de este paso",
+    "resume": "Continuar flujo",
+    "held": "En pausa",
+    "pending": "Pausa solicitada",
+    "change": "Sustituir la siguiente instrucción",
+    "note": "El paso actual termina. Deja el campo vacío para usar el plan. Se mantienen las condiciones y aprobaciones.",
+    "save": "Guardar instrucción"
+  },
   "Board": {
     "title": "Tablero de tareas",
     "view": "Vista de tareas",

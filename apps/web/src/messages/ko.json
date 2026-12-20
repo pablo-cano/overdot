@@ -1,4 +1,15 @@
 {
+  "Supervision": {
+    "inbox": "결정",
+    "summary": "현재 실행 중 {active}개 · 지난 24시간 완료 {completed}개 · 실패 {failed}개",
+    "hold": "이 단계 후 일시 중지",
+    "resume": "흐름 재개",
+    "held": "일시 중지됨",
+    "pending": "일시 중지 요청됨",
+    "change": "다음 지시 변경",
+    "note": "현재 단계는 끝까지 실행됩니다. 비워 두면 기존 계획을 사용합니다. 조건과 승인은 계속 적용됩니다.",
+    "save": "지시 저장"
+  },
   "Board": {
     "title": "작업 보드",
     "view": "작업 보기",

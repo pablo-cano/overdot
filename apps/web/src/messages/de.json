@@ -1,4 +1,15 @@
 {
+  "Supervision": {
+    "inbox": "Entscheidungen",
+    "summary": "{active} aktiv · Letzte 24 Std. · {completed} abgeschlossen · {failed} fehlgeschlagen",
+    "hold": "Nach diesem Schritt pausieren",
+    "resume": "Ablauf fortsetzen",
+    "held": "Pausiert",
+    "pending": "Pause angefordert",
+    "change": "Nächste Anweisung ersetzen",
+    "note": "Der aktuelle Schritt wird beendet. Leer lassen, um dem Plan zu folgen. Bedingungen und Freigaben gelten weiter.",
+    "save": "Anweisung speichern"
+  },
   "Board": {
     "title": "Aufgabenboard",
     "view": "Aufgabenansicht",

@@ -47,7 +47,8 @@ export const flowAction=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('batch'),id:idSchema,agent:idSchema,objective:promptSchema,urls:z.array(researchUrlsSchema.element).min(1).max(25).refine(a=>a.length===new Set(a).size)}),
  z.strictObject({action:z.literal('retry'),id:idSchema,task:idSchema}),
  z.strictObject({action:z.literal('chain'),id:idSchema,agent:idSchema,steps:z.array(z.strictObject({prompt:promptSchema,when:safeText(120).optional(),otherwise:promptSchema.optional(),review:z.boolean()})).min(2).max(8)}),
- z.strictObject({action:z.literal('decision'),id:idSchema,task:idSchema,approve:z.boolean()})
+ z.strictObject({action:z.literal('supervise'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),held:z.boolean(),direction:safeText(limits.prompt)}),
+ z.strictObject({action:z.literal('decision'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),approve:z.boolean()})
 ]);
 export type FlowAction=z.infer<typeof flowAction>;
 export const projectScopeSchema = z.strictObject({ projectId: idSchema, includeKnowledge: z.boolean() });

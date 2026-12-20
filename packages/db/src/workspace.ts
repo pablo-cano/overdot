@@ -215,7 +215,7 @@ export { projectRepository } from './projects';
 export { organizationAccess, organizationRepository } from './organizations';
 export { capabilities, workspaceUsage } from './service-policy';
 export { billingRepository, platformRepository, platformRole } from './platform';
-export {startFlow,flowView,advanceFlow} from './flows';
+export {startFlow,flowView,advanceFlow,decisionView} from './flows';
 export { taskRepository } from './tasks';
 export { skillRepository } from './skills';
 export { integrationRepository, toolWorkRepository } from './tool-work';

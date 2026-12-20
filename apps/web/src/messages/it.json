@@ -1,4 +1,15 @@
 {
+  "Supervision": {
+    "inbox": "Decisioni",
+    "summary": "{active} in corso · Ultime 24 ore · {completed} completate · {failed} non riuscite",
+    "hold": "Pausa dopo questo passaggio",
+    "resume": "Riprendi flusso",
+    "held": "In pausa",
+    "pending": "Pausa richiesta",
+    "change": "Sostituisci la prossima istruzione",
+    "note": "Il passaggio in corso termina. Lascia vuoto per usare il piano. Condizioni e approvazioni restano valide.",
+    "save": "Salva istruzione"
+  },
   "Board": {
     "title": "Bacheca delle attività",
     "view": "Vista attività",

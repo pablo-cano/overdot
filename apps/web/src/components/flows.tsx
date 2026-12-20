@@ -133,9 +133,9 @@ export function FlowPanel({
   const [batch, toggle] = useState(false),
     [steps, edit] = useState([newStep(), newStep()]);
   const { run, pending, error } = useFlow();
-  const waiting = data.chains.filter((c) => c.status === 'waiting').length;
+  const waiting = data.chains.filter(c => c.status === 'waiting' || c.held).length;
   const active =
-    data.chains.some((c) => c.status === 'running') ||
+    data.chains.some((c) => c.status === 'running' && !(c.held && c.state === 'completed')) ||
     data.batches.some((b) => !['completed', 'failed', 'cancelled'].includes(b.state));
   useEffect(() => {
     if (!active) return;
@@ -148,7 +148,7 @@ export function FlowPanel({
     <details className="mb-5 min-w-0 rounded-2xl border bg-card p-4 text-sm">
       <summary className="cursor-pointer font-semibold">
         {t('Flow.title')}
-        {!!waiting && ' · ' + t('Flow.waiting') + ' (' + waiting + ')'}
+        {!!waiting && ' · ' + t('Supervision.inbox') + ' (' + waiting + ')'}
       </summary>
       <form
         className="my-4 grid min-w-0 gap-3"
@@ -263,45 +263,7 @@ export function FlowPanel({
         <Button disabled={pending || !agents.length}>{t('Flow.run')}</Button>
       </form>
       {error}
-      {data.chains.map((c) => {
-        const step = c.plan[c.position + 1];
-        return (
-          <article key={c.id} className="grid gap-2 border-t py-4">
-            <strong>
-              {c.plan[0]?.prompt} · {c.position + 1}/{c.plan.length} · {t(`Flow.${c.status}`)}
-            </strong>
-            <div>
-              {Array.from(new Set([...c.history, c.task])).map((id, i) => (
-                <Link className="mr-3 underline" href={'/workspace/tasks/' + id} key={id}>
-                  {t('Approvals.openTask')} {i + 1}
-                </Link>
-              ))}
-            </div>
-            {c.status === 'waiting' && step && (
-              <>
-                <p className="max-h-48 overflow-auto whitespace-pre-wrap break-words">{c.reply}</p>
-                <p>
-                  {!step.when || c.reply.toLowerCase().includes(step.when.toLowerCase())
-                    ? step.prompt
-                    : step.otherwise}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {[true, false].map((approve) => (
-                    <Button
-                      key={String(approve)}
-                      disabled={pending}
-                      variant={approve ? 'default' : 'outline'}
-                      onClick={() => run({ action: 'decision', task: c.task, id: c.id, approve })}
-                    >
-                      {t(approve ? 'Approvals.approve' : 'Approvals.reject')}
-                    </Button>
-                  ))}
-                </div>
-              </>
-            )}
-          </article>
-        );
-      })}
+      {data.chains.map(c => <FlowCard key={c.id} chain={c} />)}
       {Array.from(new Set(data.batches.map((b) => b.id))).map((id) => {
         const items = data.batches.filter((b) => b.id === id);
         return (
@@ -334,5 +296,57 @@ export function FlowPanel({
         );
       })}
     </details>
+  );
+}
+
+type Chain = Data['chains'][number];
+
+export function FlowCard({ chain: c }: { chain: Chain }) {
+  const t = useTranslations();
+  const { run, pending, error } = useFlow();
+  const step = c.plan[c.position + 1];
+  const target = { task: c.task, id: c.id, revision: c.revision };
+  const reviewing = c.status === 'waiting';
+  const next = step && (!step.when || c.reply?.toLowerCase().includes(step.when.toLowerCase()) ? step.prompt : step.otherwise);
+  return (
+    <article id={'flow-' + c.id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4 text-sm [overflow-wrap:anywhere]">
+      <strong>{c.plan[0]?.prompt} · {c.position + 1}/{c.plan.length} · {c.held
+        ? t(c.state === 'completed' ? 'Supervision.held' : 'Supervision.pending')
+        : t(`Flow.${c.status}`)}</strong>
+      <div className="flex flex-wrap gap-3">
+        {Array.from(new Set([...c.history, c.task])).map((id, i) => (
+          <Link className="underline" href={'/workspace/tasks/' + id} key={id}>{t('Approvals.openTask')} {i + 1}</Link>
+        ))}
+      </div>
+      {(reviewing || c.held) && c.reply && <p className="max-h-48 overflow-auto whitespace-pre-wrap">{c.reply}</p>}
+      {step && (reviewing || c.status === 'running') && (
+        <>
+          <p>{t('Flow.step', { number: c.position + 2 })} · {c.direction || next}</p>
+          <details>
+            <summary className="cursor-pointer font-medium">{t('Supervision.change')}</summary>
+            <form key={c.revision} className="mt-2 grid gap-2" onSubmit={e => {
+              e.preventDefault();
+              run({ action: 'supervise', ...target, held: c.held, direction: String(new FormData(e.currentTarget).get('direction')) });
+            }}>
+              <Textarea name="direction" aria-label={t('Supervision.change')} maxLength={4000} defaultValue={c.direction} />
+              <p className="text-xs text-muted-foreground">{t('Supervision.note')}</p>
+              <Button variant="outline" disabled={pending}>{t('Supervision.save')}</Button>
+            </form>
+          </details>
+          <div className="flex flex-wrap gap-2">
+            {reviewing && !c.held ? [true, false].map(approve => (
+              <Button key={String(approve)} disabled={pending} variant={approve ? 'default' : 'outline'}
+                onClick={() => run({ action: 'decision', ...target, approve })}>
+                {t(approve ? 'Approvals.approve' : 'Approvals.reject')}
+              </Button>
+            )) : <Button disabled={pending} variant="outline"
+              onClick={() => run({ action: 'supervise', ...target, held: !c.held, direction: c.direction })}>
+              {t(c.held ? 'Supervision.resume' : 'Supervision.hold')}
+            </Button>}
+          </div>
+        </>
+      )}
+      {error}
+    </article>
   );
 }

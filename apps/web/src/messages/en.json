@@ -1,4 +1,15 @@
 {
+  "Supervision": {
+    "inbox": "Decisions",
+    "summary": "{active} running now · Last 24 h · {completed} completed · {failed} failed",
+    "hold": "Pause after this step",
+    "resume": "Resume flow",
+    "held": "Paused",
+    "pending": "Pause requested",
+    "change": "Replace the next instruction",
+    "note": "The current step finishes. Leave blank to use the plan. Conditions and approvals still apply.",
+    "save": "Save instruction"
+  },
   "Board": {
     "title": "Task board",
     "view": "Task view",
