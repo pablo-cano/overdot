@@ -1,4 +1,13 @@
 {
+  "Handoff": {
+    "assign": "Agente responsable",
+    "source": "Usar el resultado de",
+    "previous": "Paso anterior",
+    "from": "Entrada del paso {n}",
+    "review": "Revisión independiente · elige otro agente",
+    "reviewer": "Revisión independiente",
+    "help": "Los pasos se ejecutan en orden. Cada uno recibe hasta 4000 caracteres del resultado elegido. La condición se aplica al paso anterior. El revisor no puede haber intervenido antes. Cada tarea cuenta para el consumo."
+  },
   "Reliability": {
     "limit": "Límite de solicitudes al modelo por flujo",
     "expect": "Texto esperado en el resultado (opcional)",

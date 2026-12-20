@@ -1,4 +1,13 @@
 {
+  "Handoff": {
+    "assign": "Assigned agent",
+    "source": "Use the result of",
+    "previous": "Previous step",
+    "from": "Input from step {n}",
+    "review": "Independent review · choose a new agent",
+    "reviewer": "Independent review",
+    "help": "Steps run in order. Each uses up to 4,000 characters from the selected result. Conditions test the previous step. Reviewers must not have worked on earlier steps. Each task counts toward usage."
+  },
   "Reliability": {
     "limit": "Model request limit per flow",
     "expect": "Expected text in the result (optional)",

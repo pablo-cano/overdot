@@ -118,7 +118,7 @@ export function TestAgent({ base, values, available }: { base: string; values: u
   );
 }
 type Data = Awaited<ReturnType<typeof import('@overdot/db/workspace').flowView>>;
-const newStep = () => ({ prompt: '', expect: '', when: '', otherwise: '', review: true });
+const newStep = () => ({ prompt: '', executor: 'base', source: 'previous', independent:false, expect: '', when: '', otherwise: '', review: true });
 export function FlowPanel({
   agents,
   data,
@@ -173,6 +173,8 @@ export function FlowPanel({
               id,
               steps: steps.map((s) => ({
                 ...s,
+                executor: s.executor === 'base' ? undefined : s.executor,
+                source: s.source === 'previous' ? undefined : Number(s.source),
                 otherwise: (s.when.trim() && s.otherwise.trim()) || undefined,
               })),
             });
@@ -204,7 +206,7 @@ export function FlowPanel({
           </>
         ) : (
           <>
-            <p className="text-muted-foreground">{t('Flow.sequence')}</p>
+            <p className="text-muted-foreground">{t('Handoff.help')}</p>
             <label>{t('Reliability.limit')}
               <Input type="number" name="requestCap" min={1} max={48} defaultValue={16} required />
             </label>
@@ -224,6 +226,22 @@ export function FlowPanel({
                 </label>
                 {!!i && (
                   <>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="min-w-0">
+                        <label htmlFor={'executor-' + i}>{t('Handoff.assign')}</label>
+                        <Choice id={'executor-' + i} value={s.executor} onChange={executor => patch(i,{executor})}
+                          items={[{value:'base',label:t('Flow.executor')},...agents.map(a => ({value:a.id,label:a.name ?? t('Agents.defaultName')}))]} />
+                      </div>
+                      <div className="min-w-0">
+                        <label htmlFor={'input-' + i}>{t('Handoff.source')}</label>
+                        <Choice id={'input-' + i} value={s.source} onChange={source => patch(i,{source})}
+                          items={[{value:'previous',label:t('Handoff.previous')},...steps.slice(0,i-1).map((_,j)=>({value:String(j+1),label:t('Handoff.from',{n:j+1})}))]} />
+                      </div>
+                    </div>
+                    <Button type="button" aria-pressed={s.independent} variant={s.independent?'default':'outline'}
+                      className="h-auto whitespace-normal" onClick={()=>patch(i,{independent:!s.independent})}>
+                      {t('Handoff.review')}
+                    </Button>
                     <label>
                       {t('Flow.when')}
                       <Input
@@ -320,6 +338,14 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
       <strong>{c.plan[0]?.prompt} · {c.position + 1}/{c.plan.length} · {c.held
         ? t(c.state === 'completed' ? 'Supervision.held' : 'Supervision.pending')
         : t(`Flow.${c.status}`)}</strong>
+      <ol className="grid gap-1">
+        {c.plan.map((item, index) => <li key={index} aria-current={index===c.position?'step':undefined}
+          className="rounded-lg px-2 py-1 aria-[current=step]:bg-sidebar aria-[current=step]:font-medium">
+          {index+1} · {c.names[index] ?? t('Agents.defaultName')}
+          {index>0 && ' · '+t('Handoff.from',{n:item.source ?? index})}
+          {item.independent && ' · '+t('Handoff.reviewer')}
+        </li>)}
+      </ol>
       <div className="flex flex-wrap gap-3">
         {Array.from(new Set([...c.history, c.task])).map((id, i) => (
           <Link className="underline" href={'/workspace/tasks/' + id} key={id}>{t('Approvals.openTask')} {i + 1}</Link>

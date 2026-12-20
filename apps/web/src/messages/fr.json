@@ -1,4 +1,13 @@
 {
+  "Handoff": {
+    "assign": "Agent responsable",
+    "source": "Utiliser le résultat de",
+    "previous": "Étape précédente",
+    "from": "Résultat de l’étape {n}",
+    "review": "Relecture indépendante · choisissez un nouvel agent",
+    "reviewer": "Relecture indépendante",
+    "help": "Les étapes se suivent. Chacune reçoit jusqu’à 4 000 caractères du résultat choisi. La condition porte sur l’étape précédente. Le relecteur doit être un nouvel intervenant. Chaque tâche compte dans la consommation."
+  },
   "Reliability": {
     "limit": "Limite de requêtes au modèle par flux",
     "expect": "Texte attendu dans le résultat (facultatif)",

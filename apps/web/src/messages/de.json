@@ -1,4 +1,13 @@
 {
+  "Handoff": {
+    "assign": "Zuständiger Agent",
+    "source": "Ergebnis verwenden von",
+    "previous": "Vorheriger Schritt",
+    "from": "Eingabe aus Schritt {n}",
+    "review": "Unabhängige Prüfung · neuen Agenten wählen",
+    "reviewer": "Unabhängige Prüfung",
+    "help": "Die Schritte laufen nacheinander. Jeder erhält bis zu 4000 Zeichen aus dem gewählten Ergebnis. Bedingungen prüfen den vorherigen Schritt. Der Prüfer darf vorher nicht beteiligt gewesen sein. Jede Aufgabe zählt zum Verbrauch."
+  },
   "Reliability": {
     "limit": "Modellanfragen pro Ablauf begrenzen",
     "expect": "Erwarteter Text im Ergebnis (optional)",

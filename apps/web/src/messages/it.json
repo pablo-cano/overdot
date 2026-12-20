@@ -1,4 +1,13 @@
 {
+  "Handoff": {
+    "assign": "Agente responsabile",
+    "source": "Usa il risultato di",
+    "previous": "Passaggio precedente",
+    "from": "Risultato del passaggio {n}",
+    "review": "Revisione indipendente · scegli un nuovo agente",
+    "reviewer": "Revisione indipendente",
+    "help": "I passaggi sono sequenziali. Ognuno riceve fino a 4000 caratteri del risultato scelto. La condizione riguarda il passaggio precedente. Il revisore non deve aver già partecipato. Ogni attività incide sui consumi."
+  },
   "Reliability": {
     "limit": "Limite di richieste al modello per flusso",
     "expect": "Testo atteso nel risultato (facoltativo)",

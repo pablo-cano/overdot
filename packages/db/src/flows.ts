@@ -31,6 +31,7 @@ type Chain = {
   state: string;
   locale: Locale;
   held: boolean;
+  names: (string | null)[];
   requestCap: number;
   requests: number;
   blocked: boolean;
@@ -41,7 +42,10 @@ type Chain = {
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.position,w.status,w.receipts,w.blocked,w.request_cap as "requestCap",w.requests,w.recoveries,t.objective,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
+const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,
+ array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
+   left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,
+ w.position,w.status,w.receipts,w.blocked,w.request_cap as "requestCap",w.requests,w.recoveries,t.objective,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
  from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count`;
 async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['receipts'][number]['result']> {
   if (run.state !== 'completed' || !run.reply?.trim()) return 'failed';
@@ -56,6 +60,18 @@ async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['rec
     and lower(trim(t.objective))=lower(trim(${run.objective})) and a.reply=${run.reply} limit 1`);
   if (repeat.rowCount) return 'loop';
   return expected ? 'checked' : 'recorded';
+}
+
+async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number]) {
+  const agentId = step.executor ?? run.agent;
+  if (step.independent && run.plan.slice(0,run.position+1).some(s => (s.executor ?? run.agent) === agentId)) return;
+  if (!step.source || step.source === run.position+1) return { agentId, eventData: { previousResult: Array.from(run.reply).slice(0,4000).join('') } };
+  const [input] = (await tx.execute<{ text:string }>(sql`
+    select left(a.reply,4000) as text from work_chain w
+    join task t on t.owner_id=w.owner_id and t.id=(w.history->>${step.source-1}::int)::uuid
+    join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    where w.id=${run.id} and w.owner_id=${run.owner} and t.state='completed'`)).rows;
+  if (input?.text) return { agentId, eventData: { sourceStep: step.source, sourceResult: input.text } };
 }
 
 async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission, approval?: boolean) {
@@ -73,20 +89,20 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
     if (!objective) status = 'stopped';
     else if (step.review && approval !== true) status = 'waiting';
     else {
-      const next = await enqueueTask(
+      const input = await handoff(tx, run, step);
+      const next = input && await enqueueTask(
         tx,
         run.owner,
         {
           requestId: randomUUID(),
           objective: run.direction || objective,
-          agentId: run.agent,
+          ...input,
           locale: run.locale,
-          eventData: { previousResult: run.reply.slice(0, 4000) },
         },
         permit,
         isolated,
       );
-      if ('error' in next) {
+      if (!next || 'error' in next) {
         status = 'waiting';
         blocked = true;
       }
@@ -208,6 +224,18 @@ export async function startFlow(
           );
         }
         return { id };
+      }
+      if (action.action === 'chain') {
+        const used = new Set<string>();
+        for (const [index, step] of action.steps.entries()) {
+          const executor = step.executor ?? action.agent;
+          if ((step.source && step.source > index) || (!index && executor !== action.agent)) return 'invalid' as const;
+          if (step.independent && (index === 0 || used.has(executor))) return 'invalid' as const;
+          used.add(executor);
+        }
+        const agents = await tx.execute(sql`select id from agent where owner_id=${owner} and id in
+          (${sql.join([...used].map(id => sql`${id}::uuid`),sql`,`)}) for share`);
+        if (agents.rowCount!==used.size) return 'notFound' as const;
       }
       const first = await enqueueTask(
         tx,
