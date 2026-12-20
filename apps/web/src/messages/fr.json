@@ -1,4 +1,17 @@
 {
+  "Reliability": {
+    "limit": "Limite de requêtes au modèle par flux",
+    "expect": "Texte attendu dans le résultat (facultatif)",
+    "used": "Requêtes au modèle · {used} / {cap}",
+    "recorded": "Résultat enregistré",
+    "checked": "Texte trouvé",
+    "mismatch": "Texte attendu absent",
+    "failed": "Aucun résultat",
+    "loop": "Répétition arrêtée",
+    "blocked": "Vérifiez l’agent suivant et son modèle avant de réessayer.",
+    "exhausted": "Limite de requêtes atteinte",
+    "recover": "Réessayer cette étape"
+  },
   "Supervision": {
     "inbox": "Décisions",
     "summary": "{active} en cours · Dernières 24 h · {completed} terminées · {failed} en échec",

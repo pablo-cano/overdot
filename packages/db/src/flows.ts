@@ -31,18 +31,42 @@ type Chain = {
   state: string;
   locale: Locale;
   held: boolean;
+  requestCap: number;
+  requests: number;
+  blocked: boolean;
+  recoveries: number;
+  objective: string;
+  receipts: { task: string; step: number; result: 'checked' | 'recorded' | 'mismatch' | 'loop' | 'failed' }[];
   revision: number;
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.position,w.status,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
+const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.position,w.status,w.receipts,w.blocked,w.request_cap as "requestCap",w.requests,w.recoveries,t.objective,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
  from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count`;
+async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['receipts'][number]['result']> {
+  if (run.state !== 'completed' || !run.reply?.trim()) return 'failed';
+  const expected = run.plan[run.position]?.expect;
+  if (expected && !run.reply.toLowerCase().includes(expected.toLowerCase())) return 'mismatch';
+  const repeat = await tx.execute(sql`
+    select 1 from work_chain w cross join lateral jsonb_array_elements_text(w.history) h
+    join task t on t.id=h.value::uuid
+    join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    where w.id=${run.id} and t.owner_id=${run.owner} and t.id<>${run.task}
+    and t.agent_id=(select agent_id from task where id=${run.task} and owner_id=${run.owner})
+    and lower(trim(t.objective))=lower(trim(${run.objective})) and a.reply=${run.reply} limit 1`);
+  if (repeat.rowCount) return 'loop';
+  return expected ? 'checked' : 'recorded';
+}
+
 async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission, approval?: boolean) {
   const step = run.plan[run.position + 1];
+  const receipt = {task: run.task, step: run.position+1, result: await verifyResult(tx, run)};
+  const receipts = run.receipts.at(-1)?.task === run.task ? run.receipts : [...run.receipts, receipt];
+  let blocked = false;
   let status = 'done',
     task = run.task;
   if (approval === false) status = 'stopped';
-  else if (run.state !== 'completed' || !run.reply) status = 'failed';
+  else if (['mismatch','loop','failed'].includes(receipt.result)) status = 'failed';
   else if (step) {
     const hit = !step.when || run.reply.toLowerCase().includes(step.when.toLowerCase());
     const objective = hit ? step.prompt : step.otherwise;
@@ -62,15 +86,18 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
         permit,
         isolated,
       );
-      if ('error' in next) status = 'failed';
+      if ('error' in next) {
+        status = 'waiting';
+        blocked = true;
+      }
       else {
         status = 'running';
         task = next.id;
       }
     }
   }
-  await tx.execute(sql`update work_chain set revision=revision+1,held=false,direction=case when ${status}='waiting' then direction else '' end,status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
- history=case when ${status}='waiting' then history else history||jsonb_build_array(current_task) end where id=${run.id}`);
+  await tx.execute(sql`update work_chain set receipts=${JSON.stringify(receipts)}::jsonb,blocked=${blocked},revision=revision+1,held=false,direction=case when ${status}='waiting' then direction else '' end,status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
+ history=case when current_task=${task}::uuid then history else history||jsonb_build_array(current_task) end where id=${run.id}`);
 }
 export async function advanceFlow(db: Database, available: (owner: string) => readonly CatalogModel[]) {
   return db.transaction(async (tx) => {
@@ -96,6 +123,22 @@ export async function startFlow(
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
+      if (action.action === 'recover') {
+        const [run] = (await tx.execute<Chain & { executor: string; input: Record<string, unknown> | null }>(sql`
+          select q.*, t.agent_id executor,t.event_data input from (${candidate}
+            where w.id=${id} and w.owner_id=${owner} and w.status='failed' and w.current_task=${action.task}
+            and w.revision=${action.revision} and w.recoveries<2 and w.requests<w.request_cap for update of w
+          ) q join task t on t.id=q.task and t.owner_id=q.owner and t.rehearsal`)).rows;
+        if (!run || run.receipts.at(-1)?.task!==action.task) return 'revisionConflict' as const;
+        const retry = await enqueueTask(tx, owner, {
+          agentId: run.executor, requestId: randomUUID(), locale:run.locale, objective: action.objective,
+          eventData: run.input ?? undefined,
+        }, permit, isolated);
+        if ('error' in retry) return retry.error;
+        await tx.execute(sql`update work_chain set status='running',current_task=${retry.id},
+          revision=revision+1,recoveries=recoveries+1 where id=${id}`);
+        return {id};
+      }
       if (action.action === 'supervise') {
         const updated = await tx.execute(sql`update work_chain set held=${action.held}, direction=${action.direction}, revision=revision+1
           where owner_id=${owner} and id=${id} and current_task=${action.task} and revision=${action.revision}
@@ -176,7 +219,7 @@ export async function startFlow(
       if ('error' in first) return first.error;
       if (action.action === 'dryRun') return { id: first.id };
       await tx.execute(
-        sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status) values(${id},${owner},${action.agent},${JSON.stringify(action.steps)}::jsonb,${first.id},'running')`,
+        sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap) values(${id},${owner},${action.agent},${JSON.stringify(action.steps)}::jsonb,${first.id},'running',${action.requestCap ?? 16})`,
       );
       return { id };
     });

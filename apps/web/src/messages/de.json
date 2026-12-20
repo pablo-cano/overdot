@@ -1,4 +1,17 @@
 {
+  "Reliability": {
+    "limit": "Modellanfragen pro Ablauf begrenzen",
+    "expect": "Erwarteter Text im Ergebnis (optional)",
+    "used": "Modellanfragen · {used} / {cap}",
+    "recorded": "Ergebnis gespeichert",
+    "checked": "Text gefunden",
+    "mismatch": "Erwarteter Text fehlt",
+    "failed": "Kein Ergebnis",
+    "loop": "Wiederholung gestoppt",
+    "blocked": "Prüfe vor dem nächsten Versuch den nächsten Agenten und sein Modell.",
+    "exhausted": "Anfragelimit erreicht",
+    "recover": "Schritt erneut versuchen"
+  },
   "Supervision": {
     "inbox": "Entscheidungen",
     "summary": "{active} aktiv · Letzte 24 Std. · {completed} abgeschlossen · {failed} fehlgeschlagen",

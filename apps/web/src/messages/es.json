@@ -1,4 +1,17 @@
 {
+  "Reliability": {
+    "limit": "Límite de solicitudes al modelo por flujo",
+    "expect": "Texto esperado en el resultado (opcional)",
+    "used": "Solicitudes al modelo · {used} / {cap}",
+    "recorded": "Resultado guardado",
+    "checked": "Texto encontrado",
+    "mismatch": "Falta el texto esperado",
+    "failed": "Sin resultado",
+    "loop": "Repetición detenida",
+    "blocked": "Comprueba el siguiente agente y su modelo antes de reintentar.",
+    "exhausted": "Límite de solicitudes alcanzado",
+    "recover": "Reintentar este paso"
+  },
   "Supervision": {
     "inbox": "Decisiones",
     "summary": "{active} en curso · Últimas 24 h · {completed} completadas · {failed} fallidas",

@@ -118,7 +118,7 @@ export function TestAgent({ base, values, available }: { base: string; values: u
   );
 }
 type Data = Awaited<ReturnType<typeof import('@overdot/db/workspace').flowView>>;
-const newStep = () => ({ prompt: '', when: '', otherwise: '', review: true });
+const newStep = () => ({ prompt: '', expect: '', when: '', otherwise: '', review: true });
 export function FlowPanel({
   agents,
   data,
@@ -168,6 +168,7 @@ export function FlowPanel({
           else
             run({
               action: 'chain',
+              requestCap: Number(form.get('requestCap')),
               agent,
               id,
               steps: steps.map((s) => ({
@@ -204,6 +205,9 @@ export function FlowPanel({
         ) : (
           <>
             <p className="text-muted-foreground">{t('Flow.sequence')}</p>
+            <label>{t('Reliability.limit')}
+              <Input type="number" name="requestCap" min={1} max={48} defaultValue={16} required />
+            </label>
             {steps.map((s, i) => (
               <fieldset key={i} className="grid gap-2 rounded-xl border p-3">
                 <legend>
@@ -215,6 +219,9 @@ export function FlowPanel({
                   value={s.prompt}
                   onChange={(e) => patch(i, { prompt: e.target.value })}
                 />
+                <label>{t('Reliability.expect')}
+                  <Input maxLength={120} value={s.expect} onChange={e => patch(i, {expect:e.target.value})} />
+                </label>
                 {!!i && (
                   <>
                     <label>
@@ -318,6 +325,24 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
           <Link className="underline" href={'/workspace/tasks/' + id} key={id}>{t('Approvals.openTask')} {i + 1}</Link>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground">{t('Reliability.used', { used:c.requests, cap:c.requestCap })}</p>
+      {!!c.receipts.length && <ul className="flex flex-wrap gap-2">
+        {c.receipts.map(r => <li key={r.task}>
+          <Link className="inline-flex rounded-lg bg-sidebar px-3 py-1 hover:underline" href={'/workspace/tasks/' + r.task}>
+            {r.step} · {t(`Reliability.${r.result}`)}
+          </Link>
+        </li>)}
+      </ul>}
+      {c.blocked && <p role="status">{t('Reliability.blocked')}</p>}
+      {c.requests >= c.requestCap && <p>{t('Reliability.exhausted')}</p>}
+      {c.status === 'failed' && c.recoveries < 2 && c.requests < c.requestCap && c.receipts.at(-1)?.task === c.task &&
+        <form className="grid gap-2" onSubmit={e => {
+          e.preventDefault();
+          run({action:'recover', ...target, objective:String(new FormData(e.currentTarget).get('objective'))});
+        }}>
+          <label>{t('Tasks.objective')}<Textarea name="objective" defaultValue={c.objective} maxLength={4000} required /></label>
+          <Button variant="outline" disabled={pending}>{t('Reliability.recover')}</Button>
+        </form>}
       {(reviewing || c.held) && c.reply && <p className="max-h-48 overflow-auto whitespace-pre-wrap">{c.reply}</p>}
       {step && (reviewing || c.status === 'running') && (
         <>

@@ -1,4 +1,17 @@
 {
+  "Reliability": {
+    "limit": "흐름별 모델 요청 한도",
+    "expect": "결과에 포함할 텍스트(선택)",
+    "used": "모델 요청 · {used} / {cap}",
+    "recorded": "결과 저장됨",
+    "checked": "텍스트 확인됨",
+    "mismatch": "예상 텍스트 없음",
+    "failed": "결과 없음",
+    "loop": "반복 중지됨",
+    "blocked": "다시 시도하기 전에 다음 에이전트와 모델을 확인하세요.",
+    "exhausted": "요청 한도에 도달함",
+    "recover": "이 단계 다시 시도"
+  },
   "Supervision": {
     "inbox": "결정",
     "summary": "현재 실행 중 {active}개 · 지난 24시간 완료 {completed}개 · 실패 {failed}개",

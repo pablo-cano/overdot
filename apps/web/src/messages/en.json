@@ -1,4 +1,17 @@
 {
+  "Reliability": {
+    "limit": "Model request limit per flow",
+    "expect": "Expected text in the result (optional)",
+    "used": "Model requests · {used} / {cap}",
+    "recorded": "Result saved",
+    "checked": "Text found",
+    "mismatch": "Expected text missing",
+    "failed": "No result",
+    "loop": "Repeated work stopped",
+    "blocked": "Check the next agent and model before retrying.",
+    "exhausted": "Model request limit reached",
+    "recover": "Retry this step"
+  },
   "Supervision": {
     "inbox": "Decisions",
     "summary": "{active} running now · Last 24 h · {completed} completed · {failed} failed",
