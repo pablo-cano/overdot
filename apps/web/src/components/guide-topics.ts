@@ -62,7 +62,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   community: { path: '/community', shots: ['community', 'setup-ready'] },
   installation: { path: '/workspace/setup', shots: ['setup', 'setup-ready'] },
   providers: { path: '/workspace/admin', shots: ['providers', 'readiness'] },
-  cloud: { path: '/workspace/platform', shots: ['platformOverview', 'plans', 'testSubscription'] },
+  cloud: { path: '/workspace/settings', shots: ['platformOverview', 'plans', 'testSubscription'] },
   beta: {
     path: '/workspace/projects',
     shots: ['files', 'research', 'reports', 'schedules', 'delegate', 'coding', 'decision', 'composer', 'voice'],

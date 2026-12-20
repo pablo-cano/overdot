@@ -881,10 +881,10 @@
       },
       "settings": {
         "title": "Langue et préférences",
-        "summary": "Dans Paramètres → Page d’accueil, choisissez la langue de la page. Modifiez le nom, le titre, le message, l’annonce, le lien d’aide et le style. Vérifiez chaque langue avant de les publier ensemble.",
-        "first": "Dans Paramètres, ouvrez le compte et l’espace. Réglez la langue, le thème et le fuseau. Vérifiez l’heure dans Activité.",
+        "summary": "Choisissez votre langue, votre thème et votre fuseau horaire. Vous pouvez aussi personnaliser l’apparence d’un agent et choisir les réglages par défaut des nouveaux agents.",
+        "first": "Dans Paramètres, ouvrez Compte et espace de travail. Choisissez la langue, le thème et le fuseau horaire, puis vérifiez l’heure d’un événement dans Activité.",
         "second": "Ouvrez l’apparence d’un agent, choisissez le personnage, la couleur et le mouvement puis enregistrez l’aperçu.",
-        "third": "Sélectionnez le fournisseur par défaut des nouveaux agents. Modifiez chaque agent existant séparément.",
+        "third": "Si vous gérez l’espace, choisissez le fournisseur par défaut des nouveaux agents. Modifiez chaque agent existant séparément.",
         "limit": "Chaque routine a son propre fuseau. Voir un fournisseur ne donne pas accès à ses modèles."
       },
       "memory": {
@@ -1009,8 +1009,8 @@
       },
       "teams": {
         "title": "Espaces et équipes de projet",
-        "summary": "Un espace sépare les données et les personnes. Un projet organise le travail au sein de cet espace.",
-        "first": "Dans Espaces et membres, créez une organisation ou modifiez son profil. Choisissez un logo et invitez des comptes existants par identifiant. Partagez le vôtre en privé depuis Mon identifiant de compte.",
+        "summary": "Chaque espace de travail a ses propres membres et données. Les espaces partagés doivent être activés sur cette installation pour créer une organisation ou inviter des membres.",
+        "first": "Dans Espaces de travail et membres, créez une organisation ou modifiez son profil. Choisissez un logo et invitez des comptes existants par identifiant. Partagez le vôtre en privé depuis Mon identifiant de compte.",
         "second": "Changez d’espace pour voir les agents, le magasin privé et les projets qui lui appartiennent. Vos données personnelles restent séparées.",
         "third": "Ouvrez un projet, choisissez Gérer l’équipe, attribuez les responsabilités et sélectionnez un coordinateur à suggérer en premier pour les nouveaux travaux.",
         "limit": "Le coordinateur ne reçoit aucun droit supplémentaire. Réglez la délégation sur l’agent. Les opérateurs gèrent les modèles par compte dans Paramètres → Accès aux modèles."
@@ -1097,10 +1097,10 @@
       },
       "cloud": {
         "title": "Développement Cloud",
-        "summary": "Une installation de développement distincte démontre les flux d’organisation et d’abonnement sans facturer personne.",
+        "summary": "Cloud est un environnement de développement distinct. Ses rapports d’utilisation et ses exemples de forfaits sont indisponibles dans Community.",
         "first": "Créez une organisation, invitez un compte existant et basculez entre les espaces de travail.",
-        "second": "Examinez l’usage mesuré et les allocations provisoires avec le rôle approprié.",
-        "third": "Utilisez des changements d’abonnement simulés pour répéter les états de paiement et l’annulation.",
+        "second": "Si vous gérez l’espace, ouvrez Paramètres → Utilisation de l’espace de travail. Sélectionnez les 7, 30 ou 90 derniers jours.",
+        "third": "Comparez l’utilisation enregistrée aux autorisations actuelles. Les captures des forfaits et des abonnements présentent des données de test.",
         "limit": "Aucun service de production, paiement en direct, tarification client, codage hébergé ni garantie de disponibilité ne sont proposés."
       },
       "installation": {

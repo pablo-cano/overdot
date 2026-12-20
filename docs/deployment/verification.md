@@ -6,11 +6,11 @@
 - For the integrated S3 profile, use a unique project, run [installation](docker.md) and [the paired backup rehearsal](backups.md). Verify that only Web has a loopback binding. Run the migration twice against the same disposable database and check the migration history remains stable.
 - Validate `render.yaml` and both Railway configurations plus `apps/web/vercel.json` against the [Render](https://render.com/schema/render.yaml.json), [Railway](https://railway.com/railway.schema.json) and [Vercel](https://openapi.vercel.sh/vercel.json) JSON schemas. Schema validity cannot prove provider acceptance.
 - Use [the hosted startup procedure](community.md). Test incorrect and valid invitations, an incorrect token, successful operator claim and replay refusal. Exercise a real Worker task without an AI key. Confirm the stored input and generated PDF hashes before and after restart and recovery. Confirm a second account cannot read another account's objects.
-- Check `/install`, `/community` and `/product` at mobile and desktop widths with all six locales, both themes, keyboard controls and reduced motion. Verify the copied command and all source and provider links.
+- Check `/install`, `/community`, `/product` and the [product guide](../product-guide.md) at `/docs` at mobile and desktop widths with all six locales, both themes, keyboard controls and reduced motion. Verify the copied command and all source and provider links.
 
 ## Public buttons
 
-The README uses local setup and guide links. No provider provisioning is triggered. Only after explicit publication approval, a successful end-to-end installation from the actual source or template, and an independent cost review, run the matching command from the verified clean revision. The flag attests the operator completed those checks. It is not a provider test.
+The README links to public release assets, local setup and product guides. No provider provisioning is triggered. Only after explicit publication approval, a successful end-to-end installation from the actual source or template, and an independent cost review, run the matching command from the verified clean revision. The flag attests the operator completed those checks. It is not a provider test.
 
 ```sh
 node deployment/community/buttons.mjs render "$PUBLIC_GITHUB_REPOSITORY" --verified
@@ -18,4 +18,4 @@ node deployment/community/buttons.mjs railway "$PUBLISHED_RAILWAY_TEMPLATE" --ve
 node deployment/community/buttons.mjs vercel "$PUBLIC_GITHUB_REPOSITORY" --verified
 ```
 
-The helper emits official Markdown for manual review and does not edit the README. For Render and Vercel it compares the public default branch with Git HEAD and checks relevant files. Railway requires an existing public template URL. Test the final link in a logged-out browser and a disposable provider project before adding it. Label Vercel as Web only. Public source hosting, provider accounts, costs, remote builds, automatic domains and template publication remain unverified. Keep verification evidence outside Git.
+The helper emits official Markdown for manual review and does not edit the README. For Render and Vercel it compares the public default branch with Git HEAD and checks relevant files. Railway requires an existing public template URL. Test the final link in a logged-out browser and a disposable provider project before adding it. Label Vercel as Web only. A public source revision alone does not verify provider accounts, costs, remote builds, automatic domains or template publication. Keep verification evidence outside Git.

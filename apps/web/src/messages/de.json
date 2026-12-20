@@ -881,10 +881,10 @@
       },
       "settings": {
         "title": "Sprache und Einstellungen",
-        "summary": "Wähle unter Einstellungen → Startseite die Sprache der Seite. Passe Name, Titel, Begrüßung, Hinweis, Hilfelink und Design an. Prüfe jede Sprache, bevor du alle zusammen veröffentlichst.",
-        "first": "Stelle in den Kontoeinstellungen Sprache, Darstellung und Zeitzone ein. Prüfe die Uhrzeit unter Aktivität.",
+        "summary": "Wähle Sprache, Design und Zeitzone. Du kannst auch das Aussehen eines Agenten anpassen und Vorgaben für neue Agenten festlegen.",
+        "first": "Öffne in den Einstellungen „Konto und Workspace“. Wähle Sprache, Design und Zeitzone und prüfe eine Uhrzeit unter „Aktivität“.",
         "second": "Öffne das Erscheinungsbild eines Agenten. Wähle Figur, Farbe und Bewegung. Prüfe die Vorschau und speichere.",
-        "third": "Lege den Standardanbieter für neue Agenten fest. Ändere vorhandene Agenten einzeln.",
+        "third": "Wenn du den Workspace verwaltest, wähle den Standardanbieter für neue Agenten. Ändere bestehende Agenten einzeln.",
         "limit": "Jede Routine hat ihre eigene Zeitzone. Ein angezeigter Anbieter bedeutet noch keinen Modellzugriff."
       },
       "memory": {
@@ -1009,8 +1009,8 @@
       },
       "teams": {
         "title": "Bereiche und Projektteams",
-        "summary": "Ein Bereich trennt Daten und Menschen. Ein Projekt organisiert die Arbeit innerhalb dieses Bereichs.",
-        "first": "Unter Arbeitsbereiche und Mitglieder kannst du eine Organisation erstellen, das Profil bearbeiten, ein Logo wählen und bestehende Konten per ID einladen. Teile deine eigene ID unter „Meine Konto-ID“ nur privat.",
+        "summary": "Jeder Workspace hat eigene Mitglieder und Daten. Damit du eine Organisation erstellen oder Mitglieder einladen kannst, müssen gemeinsame Workspaces in dieser Installation aktiviert sein.",
+        "first": "Unter Workspaces und Mitglieder kannst du eine Organisation erstellen, das Profil bearbeiten, ein Logo wählen und bestehende Konten per ID einladen. Teile deine eigene ID unter „Meine Konto-ID“ nur privat.",
         "second": "Wechsle zwischen den Bereichen, um die Agents, den privaten Store und die Projekte zu sehen, die zu jedem gehören. Deine persönlichen Daten bleiben getrennt.",
         "third": "Öffne ein Projekt, wähle Team verwalten, weise Verantwortlichkeiten zu und wähle einen Koordinator aus, der für neue Arbeit zuerst vorgeschlagen wird.",
         "limit": "Die Koordination gewährt keine zusätzlichen Rechte. Richte die Delegation beim Agenten ein. Betreiber verwalten Modellrechte je Konto unter Einstellungen → Modellzugriff."
@@ -1097,10 +1097,10 @@
       },
       "cloud": {
         "title": "Cloud-Entwicklung",
-        "summary": "Eine separate Entwicklungsinstallation zeigt Organisations- und Abo-Workflows, ohne jemanden zu belasten.",
+        "summary": "Cloud ist eine separate Entwicklungsumgebung. Die Nutzungsberichte und Beispieltarife sind in Community nicht verfügbar.",
         "first": "Erstelle eine Organisation, lade ein bestehendes Konto ein und wechsle zwischen Workspaces.",
-        "second": "Prüfe gemessene Nutzung und Entwürfe von Kontingenten mit der passenden Rolle.",
-        "third": "Nutze simulierte Abo-Änderungen, um Zahlungszustände und Kündigungen zu üben.",
+        "second": "Wenn du den Workspace verwaltest, öffne Einstellungen → Workspace-Nutzung. Wähle die letzten 7, 30 oder 90 Tage.",
+        "third": "Vergleiche die erfasste Nutzung mit den aktuellen Kontingenten. Die Screenshots der Tarife und Abonnements zeigen Testdaten.",
         "limit": "Es werden kein Produktionsdienst, keine Live-Zahlungen, keine Kundenpreise, kein gehostetes Coden und keine Verfügbarkeitsgarantien angeboten."
       },
       "installation": {

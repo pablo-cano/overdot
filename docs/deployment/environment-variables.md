@@ -1,11 +1,12 @@
 # Environment inventory
 
-Use a secret manager or the operator-only configuration directory. Never put secrets in Git, build arguments, screenshots, support logs, browser bundles or `NEXT_PUBLIC_*` variables. Do not copy the repository's `.env.example` into a production environment. Docker generates its own files.
+Use a secret manager or the operator-only configuration directory. Never put secrets in Git, build arguments, screenshots, support logs, browser bundles or `NEXT_PUBLIC_*` variables.
 
-The development checkout provides a reference environment file. Do not copy it into production. For local Docker installs, use the [installer](community.md) to generate owner-only secrets and configuration outside the repository. Keep model credentials on the Worker. Hosted Community requires separate setup and invite secrets and S3 storage.
+Use the environment templates for the chosen hosting profile. For local Docker installs, use the [installer](community.md) to generate owner-only secrets and configuration outside the repository. Keep model credentials on the Worker. Hosted Community requires separate setup and invite secrets and S3 storage.
 
 | Setting | Scope | Purpose |
 | --- | --- | --- |
+| `OVERDOT_SHARED_WORKSPACES` | Web and Worker | Use `1` on both services to enable organizations on a shared Community installation. Leave unset for the single-owner personal profile. |
 | `OVERDOT_MANAGED_COMMUNITY` | Both hosted services | Set to `1` to require S3, HTTPS Web and private registration. Keep unset on loopback Compose. |
 | `OVERDOT_DATABASE_URL` | Web and Worker | Private application PostgreSQL connection. Use a dedicated database and TLS for remote traffic. |
 | `OVERDOT_DATABASE_MODE` | Web and Worker | Personal templates set `bundled` for a private database. Set `create` or `connect` for an external database with verified TLS. Managed Community can use `connect` to skip startup migrations and require a claimed installation with the same storage. Keep unset for the standard deployment. |
@@ -21,7 +22,7 @@ The development checkout provides a reference environment file. Do not copy it i
 | `OVERDOT_SETUP_TOKEN` | Hosted Web | Independent 64-character lowercase hex initial administrator claim. Remove after setup. |
 | `OVERDOT_SETUP_ONLY` | Worker | Set to `1`. Prevents the alternate CLI operator bootstrap. |
 | `PORT` | Hosted Web | Platform port for the Docker startup command. Defaults to 3000. |
-| `OVERDOT_STORAGE` | Both | `s3` for the portable profiles. `local` or unset for the existing filesystem profile. |
+| `OVERDOT_STORAGE` | Both | `s3` for the managed and integrated S3 profiles, `postgres` for personal hosting, and `local` or unset for the filesystem profile. |
 | `OVERDOT_ARTIFACT_DIR` | Both, filesystem only | Shared absolute private directory. Leave empty in S3 mode. |
 | `OVERDOT_S3_ENDPOINT` | Both | Base HTTPS URL with no bucket, path, query or credentials. Local Compose uses its dedicated internal address. |
 | `OVERDOT_S3_STYLE` | Both | `path` by default. Use `virtual` for Railway and other bucket subdomains. |
@@ -36,4 +37,4 @@ Generate **one fresh value per secret** in a private terminal, for example `open
 
 The local installer owns `OVERDOT_DB_ADMIN_PASSWORD`, `OVERDOT_DB_PASSWORD`, `OVERDOT_WEB_PORT`, `OVERDOT_INSTALLATION_ID`, `OVERDOT_COMMUNITY_COOKIE_ID`, `OVERDOT_SETUP_TOKEN_HOST_FILE`, `OVERDOT_OBJECT_CONFIG`, `OVERDOT_APP_IMAGE` and `OVERDOT_POSTGRES_IMAGE`. Web reads `OVERDOT_SETUP_TOKEN_FILE` via a secret mount. PostgreSQL uses the separate bootstrap role only for initialization and operations.
 
-Optional provider credentials belong on Worker. Prefer `OVERDOT_OPENAI_KEY_FILE` or the established provider mounts. Hosted workers can use their protected `OVERDOT_OPENAI_API_KEY`, `OVERDOT_ANTHROPIC_API_KEY`, `OVERDOT_GOOGLE_API_KEY` or `OVERDOT_XAI_API_KEY` variables when supported by the configured adapter. Check the [operator guide](../operations/community.md) before enabling any provider, MCP, search, login, execution, or browser feature. Keep the existing enrollment and per-account grant checks.
+Optional provider credentials belong on Worker. Prefer `OVERDOT_OPENAI_KEY_FILE` or the established provider mounts. Hosted workers can use their protected `OVERDOT_OPENAI_API_KEY`, `OVERDOT_ANTHROPIC_API_KEY`, `OVERDOT_GOOGLE_API_KEY`, `OVERDOT_XAI_API_KEY` or `OVERDOT_OPENROUTER_API_KEY` variables when supported by the configured adapter. Check the [operator guide](../operations/community.md) before enabling any provider, MCP, search, login, execution, or browser feature. Keep the existing enrollment and per-account grant checks.

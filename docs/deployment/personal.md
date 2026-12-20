@@ -28,7 +28,7 @@ On a hosted service keep credentials in private service settings. The public gui
 
 For Docker with external PostgreSQL, verify and load the supplied archive with `docker load -i images.tar.gz`. Store the settings above in a private environment file outside the checkout. Run `docker compose --env-file /private/overdot.env -f compose.external.yaml up -d --wait` in the extracted directory. Open `http://127.0.0.1:32871`. Use the same command with `stop` in place of `up -d --wait` to stop it. The normal Start and Stop launchers are for the bundled database.
 
-The original provisioning host can upgrade an intact 0.3.0 personal schema to 0.4.0 with its original owner code. Back up first and stop all other hosts. Connection checks and secondary devices never apply migrations. Upgrade the original host first and keep all devices on the same version.
+The [personal installer](../../packages/db/src/installation.ts) supports the previous 40-migration schema on the original provisioning host with its original owner code. It verifies the recorded migration history before applying migration 0040. Back up first and stop all other hosts. Connection checks and secondary devices never apply migrations. Upgrade the original host first and keep all devices on the same version.
 
 ## Try a hosting provider
 

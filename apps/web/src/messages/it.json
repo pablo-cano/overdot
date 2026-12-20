@@ -881,10 +881,10 @@
       },
       "settings": {
         "title": "Lingua e preferenze",
-        "summary": "In Impostazioni → Pagina iniziale scegli la lingua della pagina. Modifica nome, titolo, benvenuto, avviso, link di aiuto e stile. Controlla ogni lingua prima di pubblicarle insieme.",
-        "first": "In Impostazioni apri account e spazio. Scegli lingua, tema e fuso orario. Verifica l’ora nelle attività.",
+        "summary": "Scegli lingua, tema e fuso orario. Puoi anche personalizzare l’aspetto di un agente e scegliere le impostazioni predefinite per i nuovi agenti.",
+        "first": "In Impostazioni apri Account e workspace. Scegli lingua, tema e fuso orario, poi verifica l’ora di un evento in Attività.",
         "second": "Apri l’aspetto di un agente. Scegli personaggio, colore e movimento. Controlla l’anteprima e salva.",
-        "third": "Scegli un fornitore predefinito per i nuovi agenti. Modifica gli agenti esistenti singolarmente.",
+        "third": "Se gestisci il workspace, scegli il provider predefinito per i nuovi agenti. Modifica singolarmente quelli esistenti.",
         "limit": "Ogni routine usa il proprio fuso orario. Vedere un fornitore non concede l’accesso."
       },
       "memory": {
@@ -1009,8 +1009,8 @@
       },
       "teams": {
         "title": "Spazi e team di progetto",
-        "summary": "Uno spazio separa dati e persone. Un progetto organizza il lavoro all’interno di quello spazio.",
-        "first": "In Spazi e membri, crea un’organizzazione o modificane il profilo. Scegli un logo e invita gli account esistenti tramite ID. Condividi il tuo ID in privato da Il mio ID account.",
+        "summary": "Ogni workspace ha i propri membri e dati. Per creare un’organizzazione o invitare membri, i workspace condivisi devono essere abilitati in questa installazione.",
+        "first": "In Workspace e membri, crea un’organizzazione o modificane il profilo. Scegli un logo e invita gli account esistenti tramite ID. Condividi il tuo ID in privato da Il mio ID account.",
         "second": "Passa da uno spazio all’altro per vedere gli agent, lo store privato e i progetti che gli appartengono. I tuoi dati personali restano separati.",
         "third": "Apri un progetto, scegli Gestisci team, assegna le responsabilità e seleziona un coordinatore da suggerire per primo per i nuovi lavori.",
         "limit": "Il coordinatore non ha permessi aggiuntivi. Configura la delega sull’agente. Gli operatori gestiscono i modelli per ogni account in Impostazioni → Accesso ai modelli."
@@ -1097,10 +1097,10 @@
       },
       "cloud": {
         "title": "Sviluppo Cloud",
-        "summary": "Una installazione di sviluppo separata mostra i flussi di organizzazione e abbonamento senza addebitare nulla a nessuno.",
+        "summary": "Cloud è un ambiente di sviluppo separato. I report di utilizzo e i piani di esempio non sono disponibili in Community.",
         "first": "Crea un’organizzazione, invita un account esistente e passa da un workspace all’altro.",
-        "second": "Rivedi l’uso misurato e le quote in bozza con il ruolo appropriato.",
-        "third": "Usa modifiche simulate all’abbonamento per provare gli stati di pagamento e la cancellazione.",
+        "second": "Se gestisci il workspace, apri Impostazioni → Utilizzo dell’area di lavoro. Seleziona gli ultimi 7, 30 o 90 giorni.",
+        "third": "Confronta l’utilizzo registrato con le quote attuali. Le schermate di piani e abbonamenti mostrano dati di prova.",
         "limit": "Non sono offerti servizio di produzione, pagamenti reali, prezzi per i clienti, coding ospitato né garanzie di disponibilità."
       },
       "installation": {

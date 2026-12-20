@@ -1,6 +1,6 @@
 # Community releases
 
-Keep `main` ready for installation. Use a short-lived maintainer branch for each change during the owner-only preview. Keep previews in GitHub Releases. The download assistant is generated from the same source as desktop setup and the self-hosted web guide.
+Keep `main` ready for installation. Use a short-lived maintainer branch for each change during the owner-only preview. Keep previews in GitHub Releases. The download assistant and the six setup guides in `Overdot-Guides.zip` use the Community setup resources. The [in-app product guide](../product-guide.md) ships separately with the application.
 
 ## Owner-only maintenance
 
@@ -24,6 +24,6 @@ Only the repository owner maintains the upstream preview. Keep Issues and pull r
 - Review Git history, release files, workflow logs, issues, pull requests, collaborators and linked services. Remove private material before any visibility change. If a secret was exposed, revoke it first.
 - Verify platform signatures, clean installation, upgrades, rollback and backup recovery. Keep experimental packages clearly labeled.
 - Leave **Pull requests** disabled during the initial preview. Before enabling reviews, verify that GitHub uses private commit addresses for all maintainers. Leave Issues disabled until maintainers are ready to triage feedback. Use [private reporting](../../SECURITY.md) for sensitive defects.
-- When supported by the repository plan, enable [the main branch policy](../../.github/main-protection.json) with `gh api -X PUT "repos/{owner}/{repo}/branches/main/protection" --input .github/main-protection.json` after reviewing any existing rules. It requires the GitHub Actions `verify` check for everyone, including administrators, and blocks branch deletion and force pushes. Require pull requests and independent review when reopening contributions with another trusted reviewer.
+- Check the active branch protection against [the main branch policy](../../.github/main-protection.json). It requires the GitHub Actions `verify` check for everyone, including administrators, and blocks branch deletion and force pushes. Require pull requests and independent review when reopening contributions with another trusted reviewer.
 - Confirm Actions has read-only permissions, private vulnerability reporting is enabled where available, and no workflow can deploy or publish from untrusted input. Review dependencies and provider costs.
-- Treat opening source access, accepting outside patches and recommending a stable release as separate decisions. Before opening contributions, update the [contribution policy](../../CONTRIBUTING.md) and README, review fork workflow permissions and enable external pull requests explicitly.
+- Community source is public. Accepting outside patches and recommending a stable release are separate decisions. Before opening contributions, update the [contribution policy](../../CONTRIBUTING.md) and README, review fork workflow permissions and enable external pull requests explicitly.
