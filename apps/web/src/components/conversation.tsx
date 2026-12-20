@@ -1,4 +1,5 @@
 'use client';
+import { ChatPlan } from './chat-plan';
 import {ChatDrafts} from './from-chat';
 
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, ChevronUp, FolderOpen, Globe, Hash, ListTodo, Mic, Network, PanelRight, Paperclip, Pin, Radio, Square } from 'lucide-react';
@@ -283,6 +284,8 @@ export function Conversation({ id, title, initial, agent, before, olderThan, com
               {turns.map((turn) => <Turn key={turn.id} turn={turn} agent={agent} model={model} timeZone={configuredTimeZone} documents={documents}
                 inspect={(tab, button) => openInspector({ tab, turnId: turn.id }, button)} />)}
             </ol>
+            {!before && <ChatPlan id={id} turns={turns} linked={linked}
+              inspect={(turnId,button)=>openInspector({tab:'activity',turnId},button)}/>}
           </div>
         </div>
         <div className="min-w-0 bg-background px-2.5 pb-[max(.625rem,env(safe-area-inset-bottom))] sm:px-5">

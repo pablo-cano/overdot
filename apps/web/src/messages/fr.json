@@ -1,4 +1,23 @@
 {
+  "Consumption": {
+    "title": "Utilisation des modèles",
+    "workspace": "Cet espace",
+    "system": "Total de l’installation",
+    "agent": "Agent",
+    "all": "Tous les agents",
+    "apply": "Appliquer",
+    "partial": "Requêtes sans décompte complet",
+    "note": "Discussions et tentatives par heure de début, relances comprises. Seuls les jetons déclarés comptent. Un tiret indique une valeur inconnue. Le cache et le raisonnement sont déjà inclus."
+  },
+  "Plan": {
+    "title": "Plan de travail",
+    "auto": "Automatique",
+    "always": "Toujours",
+    "off": "Désactivé",
+    "inspect": "Consulter les étapes enregistrées",
+    "tasks": "Tâches récentes liées à cette discussion",
+    "previous": "Demande précédente remplacée dans cette vue"
+  },
   "Office": {
     "title": "Bureau",
     "decision": "À vérifier",
@@ -907,6 +926,10 @@
       "tip": "À vérifier"
     },
     "screens": {
+      "consumption": "Trois requêtes fictives dont une avec des données partielles",
+      "plan": "Demande Atlas et vérification liée en mode automatique",
+      "replay": "Bilan avec deux tentatives, décompte partiel des jetons et commandes de lecture",
+      "office": "Cinq postes dans Atlas avec une demande et deux tâches en cours",
       "evaluations": "Deux réponses sans la phrase attendue et une amélioration proposée pour chaque agent",
       "supervision": "Flux en attente de validation avant que Leo ne vérifie le résultat de Vera",
       "sequence": "Étapes, conditions et validation",
@@ -977,6 +1000,38 @@
       "testSubscription": "Abonnement de test"
     },
     "topic": {
+      "consumption": {
+        "title": "Utilisation des modèles",
+        "summary": "Consultez les jetons déclarés par agent et les mesures manquantes.",
+        "first": "Dans Community, ouvrez Paramètres puis Utilisation des modèles. Les responsables peuvent choisir 7, 30 ou 90 jours.",
+        "second": "Sélectionnez Nova et appliquez le filtre. Les deux tentatives incluent un échec sans mesure. Sélectionnez tous les agents pour inclure la discussion de Vega.",
+        "third": "Dans son espace personnel, l’opérateur voit le total de l’installation sans noms ni détail des autres espaces.",
+        "limit": "Une réservation peut ne pas atteindre le fournisseur. Un tiret indique une valeur inconnue. Ne rajoutez pas le cache ni le raisonnement. Ces chiffres ne déterminent pas la facture."
+      },
+      "plan": {
+        "title": "Le plan de travail dans la discussion",
+        "summary": "Suivez la demande actuelle et les tâches récentes liées à la discussion.",
+        "first": "Ouvrez les derniers messages. Le mode automatique affiche le plan pour les tâches liées, fichiers, recherches ou souvenirs consultés.",
+        "second": "Choisissez Toujours pour les questions simples ou Désactivé pour masquer le suivi. Le navigateur mémorise ce choix pour cette discussion.",
+        "third": "Consultez les étapes enregistrées. Ouvrez la tâche Atlas pour vérifier son résultat séparément de la réponse.",
+        "limit": "Le plan lit l’activité sans appel supplémentaire au modèle. Une nouvelle demande affichée n’annule pas le travail précédent."
+      },
+      "replay": {
+        "title": "Revoir une exécution",
+        "summary": "Comprenez pourquoi une tâche s’est arrêtée et ce que la tentative suivante a produit.",
+        "first": "Ouvrez une tâche dans Activité ou Bureau. Lisez le bilan et comparez les tentatives, y compris les échecs.",
+        "second": "Lancez la lecture, faites une pause ou avancez pas à pas. Changez la vitesse ou passez au blocage suivant.",
+        "third": "Suivez le lien vers les preuves, s’il existe. Revenez au dernier événement avant d’examiner une action en attente.",
+        "limit": "La lecture consulte les événements enregistrés. Elle ne suspend pas le Worker et ne valide rien. Un tiret indique une mesure absente."
+      },
+      "office": {
+        "title": "Bureau des agents",
+        "summary": "Découvrez qui travaille sur Atlas et quelles décisions vous attendent.",
+        "first": "Dans Tâches, choisissez Bureau. Filtrez par agent ou projet. La liste reste la vue par défaut.",
+        "second": "Ouvrez Décisions pour trouver la demande de Vega, même au-delà des six premières cartes. Vérifiez l’échéance indiquée.",
+        "third": "Sélectionnez un poste ou utilisez la vue compacte. Ouvrez la tâche, suivez une transmission enregistrée ou explorez la carte de contexte.",
+        "limit": "Marquez les changements comme vus dans cet onglet. Actualisez les données anciennes avant de décider."
+      },
       "evaluations": {
         "title": "Comparer des agents et restaurer un profil",
         "summary": "Soumettez le même exemple à deux agents, vérifiez leurs réponses et choisissez les consignes à conserver.",

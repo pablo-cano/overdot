@@ -1,4 +1,5 @@
 export * from './portal';
+export { consumption } from './consumption';
 export {forgetProfiles} from './navigation';
 export {reviewEffect} from './mcp-effects';
 export {publicClient,loginState} from './mcp-approval';

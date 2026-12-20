@@ -35,7 +35,8 @@ export async function SystemSettings({ active, heading, intro, eyebrow, help = '
   if (operator || mayManage(scope)) sections.push({ id: 'providers', label: t('Admin.providers'), href: operator ? '/workspace/admin' : '/workspace/settings?section=models' });
   sections.push({ id: 'connections', label: t('Settings.connectionsSection'), href: '/workspace/integrations' });
   if (policy.localCoding && mayManage(scope)) sections.push({ id: 'github', label: t('GitAccess.heading'), href: '/workspace/github' });
-  if (policy.commercial && mayManage(scope)) sections.push({ id: 'usage', label: t('Usage.heading'), href: '/workspace/settings/usage' });
+  if (mayManage(scope)) sections.push({ id: 'usage', label: policy.commercial ? t('Usage.heading') : t('Consumption.title'),
+    href: policy.commercial ? '/workspace/settings/usage' : '/workspace/settings/consumption' });
   if (policy.organizations) sections.push({ id: 'spaces', label: t('Hub.spaces'), href: '/workspace/organizations' });
   if (operator && !policy.commercial) sections.push({ id: 'home', label: t('Portal.editor'), href: '/workspace/admin/home' });
   if (operator) sections.push({ id: 'people', label: t('Access.title'), href: '/workspace/admin?section=users' });

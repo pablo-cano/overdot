@@ -18,7 +18,7 @@ export function captionKey<S extends Screenshot>(shot: S) {
 }
 
 export const chapters = {
-  start: ['capabilities', 'agents', 'projects', 'map', 'tasks', 'supervision', 'activity', 'settings'],
+  start: ['capabilities', 'agents', 'projects', 'map', 'tasks', 'office', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
   learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials', 'evaluations'],
   web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
   routines: ['automations', 'events', 'pages'],
@@ -35,6 +35,10 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
   map: { path: '/workspace/map', shots: [] },
   projects: { path: '/workspace/projects', shots: ['projects', 'project', 'knowledge'] },
+  office: { path: '/workspace/tasks', shots: ['office'] },
+  replay: { path: '/workspace/activity', shots: ['replay'] },
+  plan: { path: '/workspace/conversations', shots: ['plan'] },
+  consumption: { path: '/workspace/settings/consumption', shots: ['consumption'] },
   supervision: { path: '/workspace/tasks', shots: ['supervision'] },
   evaluations: { path: '/workspace/practice', shots: ['evaluations'] },
   tasks: { path: '/workspace/tasks', shots: ['board', 'sequence', 'task-form', 'agent-filter', 'runs'] },
@@ -75,6 +79,10 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
 
 type Placement = 'intro' | number;
 const illustrationSteps: Partial<Record<Topic, Placement[]>> = {
+  office: [2],
+  replay: [2],
+  plan: [2],
+  consumption: [2],
   supervision: [2],
   evaluations: [2],
   tasks: ['intro', 1, 2, 3, 3],
@@ -97,11 +105,15 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   capabilities: ['agents', 'projects', 'tasks'],
   map: ['projects', 'memory', 'skills', 'documents'],
   projects: ['map', 'memory', 'pages', 'teams', 'documents'],
-  agents: ['evaluations', 'skills', 'providers', 'teams'],
+  agents: ['plan', 'evaluations', 'skills', 'providers', 'teams'],
+  office: ['tasks', 'supervision', 'replay'],
+  replay: ['activity', 'supervision', 'consumption'],
+  plan: ['agents', 'tasks', 'office'],
+  consumption: ['settings', 'replay', 'plan'],
   supervision: ['tasks', 'approvals', 'evaluations'],
   evaluations: ['agents', 'trials', 'supervision'],
-  tasks: ['supervision', 'approvals', 'skills', 'automations'],
-  activity: ['tasks', 'approvals', 'events'],
+  tasks: ['office', 'supervision', 'approvals', 'skills', 'automations'],
+  activity: ['replay', 'tasks', 'approvals', 'events'],
   memory: ['import', 'consolidation', 'corrections'],
   import: ['consolidation', 'memory'],
   consolidation: ['import', 'corrections'],
@@ -121,7 +133,7 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   community: ['installation', 'pwa', 'providers'],
   installation: ['pwa', 'settings'],
   pwa: ['installation', 'settings', 'community'],
-  settings: ['pwa', 'installation'],
+  settings: ['consumption', 'pwa', 'installation'],
   providers: ['installation', 'agents'],
 };
 

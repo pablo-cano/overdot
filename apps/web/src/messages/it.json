@@ -1,4 +1,23 @@
 {
+  "Consumption": {
+    "title": "Consumo dei modelli",
+    "workspace": "Questo spazio",
+    "system": "Totale installazione",
+    "agent": "Agente",
+    "all": "Tutti gli agenti",
+    "apply": "Applica",
+    "partial": "Richieste con conteggio incompleto",
+    "note": "Chat e tentativi per ora di inizio, compresi i nuovi tentativi. Si sommano solo i token dichiarati. Un trattino indica un dato mancante. Cache e ragionamento sono già inclusi."
+  },
+  "Plan": {
+    "title": "Piano di lavoro",
+    "auto": "Automatico",
+    "always": "Sempre",
+    "off": "Disattivato",
+    "inspect": "Esamina i passaggi registrati",
+    "tasks": "Attività recenti collegate alla chat",
+    "previous": "Richiesta precedente sostituita in questa vista"
+  },
   "Office": {
     "title": "Ufficio",
     "decision": "Da verificare",
@@ -907,6 +926,10 @@
       "tip": "Cosa controllare"
     },
     "screens": {
+      "consumption": "Tre richieste di esempio con un conteggio incompleto",
+      "plan": "Richiesta Atlas e verifica collegata in modalità automatica",
+      "replay": "Riepilogo con due tentativi, token parziali e comandi di riproduzione",
+      "office": "Cinque scrivanie di Atlas con una richiesta e due attività in corso",
       "evaluations": "Due risposte prive del testo atteso con un miglioramento proposto per ciascun agente",
       "supervision": "Flusso in attesa di approvazione prima che Leo controlli il risultato di Vera",
       "sequence": "Passaggi, condizioni e approvazione",
@@ -977,6 +1000,38 @@
       "testSubscription": "Abbonamento di prova"
     },
     "topic": {
+      "consumption": {
+        "title": "Consumo dei modelli",
+        "summary": "Controlla i token dichiarati per agente e individua i dati mancanti.",
+        "first": "In Community apri Impostazioni e scegli Consumo dei modelli. I gestori dello spazio possono scegliere 7, 30 o 90 giorni.",
+        "second": "Seleziona Nova e applica il filtro. I due tentativi includono un errore senza dati. Scegli tutti gli agenti per includere la chat di Vega.",
+        "third": "Nello spazio personale, l’operatore vede il totale dell’installazione senza nomi né dettagli di altri spazi.",
+        "limit": "Una prenotazione potrebbe non raggiungere il fornitore. Il trattino indica un valore ignoto. Non sommare di nuovo cache e ragionamento. I dati non determinano la fattura."
+      },
+      "plan": {
+        "title": "Il piano di lavoro in chat",
+        "summary": "Segui la richiesta corrente e le attività recenti collegate alla conversazione.",
+        "first": "Apri gli ultimi messaggi. Automatico mostra il piano con attività collegate, file, ricerche o ricordi recuperati.",
+        "second": "Scegli Sempre per le domande semplici o Disattivato per nascondere il piano. Il browser ricorda la scelta per questa chat.",
+        "third": "Esamina i passaggi registrati. Apri l’attività Atlas per verificare il risultato separatamente dalla risposta in chat.",
+        "limit": "Il piano usa l’attività esistente senza ulteriori chiamate al modello. Cambiare la richiesta visibile non annulla il lavoro precedente."
+      },
+      "replay": {
+        "title": "Rivedere un’esecuzione",
+        "summary": "Scopri perché un’attività si è fermata e cosa ha ottenuto il tentativo successivo.",
+        "first": "Apri un’attività da Attività o Ufficio. Leggi il riepilogo e confronta i tentativi, anche quelli falliti.",
+        "second": "Avvia la riproduzione, sospendila o avanza passo dopo passo. Cambia velocità o vai al blocco successivo.",
+        "third": "Segui il collegamento alle prove, se disponibile. Torna all’ultimo evento prima di esaminare un’azione in sospeso.",
+        "limit": "La riproduzione legge solo eventi salvati. Non sospende il Worker né approva azioni. Un trattino indica un dato mancante."
+      },
+      "office": {
+        "title": "Ufficio degli agenti",
+        "summary": "Scopri chi lavora ad Atlas e cosa richiede una decisione.",
+        "first": "In Attività scegli Ufficio. Filtra per agente o progetto. La vista iniziale resta l’elenco.",
+        "second": "Apri Decisioni per trovare la richiesta di Vega anche oltre le prime sei schede. Controlla la scadenza, se presente.",
+        "third": "Seleziona una scrivania o usa la vista compatta. Apri un’attività, segui un passaggio registrato o esplora la mappa del contesto.",
+        "limit": "Segna le modifiche come viste nella scheda. Se i dati sono obsoleti, aggiorna prima di decidere."
+      },
       "evaluations": {
         "title": "Confrontare gli agenti e ripristinare un profilo",
         "summary": "Proponi lo stesso esempio a due agenti, controlla le risposte e scegli quali istruzioni conservare.",

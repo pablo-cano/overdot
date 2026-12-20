@@ -1,4 +1,23 @@
 {
+  "Consumption": {
+    "title": "Consumo de modelos",
+    "workspace": "Este espacio",
+    "system": "Total de la instalación",
+    "agent": "Agente",
+    "all": "Todos los agentes",
+    "apply": "Aplicar",
+    "partial": "Solicitudes sin recuento completo",
+    "note": "Chats e intentos por hora de inicio, incluidos los reintentos. Solo se suman los tokens declarados. Un guion indica que falta el dato. La caché y el razonamiento ya están incluidos."
+  },
+  "Plan": {
+    "title": "Plan de trabajo",
+    "auto": "Automático",
+    "always": "Siempre",
+    "off": "Desactivado",
+    "inspect": "Revisar los pasos registrados",
+    "tasks": "Tareas recientes vinculadas a este chat",
+    "previous": "Petición anterior · sustituida en esta vista"
+  },
   "Office": {
     "title": "Oficina",
     "decision": "Requiere revisión",
@@ -903,6 +922,10 @@
       "tip": "Qué debes tener en cuenta"
     },
     "screens": {
+      "consumption": "Tres solicitudes de ejemplo con un recuento incompleto",
+      "plan": "Petición de Atlas y revisión vinculada en modo automático",
+      "replay": "Recibo con dos intentos, tokens parciales y controles de reproducción",
+      "office": "Cinco escritorios de Atlas con una revisión y dos tareas en curso",
       "evaluations": "Dos agentes sin el texto esperado y una mejora propuesta para cada uno",
       "supervision": "Flujo pendiente de aprobación antes de que Leo revise el resultado de Vera",
       "sequence": "Pasos, condiciones y aprobación",
@@ -973,6 +996,38 @@
       "testSubscription": "Suscripción de prueba"
     },
     "topic": {
+      "consumption": {
+        "title": "Consumo de modelos",
+        "summary": "Consulta los tokens comunicados por agente y detecta qué mediciones faltan.",
+        "first": "En Community, abre Configuración y elige Consumo de modelos. Los administradores del espacio pueden elegir 7, 30 o 90 días.",
+        "second": "Selecciona Nova y aplica el filtro. Los dos intentos incluyen un fallo sin datos de consumo. Selecciona todos los agentes para incluir el chat de Vega.",
+        "third": "En el espacio personal, el operador de la instalación puede consultar el total sin nombres ni desglose de otros espacios.",
+        "limit": "Una reserva puede no llegar al proveedor. El guion indica un valor desconocido. Evita sumar de nuevo la caché o el razonamiento. Las cifras no determinan una factura."
+      },
+      "plan": {
+        "title": "El plan de trabajo en el chat",
+        "summary": "Sigue la petición actual y las tareas recientes vinculadas a la conversación.",
+        "first": "Abre los últimos mensajes. Automático muestra el plan cuando hay tareas vinculadas, archivos, búsquedas o recuerdos recuperados.",
+        "second": "Elige Siempre para preguntas sencillas o Desactivado para ocultarlo. Este navegador recuerda tu elección para el chat.",
+        "third": "Revisa los pasos registrados. Abre la tarea de Atlas para comprobar su resultado por separado de la respuesta del chat.",
+        "limit": "El plan lee la actividad existente sin pedir otro plan al modelo. Al cambiar la petición visible se conserva el trabajo anterior."
+      },
+      "replay": {
+        "title": "Reproducir una ejecución",
+        "summary": "Averigua por qué se detuvo una tarea y qué consiguió el intento siguiente.",
+        "first": "Abre una tarea desde Actividad u Oficina. Lee el recibo y compara los intentos, incluidos los fallidos.",
+        "second": "Reproduce el historial, pausa o avanza paso a paso. Cambia la velocidad o salta al siguiente bloqueo.",
+        "third": "Sigue el enlace a las evidencias si aparece. Vuelve al último evento antes de revisar una acción pendiente.",
+        "limit": "La reproducción solo lee eventos guardados. No pausa el Worker ni concede permisos. Un guion indica que falta la medición."
+      },
+      "office": {
+        "title": "Oficina de agentes",
+        "summary": "Averigua quién trabaja en Atlas y qué decisiones tienes pendientes.",
+        "first": "En Tareas, elige Oficina. Filtra por agente o proyecto. La lista sigue siendo la vista inicial.",
+        "second": "Abre Decisiones para encontrar la revisión de Vega aunque quede fuera de las seis primeras tarjetas. Comprueba el vencimiento si aparece.",
+        "third": "Selecciona un escritorio o usa la vista compacta. Abre una tarea, sigue una delegación registrada o explora el mapa de contexto.",
+        "limit": "Marca los cambios como vistos en esta pestaña. Si la vista está desactualizada, recarga antes de decidir."
+      },
       "evaluations": {
         "title": "Comparar agentes y restaurar un perfil",
         "summary": "Prueba el mismo ejemplo con dos agentes, comprueba sus respuestas y decide qué instrucciones conservar.",

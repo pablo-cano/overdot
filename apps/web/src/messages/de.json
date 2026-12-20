@@ -1,4 +1,23 @@
 {
+  "Consumption": {
+    "title": "Modellnutzung",
+    "workspace": "Dieser Arbeitsbereich",
+    "system": "Gesamte Installation",
+    "agent": "Agent",
+    "all": "Alle Agenten",
+    "apply": "Anwenden",
+    "partial": "Anfragen ohne vollständige Zahlen",
+    "note": "Chats und Versuche nach Startzeit, einschließlich Wiederholungen. Nur gemeldete Token werden gezählt. Ein Strich steht für fehlende Daten. Cache und Reasoning sind bereits enthalten."
+  },
+  "Plan": {
+    "title": "Arbeitsplan",
+    "auto": "Automatisch",
+    "always": "Immer",
+    "off": "Aus",
+    "inspect": "Erfasste Schritte prüfen",
+    "tasks": "Zuletzt mit diesem Chat verknüpfte Aufgaben",
+    "previous": "Frühere Anfrage in dieser Ansicht ersetzt"
+  },
   "Office": {
     "title": "Büro",
     "decision": "Prüfung nötig",
@@ -907,6 +926,10 @@
       "tip": "Worauf du achten solltest"
     },
     "screens": {
+      "consumption": "Drei Beispielanfragen mit einer unvollständigen Meldung",
+      "plan": "Atlas-Anfrage und verknüpfte Prüfung im automatischen Modus",
+      "replay": "Übersicht mit zwei Versuchen, unvollständiger Tokenzahl und Wiedergabesteuerung",
+      "office": "Fünf Schreibtische in Atlas mit einer Prüfung und zwei laufenden Aufgaben",
       "evaluations": "Zwei Antworten ohne den erwarteten Text mit je einem Verbesserungsvorschlag",
       "supervision": "Der Ablauf wartet auf die Freigabe, bevor Leo das Ergebnis von Vera prüft",
       "sequence": "Schritte, Bedingungen und Freigabe",
@@ -977,6 +1000,38 @@
       "testSubscription": "Testabonnement"
     },
     "topic": {
+      "consumption": {
+        "title": "Modellnutzung",
+        "summary": "Prüfe gemeldete Token pro Agent und erkenne fehlende Messungen.",
+        "first": "Öffne in Community die Modellnutzung unter Einstellungen. Verwalter können 7, 30 oder 90 Tage wählen.",
+        "second": "Wähle Nova und wende den Filter an. Bei einem der zwei Versuche fehlen nach einem Fehler die Daten. Alle Agenten schließt Vegas Chat ein.",
+        "third": "Im persönlichen Bereich sehen Betreiber die Gesamtsumme ohne Namen oder Aufschlüsselung anderer Bereiche.",
+        "limit": "Reservierte Anfragen erreichen den Anbieter eventuell nie. Ein Strich bedeutet unbekannt. Zähle Cache und Reasoning nicht doppelt. Eine Rechnung lässt sich daraus nicht ableiten."
+      },
+      "plan": {
+        "title": "Arbeitsplan im Chat",
+        "summary": "Verfolge die aktuelle Anfrage und die zuletzt verknüpften Aufgaben.",
+        "first": "Öffne die letzten Nachrichten. Automatisch zeigt den Plan bei verknüpften Aufgaben, Dateien, Suchen oder abgerufenen Erinnerungen.",
+        "second": "Wähle Immer für einfache Fragen oder Aus zum Ausblenden. Der Browser merkt sich die Auswahl für diesen Chat.",
+        "third": "Prüfe die erfassten Schritte. Öffne die Atlas-Aufgabe, um ihr Ergebnis getrennt von der Chatantwort zu prüfen.",
+        "limit": "Der Plan nutzt vorhandene Aktivität ohne weiteren Modellaufruf. Eine neue Anzeige bricht frühere Arbeit nicht ab."
+      },
+      "replay": {
+        "title": "Ausführung wiedergeben",
+        "summary": "Erfahre, warum eine Aufgabe stoppte und was der nächste Versuch erreichte.",
+        "first": "Öffne eine Aufgabe über Aktivität oder Büro. Prüfe die Übersicht und vergleiche auch fehlgeschlagene Versuche.",
+        "second": "Starte die Wiedergabe, pausiere oder gehe schrittweise vor. Ändere das Tempo oder springe zur nächsten Blockade.",
+        "third": "Öffne verfügbare Nachweise. Kehre zum aktuellen Ereignis zurück, bevor du eine ausstehende Aktion prüfst.",
+        "limit": "Die Wiedergabe liest gespeicherte Ereignisse. Sie stoppt den Worker nicht und erteilt keine Freigaben. Ein Strich steht für fehlende Messwerte."
+      },
+      "office": {
+        "title": "Agentenbüro",
+        "summary": "Sieh, wer an Atlas arbeitet und wo du entscheiden musst.",
+        "first": "Öffne unter Aufgaben das Büro. Filtere nach Agent oder Projekt. Die Liste bleibt die Standardansicht.",
+        "second": "Öffne Entscheidungen. Dort findest du Vegas Anfrage auch hinter den ersten sechs Karten. Prüfe die angezeigte Frist.",
+        "third": "Wähle einen Schreibtisch oder die Kompaktansicht. Öffne eine Aufgabe, verfolge eine erfasste Übergabe oder öffne die Kontextkarte.",
+        "limit": "Markiere Änderungen für diesen Tab als gesehen. Aktualisiere veraltete Daten vor deiner Entscheidung."
+      },
       "evaluations": {
         "title": "Agenten vergleichen und ein Profil wiederherstellen",
         "summary": "Gib zwei Agenten dasselbe Beispiel, prüfe die Antworten und entscheide, welche Anweisungen bleiben.",

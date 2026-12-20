@@ -1,4 +1,23 @@
 {
+  "Consumption": {
+    "title": "Model usage",
+    "workspace": "This workspace",
+    "system": "Installation total",
+    "agent": "Agent",
+    "all": "All agents",
+    "apply": "Apply",
+    "partial": "Requests without full counts",
+    "note": "Chats and attempts by start time, including retries. Totals include only reported tokens. A dash means unknown. Cache and reasoning are subsets."
+  },
+  "Plan": {
+    "title": "Work plan",
+    "auto": "Automatic",
+    "always": "Always",
+    "off": "Off",
+    "inspect": "Review recorded steps",
+    "tasks": "Recent tasks linked to this chat",
+    "previous": "Previous request · replaced in this view"
+  },
   "Office": {
     "title": "Office",
     "decision": "Needs review",
@@ -903,6 +922,10 @@
       "tip": "What to check"
     },
     "screens": {
+      "consumption": "Three example requests with one incomplete report",
+      "plan": "Atlas request and linked review in automatic mode",
+      "replay": "Receipt with two attempts, partial token counts and playback controls",
+      "office": "Five desks in Atlas with one review and two active tasks",
       "evaluations": "Two agents missing the expected phrase, with a proposed change for each",
       "supervision": "A workflow awaiting approval before Leo checks Vera’s result",
       "sequence": "Steps, conditions and approval",
@@ -973,6 +996,38 @@
       "testSubscription": "Test subscription"
     },
     "topic": {
+      "consumption": {
+        "title": "Model usage",
+        "summary": "Check reported tokens by agent and identify missing measurements.",
+        "first": "In Community, open Settings and choose Model usage. Workspace managers can select 7, 30 or 90 days.",
+        "second": "Select Nova and apply. The two attempts include a failure with missing usage. Switch to all agents to include Vega’s chat.",
+        "third": "In a personal workspace, installation operators can see a combined total without names or a breakdown of other workspaces.",
+        "limit": "Reservations may never reach the provider. A dash means unknown. Never add cache or reasoning to the totals again. These figures cannot determine a bill."
+      },
+      "plan": {
+        "title": "A work plan in chat",
+        "summary": "Track the current request and the recent tasks linked to the conversation.",
+        "first": "Open the latest messages. Automatic shows the plan when there are linked tasks, files, search activity or retrieved memories.",
+        "second": "Choose Always for simple questions or Off to hide progress. This browser remembers the choice for this chat.",
+        "third": "Inspect the recorded steps. Open the Atlas task to check its outcome separately from the chat reply.",
+        "limit": "The plan reads existing activity without a planning request. Replacing the displayed request does not cancel earlier work."
+      },
+      "replay": {
+        "title": "Replay a run",
+        "summary": "Find out why a task stopped and what the next attempt achieved.",
+        "first": "Open a task from Activity or Office. Read the receipt and compare the attempts, including failed ones.",
+        "second": "Play the history, pause or step through events. Change speed or jump to the next blocker.",
+        "third": "Follow the evidence link if present. Return to the latest event before reviewing a pending action.",
+        "limit": "Playback only reads saved events. It cannot pause the Worker or approve anything. A dash means the measurement is missing."
+      },
+      "office": {
+        "title": "Agent office",
+        "summary": "See who is working on Atlas and what needs your decision.",
+        "first": "In Tasks, choose Office. Filter by agent or project. The list remains the default.",
+        "second": "Open Decisions to find Vega’s review, even when it falls beyond the first six cards. Check the deadline if shown.",
+        "third": "Select a desk or use the compact view. Open a task, follow a recorded handoff or inspect the context map.",
+        "limit": "Mark changes as seen for this tab. If the snapshot is stale, refresh before acting."
+      },
       "evaluations": {
         "title": "Compare agents and restore a profile",
         "summary": "Give two agents the same example, check their replies and decide which instructions to keep.",
