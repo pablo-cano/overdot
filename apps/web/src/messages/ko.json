@@ -798,9 +798,11 @@
       "tip": "확인할 사항"
     },
     "screens": {
-    "sequence": "단계, 조건 및 승인",
-    "bulk": "작업당 출처 하나",
-      "computer": "로컬 파일과 도구", "workflow": "제안과 대체 모델", "operation": "예시 전송 미리보기",
+      "sequence": "단계, 조건 및 승인",
+      "bulk": "작업당 출처 하나",
+      "computer": "로컬 파일과 도구",
+      "workflow": "제안과 대체 모델",
+      "operation": "예시 전송 미리보기",
       "workspace": "개인 작업공간과 메뉴",
       "home": "홈과 최근 작업",
       "activity": "최근 실행",
@@ -812,6 +814,8 @@
       "knowledge": "Atlas 지식",
       "assign": "프로젝트 작업",
       "taskForm": "작업 목표와 옵션",
+      "board": "할 일, 실행 중, 대기 중, 완료 상태를 보여 주는 작업 보드",
+      "agentFilter": "Leo를 선택한 상태로 열린 에이전트 필터",
       "runs": "시도 및 활동",
       "tasks": "기록과 필터",
       "search": "대화 검색",

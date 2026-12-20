@@ -798,9 +798,11 @@
       "tip": "Worauf du achten solltest"
     },
     "screens": {
-    "sequence": "Schritte, Bedingungen und Freigabe",
-    "bulk": "Eine Quelle pro Aufgabe",
-      "computer": "Lokale Dateien und Werkzeuge", "workflow": "Vorschläge und Ersatzmodell", "operation": "Vorschau einer Beispieleingabe",
+      "sequence": "Schritte, Bedingungen und Freigabe",
+      "bulk": "Eine Quelle pro Aufgabe",
+      "computer": "Lokale Dateien und Werkzeuge",
+      "workflow": "Vorschläge und Ersatzmodell",
+      "operation": "Vorschau einer Beispieleingabe",
       "workspace": "Persönlicher Bereich und Menü",
       "home": "Startseite und letzte Arbeiten",
       "activity": "Letzte Ausführungen",
@@ -812,6 +814,8 @@
       "knowledge": "Projektwissen in Atlas",
       "assign": "Projektaufgaben",
       "taskForm": "Aufgabenziel und Optionen",
+      "board": "Aufgabenboard mit offenen, laufenden, wartenden und abgeschlossenen Aufgaben",
+      "agentFilter": "Geöffneter Agentenfilter mit Leo als Auswahl",
       "runs": "Versuche und Aktivität",
       "tasks": "Verlauf und Filter",
       "search": "Chatsuche",

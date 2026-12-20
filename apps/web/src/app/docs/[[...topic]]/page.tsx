@@ -28,7 +28,7 @@ import {
   examples,
   recovery,
   guides,
-  illustration,
+  illustrations,
   related,
   sections,
   topics,
@@ -167,13 +167,14 @@ async function Guide({ topic }: { topic: Topic }) {
         <PrivateBetaGuide />
       ) : (
         <>
+          {illustrations(topic, 'intro').map(shot => <GuideScreenshot key={shot} name={shot} />)}
           <section aria-labelledby="guide-steps" className="min-w-0 border-t pt-6">
             <h2 id="guide-steps" className="scroll-mt-8 text-2xl font-semibold tracking-tight">
               {t('book.steps')}
             </h2>
             <ol className="mt-6 grid gap-6">
               {steps.map((step, i) => {
-                const shot = illustration(topic, i + 1);
+                const shots = illustrations(topic, i + 1);
                 return (
                   <li key={step} className="min-w-0">
                     <div className="flex items-start gap-3 sm:gap-4">
@@ -189,7 +190,7 @@ async function Guide({ topic }: { topic: Topic }) {
                       {i === (topic === 'events' || topic === 'installation' ? 1 : 0) && (
                         <Sample topic={topic} />
                       )}
-                      {shot && <GuideScreenshot name={shot} />}
+                      {shots.map(shot => <GuideScreenshot key={shot} name={shot} />)}
                     </div>
                   </li>
                 );

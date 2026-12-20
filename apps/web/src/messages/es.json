@@ -794,9 +794,11 @@
       "tip": "Qué debes tener en cuenta"
     },
     "screens": {
-    "sequence": "Pasos, condiciones y aprobación",
-    "bulk": "Una fuente por tarea",
-      "computer": "Archivos y herramientas locales", "workflow": "Sugerencias y modelo de reserva", "operation": "Vista previa de un envío de ejemplo",
+      "sequence": "Pasos, condiciones y aprobación",
+      "bulk": "Una fuente por tarea",
+      "computer": "Archivos y herramientas locales",
+      "workflow": "Sugerencias y modelo de reserva",
+      "operation": "Vista previa de un envío de ejemplo",
       "workspace": "Espacio personal y menú lateral",
       "home": "Inicio y trabajo reciente",
       "activity": "Ejecuciones recientes",
@@ -808,6 +810,8 @@
       "knowledge": "Conocimiento de Atlas",
       "assign": "Tareas del proyecto",
       "taskForm": "Objetivo y opciones de la tarea",
+      "board": "Tablero de tareas pendientes, en curso, en espera y completadas",
+      "agentFilter": "Filtro de agentes abierto con Leo seleccionado",
       "runs": "Intentos y actividad",
       "tasks": "Historial y filtros",
       "search": "Búsqueda en conversaciones",

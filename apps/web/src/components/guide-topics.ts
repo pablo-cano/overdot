@@ -2,6 +2,7 @@ import type sizes from './guide-sizes.json';
 
 export type Screenshot = keyof typeof sizes;
 export const captions = {
+  'agent-filter': 'agentFilter',
   'task-form': 'taskForm',
   'from-task': 'fromTask',
   'new-routine': 'newRoutine',
@@ -34,7 +35,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
   map: { path: '/workspace/map', shots: [] },
   projects: { path: '/workspace/projects', shots: ['projects', 'project', 'knowledge'] },
-  tasks: { path: '/workspace/tasks', shots: ['sequence', 'task-form', 'runs'] },
+  tasks: { path: '/workspace/tasks', shots: ['board', 'sequence', 'task-form', 'agent-filter', 'runs'] },
   activity: { path: '/workspace/activity', shots: ['tasks', 'search', 'notifications'] },
   settings: { path: '/workspace/settings', shots: ['settings', 'avatar'] },
   memory: { path: '/workspace/practice', shots: ['index', 'knowledge'] },
@@ -70,7 +71,9 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   },
 };
 
-const illustrationSteps: Partial<Record<Topic, number[]>> = {
+type Placement = 'intro' | number;
+const illustrationSteps: Partial<Record<Topic, Placement[]>> = {
+  tasks: ['intro', 1, 2, 3, 3],
   import: [1, 3],
   consolidation: [2],
   trials: [1, 3],
@@ -81,9 +84,9 @@ const illustrationSteps: Partial<Record<Topic, number[]>> = {
   providers: [1, 3],
 };
 
-export function illustration(topic: Topic, step: number) {
+export function illustrations(topic: Topic, step: Placement) {
   const positions = illustrationSteps[topic];
-  return guides[topic].shots[positions ? positions.indexOf(step) : step - 1];
+  return guides[topic].shots.filter((_, index) => (positions?.[index] ?? index + 1) === step);
 }
 
 export const related: Partial<Record<Topic, Topic[]>> = {

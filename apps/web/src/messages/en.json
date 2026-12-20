@@ -794,9 +794,11 @@
       "tip": "What to check"
     },
     "screens": {
-    "sequence": "Steps, conditions and approval",
-    "bulk": "One source per task",
-      "computer": "Local files and tools", "workflow": "Suggestions and fallback model", "operation": "Example submission preview",
+      "sequence": "Steps, conditions and approval",
+      "bulk": "One source per task",
+      "computer": "Local files and tools",
+      "workflow": "Suggestions and fallback model",
+      "operation": "Example submission preview",
       "workspace": "Personal workspace and menu",
       "home": "Home and recent work",
       "activity": "Recent runs",
@@ -808,6 +810,8 @@
       "knowledge": "Atlas knowledge",
       "assign": "Project tasks",
       "taskForm": "Task objective and options",
+      "board": "Task board with pending, running, waiting and completed tasks",
+      "agentFilter": "Agent filter open with Leo selected",
       "runs": "Attempts and activity",
       "tasks": "History and filters",
       "search": "Conversation search",

@@ -798,9 +798,11 @@
       "tip": "Cosa controllare"
     },
     "screens": {
-    "sequence": "Passaggi, condizioni e approvazione",
-    "bulk": "Una fonte per attività",
-      "computer": "File e strumenti locali", "workflow": "Suggerimenti e modello di riserva", "operation": "Anteprima di un invio di esempio",
+      "sequence": "Passaggi, condizioni e approvazione",
+      "bulk": "Una fonte per attività",
+      "computer": "File e strumenti locali",
+      "workflow": "Suggerimenti e modello di riserva",
+      "operation": "Anteprima di un invio di esempio",
       "workspace": "Spazio personale e menu",
       "home": "Home e lavori recenti",
       "activity": "Esecuzioni recenti",
@@ -812,6 +814,8 @@
       "knowledge": "Conoscenze di Atlas",
       "assign": "Attività del progetto",
       "taskForm": "Obiettivo e opzioni",
+      "board": "Bacheca delle attività da fare, in corso, in attesa e completate",
+      "agentFilter": "Filtro degli agenti aperto con Leo selezionato",
       "runs": "Tentativi e attività",
       "tasks": "Cronologia e filtri",
       "search": "Ricerca conversazioni",

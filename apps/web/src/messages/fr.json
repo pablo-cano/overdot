@@ -798,9 +798,11 @@
       "tip": "À vérifier"
     },
     "screens": {
-    "sequence": "Étapes, conditions et validation",
-    "bulk": "Une source par tâche",
-      "computer": "Fichiers et outils locaux", "workflow": "Suggestions et modèle de secours", "operation": "Aperçu d’un envoi fictif",
+      "sequence": "Étapes, conditions et validation",
+      "bulk": "Une source par tâche",
+      "computer": "Fichiers et outils locaux",
+      "workflow": "Suggestions et modèle de secours",
+      "operation": "Aperçu d’un envoi fictif",
       "workspace": "Espace personnel et menu",
       "home": "Accueil et travaux récents",
       "activity": "Exécutions récentes",
@@ -812,6 +814,8 @@
       "knowledge": "Connaissances Atlas",
       "assign": "Tâches du projet",
       "taskForm": "Objectif et options",
+      "board": "Tableau des tâches à faire, en cours, en attente et terminées",
+      "agentFilter": "Filtre des agents ouvert avec Leo sélectionné",
       "runs": "Tentatives et activité",
       "tasks": "Historique et filtres",
       "search": "Recherche de conversations",
