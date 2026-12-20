@@ -1,4 +1,20 @@
 {
+  "Board": {
+    "title": "Bacheca delle attività",
+    "view": "Vista attività",
+    "list": "Elenco",
+    "board": "Bacheca",
+    "projects": "Tutti i progetti",
+    "pending": "Da fare",
+    "active": "In corso",
+    "waiting": "In attesa",
+    "completed": "Completate",
+    "failed": "Non riuscite",
+    "cancelled": "Annullate",
+    "empty": "Nessuna attività",
+    "more": "Mostra tutto",
+    "children": "Attività secondarie completate · {count, number} di {total, number}"
+  },
   "Welcome": {
     "installTitle": "Installa Overdot Community",
     "destination": "Cartella di installazione",
@@ -868,13 +884,13 @@
         "summary": "Affida un risultato a un agente e controllalo in seguito.",
         "first": "In Attività collega da due a otto obiettivi. Dal secondo scegli condizione, alternativa e pausa per approvazione. Riapri il pannello per leggere la risposta e continuare.",
         "second": "Scegli agente e obiettivo. Se vuoi, chiedi una proposta di memoria. Metti in coda l’attività.",
-        "third": "Apri i dettagli. Verifica tentativi, strumenti e risposta. Controlla le decisioni in sospeso nel registro delle attività.",
+        "third": "In Attività passa da Elenco a Bacheca. Filtra per agente o progetto e avvia la ricerca. Ogni colonna mostra il totale e fino a sei attività recenti. Apri una scheda per vedere tentativi, strumenti e risultato. Se serve l’approvazione, esamina l’azione prima di decidere.",
         "limit": "La demo conta le parole. Per valutare i contenuti occorre un modello attivo. Il servizio di esecuzione deve essere in funzione."
       },
       "activity": {
         "title": "Cronologia, ricerca e avvisi",
         "summary": "Ritrova le conversazioni e scegli le notifiche.",
-        "first": "Filtra le attività per agente o stato. Consulta le esecuzioni recenti e le decisioni in sospeso.",
+        "first": "Nella bacheca, Da fare include le attività in coda e programmate. In corso indica l’esecuzione attiva. In attesa distingue approvazioni, nuovi tentativi e deleghe. Errori e annullamenti sono separati. Mostra tutto apre l’elenco filtrato. Filtra le attività per agente o stato. Consulta le esecuzioni recenti e le decisioni in sospeso.",
         "second": "Apri la ricerca o premi Ctrl + K. Scrivi una parola del titolo o dei messaggi e apri un risultato.",
         "third": "Nella posta delle attività seleziona gli avvisi per completamenti, errori o approvazioni e salva.",
         "limit": "Gli avvisi desktop richiedono il permesso del browser e una scheda aperta. La posta resta disponibile."

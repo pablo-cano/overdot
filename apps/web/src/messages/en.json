@@ -1,4 +1,20 @@
 {
+  "Board": {
+    "title": "Task board",
+    "view": "Task view",
+    "list": "List",
+    "board": "Board",
+    "projects": "All projects",
+    "pending": "Pending",
+    "active": "Running",
+    "waiting": "Waiting",
+    "completed": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "empty": "No tasks",
+    "more": "View all",
+    "children": "Subtasks completed · {count, number} of {total, number}"
+  },
   "Welcome": {
     "installTitle": "Install Overdot Community",
     "destination": "Installation folder",
@@ -864,13 +880,13 @@
         "summary": "Ask an agent for a specific result and return to it later.",
         "first": "Open Workflows and research in Tasks. Chain two to eight objectives. For each later step choose a condition, an alternative and whether to pause for approval. Reopen this panel to review the previous reply and continue.",
         "second": "Choose the agent, describe the outcome and select the memory suggestion option if needed. Queue the task.",
-        "third": "Open its details under Tasks. Check attempts, tool calls and the final reply. Review pending decisions in Activity.",
+        "third": "In Tasks, switch from List to Board. Filter by agent or project and select Search. Each column shows a total and up to six recent tasks. Open a card for attempts, tools and results. If approval is needed, review the action before deciding.",
         "limit": "The demo counts words. Use an enabled model to review content. A queued task needs a running worker."
       },
       "activity": {
         "title": "History, search and alerts",
         "summary": "Find past work and decide which alerts you receive.",
-        "first": "Filter Tasks by agent or status. Open Activity for recent runs, decisions and notifications.",
+        "first": "On the board, Pending includes queued and scheduled tasks. Running shows active execution. Waiting distinguishes approvals, retries and delegation. Failures and cancellations appear separately. Select View all to open the filtered list. Filter Tasks by agent or status. Open Activity for recent runs, decisions and notifications.",
         "second": "Select Search or press Ctrl + K. Enter a word from a title or message and open a match.",
         "third": "Open the Activity inbox. Select completion, failure or approval alerts and save your preferences.",
         "limit": "Desktop alerts need browser permission and an open tab. Your inbox remains available when alerts are blocked."

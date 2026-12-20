@@ -27,17 +27,22 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const { before } = query;
   const filters = runFilters(query);
   if (before !== undefined && !idSchema.safeParse(before).success) notFound();
-  const [history, agents, codingOptions] = await Promise.all([
-    taskRepository(getDatabase(), ownerId).list(typeof before === 'string' ? before : undefined, filters),
+  const runs = taskRepository(getDatabase(), ownerId);
+  const board = query.view === 'board';
+  if (board) delete filters.state;
+  const [history, agents, codingOptions, projects] = await Promise.all([
+    board ? runs.board(filters).then(cards => ({ tasks: cards, cards })) : runs.list(typeof before === 'string' ? before : undefined, filters),
     repository.listAgents(),
     codingRepository(getDatabase(), ownerId).delegationOptions(),
+    runs.projectOptions(),
   ]);
   const nextAt = history.tasks
     .flatMap((task) => (task.state === 'scheduled' && task.scheduledFor ? [task.scheduledFor] : []))
     .sort()[0];
   return (
-    <div className="mx-auto max-w-220 px-5 py-9 sm:px-8 sm:py-14">
+    <div className={'mx-auto px-5 py-9 sm:px-8 sm:py-14 ' + (board ? 'max-w-400' : 'max-w-220')}>
       <RefreshTaskList
+        board={board}
         active={history.tasks.some((task) => task.state !== 'scheduled' && isTaskActive(task.state))}
         nextAt={nextAt}
       />
@@ -64,7 +69,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         />
       )}
       <RunList
-        history={history}
+        history={'cards' in history ? { tasks: [] } : history}
+        cards={'cards' in history ? history.cards : undefined}
+        projects={projects}
         agents={agents}
         filters={filters}
         before={typeof before === 'string' ? before : undefined}

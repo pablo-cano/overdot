@@ -1,4 +1,20 @@
 {
+  "Board": {
+    "title": "Aufgabenboard",
+    "view": "Aufgabenansicht",
+    "list": "Liste",
+    "board": "Board",
+    "projects": "Alle Projekte",
+    "pending": "Offen",
+    "active": "In Arbeit",
+    "waiting": "Wartend",
+    "completed": "Abgeschlossen",
+    "failed": "Fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "empty": "Keine Aufgaben",
+    "more": "Alle anzeigen",
+    "children": "Teilaufgaben erledigt · {count, number} von {total, number}"
+  },
   "Welcome": {
     "installTitle": "Overdot Community installieren",
     "destination": "Installationsordner",
@@ -868,13 +884,13 @@
         "summary": "Gib ein konkretes Ergebnis vor und prüfe es auch nach dem Schließen des Tabs.",
         "first": "Verbinde unter Aufgaben zwei bis acht Ziele. Ab dem zweiten kannst du Bedingung, Alternative und Freigabe wählen. Öffne den Bereich erneut, um die Antwort zu prüfen und fortzufahren.",
         "second": "Wähle Agent und Ziel. Bitte bei Bedarf um einen Erinnerungsvorschlag. Stelle die Aufgabe in die Warteschlange.",
-        "third": "Öffne die Aufgabe. Prüfe Versuche, Werkzeugaufrufe und Antwort. Offene Entscheidungen stehen unter Aktivität.",
+        "third": "Wechsle unter Aufgaben von Liste zu Board. Filtere nach Agent oder Projekt und starte die Suche. Jede Spalte zeigt die Gesamtzahl und bis zu sechs aktuelle Aufgaben. Öffne eine Karte für Versuche, Werkzeuge und Ergebnis. Prüfe angefragte Aktionen vor der Freigabe.",
         "limit": "Die Demo zählt Wörter. Für inhaltliche Prüfungen brauchst du ein aktives Modell. Der Ausführungsdienst muss laufen."
       },
       "activity": {
         "title": "Verlauf, Suche und Hinweise",
         "summary": "Finde frühere Chats und wähle deine Benachrichtigungen.",
-        "first": "Filtere Aufgaben nach Agent oder Status. Unter Aktivität findest du aktuelle Ausführungen und Entscheidungen.",
+        "first": "Auf dem Board umfasst Offen die Warteschlange und geplante Aufgaben. In Arbeit zeigt laufende Aufgaben. Wartend unterscheidet Freigaben, erneute Versuche und Delegationen. Fehler und Abbrüche erscheinen separat. Alle anzeigen öffnet die gefilterte Liste. Filtere Aufgaben nach Agent oder Status. Unter Aktivität findest du aktuelle Ausführungen und Entscheidungen.",
         "second": "Öffne die Suche oder drücke Strg + K. Gib ein Wort aus dem Titel oder einer Nachricht ein und öffne einen Treffer.",
         "third": "Öffne den Posteingang. Wähle Hinweise für Abschlüsse, Fehler oder Freigaben und speichere.",
         "limit": "Für Desktop-Hinweise braucht der Browser eine Berechtigung und einen offenen Tab. Der Posteingang bleibt verfügbar."

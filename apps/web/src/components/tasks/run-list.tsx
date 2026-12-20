@@ -1,5 +1,5 @@
 import { idSchema, type TaskFailure, type TaskSummary } from '@overdot/core';
-import { ArrowUpRight, Search } from 'lucide-react';
+import { ArrowUpRight, Columns3, List, Search } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -12,8 +12,10 @@ import { Input } from '../ui/fields';
 import { Choice } from '../ui/choice';
 import { TaskStatus, taskFailureKeys } from './status';
 
+import { Board, type BoardCards } from './board';
+
 export type RunQuery = Record<string, string | string[] | undefined>;
-const states = ['all', 'active', 'scheduled', 'awaiting_approval', 'completed', 'failed', 'cancelled'] as const;
+const states = ['all', 'pending', 'active', 'waiting', 'scheduled', 'awaiting_approval', 'completed', 'failed', 'cancelled'] as const;
 
 export function runFilters(query: RunQuery) {
   const { before, agent, project, q, state } = query;
@@ -33,12 +35,16 @@ export function runFilters(query: RunQuery) {
 
 export async function RunList({
   history,
+  cards,
+  projects = [],
   agents,
   timeZone,
   filters,
   before,
   activity = false,
 }: {
+  projects?: { id: string; name: string }[];
+  cards?: BoardCards;
   history: { tasks: (TaskSummary & { agentId: string; failure: TaskFailure | null })[]; olderThan?: string };
   agents: Pick<AgentLink, 'id' | 'name' | 'appearance'>[];
   timeZone?: string;
@@ -49,6 +55,11 @@ export async function RunList({
   const t = await getTranslations();
   const path = activity ? '/workspace/activity' : '/workspace/tasks';
   const query = new URLSearchParams(filters);
+  const viewQuery = new URLSearchParams(filters);
+  viewQuery.delete('state');
+  const listUrl = path + (viewQuery.size ? '?' + viewQuery : '');
+  viewQuery.set('view', 'board');
+  const boardUrl = path + '?' + viewQuery;
   const title = activity ? 'activity-runs' : 'task-history';
   const clear = Object.keys(filters).length > 0;
   const url = (state: string) => {
@@ -61,8 +72,18 @@ export async function RunList({
     <section aria-labelledby={title} className="grid min-w-0 content-start gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={title} className="text-lg font-semibold">
-          {t(activity ? 'Activity.runs' : 'Tasks.history')}
+          {t(activity ? 'Activity.runs' : cards ? 'Board.title' : 'Tasks.history')}
         </h2>
+        {!activity && (
+          <nav aria-label={t('Board.view')} className="flex gap-1 rounded-full border bg-sidebar p-1 text-sm">
+            {([['list', List, listUrl], ['board', Columns3, boardUrl]] as const).map(([key, Icon, href]) => (
+              <Link key={key} href={href} aria-current={(key === 'board') === !!cards ? 'page' : undefined}
+                className="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium hover:underline aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
+                <Icon aria-hidden="true" className="size-4" />{t(`Board.${key}`)}
+              </Link>
+            ))}
+          </nav>
+        )}
         {activity && (
           <Link href="/workspace/tasks" className="text-sm font-medium hover:underline">
             {t('Activity.allRuns')} ↗
@@ -70,7 +91,7 @@ export async function RunList({
         )}
       </div>
       <form method="get" action={path} className="flex flex-wrap gap-2" key={query.toString()}>
-        <div className="relative min-w-40 flex-1">
+        <div className="relative min-w-40 flex-1 max-sm:basis-full">
           <Search className="absolute start-3 top-2.5 size-4 text-muted-foreground" aria-hidden="true" />
           <Input
             aria-label={t('Hub.searchHistory')}
@@ -82,7 +103,7 @@ export async function RunList({
             defaultValue={filters.q}
           />
         </div>
-        <div className="min-w-36 max-w-full sm:w-50">
+        <div className="w-full min-w-36 max-w-full sm:w-50">
           <label className="sr-only" htmlFor="by-agent">
             {t('Hub.filterAgent')}
           </label>
@@ -96,17 +117,25 @@ export async function RunList({
             ]}
           />
         </div>
-        {filters.project && <input type="hidden" name="project" value={filters.project} />}
+        {cards && <input type="hidden" name="view" value="board" />}
+        {!activity && projects.length ? (
+          <div className="w-full min-w-36 max-w-full sm:w-50">
+            <label className="sr-only" htmlFor="by-project">{t('Board.projects')}</label>
+            <Choice id="by-project" name="project" defaultValue={filters.project ?? 'all'}
+              items={[{ value: 'all', label: t('Board.projects') }, ...projects.map(p => ({ value: p.id, label: p.name }))]} />
+          </div>
+        ) : filters.project && <input type="hidden" name="project" value={filters.project} />}
         {filters.state && <input type="hidden" name="state" value={filters.state} />}
         <Button type="submit" variant="outline">
           {t('Knowledge.searchButton')}
         </Button>
         {clear && (
           <Button asChild variant="ghost">
-            <Link href={path}>{t('Hub.clear')}</Link>
+            <Link href={cards ? path + '?view=board' : path}>{t('Hub.clear')}</Link>
           </Button>
         )}
       </form>
+      {cards ? <Board cards={cards} agents={agents} projects={projects} filters={filters} timeZone={timeZone} /> : <>
       <div className="flex flex-wrap gap-1">
         {states.map((s) => (
           <Link
@@ -115,7 +144,7 @@ export async function RunList({
             href={url(s)}
             key={s}
           >
-            {t(`Hub.${s === 'awaiting_approval' ? 'awaitingApproval' : s}`)}
+            {s === 'waiting' || s === 'pending' ? t(`Board.${s}`) : t(`Hub.${s === 'awaiting_approval' ? 'awaitingApproval' : s}`)}
           </Link>
         ))}
       </div>
@@ -176,6 +205,7 @@ export async function RunList({
           </Link>
         )}
       </div>
+      </>}
     </section>
   );
 }

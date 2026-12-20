@@ -158,6 +158,15 @@ export const taskSnapshotSchema = taskSummarySchema.extend({
 });
 
 export type TaskState = (typeof taskStates)[number];
+export const boardLane = {
+  queued: 'pending', scheduled: 'pending', running: 'active',
+  awaiting_approval: 'waiting', waiting_dependencies: 'waiting', retry_wait: 'waiting', cancel_requested: 'waiting',
+  completed: 'completed', failed: 'failed', cancelled: 'cancelled',
+} as const satisfies Record<TaskState, string>;
+export type BoardLane = (typeof boardLane)[TaskState];
+export const boardLanes: BoardLane[] = ['pending', 'active', 'waiting', 'completed', 'failed', 'cancelled'];
+export const statesInLane = (lane: BoardLane) => taskStates.filter(state => boardLane[state] === lane);
+
 export type TaskFailure = (typeof taskFailures)[number];
 export type TaskSummary = z.infer<typeof taskSummarySchema>;
 export type TaskSnapshot = z.infer<typeof taskSnapshotSchema>;

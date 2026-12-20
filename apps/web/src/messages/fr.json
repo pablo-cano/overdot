@@ -1,4 +1,20 @@
 {
+  "Board": {
+    "title": "Tableau des tâches",
+    "view": "Vue des tâches",
+    "list": "Liste",
+    "board": "Tableau",
+    "projects": "Tous les projets",
+    "pending": "À faire",
+    "active": "En cours",
+    "waiting": "En attente",
+    "completed": "Terminées",
+    "failed": "En échec",
+    "cancelled": "Annulées",
+    "empty": "Aucune tâche",
+    "more": "Tout voir",
+    "children": "Sous-tâches terminées · {count, number} sur {total, number}"
+  },
   "Welcome": {
     "installTitle": "Installer Overdot Community",
     "destination": "Dossier d’installation",
@@ -868,13 +884,13 @@
         "summary": "Confiez un résultat précis à un agent et consultez-le plus tard.",
         "first": "Dans Tâches, enchaînez de deux à huit objectifs. Dès le deuxième, choisissez une condition, une alternative et une pause pour validation. Rouvrez ce panneau pour lire la réponse et poursuivre.",
         "second": "Sélectionnez l’agent et décrivez l’objectif. Demandez une suggestion de souvenir si nécessaire. Mettez la tâche en file.",
-        "third": "Ouvrez la tâche. Vérifiez les tentatives, les outils et la réponse. Consultez les décisions en attente dans Activité.",
+        "third": "Dans Tâches, passez de Liste à Tableau. Filtrez par agent ou par projet et lancez la recherche. Chaque colonne affiche le total et jusqu’à six tâches récentes. Ouvrez une carte pour voir les tentatives, les outils et le résultat. Examinez toute action à approuver avant de décider.",
         "limit": "La démo compte les mots. Pour examiner le contenu, activez un modèle. Le service d’exécution doit fonctionner."
       },
       "activity": {
         "title": "Historique, recherche et alertes",
         "summary": "Retrouvez une conversation et choisissez vos notifications.",
-        "first": "Filtrez les tâches par agent ou par état. Consultez les exécutions et les décisions dans Activité.",
+        "first": "Le tableau regroupe les tâches en file ou planifiées dans À faire. En cours indique une exécution active. En attente distingue approbations, nouvelles tentatives et délégations. Les échecs et annulations sont séparés. Tout voir ouvre la liste filtrée. Filtrez les tâches par agent ou par état. Consultez les exécutions et les décisions dans Activité.",
         "second": "Ouvrez la recherche ou appuyez sur Ctrl + K. Saisissez un mot du titre ou des messages et ouvrez un résultat.",
         "third": "Ouvrez la boîte d’activité, cochez les alertes de fin, d’échec ou d’approbation et enregistrez.",
         "limit": "Les alertes de bureau nécessitent une autorisation du navigateur et un onglet ouvert. La boîte reste accessible."

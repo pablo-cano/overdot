@@ -1,4 +1,20 @@
 {
+  "Board": {
+    "title": "Tablero de tareas",
+    "view": "Vista de tareas",
+    "list": "Lista",
+    "board": "Tablero",
+    "projects": "Todos los proyectos",
+    "pending": "Pendientes",
+    "active": "En curso",
+    "waiting": "En espera",
+    "completed": "Completadas",
+    "failed": "Fallidas",
+    "cancelled": "Canceladas",
+    "empty": "Sin tareas",
+    "more": "Ver todo",
+    "children": "Subtareas completadas · {count, number} de {total, number}"
+  },
   "Welcome": {
     "installTitle": "Instalar Overdot Community",
     "destination": "Carpeta de instalación",
@@ -864,13 +880,13 @@
         "summary": "Encarga un resultado concreto a un agente y revisa cómo lo ha conseguido aunque hayas cerrado la pestaña.",
         "first": "En Tareas abre Flujos e investigación. Encadena de dos a ocho objetivos. Desde el segundo, indica una condición, una alternativa y si quieres parar para aprobar. Vuelve al panel para leer la respuesta anterior y continuar.",
         "second": "Elige agente y objetivo. Por ejemplo, pide que revise el catálogo de primavera. Marca la sugerencia de memoria si quieres revisar una propuesta al terminar. Pulsa Poner tarea en cola.",
-        "third": "En Tareas abre el encargo. Revisa el estado, los intentos, las llamadas a herramientas y la respuesta. Si aparece Por aprobar, abre la decisión pendiente en Actividad.",
+        "third": "En Tareas cambia de Lista a Tablero. Filtra por agente o proyecto y pulsa Buscar. Cada columna muestra el total y hasta seis encargos recientes. Abre una tarjeta para ver intentos, herramientas y resultado. Si necesita autorización, revisa la acción antes de decidir.",
         "limit": "La demostración solo cuenta palabras. Para revisar contenido necesitas un modelo habilitado. Una tarea en cola necesita que el servicio de ejecución esté activo."
       },
       "activity": {
         "title": "Historial, búsqueda y avisos",
         "summary": "Encuentra una conversación antigua, revisa una ejecución pendiente y decide qué notificaciones recibir.",
-        "first": "Abre Tareas para filtrar por agente o estado. En Actividad encontrarás las ejecuciones recientes, las decisiones que requieren revisión y los avisos del espacio.",
+        "first": "En el Tablero, Pendientes incluye la cola y las tareas programadas. En curso indica ejecución. En espera distingue aprobaciones, reintentos y delegaciones. Los fallos y las cancelaciones aparecen aparte. Pulsa Ver todo para abrir la lista filtrada. Abre Tareas para filtrar por agente o estado. En Actividad encontrarás las ejecuciones recientes, las decisiones que requieren revisión y los avisos del espacio.",
         "second": "Pulsa Buscar o usa Ctrl + K. Introduce una palabra del título o de los mensajes, como Atlas. Abre el resultado y comprueba el proyecto antes de continuar.",
         "third": "Desde Actividad abre la bandeja. Marca los avisos de finalización, fallo o aprobación que quieras recibir y guarda las preferencias.",
         "limit": "Si no llega una alerta de escritorio, comprueba los permisos del navegador y mantén una pestaña abierta. La bandeja del espacio sigue disponible aunque bloquees las alertas."

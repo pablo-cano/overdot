@@ -1,6 +1,6 @@
 import {receiptView} from './knowledge';
-import { type TaskFailure, attachmentIds, codingProvider, type DocumentFormat, type Locale, type ProjectScope, type ModelPermission, type TaskSnapshot, type TaskState, type TaskSummary, executionLimits, researchUrlsSchema, scheduleDays, scheduleSchema } from '@overdot/core';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { boardLanes, statesInLane, type BoardLane, type TaskFailure, attachmentIds, codingProvider, type DocumentFormat, type Locale, type ProjectScope, type ModelPermission, type TaskSnapshot, type TaskState, type TaskSummary, executionLimits, researchUrlsSchema, scheduleDays, scheduleSchema } from '@overdot/core';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { CodingReference } from '@overdot/core/coding';
 import { collaboratorIds } from './agent-collaboration';
 import { attachedContext } from './artifacts';
@@ -11,7 +11,7 @@ import { observedSearch, searchForTask } from './discovery';
 import { childrenOf } from './delegation';
 import { projectExists, readProjectScope, scopeColumns } from './projects';
 import { researchSnapshots } from './research';
-import { agents, codingRepositories, codingRequests, conversations, taskAttempts, taskEvents, tasks, toolWork } from './schema';
+import { agents, projects, codingRepositories, codingRequests, conversations, taskAttempts, taskEvents, tasks, toolWork } from './schema';
 import { admittedAgentInstructions } from './skills';
 import { workspaceActorAllowed } from './workspace-authority';
 import { cancelTree, recordTaskEvent, taskIdentity, taskTitle, wallTime, type TaskTransaction } from './task-storage';
@@ -125,20 +125,58 @@ export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: 
         return task;
 }
 
+type RunFilters = { q?: string; state?: string; project?: string; agent?: string };
+
+function selectRuns(ownerId: string, { q, agent, project }: RunFilters) {
+  return and(
+    eq(tasks.ownerId, ownerId),
+    q ? sql`strpos(lower(concat_ws(' ',${tasks.title},${tasks.objective},${tasks.agentName})),lower(${q}))>0` : undefined,
+    agent ? eq(tasks.agentId, agent) : undefined,
+    project ? eq(tasks.projectId, project) : undefined,
+  );
+}
+
 export function taskRepository(db: Database, ownerId: string) {
   return {
     create: (values: TaskRequest, permits: ModelPermission) => db.transaction((tx) => enqueueTask(tx, ownerId, values, permits)),
-    async list(before?: string, filters: {q?:string;state?:string;project?:string;agent?:string}={}) {
+    projectOptions() {
+      return db.select({ id: projects.id, name: projects.name }).from(projects)
+        .where(eq(projects.ownerId, ownerId)).orderBy(asc(projects.name), asc(projects.id));
+    },
+    async board(filters: RunFilters) {
+      const lane = sql<BoardLane>`case ${sql.join(boardLanes.map(key =>
+        sql`when ${inArray(tasks.state, statesInLane(key))} then ${key}::text`), sql` `)} end`;
+      const ranked = db.select({
+        ...summary, agentId: tasks.agentId, projectId: tasks.projectId, availableAt: tasks.availableAt,
+        lane: lane.as('lane'),
+        total: sql<number>`count(*) over (partition by ${lane})`.mapWith(Number).as('total'),
+        position: sql<number>`row_number() over (partition by ${lane} order by ${tasks.createdAt} desc, ${tasks.id} desc)`.as('position'),
+      }).from(tasks).where(selectRuns(ownerId, filters)).as('ranked');
+      const cards = await db.select({
+        run: {
+          id: ranked.id, state: ranked.state, title: ranked.title, agentName: ranked.agentName, provider: ranked.provider,
+          createdAt: ranked.createdAt, scheduledFor: ranked.scheduledFor, scheduleZone: ranked.scheduleZone,
+          attemptCount: ranked.attemptCount, agentId: ranked.agentId, projectId: ranked.projectId, lane: ranked.lane,
+          total: ranked.total, availableAt: ranked.availableAt,
+        },
+        children: sql<number>`(select count(*) from task child where child.parent_id = ${ranked.id} and child.owner_id = ${ownerId})`.mapWith(Number),
+        done: sql<number>`(select count(*) from task child where child.parent_id = ${ranked.id} and child.owner_id = ${ownerId} and child.state = 'completed')`.mapWith(Number),
+      }).from(ranked).where(sql`${ranked.position} <= 6`).orderBy(asc(ranked.position));
+      return cards.map(({run, children, done}) => ({
+        ...toSummary(run), agentId: run.agentId, projectId: run.projectId, lane: run.lane,
+        total: run.total, children, done, availableAt: run.availableAt.toISOString(),
+      }));
+    },
+    async list(before?: string, filters: RunFilters = {}) {
       const earlier = before ? sql`(${tasks.createdAt}, ${tasks.id}) < (
         select created_at, id from task where owner_id = ${ownerId} and id = ${before}
       )` : undefined;
-      const {q,state,agent,project}=filters;
+      const {state}=filters;
+      const lane = boardLanes.find(key => key === state);
       const rows = await db.select({...summary,agentId:tasks.agentId,projectId:tasks.projectId,
         failure:sql<TaskFailure|null>`(select ta.failure from task_attempt ta where ta.task_id=task.id and ta.number=task.attempt_count)`,
-      }).from(tasks).where(and(eq(tasks.ownerId, ownerId), earlier,
-        q?sql`strpos(lower(concat_ws(' ',${tasks.title},${tasks.objective},${tasks.agentName})),lower(${q}))>0`:undefined,
-        agent?eq(tasks.agentId,agent):undefined,project?eq(tasks.projectId,project):undefined,
-        state==='active'?sql`${tasks.state} not in ('failed','completed','cancelled')`:state?sql`${tasks.state}::text=${state}`:undefined))
+      }).from(tasks).where(and(selectRuns(ownerId, filters), earlier,
+        lane ? inArray(tasks.state, statesInLane(lane)) : state ? sql`${tasks.state}::text=${state}` : undefined))
         .orderBy(desc(tasks.createdAt), desc(tasks.id)).limit(pageSize + 1);
       return { tasks: rows.slice(0, pageSize).map(row=>({...toSummary(row),agentId:row.agentId,projectId:row.projectId,failure:row.failure})), olderThan: rows.length > pageSize ? rows[pageSize - 1]?.id : undefined };
     },
