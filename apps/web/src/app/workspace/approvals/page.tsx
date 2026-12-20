@@ -1,3 +1,4 @@
+import { TaskTrail } from '@/components/tasks/trail';
 import { mayManage, toolTranslationKeys } from '@overdot/core';
 import { FlowCard } from '@/components/flows';
 import { decisionView, publicationRepository, toolWorkRepository } from '@overdot/db/workspace';
@@ -15,6 +16,7 @@ export default async function ApprovalsPage() {
   const [approvals, publications, t] = await Promise.all([toolWorkRepository(getDatabase(), ownerId).list(), publicationRepository(getDatabase(), ownerId).list(), getTranslations()]);
   return (
     <div className="mx-auto max-w-260 px-5 py-9 sm:px-8 sm:py-14">
+      <TaskTrail scope={scope.actorId + '.' + ownerId} />
       <Link href="/workspace/activity" className="mb-3 inline-block text-sm font-medium underline underline-offset-4">{t('Activity.heading')}</Link>
       <h1 className="text-4xl font-bold tracking-tight">{t('Approvals.headline')}</h1>
       <p className="mt-2 mb-7 text-muted-foreground">{t('Approvals.intro')}</p>

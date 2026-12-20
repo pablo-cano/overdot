@@ -1,4 +1,27 @@
 {
+  "Office": {
+    "title": "Bureau",
+    "decision": "À vérifier",
+    "working": "En cours",
+    "dependencies": "Dépendances",
+    "schedule": "Planifiées",
+    "retry": "Nouvel essai en attente",
+    "input": "À surveiller",
+    "team": "Postes de l’équipe",
+    "compact": "Vue compacte",
+    "updated": "Actualisé",
+    "stale": "Données potentiellement obsolètes",
+    "refresh": "Actualiser",
+    "ack": "Marquer comme vu",
+    "changed": "Tâches modifiées · {n}",
+    "empty": "Aucun agent ne correspond à ces filtres.",
+    "idle": "Aucune tâche active",
+    "elapsed": "Temps écoulé",
+    "last": "Dernière action enregistrée",
+    "expires": "Expiration",
+    "close": "Fermer les détails",
+    "returnTo": "Retour aux tâches filtrées"
+  },
   "Playback": {
     "receipt": "Bilan d’exécution",
     "queue": "Temps en file",

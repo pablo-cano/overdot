@@ -1,4 +1,27 @@
 {
+  "Office": {
+    "title": "Ufficio",
+    "decision": "Da verificare",
+    "working": "In corso",
+    "dependencies": "Dipendenze",
+    "schedule": "Programmate",
+    "retry": "In attesa di riprova",
+    "input": "Da controllare",
+    "team": "Postazioni del team",
+    "compact": "Vista compatta",
+    "updated": "Aggiornato",
+    "stale": "Dati potenzialmente obsoleti",
+    "refresh": "Aggiorna",
+    "ack": "Segna come visto",
+    "changed": "Attività modificate · {n}",
+    "empty": "Nessun agente corrisponde ai filtri.",
+    "idle": "Nessuna attività in corso",
+    "elapsed": "Tempo trascorso",
+    "last": "Ultima azione registrata",
+    "expires": "Scadenza",
+    "close": "Chiudi dettagli",
+    "returnTo": "Torna alle attività filtrate"
+  },
   "Playback": {
     "receipt": "Riepilogo esecuzione",
     "queue": "Tempo in coda",

@@ -143,6 +143,47 @@ export function taskRepository(db: Database, ownerId: string) {
       return db.select({ id: projects.id, name: projects.name }).from(projects)
         .where(eq(projects.ownerId, ownerId)).orderBy(asc(projects.name), asc(projects.id));
     },
+    async office(filters: RunFilters, personal: boolean) {
+      type SeatTask = {
+        id:string; agent:string; project:string|null; name:string|null; title:string; state:TaskState;
+        parent:string|null; pending:boolean; flow:string|null; blocked:boolean; held:boolean; expires:string|null;
+        changed:string; at:string; event:number|null; kind:TaskSnapshot['events'][number]['kind']|null;
+        source:string|null; sourceName:string|null; reviewer:boolean|null; step:number|null; expired:boolean;
+        failures:number; completed:number; active:number;
+      };
+      const rows = await db.execute<SeatTask>(sql`
+        with scoped as (
+          select task.id,agent_id agent,project_id project,agent_name name,title,state,parent_id parent,
+            created_at,finished_at,lease_until,owner_id,
+            count(*) filter(where state='failed') over(partition by agent_id)::int failures,
+            count(*) filter(where state='completed') over(partition by agent_id)::int completed,
+            count(*) filter(where state in ('running','cancel_requested')) over(partition by agent_id)::int active,
+            row_number() over(partition by agent_id order by created_at desc,task.id desc) as n
+          from task where ${selectRuns(ownerId,filters)}
+        ), visible as (
+          select s.*,w.id flow,w.held,w.blocked,w.status from scoped s
+          left join work_chain w on ${personal} and w.current_task=s.id and w.owner_id=s.owner_id
+            and (w.held or w.status='waiting')
+          where s.n=1 or w.id is not null or s.state not in ('failed','completed','cancelled')
+        )
+        select s.id,s.agent,s.project,s.name,s.title,s.state,s.parent,s.failures,s.completed,s.active,s.flow,
+          coalesce(s.held,false) held,coalesce(s.blocked,false) blocked,
+          coalesce(s.status='waiting' and not s.held and not s.blocked,false)
+            or (s.state='awaiting_approval' and coalesce(a.expires_at>now(),true)) pending,
+          s.created_at::text at, greatest(e.created_at,h.recorded_at,s.created_at)::text changed,
+          a.expires_at::text expires, coalesce(a.expires_at<=now() or s.lease_until<=now(),false) expired,
+          e.kind,e.id event,coalesce(h.source_task,s.parent) as source,origin.agent_name as "sourceName",
+          h.reviewer,h.step
+        from visible s
+        left join tool_work a on a.task_id=s.id and a.owner_id=s.owner_id and a.state='pending'
+        left join lateral (select id,kind,created_at from task_event where task_id=s.id order by id desc limit 1) e on true
+        left join lateral (select source_task,step,reviewer,recorded_at from workflow_history
+          where owner_id=s.owner_id and next_task=s.id order by revision desc limit 1) h on true
+        left join task origin on origin.owner_id=s.owner_id and origin.id=coalesce(h.source_task,s.parent)
+        order by pending desc,expires asc nulls last,(s.state='running') desc,s.created_at desc,s.id`);
+      return { rows: rows.rows.map(r=>({...r, at:new Date(r.at).toISOString(),
+        changed:new Date(r.changed).toISOString(), expires:r.expires && new Date(r.expires).toISOString()})), at: new Date().toISOString() };
+    },
     async board(filters: RunFilters) {
       const lane = sql<BoardLane>`case ${sql.join(boardLanes.map(key =>
         sql`when ${inArray(tasks.state, statesInLane(key))} then ${key}::text`), sql` `)} end`;

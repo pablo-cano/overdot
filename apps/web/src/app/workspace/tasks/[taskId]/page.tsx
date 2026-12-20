@@ -1,3 +1,4 @@
+import { TaskTrail } from '@/components/tasks/trail';
 import { idSchema,mayManage } from '@overdot/core';
 import { artifactStorageEnabled } from '@overdot/core/config';
 import { taskReportRepository, taskRepository } from '@overdot/db/workspace';
@@ -19,6 +20,7 @@ export default async function TaskPage({ params }: { params: Promise<{ taskId: s
   const reports = task.state === 'completed' && !task.codingRepository ? await taskReportRepository(getDatabase(), ownerId).list(taskId) : undefined;
   return (
     <div className="mx-auto max-w-230 px-5 py-7 sm:px-8 sm:py-12">
+      <TaskTrail scope={scope.actorId + '.' + ownerId} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {task.project ? <WorkProjectLink project={task.project} /> : <Button asChild size="sm" variant="ghost"><Link href="/workspace/tasks"><ArrowLeft aria-hidden="true" />{t('Tasks.back')}</Link></Button>}
         <Button asChild size="sm" variant="outline"><Link prefetch={false} href={`/workspace/map?task=${task.id}`}><Network aria-hidden="true" />{t('Workspace.map')}</Link></Button>

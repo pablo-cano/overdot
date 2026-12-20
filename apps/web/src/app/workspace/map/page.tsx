@@ -1,3 +1,4 @@
+import { TaskTrail } from '@/components/tasks/trail';
 import { idSchema, mayManage } from '@overdot/core';
 import { artifactStorageEnabled } from '@overdot/core/config';
 import { contextMap } from '@overdot/db/workspace';
@@ -25,6 +26,7 @@ export default async function MapPage({ searchParams }: {
   const start = data.nodes.find((node) => node.key === data.initial)!;
   return (
     <div className="mx-auto grid w-full min-w-0 max-w-350 gap-5 px-4 py-6 sm:px-7 sm:py-9">
+      <TaskTrail scope={scope.actorId + '.' + ownerId} />
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight">{t('Workspace.map')}</h1>

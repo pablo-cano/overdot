@@ -1,5 +1,6 @@
 import { idSchema, type TaskFailure, type TaskSummary } from '@overdot/core';
-import { ArrowUpRight, Columns3, List, Search } from 'lucide-react';
+import { OfficeView, type OfficeData } from './office-loader';
+import { Building2, ArrowUpRight, Columns3, List, Search } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -36,6 +37,7 @@ export function runFilters(query: RunQuery) {
 export async function RunList({
   history,
   cards,
+  office, officeKey, manage,
   projects = [],
   agents,
   timeZone,
@@ -45,8 +47,11 @@ export async function RunList({
 }: {
   projects?: { id: string; name: string }[];
   cards?: BoardCards;
+  office?: OfficeData;
+  officeKey?: string;
+  manage?: boolean;
   history: { tasks: (TaskSummary & { agentId: string; failure: TaskFailure | null })[]; olderThan?: string };
-  agents: Pick<AgentLink, 'id' | 'name' | 'appearance'>[];
+  agents: (Pick<AgentLink, 'id' | 'name' | 'appearance'> & {description?:string})[];
   timeZone?: string;
   filters: Record<string, string>;
   before?: string;
@@ -60,6 +65,8 @@ export async function RunList({
   const listUrl = path + (viewQuery.size ? '?' + viewQuery : '');
   viewQuery.set('view', 'board');
   const boardUrl = path + '?' + viewQuery;
+  viewQuery.set('view','office');
+  const officeUrl=path+'?'+viewQuery;
   const title = activity ? 'activity-runs' : 'task-history';
   const clear = Object.keys(filters).length > 0;
   const url = (state: string) => {
@@ -72,14 +79,14 @@ export async function RunList({
     <section aria-labelledby={title} className="grid min-w-0 content-start gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={title} className="text-lg font-semibold">
-          {t(activity ? 'Activity.runs' : cards ? 'Board.title' : 'Tasks.history')}
+          {t(activity ? 'Activity.runs' : office ? 'Office.title' : cards ? 'Board.title' : 'Tasks.history')}
         </h2>
         {!activity && (
-          <nav aria-label={t('Board.view')} className="flex gap-1 rounded-full border bg-sidebar p-1 text-sm">
-            {([['list', List, listUrl], ['board', Columns3, boardUrl]] as const).map(([key, Icon, href]) => (
-              <Link key={key} href={href} aria-current={(key === 'board') === !!cards ? 'page' : undefined}
+          <nav aria-label={t('Board.view')} className="flex max-w-full flex-wrap gap-1 rounded-3xl border bg-sidebar p-1 text-sm">
+            {([['list', List, listUrl], ['board', Columns3, boardUrl], ['office', Building2, officeUrl]] as const).map(([key, Icon, href]) => (
+              <Link key={key} href={href} aria-current={key === (office ? 'office' : cards ? 'board' : 'list') ? 'page' : undefined}
                 className="flex items-center gap-1.5 rounded-full px-3 py-1.5 font-medium hover:underline aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">
-                <Icon aria-hidden="true" className="size-4" />{t(`Board.${key}`)}
+                <Icon aria-hidden="true" className="size-4" />{key === 'office' ? t('Office.title') : t(`Board.${key}`)}
               </Link>
             ))}
           </nav>
@@ -117,6 +124,7 @@ export async function RunList({
             ]}
           />
         </div>
+        {office && <input type="hidden" name="view" value="office" />}
         {cards && <input type="hidden" name="view" value="board" />}
         {!activity && projects.length ? (
           <div className="w-full min-w-36 max-w-full sm:w-50">
@@ -131,11 +139,12 @@ export async function RunList({
         </Button>
         {clear && (
           <Button asChild variant="ghost">
-            <Link href={cards ? path + '?view=board' : path}>{t('Hub.clear')}</Link>
+            <Link href={office ? path+'?view=office' : cards ? path + '?view=board' : path}>{t('Hub.clear')}</Link>
           </Button>
         )}
       </form>
-      {cards ? <Board cards={cards} agents={agents} projects={projects} filters={filters} timeZone={timeZone} /> : <>
+      {office ? <OfficeView data={office} agents={agents.map(({id,name,appearance,description})=>({id,name,appearance,description}))} manage={!!manage}
+        projects={projects} scope={officeKey!} filters={filters} /> : cards ? <Board cards={cards} agents={agents} projects={projects} filters={filters} timeZone={timeZone} /> : <>
       <div className="flex flex-wrap gap-1">
         {states.map((s) => (
           <Link

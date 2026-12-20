@@ -1,4 +1,27 @@
 {
+  "Office": {
+    "title": "Büro",
+    "decision": "Prüfung nötig",
+    "working": "In Arbeit",
+    "dependencies": "Abhängigkeiten",
+    "schedule": "Geplant",
+    "retry": "Warten auf Wiederholung",
+    "input": "Handlungsbedarf",
+    "team": "Teamplätze",
+    "compact": "Kompaktansicht",
+    "updated": "Aktualisiert",
+    "stale": "Daten eventuell veraltet",
+    "refresh": "Aktualisieren",
+    "ack": "Als gesehen markieren",
+    "changed": "Geänderte Aufgaben · {n}",
+    "empty": "Keine passenden Agenten.",
+    "idle": "Keine aktiven Aufgaben",
+    "elapsed": "Verstrichene Zeit",
+    "last": "Letzte erfasste Aktion",
+    "expires": "Läuft ab",
+    "close": "Details schließen",
+    "returnTo": "Zurück zu gefilterten Aufgaben"
+  },
   "Playback": {
     "receipt": "Ausführungsübersicht",
     "queue": "Wartezeit in der Queue",

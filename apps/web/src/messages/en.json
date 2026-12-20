@@ -1,4 +1,27 @@
 {
+  "Office": {
+    "title": "Office",
+    "decision": "Needs review",
+    "working": "Running",
+    "dependencies": "Dependencies",
+    "schedule": "Scheduled",
+    "retry": "Retry delay",
+    "input": "Needs attention",
+    "team": "Team desks",
+    "compact": "Compact view",
+    "updated": "Updated",
+    "stale": "Data may be stale",
+    "refresh": "Refresh",
+    "ack": "Mark as seen",
+    "changed": "Changed tasks · {n}",
+    "empty": "No agents match these filters.",
+    "idle": "No active tasks",
+    "elapsed": "Elapsed",
+    "last": "Last recorded action",
+    "expires": "Expires",
+    "close": "Close inspector",
+    "returnTo": "Back to filtered tasks"
+  },
   "Playback": {
     "receipt": "Run receipt",
     "queue": "Queued",

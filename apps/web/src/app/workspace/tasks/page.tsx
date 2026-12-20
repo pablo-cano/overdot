@@ -1,4 +1,5 @@
-import { idSchema, isTaskActive } from '@overdot/core';
+import { TaskTrail } from '@/components/tasks/trail';
+import { mayManage, idSchema, isTaskActive } from '@overdot/core';
 import {
   artifactStorageEnabled,
   navigationAllowed,
@@ -30,8 +31,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   if (before !== undefined && !idSchema.safeParse(before).success) notFound();
   const runs = taskRepository(getDatabase(), ownerId);
   const board = query.view === 'board';
-  if (board) delete filters.state;
+  const office = query.view === 'office';
+  if (office || board) delete filters.state;
   const [history, agents, codingOptions, projects] = await Promise.all([
+    office ? runs.office(filters, scope.actorId===ownerId).then(office=>({tasks:[],office})) :
     board ? runs.board(filters).then(cards => ({ tasks: cards, cards })) : runs.list(typeof before === 'string' ? before : undefined, filters),
     repository.listAgents(),
     codingRepository(getDatabase(), ownerId).delegationOptions(),
@@ -41,10 +44,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     .flatMap((task) => (task.state === 'scheduled' && task.scheduledFor ? [task.scheduledFor] : []))
     .sort()[0];
   return (
-    <div className={'mx-auto px-5 py-9 sm:px-8 sm:py-14 ' + (board ? 'max-w-400' : 'max-w-220')}>
+    <div className={'mx-auto px-5 py-9 sm:px-8 sm:py-14 ' + (board || office ? 'max-w-400' : 'max-w-220')}>
+      <TaskTrail scope={scope.actorId + '.' + ownerId} origin />
       <RefreshTaskList
-        board={board}
-        active={history.tasks.some((task) => task.state !== 'scheduled' && isTaskActive(task.state))}
+        board={board || office}
+        active={('office' in history && history.office.rows.some(row=>row.active>0)) || history.tasks.some((task) => task.state !== 'scheduled' && isTaskActive(task.state))}
         nextAt={nextAt}
       />
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -71,7 +75,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         />
       )}
       <RunList
-        history={'cards' in history ? { tasks: [] } : history}
+        office={'office' in history ? history.office : undefined}
+        officeKey={scope.actorId + '.' + ownerId}
+        manage={scope.actorId===ownerId || mayManage(scope)}
+        history={'cards' in history || 'office' in history ? { tasks: [] } : history}
         cards={'cards' in history ? history.cards : undefined}
         projects={projects}
         agents={agents}

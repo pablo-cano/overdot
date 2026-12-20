@@ -8,7 +8,7 @@ import { LocalTimestamp } from '@/components/local-timestamp';
 import { approvalHref } from '@/lib/activity-links';
 import { TaskStatus } from './status';
 
-function useTask(id: string, open: boolean) {
+export function useTask(id: string, open: boolean) {
   const [detail, setDetail] = useState<TaskSnapshot | null>();
   useEffect(() => {
     if (!open) return;

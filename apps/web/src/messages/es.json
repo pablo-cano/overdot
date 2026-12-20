@@ -1,4 +1,27 @@
 {
+  "Office": {
+    "title": "Oficina",
+    "decision": "Requiere revisión",
+    "working": "En curso",
+    "dependencies": "Dependencias",
+    "schedule": "Programadas",
+    "retry": "En espera de reintento",
+    "input": "Requiere atención",
+    "team": "Puestos del equipo",
+    "compact": "Vista compacta",
+    "updated": "Actualizado",
+    "stale": "Datos posiblemente desactualizados",
+    "refresh": "Actualizar",
+    "ack": "Marcar como visto",
+    "changed": "Tareas con cambios · {n}",
+    "empty": "Ningún agente coincide con estos filtros.",
+    "idle": "Sin tareas activas",
+    "elapsed": "Tiempo transcurrido",
+    "last": "Última acción registrada",
+    "expires": "Caduca",
+    "close": "Cerrar inspector",
+    "returnTo": "Volver a las tareas filtradas"
+  },
   "Playback": {
     "receipt": "Recibo de ejecución",
     "queue": "Tiempo en cola",
