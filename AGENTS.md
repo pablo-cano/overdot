@@ -4,6 +4,7 @@ This repository ships the self-hosted application. Treat every tracked file and 
 
 ## Working rules
 
+- Treat the product guide as a published copy. Edit the shared guide source in all six languages first. Refresh Community and the website together and verify both copies before release. Keep navigation, access checks and site-specific notices here. See [guide ownership](docs/product-guide.md).
 - Use English for documentation, identifiers and commit messages. Put rationale in the relevant guide. Keep source free of programming comments. Preserve license and attribution files.
 - Keep visible copy in the six locale resources. Preserve ICU arguments, accessible names, theme support and reduced motion.
 - Keep instructions used by the product with their owning module. Never commit development chats, generation prompts, research notes, comparisons, customer data or debug captures. See [agent behavior](docs/agent-behavior.md) when changing model inputs.

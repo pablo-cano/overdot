@@ -5,19 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { GuideScreenshot } from './guide-screenshot';
-import { guides } from './guide-topics';
-
-const scenarios = [
-  { key: 'research', path: '/workspace/projects', input: 'company-notes.txt' },
-  { key: 'invoice', path: '/workspace/projects', input: 'electricity-invoice.pdf' },
-  { key: 'slides', path: '/workspace/projects', input: 'company-notes.txt' },
-  { key: 'recurring', path: '/workspace/automations' },
-  { key: 'collaboration', path: '/workspace/agents' },
-  { key: 'pi', path: '/workspace/coding' },
-  { key: 'approval', path: '/workspace/integrations' },
-  { key: 'vision', path: '/workspace/projects', input: 'workshop-output.png' },
-  { key: 'voice', path: '/workspace/conversations' },
-] as const;
+import { guides, scenarios } from './guide-topics';
 
 export async function PrivateBetaGuide() {
   const t = await getTranslations('PrivateBeta');

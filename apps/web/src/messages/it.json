@@ -1109,7 +1109,7 @@
         "first": "Apri START.html e scegli la lingua. Scegli questo computer per uno spazio privato, più dispositivi per ospitarlo o un invito per unirti al team.",
         "second": "Windows · Scegli la lingua e la cartella, leggi la licenza MIT e premi Installa. macOS · Estrai il file e sposta Overdot Community in Applicazioni. Linux · Su Ubuntu 26.04 x64 apri il .deb e installa Overdot Community oppure estrai il .tar.gz ed esegui overdot. Scegli la prima opzione per lavorare interamente in locale.",
         "third": "Apri Overdot e scegli “Su questo computer”. Scegli email e password. Conserva separatamente il codice di recupero monouso. Nessuna email inviata. Sul desktop le attività pianificate richiedono l’app aperta e il computer attivo. Sul server serve un motore delle attività in esecuzione.",
-        "limit": "App e dati sono separati. La disinstallazione conserva il profilo per impostazione predefinita. Per ricominciare, esporta un backup fuori dal profilo, chiudi Overdot, scegli di eliminare i dati locali e conferma. I database esterni restano intatti."
+        "limit": "App e dati sono separati. Su Windows la disinstallazione conserva il profilo per impostazione predefinita. Per ricominciare, esporta un backup fuori dal profilo, chiudi Overdot, scegli di eliminare i dati locali e conferma. I database esterni restano intatti."
       }
     }
   },

@@ -25,6 +25,8 @@ import { SiteHeader } from '@/components/site-header';
 import { Button } from '@/components/ui/button';
 import {
   chapters,
+  examples,
+  recovery,
   guides,
   illustration,
   related,
@@ -52,14 +54,7 @@ async function Sample({ topic }: { topic: Topic }) {
   const install = await getTranslations('Tour');
   const memory = topic === 'import' || topic === 'consolidation';
   const file = memory ? `/guide/${locale}/memory.json` : topic === 'api' ? '/guide/openapi.json' : undefined;
-  const examples: Partial<Record<Topic, string>> = {
-    events: 'POST /api/events\nAuthorization: Bearer <KEY>\nIdempotency-Key: <UUID>\nContent-Type: application/json\n\n{"status":"paid","amount":75}',
-    api: JSON.stringify(openapi, null, 2),
-    browser: 'https://quotes.toscrape.com/js/',
-    vault: 'https://quotes.toscrape.com/login',
-    installation: 'node deployment/community/install.mjs install "$HOME/.overdot-community" overdot_local 3230',
-  };
-  const code = examples[topic];
+  const code = topic === 'api' ? JSON.stringify(openapi, null, 2) : examples[topic];
   if (!file && !code) return null;
   return (
     <aside className="my-4 min-w-0 space-y-3 rounded-xl bg-muted p-4 text-sm">
@@ -150,7 +145,7 @@ async function InstallationAccess() {
     <h2 className="mt-2 text-xl font-semibold">{t('recovery')}</h2>
     <p>{t('kitGuide')}</p>
     <p>{t('noCode')}</p>
-    <code className="rounded-lg bg-muted p-3 [overflow-wrap:anywhere]">{'node deployment/community/install.mjs recover "$HOME/.overdot-community"'}</code>
+    <code className="rounded-lg bg-muted p-3 [overflow-wrap:anywhere]">{recovery}</code>
   </section>;
 }
 

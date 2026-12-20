@@ -111,3 +111,24 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   community: ['installation', 'providers'],
   providers: ['installation', 'agents'],
 };
+
+export const examples: Partial<Record<Topic, string>> = {
+  events: 'POST /api/events\nAuthorization: Bearer <KEY>\nIdempotency-Key: <UUID>\nContent-Type: application/json\n\n{"status":"paid","amount":75}',
+  browser: 'https://quotes.toscrape.com/js/',
+  vault: 'https://quotes.toscrape.com/login',
+  installation: 'node deployment/community/install.mjs install "$HOME/.overdot-community" overdot_local 3230',
+};
+
+export const recovery = 'node deployment/community/install.mjs recover "$HOME/.overdot-community"';
+
+export const scenarios = [
+  { key: 'research', path: '/workspace/projects', input: 'company-notes.txt' },
+  { key: 'invoice', path: '/workspace/projects', input: 'electricity-invoice.pdf' },
+  { key: 'slides', path: '/workspace/projects', input: 'company-notes.txt' },
+  { key: 'recurring', path: '/workspace/automations' },
+  { key: 'collaboration', path: '/workspace/agents' },
+  { key: 'pi', path: '/workspace/coding' },
+  { key: 'approval', path: '/workspace/integrations' },
+  { key: 'vision', path: '/workspace/projects', input: 'workshop-output.png' },
+  { key: 'voice', path: '/workspace/conversations' },
+] as const;

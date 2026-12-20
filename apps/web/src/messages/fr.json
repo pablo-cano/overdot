@@ -1109,7 +1109,7 @@
         "first": "Ouvrez START.html et choisissez la langue. Choisissez cet ordinateur pour un espace privé, plusieurs appareils pour l’hébergement ou une invitation pour rejoindre votre équipe.",
         "second": "Windows · Choisissez la langue et le dossier, consultez la licence MIT et cliquez sur Installer. macOS · Décompressez le fichier et déplacez Overdot Community dans Applications. Linux · Sous Ubuntu 26.04 x64, ouvrez le .deb et installez Overdot Community ou extrayez le .tar.gz et lancez overdot. Choisissez la première option pour tout garder en local.",
         "third": "Ouvrez Overdot et choisissez « Sur cet ordinateur ». Choisissez une adresse et un mot de passe. Conservez séparément le code de récupération à usage unique. Aucun courriel envoyé. Sur ordinateur, les tâches planifiées nécessitent une application ouverte et un ordinateur éveillé. Sur un serveur, le moteur de tâches doit fonctionner.",
-        "limit": "Les données sont séparées de l’application. La désinstallation conserve le profil par défaut. Pour repartir de zéro, exportez une sauvegarde hors du profil, fermez Overdot, choisissez d’effacer les données locales et confirmez. Les bases externes restent intactes."
+        "limit": "Les données sont séparées de l’application. Sous Windows, la désinstallation conserve le profil par défaut. Pour repartir de zéro, exportez une sauvegarde hors du profil, fermez Overdot, choisissez d’effacer les données locales et confirmez. Les bases externes restent intactes."
       }
     }
   },

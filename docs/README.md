@@ -14,6 +14,7 @@ Start with the row for the requested change. Paths are relative to the repositor
 | Store import or publication | [Install](operations/community.md#install-official-templates) or [moderate](operations/community.md#store-moderation) | `apps/web/src/components/storefront.tsx`, `packages/db/src/studio.ts` |
 | Remote tools | [Manual MCP](operations/community.md#manual-mcp-connections) | `packages/agents/src/remote-mcp.ts` |
 | Model access | [Providers](operations/community.md#optional-providers-and-research) | `compose.providers.yaml`, `apps/worker/src` |
+| Product guide | [Guide ownership](product-guide.md) | `apps/web/src/app/docs/[[...topic]]/page.tsx`, `apps/web/src/components/guide-topics.ts` |
 | Copy or localization | [Contribution workflow](../CONTRIBUTING.md) | `apps/web/src/messages`, `packages/core/src/runtime-text.ts` |
 | Data or schema | [Backup and recovery](deployment/backups.md) | `packages/db/src`, `packages/db/migrations` |
 | Configuration failure | [Environment](deployment/environment-variables.md) and [diagnostics](deployment/troubleshooting.md) | `packages/core/src/config.ts` |
