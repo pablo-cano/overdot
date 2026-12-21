@@ -1,4 +1,25 @@
 {
+  "Lab": {
+    "try": "Prova Atlas senza chiave",
+    "title": "Quale mercato ha il tasso di ritorno più alto?",
+    "intro": "Simulazione privata. Nova assegna, Vega confronta e Leo verifica. Decidi tu. Nessuna chiamata a pagamento. Il confronto descrive solo il campione.",
+    "source": "Squadre tornate / totale",
+    "lead": "{market} in vantaggio di {delta} punti percentuali",
+    "tie": "Stesso tasso",
+    "another": "Richiedi un’altra settimana",
+    "revise": "È stata richiesta un’altra settimana. Inserisci i nuovi dati.",
+    "approve": "Approva rapporto",
+    "change": "Porta B a 22",
+    "sourceLabel": "Incolla una tabella CSV o modifica i conteggi",
+    "invalid": "Mantieni intestazione e righe A e B. Usa interi fino a 999999 e un totale positivo almeno pari ai ritorni.",
+    "start": "Crea progetto di esempio",
+    "remove": "Elimina Atlas e le sue esecuzioni",
+    "confirm": "Conferma eliminazione",
+    "earlier": "Basato sui dati precedenti",
+    "draft": "Bozza",
+    "approved": "Approvato",
+    "blocked": "Le prove o la squadra sono cambiate. Interrompi la revisione e verifica le attività."
+  },
   "Intervals": {
     "elapsed": "Tempo totale",
     "retry": "Attesa prima di riprovare",

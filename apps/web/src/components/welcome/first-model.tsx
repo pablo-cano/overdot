@@ -20,8 +20,8 @@ function remember(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
-export function FirstModel({ account, operator, setup, desktop }: {
-  account: string; operator: boolean; setup: boolean; desktop: boolean;
+export function FirstModel({ personal, account, operator, setup, desktop }: {
+  personal?:boolean; account: string; operator: boolean; setup: boolean; desktop: boolean;
 }) {
   const t = useTranslations();
   const key = 'overdot.welcome.v1.' + account + (operator ? '.owner' : '.member');
@@ -111,6 +111,9 @@ export function FirstModel({ account, operator, setup, desktop }: {
               step === 'key' ? t('Welcome.keyText') : step === 'ready' ? t('Welcome.consent') :
               t(desktop ? 'Welcome.local' : 'Welcome.host')}
           </p>
+          {personal && step==='welcome' && <Button asChild variant="outline" className="h-auto min-h-12 rounded-full whitespace-normal">
+            <Link href="/workspace/atlas" onClick={()=>change(false)}>{t('Lab.try')}<ArrowRight/></Link>
+          </Button>}
           {operator && step === 'welcome' && <>
             <Button className="h-auto min-h-12 rounded-full whitespace-normal" onClick={() => next('key')}>
               {t('Welcome.connect')}<ArrowRight />

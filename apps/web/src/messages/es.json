@@ -1,4 +1,25 @@
 {
+  "Lab": {
+    "try": "Probar Atlas sin clave",
+    "title": "¿En qué mercado vuelven más equipos?",
+    "intro": "Simulación privada. Nova asigna, Vega compara y Leo verifica. Tú decides. Sin llamadas de pago. La comparación solo describe la muestra.",
+    "source": "Equipos que vuelven / total de equipos",
+    "lead": "{market} lidera por {delta} puntos porcentuales",
+    "tie": "Misma tasa",
+    "another": "Pedir otra semana de observación",
+    "revise": "Se pidió otra semana. Introduce los nuevos recuentos para volver a comparar.",
+    "approve": "Aprobar informe",
+    "change": "Cambiar B a 22",
+    "sourceLabel": "Pega una tabla CSV o edita las cifras",
+    "invalid": "Conserva la cabecera y las filas A y B. Usa enteros hasta 999999 y un total positivo igual o mayor que los retornos.",
+    "start": "Crear proyecto de ejemplo",
+    "remove": "Eliminar Atlas y sus ejecuciones",
+    "confirm": "Confirmar eliminación",
+    "earlier": "Basado en datos anteriores",
+    "draft": "Borrador",
+    "approved": "Aprobado",
+    "blocked": "Han cambiado las evidencias o el equipo. Detén la revisión y comprueba las tareas."
+  },
   "Intervals": {
     "elapsed": "Tiempo total",
     "retry": "Espera de reintento",

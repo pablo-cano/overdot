@@ -1,4 +1,25 @@
 {
+  "Lab": {
+    "try": "Essayer Atlas sans clé",
+    "title": "Quel marché a le meilleur taux de retour ?",
+    "intro": "Simulation privée. Nova attribue, Vega compare, Leo vérifie et vous décidez. Aucun appel payant. La comparaison décrit uniquement cet échantillon.",
+    "source": "Équipes revenues / total",
+    "lead": "{market} devance de {delta} points de pourcentage",
+    "tie": "Même taux",
+    "another": "Demander une semaine de plus",
+    "revise": "Une semaine de plus a été demandée. Saisissez les nouveaux chiffres.",
+    "approve": "Approuver le rapport",
+    "change": "Passer B à 22",
+    "sourceLabel": "Collez un tableau CSV ou modifiez les chiffres",
+    "invalid": "Gardez l’en-tête et les lignes A et B. Utilisez des entiers jusqu’à 999999 et un total positif au moins égal aux retours.",
+    "start": "Créer le projet exemple",
+    "remove": "Supprimer Atlas et ses exécutions",
+    "confirm": "Confirmer la suppression",
+    "earlier": "Basé sur les données précédentes",
+    "draft": "Brouillon",
+    "approved": "Approuvé",
+    "blocked": "Les preuves ou l’équipe ont changé. Arrêtez la révision et vérifiez les tâches."
+  },
   "Intervals": {
     "elapsed": "Durée totale",
     "retry": "Attente avant nouvel essai",

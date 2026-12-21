@@ -9,6 +9,7 @@ import {
   type CatalogModel,
 } from '@overdot/core';
 import type { Database } from './database';
+import { startAtlas, removeAtlas, atlasHandoff } from './atlas';
 import { agents } from './schema';
 import { enqueueTask } from './tasks';
 import { effectiveAccountModels } from './model-control';
@@ -101,17 +102,19 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
     else if (step.review && approval !== true) status = 'waiting';
     else {
       const input = await handoff(tx, run, step);
-      const next = input && await enqueueTask(
+      const atlas = await atlasHandoff(tx,run);
+      const next = input && atlas!==false && await enqueueTask(
         tx,
         run.owner,
         {
           requestId: randomUUID(),
           objective: run.direction || objective,
           ...input,
+          ...atlas,
           locale: run.locale,
         },
         permit,
-        isolated,
+        atlas ? {...isolated,atlas:true} : isolated,
       );
       if (!next || 'error' in next) {
         status = 'waiting';
@@ -153,6 +156,17 @@ export async function startFlow(
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
+      if (action.action==='atlas') {
+        const created=await startAtlas(tx,owner,action,locale,permit);
+        if (!created) throw new Denied('revisionConflict');
+        await recordStep(tx,owner,id,created,'assigned');
+        return {id};
+      }
+      if (action.action==='removeAtlas') {
+        if (!await removeAtlas(tx,owner,id)) throw new Denied('revisionConflict');
+        return {id};
+      }
+      if ((action.action==='recover'||action.action==='supervise') && (await tx.execute(sql`select 1 from atlas_run where id=${id} and owner_id=${owner}`)).rowCount) return 'revisionConflict' as const;
       if (action.action === 'restoreAgent' || action.action === 'improve') {
         const [agent] = (await tx.execute<{ revision:number }>(sql`
           select profile_revision revision from agent where id=${id} and owner_id=${owner} for update`)).rows;

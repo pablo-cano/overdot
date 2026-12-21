@@ -50,7 +50,7 @@ async function existingRequest(tx: TaskTransaction, ownerId: string, values: Tas
   return { id: existing.id, state: existing.state };
 }
 
-export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: TaskRequest, permits: ModelPermission, budget?: { toolLimit: number; maxChildren: number;preview?:Extract<import('@overdot/core').FlowAction,{action:'dryRun'}>['draft']; isolated?:boolean; trial?:import('@overdot/core').SkillRevision }): Promise<TaskCreation> {
+export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: TaskRequest, permits: ModelPermission, budget?: { atlas?:true; toolLimit: number; maxChildren: number;preview?:Extract<import('@overdot/core').FlowAction,{action:'dryRun'}>['draft']; isolated?:boolean; trial?:import('@overdot/core').SkillRevision }): Promise<TaskCreation> {
         if(!await workspaceActorAllowed(tx,ownerId,values.initiatorId)) return {error:'forbidden'};
         const research = values.researchUrls === undefined ? undefined : researchUrlsSchema.safeParse(values.researchUrls);
         if(values.eventData&&!budget)return {error:'invalid'};
@@ -60,7 +60,7 @@ export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: 
         if ((research && (!research.success || values.searchWeb)) || (publicResearch && (values.schedule || values.coding || values.conversationId || values.project?.includeKnowledge || (budget && (budget.maxChildren !== 0 || !research))))) return { error: 'invalid' };
         const attachments = attachmentIds.safeParse(values.attachmentIds ?? []);
         const combined=!!(values.combine&&research?.success&&values.project&&!values.navigation&&!budget&&!values.connectorPin?.dynamic&&(values.attachmentIds?.length||values.connectorPin));
-        if((values.combine&&!combined)||!attachments.success || (values.documentFormat && (budget || values.schedule || values.coding)) || (attachments.data.length && ((publicResearch&&!combined) || budget || values.schedule || values.coding || (!values.project && !values.conversationId)))) return { error: 'invalid' };
+        if((values.combine&&!combined)||!attachments.success || (values.documentFormat && ((budget && !budget.atlas) || values.schedule || values.coding)) || (attachments.data.length && ((publicResearch&&!combined) || budget || values.schedule || values.coding || (!values.project && !values.conversationId)))) return { error: 'invalid' };
         const isolatedFiles = !!(values.connectorPin || values.documentFormat || attachments.data.length);
         if (research?.success) values = { ...values, researchUrls: research.data };
         const existing = await existingRequest(tx, ownerId, values);
@@ -71,6 +71,7 @@ export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: 
         }).from(agents)
           .where(and(eq(agents.ownerId, ownerId), eq(agents.id, values.agentId)));
         if (!agent || (values.project && !await projectExists(tx, ownerId, values.project.projectId))) return { error: 'notFound' } as const;
+        if (budget?.atlas && (agent.provider!=='deterministic' || agent.knowledgeAccess || agent.maxChildren || !values.eventData?.atlasComparison || !budget.isolated)) return {error:'forbidden'};
         if(budget?.preview){
             const d=budget.preview;
             Object.assign(agent,{name:d.name,instructions:d.instructions,provider:d.provider,model:d.model??null,reasoningEffort:d.reasoningEffort??null,skills:[],maxChildren:0});

@@ -1,4 +1,25 @@
 {
+  "Lab": {
+    "try": "Atlas ohne Schlüssel testen",
+    "title": "In welchem Markt kehren mehr Teams zurück?",
+    "intro": "Private Simulation. Nova verteilt, Vega vergleicht und Leo prüft. Du entscheidest. Keine kostenpflichtigen Aufrufe. Der Vergleich beschreibt nur die Stichprobe.",
+    "source": "Zurückgekehrte Teams / Gesamtzahl",
+    "lead": "{market} liegt {delta} Prozentpunkte vorn",
+    "tie": "Gleiche Quote",
+    "another": "Eine weitere Woche anfordern",
+    "revise": "Eine weitere Woche wurde angefordert. Gib neue Werte ein.",
+    "approve": "Bericht genehmigen",
+    "change": "B auf 22 ändern",
+    "sourceLabel": "CSV einfügen oder Zahlen ändern",
+    "invalid": "Kopfzeile und Zeilen A und B beibehalten. Ganze Zahlen bis 999999 verwenden. Die Gesamtzahl muss positiv und mindestens so groß wie die Anzahl der Rückkehrer sein.",
+    "start": "Beispielprojekt erstellen",
+    "remove": "Atlas und seine Läufe entfernen",
+    "confirm": "Entfernung bestätigen",
+    "earlier": "Mit früheren Daten erstellt",
+    "draft": "Entwurf",
+    "approved": "Genehmigt",
+    "blocked": "Nachweise oder Team geändert. Prüfung beenden und Aufgaben prüfen."
+  },
   "Intervals": {
     "elapsed": "Gesamtdauer",
     "retry": "Wartezeit vor neuem Versuch",

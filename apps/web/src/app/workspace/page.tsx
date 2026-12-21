@@ -77,8 +77,11 @@ export default async function WorkspacePage({
           </p>
         )}
       </header>
+      {!selected && !filtered && scope.role==='personal' && !deploymentPolicy().commercial && <div className="mb-3 text-center">
+        <Button asChild variant="outline" className="rounded-full"><Link href="/workspace/atlas">{t('Lab.try')}</Link></Button>
+      </div>}
       {!selected && !filtered && !models.length && !deploymentPolicy().commercial && (
-        <FirstModel key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
+        <FirstModel personal={scope.role==='personal'} key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
           desktop={desktopCommunity() && process.env.OVERDOT_DESKTOP_TASKS === '1'} />
       )}
       {setup && !selected && (

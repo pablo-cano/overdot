@@ -1,4 +1,25 @@
 {
+  "Lab": {
+    "try": "Try Atlas without a key",
+    "title": "Which market has the higher return rate?",
+    "intro": "Private simulation. Nova assigns, Vega compares and Leo verifies. You decide. No paid calls. The comparison describes the sample only.",
+    "source": "Teams returning / total teams",
+    "lead": "{market} leads by {delta} percentage points",
+    "tie": "Same rate",
+    "another": "Request another week",
+    "revise": "Another week requested. Enter fresh counts before comparing again.",
+    "approve": "Approve report",
+    "change": "Change B to 22",
+    "sourceLabel": "Paste a CSV table or edit the counts",
+    "invalid": "Keep the header and rows A and B. Use whole numbers up to 999999, with a positive total at least as large as the return count.",
+    "start": "Create example project",
+    "remove": "Remove Atlas and its runs",
+    "confirm": "Confirm removal",
+    "earlier": "Based on earlier input",
+    "draft": "Draft",
+    "approved": "Approved",
+    "blocked": "The evidence or team changed. Stop this review and check the tasks."
+  },
   "Intervals": {
     "elapsed": "Elapsed",
     "retry": "Retry delay",

@@ -1,7 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { Agent, OpenAIProvider, Runner, assistant, tool, user, type Model, type ModelSettings } from '@openai/agents';
 import {suggestionSchema,type Suggestion,periodChoice,type PeriodChoice,runtimeText, type ArtifactContext, type DocumentFormat, type DocumentRequest, type DocumentReceipt, type Collaborator, type DelegatedResult, type Delegation, type KnowledgeReference, type Locale, type ModelUsage, type ResearchSource, type SearchEvidence, type ReasoningEffort, type TaskFailure, type ToolArguments, type ToolOutput, delegationSchema, deterministicSearchQuery, documentFromResult, documentReceiptSchema, filenameSchema, artifactFormatFromName, documentRequestSchema, documentTableSchema, documentToolSchema, executionLimits, limits, searchQueryInput, toolArgumentsSchema, toolOutputSchema } from '@overdot/core';
-import { acceptsImages, mediaLimits, type SkillRevision, type VisualInput } from '@overdot/core';
+import { atlasReply, atlasStep, acceptsImages, mediaLimits, type SkillRevision, type VisualInput } from '@overdot/core';
 import OpenAI from 'openai';
 import { APICallError } from 'ai';
 import { z } from 'zod';
@@ -61,6 +61,18 @@ export const deterministicRuntime: AgentRuntime = async function* (input, signal
   signal.throwIfAborted();
   if(input.visuals?.length) throw new ProviderFailure('model_unavailable');
   const { collaboration, locale } = input;
+  const atlas=atlasStep.safeParse(input.eventData?.atlasComparison);
+  if (atlas.success) {
+    const reply=atlasReply(atlas.data,locale);
+    if (!reply) throw new ProviderFailure('tool_unavailable');
+    yield {type:'text',delta:reply};
+    if (input.document && atlas.data.position===3) {
+      const plan=documentFromResult(input.document.format,input.prompt,reply,[],locale);
+      const file=await input.document.create({...plan,filename:`Atlas-${atlas.data.version}.pdf`});
+      yield {type:'text',delta:documentConfirmation(locale,file)};
+    }
+    return;
+  }
   const t = runtimeText[locale];
   const query = input.searchWeb && deterministicSearchQuery(input.prompt);
   const researched = input.research ?? (input.searchWeb ? (query ? (await input.searchWeb(query))?.sources ?? [] : []) : undefined);

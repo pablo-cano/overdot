@@ -216,6 +216,7 @@ export { projectRepository } from './projects';
 export { organizationAccess, organizationRepository } from './organizations';
 export { capabilities, workspaceUsage } from './service-policy';
 export { billingRepository, platformRepository, platformRole } from './platform';
+export { atlasView } from './atlas';
 export {startFlow,flowView,advanceFlow,decisionView,agentVersions,evaluations} from './flows';
 export { taskRepository } from './tasks';
 export { skillRepository } from './skills';
