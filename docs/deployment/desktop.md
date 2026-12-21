@@ -120,6 +120,8 @@ On the public repository, the owner can run Community checks on main with the pu
 
 ## Runtime boundaries
 
+If the desktop exits between the two directory moves during restore, the next launch validates and reopens the previous store. If the restored store was already installed, startup validates it before cleaning up the previous empty profile. An ambiguous pair of stores stops startup. Preserve both directories for recovery.
+
 The supervisor provisions a fresh cluster in a staging directory and checks the PostgreSQL system identifier before migration. On Linux, PostgreSQL uses a private Unix socket with peer mapping for the current OS user. The app role owns its database. The supervisor uses the bootstrap role. Next listens on a separate local endpoint. A loopback listener bound by the main process accepts only the expected host and origins with a per-launch proof added to requests from the isolated window. A separate proof limits owner creation to the setup route. A transaction under the existing operator lock creates the password account, personal workspace, default agent and operator together. Standard signup stays disabled for desktop. The server profiles retain their existing signup and setup flows.
 
 The supervisor checks storage and schema before opening the window to Web. It monitors Web readiness and Worker database heartbeats separately. A failure stops the runtime and offers a restart. Confirm the profile directory and permissions before retrying. Never delete PostgreSQL lock files or initialize over an existing store. If an abnormal shutdown leaves an orphan process, verify its exact private data directory before attempting recovery.

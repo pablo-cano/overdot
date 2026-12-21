@@ -110,6 +110,21 @@ async function unpack(input, root) {
   invalid();
 }
 
+async function recoverRestore(profile) {
+  const previous = join(profile, '.restore-previous');
+  if (!existsSync(previous)) return;
+  if (!(await lstat(previous)).isDirectory()) invalid();
+  const current = join(profile, 'store');
+  if (!existsSync(current)) {
+    await validate(previous);
+    await rename(previous, current);
+    return;
+  }
+  if (!(await lstat(current)).isDirectory() || !existsSync(join(current, '.restored'))) invalid();
+  await validate(current);
+  await rm(previous, { recursive: true, force: true });
+}
+
 async function inspectArchive(profile, source, pass, version, replace) {
   const magic = signature(version);
   const current = join(profile, 'store');
@@ -140,14 +155,15 @@ async function inspectArchive(profile, source, pass, version, replace) {
     for (const name of ['pg_ident.conf', 'pg_hba.conf', 'postgresql.conf', 'postgresql.auto.conf'])
       await copyFile(join(current, 'postgres', name), join(root, 'postgres', name));
     await writeFile(join(root, '.restored'), '', { mode: 0o600, flag: 'wx' });
-    const previous = join(profile, 'empty-' + randomBytes(12).toString('hex'));
+    const previous = join(profile, '.restore-previous');
+    if (existsSync(previous)) invalid();
     await rename(current, previous);
     try { await rename(root, current); }
     catch (error) { await rename(previous, current); throw error; }
-    await rm(previous, { recursive: true, force: true }).catch(() => {});
+    await rm(previous, { recursive: true, force: true });
   } finally { await rm(staging, { recursive: true, force: true }); }
 }
 
 const restore = (profile, source, pass, version) => inspectArchive(profile, source, pass, version, true);
 const verify = (profile, source, pass, version) => inspectArchive(profile, source, pass, version, false);
-module.exports = { backup, restore, verify };
+module.exports = { backup, restore, verify, recoverRestore };

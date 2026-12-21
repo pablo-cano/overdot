@@ -1,10 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
-const { mkdtemp, mkdir, writeFile, readFile, readdir, symlink, rm } = require('node:fs/promises');
+const { mkdtemp, mkdir, writeFile, readFile, readdir, symlink, rename, rm } = require('node:fs/promises');
 const { join } = require('node:path');
 const { tmpdir } = require('node:os');
-const { backup, restore, verify } = require('./archive.cjs');
+const { backup, restore, verify, recoverRestore } = require('./archive.cjs');
 
 test('An interrupted, corrupted or incorrect backup leaves the original store intact', async t => {
   const temp = await mkdtemp(join(tmpdir(), 'overdot-backup-'));
@@ -39,6 +39,19 @@ test('An interrupted, corrupted or incorrect backup leaves the original store in
   await assert.rejects(verify(profile,join(temp,'missing'),pass,'0.5.24'));
   assert.equal(await readFile(join(root,'objects/keep'),'utf8'),'current');
   await rm(join(root,'postgres/postmaster.pid'));
+  const previous = join(profile, '.restore-previous');
+  await rename(root, previous);
+  await recoverRestore(profile);
+  assert.equal(await readFile(join(root,'objects/keep'),'utf8'),'current');
+  await mkdir(previous);
+  await assert.rejects(recoverRestore(profile));
+  assert.equal(await readFile(join(root,'objects/keep'),'utf8'),'current');
+  await writeFile(join(root, '.restored'), '');
+  await recoverRestore(profile);
+  await recoverRestore(profile);
+  assert.deepEqual(await readdir(profile), ['store']);
+  assert.equal(await readFile(join(root,'objects/keep'),'utf8'),'current');
+  await rm(join(root, '.restored'));
   const bytes = await readFile(copy);
   bytes[bytes.length >> 1] ^= 1;
   await writeFile(copy, bytes);

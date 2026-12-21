@@ -445,6 +445,7 @@ async function start() {
   let lang = Object.hasOwn(labels, locale) ? locale : 'en';
   t = labels[lang];
   privateDirectory(profile);
+  await require('./archive.cjs').recoverRestore(profile);
   const localAuth = await authSecret();
   secure = localAuth.remember;
   external = await connectionWizard(lang);

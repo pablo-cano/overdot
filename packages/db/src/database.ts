@@ -18,6 +18,10 @@ export function connectDatabase(connectionString: string,options:{transactionPoo
 export type Database = ReturnType<typeof connectDatabase>['db'];
 
 export async function assertDatabaseReady(db: Database) {
+  await db.execute(sql`select atlas_run.definition, task.order_revision, task.priority, task.queue_rank,
+    agent.budget_revision, project.reserved_requests, task_order_change.operation, parallel_work.incomplete,
+    agent_evaluation.skill_control, agent_evaluation.adjustments, evaluation_skill_decision.accepted
+    from atlas_run, task, agent, project, task_order_change, parallel_work, agent_evaluation, evaluation_skill_decision limit 0`);
   await db.execute(sql`select held, direction, revision, request_cap, receipts from work_chain limit 0`);
   await db.execute(sql`select agent.profile_revision, agent_evaluation.expected from agent, agent_evaluation limit 0`);
   await db.execute(sql`select community_home.revision, password_recovery.digest from community_home, password_recovery limit 0`);

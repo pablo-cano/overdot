@@ -9,7 +9,7 @@ import { migrateDatabase } from '../packages/db/src/migrate.ts';
 
 const postgres = 'postgres:18.7-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0';
 
-export async function withTestDatabase(run) {
+export async function withTestDatabase(run, prepare) {
   const nonce = randomBytes(16).toString('hex');
   const database = 'overdot_test_' + nonce;
   const password = randomBytes(32).toString('hex');
@@ -49,6 +49,7 @@ export async function withTestDatabase(run) {
       OVERDOT_APP_URL: 'http://127.0.0.1:3210', OVERDOT_AUTH_SECRET: randomBytes(32).toString('hex'),
       OVERDOT_STORAGE: 'local', OVERDOT_ARTIFACT_DIR: root,
     });
+    if (prepare) await prepare(url, root);
     await migrateDatabase(url);
     connection = connectDatabase(url);
     const { db } = connection;
