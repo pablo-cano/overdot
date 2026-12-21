@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowUpRight, Check, Download, Trash2 } from 'lucide-react';
-import { compareAtlas, example, parseAtlas, parseSheet, atlasDefinition, type AtlasDefinition, type AtlasInput } from '@overdot/core';
+import { repeatedObservation, compareAtlas, example, parseAtlas, parseSheet, atlasDefinition, type AtlasDefinition, type AtlasInput } from '@overdot/core';
 import type { atlasView } from '@overdot/db/workspace';
 import { Button } from './ui/button';
 import { Input, Textarea } from './ui/fields';
@@ -109,7 +109,7 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
           disabled={pending || (approve && current.blocked)} variant={approve?'default':'outline'}
           onClick={()=>run({action:'decision',id:current.id,task:current.task,revision:current.revision,approve})}>{t(approve?'Lab.approve':'Lab.another')}</Button>)}
       </div>}
-      {current.status==='stopped' && <p>{t('Lab.revise')}</p>}
+      {current.status==='stopped' && <p>{t(own?'Again.period':'Lab.revise')}</p>}
       <div className="flex flex-wrap items-center gap-4">
         {current.file && current.status==='done' && <Button asChild><a href={'/api/files/'+current.file}><Download/>Atlas-{current.version}.pdf</a></Button>}
         <Link className="underline" href={'/workspace/map?task='+current.task}>{t('Workspace.map')}</Link>
@@ -131,7 +131,7 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
         className="min-h-24 font-mono" aria-invalid={!input}/>
       {input?<Comparison input={input} d={definition}/>:text&&<p role="alert">{t(own?'Own.invalid':'Lab.invalid')}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button data-start="" disabled={!input||pending||(current?.status==='stopped' && input?.every((n,i)=>n===current.input[i]))}
+        <Button data-start="" disabled={!input||pending||(current && repeatedObservation(current,input,definition))}
           onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input,definition,confirmed:true,recipe:template?.id})}>
           {t(own?'Own.confirm':template?'Reuse.confirm':current?'Flow.run':'Lab.start')}
         </Button>

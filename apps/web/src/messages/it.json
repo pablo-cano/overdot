@@ -1,4 +1,13 @@
 {
+  "Again": {
+    "period": "Cambia il periodo o i valori per ripetere il confronto.",
+    "closed": "Chiuso come incompleto",
+    "warning": "Controlla prima le attività non riuscite o annullate. La chiusura conserva i risultati senza ripetere le attività.",
+    "reason": "Motivo della chiusura",
+    "stop": "Chiudi come incompleto",
+    "older": "Gruppi precedenti",
+    "newer": "Gruppi più recenti"
+  },
   "Controls": {
     "reset": "Azzera contatore",
     "saved": "Budget salvato",

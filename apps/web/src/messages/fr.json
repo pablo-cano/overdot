@@ -1,4 +1,13 @@
 {
+  "Again": {
+    "period": "Changez la période ou les chiffres pour comparer à nouveau.",
+    "closed": "Clôturé comme incomplet",
+    "warning": "Vérifiez les échecs et annulations. La clôture conserve les résultats sans relancer les tâches.",
+    "reason": "Motif de la clôture",
+    "stop": "Clôturer comme incomplet",
+    "older": "Groupes plus anciens",
+    "newer": "Groupes plus récents"
+  },
   "Controls": {
     "reset": "Réinitialiser le compteur",
     "saved": "Budget enregistré",

@@ -17,6 +17,8 @@ export function ParallelWork({agents,projects}:{agents:Option[];projects:Option[
   const [branches,edit]=useState(agents.slice(0,2).map(a=>({agent:a.id,role:''})));
   const [open,toggle]=useState(false);
   const [groups,show]=useState<ParallelPanel['groups']>([]);
+  const [pages,page]=useState<string[]>([]);
+  const [more,hasMore]=useState(false);
   const [version,refresh]=useState(0);
   const [failed,warn]=useState(false);
   const [objective,set]=useState('');
@@ -31,16 +33,16 @@ export function ParallelWork({agents,projects}:{agents:Option[];projects:Option[
     const controller=new AbortController();
     let timer:ReturnType<typeof setTimeout>;
     async function read(){
-      const res=await post('/api/parallel',{},parallelPanel,false,controller.signal);
+      const res=await post('/api/parallel',{after:pages.at(-1)},parallelPanel,false,controller.signal);
       if(controller.signal.aborted)return;
       warn('error' in res);
       if('error' in res)return show([]);
-      show(res.data.groups);
+      show(res.data.groups);hasMore(res.data.more);
       if(res.data.groups.some(g=>g.items.some(i=>isTaskActive(i.state))))timer=setTimeout(read,5000);
     }
     void read();
     return ()=>{controller.abort();clearTimeout(timer);};
-  },[open,version]);
+  },[open,version,pages]);
   return <details data-parallel="" className="my-3 min-w-0 rounded-2xl border p-4 text-sm" onToggle={e=>toggle(e.currentTarget.open)}>
     <summary className="cursor-pointer font-semibold">{t('Parallel.title')}</summary>
     {open&&<><p className="my-3 text-muted-foreground">{t('Parallel.help')}</p>
@@ -68,7 +70,7 @@ export function ParallelWork({agents,projects}:{agents:Option[];projects:Option[
           const request=id||crypto.randomUUID();
           identify(request);
           run({action:'parallel',id:request,objective,branches,project:project==='none'?undefined:project},()=>{
-            refresh(n=>n+1);set('');identify('');edit(branches.map(b=>({...b,role:''})));
+            page([]);refresh(n=>n+1);set('');identify('');edit(branches.map(b=>({...b,role:''})));
           });
         }}>{t('Parallel.start')}</Button>
       </div>
@@ -78,20 +80,27 @@ export function ParallelWork({agents,projects}:{agents:Option[];projects:Option[
     {failed&&<p role="alert">{t('Controls.refresh')}</p>}
     {groups.map(g=>{
       const complete=g.items.filter(i=>i.state==='completed').length;
+      const incomplete=g.items.some(i=>i.state==='failed'||i.state==='cancelled');
+      const settled=g.items.every(i=>['failed','cancelled','completed'].includes(i.state));
       return <article key={g.id} className="mt-4 grid min-w-0 gap-3 border-t pt-4 [overflow-wrap:anywhere]">
         <h3 className="font-semibold">{g.objective} · {complete}/{g.items.length}</h3>
         <div className="grid gap-3 sm:grid-cols-2">{g.items.map(i=><Link className="grid min-w-0 content-start gap-2 rounded-xl border p-3 hover:bg-muted" key={i.id} href={'/workspace/tasks/'+i.id}>
           <div className="flex flex-wrap items-center justify-between gap-2"><strong>{i.name??t('Agents.defaultName')}</strong><TaskStatus state={i.state}/></div>
           <span>{i.role}</span>{i.result&&<span className="line-clamp-4 text-xs text-muted-foreground">{i.result}</span>}
         </Link>)}</div>
-        {g.review?<p className="whitespace-pre-wrap">{g.review}</p>:complete===g.items.length?
+        {g.review?<div><strong>{t(g.incomplete?'Again.closed':'Parallel.finish')}</strong><p className="whitespace-pre-wrap">{g.review}</p></div>:settled?
           <form className="grid gap-2" onSubmit={e=>{e.preventDefault();const review=String(new FormData(e.currentTarget).get('review')).trim();
-            if(review)run({action:'closeGroup',id:g.id,review},()=>refresh(n=>n+1));}}>
-            <Textarea name="review" maxLength={1200} required placeholder={t('Parallel.note')} aria-label={t('Parallel.note')}/>
-            <Button className="w-fit" disabled={pending}>{t('Parallel.finish')}</Button>
+            if(review)run({action:'closeGroup',id:g.id,review,...(incomplete&&{incomplete:true as const})},()=>refresh(n=>n+1));}}>
+            {incomplete&&<p>{t('Again.warning')}</p>}
+            <Textarea name="review" maxLength={1200} required placeholder={t(incomplete?'Again.reason':'Parallel.note')} aria-label={t(incomplete?'Again.reason':'Parallel.note')}/>
+            <Button className="w-fit" disabled={pending}>{t(incomplete?'Again.stop':'Parallel.finish')}</Button>
           </form>:g.items.some(i=>i.state==='failed'||i.state==='cancelled')?<p>{t('Parallel.incomplete')}</p>:null}
       </article>;
     })}
+    <div className="mt-4 flex flex-wrap gap-2">
+      {pages.length>0&&<Button variant="outline" onClick={()=>{show([]);page(pages.slice(0,-1));}}>{t('Again.newer')}</Button>}
+      {more&&groups.length>0&&<Button variant="outline" onClick={()=>{show([]);page([...pages,groups.at(-1)!.id]);}}>{t('Again.older')}</Button>}
+    </div>
     </>}
   </details>;
 }

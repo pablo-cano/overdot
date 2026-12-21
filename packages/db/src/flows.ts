@@ -165,9 +165,12 @@ export async function startFlow(
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
       if(action.action==='closeGroup'){
-        const result=await tx.execute(sql`update parallel_work g set review=${action.review},reviewed_at=statement_timestamp()
-          where owner_id=${owner} and id=${id} and review is null and cardinality(g.tasks)=
-          (select count(*) from task t where t.owner_id=g.owner_id and t.id=any(g.tasks) and t.state='completed')`);
+        const result=await tx.execute(sql`update parallel_work g set review=${action.review},reviewed_at=statement_timestamp(),
+          incomplete=${!!action.incomplete}
+          where g.owner_id=${owner} and g.id=${id} and g.review is null and (
+            select count(*)=cardinality(g.tasks) and bool_and(t.state in ('failed','cancelled','completed'))
+              and bool_or(t.state<>'completed')=${!!action.incomplete}
+            from task t where t.owner_id=g.owner_id and t.id=any(g.tasks))`);
         return result.rowCount?{id}:'revisionConflict' as const;
       }
       if (action.action==='signals') {

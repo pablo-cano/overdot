@@ -246,14 +246,16 @@ export async function outstandingWork(db:Database,owner:string) {
   return row!.count;
 }
 
-export async function parallelWork(db:Database,owner:string){
+export async function parallelWork(db:Database,owner:string,after?:string){
   const {rows:groups}=await db.execute<import('@overdot/core').ParallelPanel['groups'][number]>(sql`
-    with recent as (select * from parallel_work where owner_id=${owner} order by created_at desc,id limit 20)
-    select g.id,g.objective,g.review,
+    with recent as (select * from parallel_work where owner_id=${owner}
+      ${after?sql`and (created_at,id)<(select created_at,id from parallel_work where id=${after} and owner_id=${owner})`:sql``}
+      order by created_at desc,id desc limit 21)
+    select g.id,g.objective,g.review,g.incomplete,
       jsonb_agg(jsonb_build_object('id',t.id,'name',t.agent_name,'state',t.state,'role',substr(t.objective,length(g.objective)+3),
         'result',case when t.state='completed' then left(a.reply,600) end) order by b.n) items
     from recent g cross join lateral unnest(g.tasks) with ordinality b(id,n)
     join task t on t.owner_id=g.owner_id and t.id=b.id left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
-    group by g.id,g.objective,g.review,g.created_at,g.tasks having count(*)=cardinality(g.tasks) order by g.created_at desc,g.id`);
-  return {groups};
+    group by g.id,g.objective,g.review,g.incomplete,g.created_at,g.tasks having count(*)=cardinality(g.tasks) order by g.created_at desc,g.id desc`);
+  return {groups:groups.slice(0,20),more:groups.length>20};
 }

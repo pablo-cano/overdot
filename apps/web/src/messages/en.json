@@ -1,4 +1,13 @@
 {
+  "Again": {
+    "period": "Change the period or the figures before comparing again.",
+    "closed": "Closed as incomplete",
+    "warning": "Review failed or cancelled tasks first. Closing keeps all results and runs nothing again.",
+    "reason": "Reason for closing",
+    "stop": "Close as incomplete",
+    "older": "Older groups",
+    "newer": "Newer groups"
+  },
   "Controls": {
     "reset": "Reset counter",
     "saved": "Budget saved",

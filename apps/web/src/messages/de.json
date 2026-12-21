@@ -1,4 +1,13 @@
 {
+  "Again": {
+    "period": "Ändere den Zeitraum oder die Zahlen für einen neuen Vergleich.",
+    "closed": "Unvollständig geschlossen",
+    "warning": "Prüfe zuerst fehlgeschlagene oder abgebrochene Aufgaben. Beim Schließen bleiben alle Ergebnisse erhalten, ohne Aufgaben erneut zu starten.",
+    "reason": "Grund für den Abschluss",
+    "stop": "Als unvollständig schließen",
+    "older": "Ältere Gruppen",
+    "newer": "Neuere Gruppen"
+  },
   "Controls": {
     "reset": "Zähler zurücksetzen",
     "saved": "Budget gespeichert",

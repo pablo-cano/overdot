@@ -16,6 +16,10 @@ const normalized=(value:string)=>value.normalize('NFKC').toLowerCase().replace(/
 export const atlasDefinition=z.strictObject({metric:field,first:field,second:field,part:field,total:field,period:field})
   .refine(d=>normalized(d.first)!==normalized(d.second)&&normalized(d.part)!==normalized(d.total));
 export type AtlasDefinition=z.infer<typeof atlasDefinition>;
+export function repeatedObservation(previous:{input:AtlasInput;definition?:AtlasDefinition|null;status:string},input:AtlasInput,definition?:AtlasDefinition){
+  return previous.status==='stopped' && input.every((n,i)=>n===previous.input[i])
+    && normalized(previous.definition?.period.trim()??'')===normalized(definition?.period.trim()??'');
+}
 export function parseSheet(source:string) {
   const rows=source.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
   if(rows.length!==2)return;

@@ -1,4 +1,13 @@
 {
+  "Again": {
+    "period": "Cambia el periodo o las cifras para volver a comparar.",
+    "closed": "Cerrado como incompleto",
+    "warning": "Revisa primero las tareas fallidas o canceladas. El cierre conserva los resultados y no repite ninguna tarea.",
+    "reason": "Motivo del cierre",
+    "stop": "Cerrar como incompleto",
+    "older": "Grupos anteriores",
+    "newer": "Grupos más recientes"
+  },
   "Controls": {
     "reset": "Reiniciar contador",
     "saved": "Presupuesto guardado",

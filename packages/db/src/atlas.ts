@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { atlasPlan, atlasReply, type AtlasInput, type AtlasDefinition, type FlowAction, type Locale, type ModelPermission } from '@overdot/core';
+import { repeatedObservation, atlasPlan, atlasReply, type AtlasInput, type AtlasDefinition, type FlowAction, type Locale, type ModelPermission } from '@overdot/core';
 import { artifactStorageEnabled, deploymentPolicy, remoteStorage } from '@overdot/core/config';
 import type { Database } from './database';
 import type { TaskTransaction } from './task-storage';
@@ -69,7 +69,7 @@ export async function startAtlas(tx:TaskTransaction,owner:string,form:Extract<Fl
   const [template]=last?(await tx.execute<{id:string}>(sql`select r.id from atlas_run r
     join work_chain w on w.owner_id=r.owner_id and w.id=r.id and w.status='done'
     where r.owner_id=${owner} and r.project_id=${last.project} and r.recipe=${JSON.stringify(recipe)}::jsonb order by version desc limit 1 for share of r`)).rows:[];
-  if (!form.confirmed || template?.id!==form.recipe || (last?.status==='stopped' && form.input.every((n,i)=>n===last.input[i]))) return;
+  if (!form.confirmed || template?.id!==form.recipe || (last && repeatedObservation(last,form.input,definition))) return;
   const project=last?.project ?? randomUUID();
   const team=last?.team ?? [randomUUID(),randomUUID(),randomUUID()];
   if (!last) {
