@@ -1,4 +1,15 @@
 {
+  "Upgrade": {
+    "title": "Prepara l’aggiornamento",
+    "status": "Attività e messaggi incompleti in questo spazio · {count}",
+    "refresh": "Controlla di nuovo",
+    "backup": "Apri backup cifrato",
+    "platform": "Installazione su server",
+    "pause": "Completa o sospendi il lavoro in tutti gli spazi. Controlla le decisioni prima di uscire.",
+    "local": "Salva un backup cifrato fuori dal profilo. Il ripristino richiede la stessa piattaforma e versione. Conserva le chiavi separatamente. Nessun backup precedente è stato verificato qui.",
+    "host": "Chiedi al gestore di fermare le scritture, salvare database e file insieme e provare il ripristino prima di sostituire l’immagine.",
+    "restore": "Guida al ripristino"
+  },
   "Order": {
     "title": "Priorità della coda",
     "ready": "Pronte per l’avvio",

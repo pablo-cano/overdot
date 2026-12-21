@@ -14,7 +14,8 @@ import { ModelSettingsForm } from '@/components/model-settings-form';
 import { SettingsForm, SignOutButton } from '@/components/settings-form';
 import { SystemSettings } from '@/components/system-settings';
 import { getPreferences } from '@/i18n/request';
-import { requireWorkspace } from '@/server/context';
+import { outstandingWork } from '@overdot/db/workspace';
+import { getDatabase, requireWorkspace } from '@/server/context';
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const [{ user, repository, models, scope, operator }, preferences, t, { section }] = await Promise.all([
@@ -27,7 +28,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     const platform = desktopCommunity() && (target === 'windows' || target === 'mac' || target === 'linux' ||
       target === 'ubuntu' || target === 'store') ? target : 'server';
     return <SystemSettings active="about" heading={t('Updates.about')} help="/docs/installation">
-      <AboutOverdot version={version} previews={previews} platform={platform} />
+      <AboutOverdot outstanding={await outstandingWork(getDatabase(),scope.ownerId)} version={version} previews={previews} platform={platform} />
     </SystemSettings>;
   }
   if (section === 'tools') redirect('/workspace/integrations');

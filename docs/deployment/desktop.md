@@ -23,6 +23,8 @@ To add the portable Linux app to the desktop menu, run `bash install.sh` from th
 
 Find the running version under **Settings → About Overdot** or press **Ctrl+Shift+I**. Choose **Check for updates** or enable daily checks for this profile. To update a shared site, ask its operator to follow the [server procedure](backups.md#updates-and-rollback). The desktop app asks before opening a release or package link in your browser. It never replaces files or runs a downloaded installer on its own.
 
+Use **Prepare an update** to recheck work in the selected workspace. The count includes unfinished tasks, active chat turns and pending workflow reviews. Check other workspaces separately. On standalone desktops open the encrypted backup tool here. A completed export is only a starting point. Verify a restore with the original build on a fresh isolated profile before upgrading. Connected deployments require an operator backup of the server.
+
 Read the release notes and verify compatibility with your current profile. Finish active work, make an encrypted [backup](#desktop-tools) outside the profile and retain the original package. Back up external databases separately. Keep system protections enabled. Quit Overdot completely before changing application files.
 
 - **Windows direct download** — Run the new installer in the [same folder](windows.md#remove-or-reinstall). Keep the existing profile. Microsoft Store installations update through the Store.

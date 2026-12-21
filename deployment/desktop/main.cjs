@@ -529,8 +529,10 @@ async function start() {
   ipcMain.on('desktop-command', (event, command) => {
     if (!trusted(event)) return;
     if (command === 'menu') Menu.buildFromTemplate(commands()).popup({ window });
+    if (command === 'backup' && !external) openTools('backup').catch(() => info(t.failedAction));
     if (command === 'keys' && (!external || external.tasks)) openTools('credentials').catch(() => info(t.failedAction));
   });
+  ipcMain.handle('desktop-local-backup', event => trusted(event) && !external);
   ipcMain.handle('desktop-update-checks', async (event, enabled) => {
     if (!trusted(event) || process.windowsStore) return false;
     const file = join(profile, 'daily-update-checks');

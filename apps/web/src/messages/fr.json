@@ -1,4 +1,15 @@
 {
+  "Upgrade": {
+    "title": "Préparer une mise à jour",
+    "status": "Tâches et messages inachevés dans cet espace · {count}",
+    "refresh": "Revérifier",
+    "backup": "Ouvrir la sauvegarde chiffrée",
+    "platform": "Installation hébergée",
+    "pause": "Terminez ou suspendez le travail dans tous les espaces. Vérifiez les décisions avant de quitter.",
+    "local": "Gardez une sauvegarde chiffrée hors du profil. La restauration exige la même plateforme et la même version. Conservez les clés à part. Aucune sauvegarde antérieure n’a été vérifiée ici.",
+    "host": "Demandez à l’opérateur d’arrêter les écritures, de sauvegarder ensemble base et fichiers et de tester la restauration avant de remplacer l’image.",
+    "restore": "Guide de récupération"
+  },
   "Order": {
     "title": "Priorités de la file",
     "ready": "Échéance atteinte",

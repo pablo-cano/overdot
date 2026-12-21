@@ -1,4 +1,15 @@
 {
+  "Upgrade": {
+    "title": "Prepare an update",
+    "status": "Unfinished tasks and messages in this workspace · {count}",
+    "refresh": "Check again",
+    "backup": "Open encrypted backup",
+    "platform": "Hosted installation",
+    "pause": "Finish or pause work across all workspaces. Check pending decisions before closing.",
+    "local": "Keep an encrypted backup outside the profile. Restore requires the same platform and version. Keep provider keys separately. An existing backup has not been verified here.",
+    "host": "Ask the operator to stop writers, back up the database and files together and test restoring them before replacing the image.",
+    "restore": "Recovery guide"
+  },
   "Order": {
     "title": "Queue priorities",
     "ready": "Due for execution",

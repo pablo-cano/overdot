@@ -1,4 +1,15 @@
 {
+  "Upgrade": {
+    "title": "Update vorbereiten",
+    "status": "Offene Aufgaben und Nachrichten in diesem Bereich · {count}",
+    "refresh": "Erneut prüfen",
+    "backup": "Verschlüsselte Sicherung öffnen",
+    "platform": "Serverinstallation",
+    "pause": "Arbeit in allen Bereichen beenden oder pausieren. Offene Entscheidungen vor dem Schließen prüfen.",
+    "local": "Verschlüsselte Sicherung außerhalb des Profils speichern. Wiederherstellung erfordert dieselbe Plattform und Version. Schlüssel separat aufbewahren. Vorhandene Sicherungen sind hier ungeprüft.",
+    "host": "Vor dem Imagewechsel Schreibzugriffe stoppen lassen, Datenbank und Dateien gemeinsam sichern und Wiederherstellung testen.",
+    "restore": "Anleitung zur Wiederherstellung"
+  },
   "Order": {
     "title": "Warteschlangenprioritäten",
     "ready": "Startzeit erreicht",

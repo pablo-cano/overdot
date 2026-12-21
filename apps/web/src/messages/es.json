@@ -1,4 +1,15 @@
 {
+  "Upgrade": {
+    "title": "Preparar la actualización",
+    "status": "Tareas y mensajes sin terminar en este espacio · {count}",
+    "refresh": "Volver a comprobar",
+    "backup": "Abrir copia cifrada",
+    "platform": "Instalación en servidor",
+    "pause": "Termina o pausa el trabajo en todos los espacios. Revisa las decisiones pendientes antes de cerrar.",
+    "local": "Guarda una copia cifrada fuera del perfil. Para restaurarla necesitas la misma plataforma y versión. Conserva las claves de proveedores por separado. Aquí no se ha verificado ninguna copia previa.",
+    "host": "Pide al operador que detenga las escrituras, guarde juntos la base de datos y los archivos y pruebe la restauración antes de sustituir la imagen.",
+    "restore": "Guía de recuperación"
+  },
   "Order": {
     "title": "Prioridades de la cola",
     "ready": "Con plazo de inicio cumplido",

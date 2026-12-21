@@ -106,9 +106,17 @@ export function CommunityUpdates({ actor, version, previews, children }: {
 
 const formats = { windows: 'Windows · .exe', mac: 'macOS · .zip', ubuntu: 'Ubuntu · .deb', linux: 'Linux · .tar.gz' };
 
-export function AboutOverdot({ version, previews, platform }: {
+export function AboutOverdot({ version, previews, platform, outstanding }: {
+  outstanding:number;
   version: string; previews: boolean; platform: DesktopPackage | 'server' | 'store';
 }) {
+  const u=useTranslations('Upgrade');
+  const [backup,setBackup]=useState(false);
+  useEffect(()=>{
+    let live=true;
+    void window.overdotDesktop?.localBackup?.().then(ok=>{if(live)setBackup(ok);}).catch(()=>{});
+    return ()=>{live=false;};
+  },[]);
   const t = useTranslations('Updates');
   const format = useFormatter();
   const updates = useContext(UpdateContext);
@@ -125,6 +133,20 @@ export function AboutOverdot({ version, previews, platform }: {
         <p className="text-muted-foreground">{t('running', { version })}</p>
       </div>
     </div>
+    <section data-upgrade="" className="grid gap-3 rounded-xl border p-4">
+      <h3 className="font-semibold">{u('title')}</h3>
+      <p>{platform==='server'?u('platform'):platform==='store'?'Microsoft Store':formats[platform]} · {version}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className={outstanding?'font-medium':''}>{u('status',{count:outstanding})}</p>
+        <Button type="button" variant="outline" size="sm" onClick={()=>location.reload()}>{u('refresh')}</Button>
+      </div>
+      <p>{u('pause')}</p>
+      <p className="text-muted-foreground">{u(backup?'local':'host')}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        {backup&&<Button type="button" variant="outline" className="h-auto min-h-9 whitespace-normal" onClick={()=>window.overdotDesktop?.backup?.()}>{u('backup')}</Button>}
+        <a className="font-medium underline" href="/docs/installation">{u('restore')}</a>
+      </div>
+    </section>
     {updates && <div className="grid min-w-0 gap-3">
       <div role="status" className="grid gap-1 empty:hidden">
         {checking ? <p>{t('checking')}</p> : failed ? <p>{t('failed')}</p> : release ?

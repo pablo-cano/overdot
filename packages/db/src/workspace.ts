@@ -233,3 +233,12 @@ export {studioTools,panelReaders,sharedPanels,sourceNotices,toolView,acceptHook,
 export { practiceView, practice } from './practice';
 export { liveBrowser } from './live';
 export { contextMap, type ContextGraph, type ContextNode, type MapFocus, type MapRelation } from './context-map';
+
+export async function outstandingWork(db:Database,owner:string) {
+  const {rows:[row]}=await db.execute<{count:number}>(sql`select (
+    (select count(*) from task where owner_id=${owner} and finished_at is null)+
+    (select count(*) from conversation_turn ct join conversation c on c.id=ct.conversation_id where c.owner_id=${owner} and ct.state in ('queued','running'))+
+    (select count(*) from work_chain where owner_id=${owner} and status='waiting')
+  )::int as count`);
+  return row!.count;
+}
