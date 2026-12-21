@@ -1,4 +1,21 @@
 {
+  "Cases": {
+    "help": "Usa dati fittizi. Gli ultimi dieci confronti mostrano le verifiche completate, le modifiche registrate alle istruzioni e i token dichiarati. Un trattino indica un dato mancante. Le nuove prove usano i profili attuali.",
+    "matches": "Testo previsto trovato",
+    "adjusted": "Istruzioni modificate",
+    "control": "Prova lo stesso agente con e senza competenze",
+    "scope": "A usa le competenze attive. B le omette solo in questa prova. Attiva almeno una competenza.",
+    "example": "Usa un esempio",
+    "prompt": "Su 20 richieste, 3 sono aperte. Rispondi con il numero di richieste chiuse.",
+    "reuse": "Carica questo caso",
+    "without": "Controllo senza competenze",
+    "none": "Nessuna competenza attiva",
+    "tokens": "Token dichiarati",
+    "reviewed": "Istruzioni modificate dopo la prova",
+    "steady": "Stesso esito di prima",
+    "gain": "Ora supera la prova",
+    "loss": "Regressione rispetto alla prova precedente"
+  },
   "Again": {
     "period": "Cambia il periodo o i valori per ripetere il confronto.",
     "closed": "Chiuso come incompleto",

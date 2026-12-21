@@ -50,7 +50,7 @@ async function existingRequest(tx: TaskTransaction, ownerId: string, values: Tas
   return { id: existing.id, state: existing.state };
 }
 
-export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: TaskRequest, permits: ModelPermission, budget?: { atlas?:true; toolLimit: number; maxChildren: number;preview?:Extract<import('@overdot/core').FlowAction,{action:'dryRun'}>['draft']; isolated?:boolean; trial?:import('@overdot/core').SkillRevision }): Promise<TaskCreation> {
+export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: TaskRequest, permits: ModelPermission, budget?: { atlas?:true; toolLimit: number; maxChildren: number;preview?:Extract<import('@overdot/core').FlowAction,{action:'dryRun'}>['draft']; isolated?:boolean; omitSkills?:true; trial?:import('@overdot/core').SkillRevision }): Promise<TaskCreation> {
         if(!await workspaceActorAllowed(tx,ownerId,values.initiatorId)) return {error:'forbidden'};
         const research = values.researchUrls === undefined ? undefined : researchUrlsSchema.safeParse(values.researchUrls);
         if(values.eventData&&!budget)return {error:'invalid'};
@@ -111,7 +111,7 @@ export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: 
         const catalogConnection = managed ? await snapshotToolConnection(tx, ownerId, values.agentId, 'read_catalog') : null;
         const reviewConnection = managed ? await snapshotToolConnection(tx, ownerId, values.agentId, 'stage_review') : null;
         const [task] = await tx.insert(tasks).values({
-          ...request,rehearsal:!!(budget?.preview||budget?.isolated), combined:!!combine, ...scopeColumns(project), ownerId, agentName: agent.name, provider: agent.provider, instructions: agent.instructions, skills: budget?.trial ? [budget.trial] : agent.skills,
+          ...request,rehearsal:!!(budget?.preview||budget?.isolated), combined:!!combine, ...scopeColumns(project), ownerId, agentName: agent.name, provider: agent.provider, instructions: agent.instructions, skills: budget?.omitSkills ? [] : budget?.trial ? [budget.trial] : agent.skills,
           model: agent.model, reasoningEffort: agent.reasoningEffort, catalogConnection, reviewConnection, title: taskTitle(values.objective),
           ...(coding && { codingConsentId: coding.repositoryId, codingConsentAgentId: coding.agentId, includeRepositoryKnowledge: coding.includeRepositoryKnowledge }),
           collaborators, maxChildren, toolLimit: Math.min(agent.toolLimit, budget?.toolLimit ?? executionLimits.toolCalls), deadlineAt: maxChildren && !schedule ? sql`${wallTime} + ${executionLimits.treeMinutes} * interval '1 minute'` : null,

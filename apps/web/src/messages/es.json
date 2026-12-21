@@ -1,4 +1,21 @@
 {
+  "Cases": {
+    "help": "Usa datos ficticios. Las diez últimas comparaciones muestran las comprobaciones terminadas, los cambios de instrucciones registrados y los tokens declarados. Un guion indica que falta el dato. Al repetir se usan los perfiles actuales.",
+    "matches": "Con el texto esperado",
+    "adjusted": "Instrucciones editadas",
+    "control": "Probar el mismo agente con y sin habilidades",
+    "scope": "A usa las habilidades activas. B las omite solo en esta prueba. Activa al menos una habilidad antes.",
+    "example": "Usar un caso de ejemplo",
+    "prompt": "De 20 incidencias, 3 siguen abiertas. Responde con el número de incidencias cerradas.",
+    "reuse": "Cargar este caso",
+    "without": "Control sin habilidades",
+    "none": "Sin habilidades activas",
+    "tokens": "Tokens declarados",
+    "reviewed": "Instrucciones editadas tras esta prueba",
+    "steady": "Mismo resultado que antes",
+    "gain": "Ahora supera la prueba",
+    "loss": "Regresión respecto a la prueba anterior"
+  },
   "Again": {
     "period": "Cambia el periodo o las cifras para volver a comparar.",
     "closed": "Cerrado como incompleto",

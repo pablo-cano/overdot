@@ -52,7 +52,7 @@ export const flowAction=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('signals'),id:idSchema,enabled:z.boolean()}),
  z.strictObject({action:z.literal('atlas'),id:idSchema,previous:idSchema.nullable(),definition:atlasDefinition.optional(),input:atlasInput,recipe:idSchema.optional(),confirmed:z.literal(true)}),
  z.strictObject({action:z.literal('removeAtlas'),id:idSchema}),
- z.strictObject({action:z.literal('compare'),id:idSchema,agent:idSchema,other:idSchema,objective:promptSchema,expected:safeText(160).refine(Boolean)}),
+ z.strictObject({action:z.literal('compare'),skillControl:z.literal(true).optional(),id:idSchema,agent:idSchema,other:idSchema,objective:promptSchema,expected:safeText(160).refine(Boolean)}),
  z.strictObject({action:z.literal('restoreAgent'),id:idSchema,revision:z.int().positive(),current:z.int().positive()}),
  z.strictObject({action:z.literal('improve'),id:idSchema,task:idSchema,current:z.int().positive(),instructions:promptSchema.refine(s=>s.length<=limits.instructions)}),
  z.strictObject({action:z.literal('dryRun'),id:idSchema,agent:idSchema,draft:createAgentSchema,objective:promptSchema}),

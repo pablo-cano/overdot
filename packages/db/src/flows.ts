@@ -199,10 +199,14 @@ export async function startFlow(
             select 1 from agent_evaluation e join task t on t.owner_id=e.owner_id and t.id in (e.first_task,e.second_task)
             join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
             where e.owner_id=${owner} and t.id=${action.task} and t.agent_id=${id} and t.state='completed'
+            and not (e.skill_control and e.second_task=t.id)
             and (case when t.id=e.first_task then e.first_revision else e.second_revision end)=${agent.revision}
             and strpos(lower(a.reply),lower(e.expected))=0`);
           if (!failed.rowCount) return 'revisionConflict' as const;
           await tx.update(agents).set({ instructions:action.instructions }).where(where);
+          await tx.execute(sql`update agent_evaluation set adjustments=array_append(coalesce(adjustments,'{}'::uuid[]),${action.task}::uuid)
+            where owner_id=${owner} and ${action.task} in (first_task,second_task)
+              and not (${action.task}::uuid=any(coalesce(adjustments,'{}'::uuid[])))`);
         } else {
           const [record] = (await tx.execute<{profile:Profile}>(sql`
             select profile from agent_profile_revision where owner_id=${owner} and agent_id=${id}
@@ -306,16 +310,20 @@ export async function startFlow(
         const pair = (await tx.execute<{id:string; revision:number}>(sql`
           select id, profile_revision revision from agent where owner_id=${owner}
           and id in (${action.agent},${action.other}) order by id for share`)).rows;
-        if (pair.length!==2) return 'invalid' as const;
+        if (action.skillControl) {
+          if (pair.length!==1 || action.agent.toLowerCase()!==action.other.toLowerCase()) return 'invalid' as const;
+          const active=await tx.execute(sql`select 1 from agent_skill where agent_id=${action.agent} and owner_id=${owner} and enabled limit 1`);
+          if(!active.rowCount)return 'invalid' as const;
+        } else if (pair.length!==2) return 'invalid' as const;
         const tasks = [];
         for (const agentId of [action.agent,action.other]) {
-          const task = await enqueueTask(tx,owner,{agentId,locale,requestId:randomUUID(),objective:action.objective},permit,isolated);
+          const task = await enqueueTask(tx,owner,{agentId,locale,requestId:randomUUID(),objective:action.objective},permit,action.skillControl&&tasks.length?{...isolated,omitSkills:true}:isolated);
           if ('error' in task) throw new Denied(task.error);
           tasks.push({id:task.id,revision:pair.find(a=>a.id===agentId.toLowerCase())!.revision});
         }
         const [a,b]=tasks;
-        await tx.execute(sql`insert into agent_evaluation(id,owner_id,expected,first_task,second_task,first_revision,second_revision)
-          values(${id},${owner},${action.expected},${a!.id},${b!.id},${a!.revision},${b!.revision})`);
+        await tx.execute(sql`insert into agent_evaluation(id,owner_id,expected,first_task,second_task,first_revision,second_revision,skill_control)
+          values(${id},${owner},${action.expected},${a!.id},${b!.id},${a!.revision},${b!.revision},${!!action.skillControl})`);
         return {id};
       }
       const base = { agentId: action.agent, locale, requestId: id };
@@ -424,10 +432,15 @@ export async function evaluations(db:Database, owner:string) {
   return (await db.execute<{
     id:string; task:string; agent:string; name:string|null; state:import('@overdot/core').TaskState;
     objective:string; expected:string; reply:string|null; matched:boolean|null; revision:number; current:number;
-    instructions:string; requests:number; model:string|null;
+    instructions:string; requests:number; model:string|null; provider:Profile['provider']; control:boolean; adjusted:boolean|null;
+    skills:{name:string;revision:number}[]; tokens:number|null; duration:number|null; attempt:number;
   }>(sql`
-    with recent as (select * from agent_evaluation where owner_id=${owner} order by created_at desc limit 10)
-    select e.id,t.id task,t.agent_id agent,t.agent_name name,t.state,t.objective,t.model,e.expected,left(a.reply,1200) reply,
+    with recent as (select * from agent_evaluation where owner_id=${owner} order by created_at desc,id desc limit 10)
+    select e.id,t.id task,t.agent_id agent,t.agent_name name,t.state,t.objective,t.model,t.provider,e.expected,left(a.reply,1200) reply,
+      e.skill_control and t.id=e.second_task as control,t.id=any(e.adjustments) as adjusted,t.attempt_count as attempt,
+      coalesce((select jsonb_agg(jsonb_build_object('name',s->>'name','revision',s->'revision')) from jsonb_array_elements(t.skill_snapshot) as s),'[]'::jsonb) skills,
+      (select round(sum(extract(epoch from finished_at-started_at))*1000)::float8 from task_attempt where task_id=t.id and finished_at is not null) duration,
+      (select sum((usage->>'inputTokens')::float8+(usage->>'outputTokens')::float8) from task_attempt where task_id=t.id and model_requests>0) tokens,
       case when t.state='completed' then strpos(lower(a.reply),lower(e.expected))>0 end matched,
       case when e.first_task=t.id then first_revision else second_revision end revision,
       g.profile_revision as current,g.instructions,

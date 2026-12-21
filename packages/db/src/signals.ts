@@ -13,7 +13,7 @@ export async function learningSignals(db:Database,owner:string) {
   ]);
   const latest=new Map<string,typeof results>();
   for (const row of results) {
-    if (row.revision!==row.current) continue;
+    if (row.control || row.revision!==row.current) continue;
     const key=JSON.stringify([row.agent,row.objective,row.expected]);
     const history=latest.get(key)??[];
     history.push(row);

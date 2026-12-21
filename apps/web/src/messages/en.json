@@ -1,4 +1,21 @@
 {
+  "Cases": {
+    "help": "Use fictional inputs. The last ten comparisons show completed checks, changes to instructions since tracking began and reported tokens. A dash means unknown. Repeating uses current profiles.",
+    "matches": "Expected text found",
+    "adjusted": "Instructions edited",
+    "control": "Test the same agent with and without skills",
+    "scope": "A uses enabled skills. B omits them for this test only. Enable at least one skill first.",
+    "example": "Use a sample case",
+    "prompt": "Of 20 tickets, 3 are open. Reply with the number closed.",
+    "reuse": "Load this case",
+    "without": "Control without skills",
+    "none": "No active skills",
+    "tokens": "Reported tokens",
+    "reviewed": "Instructions edited after this check",
+    "steady": "Same outcome as before",
+    "gain": "Now passes",
+    "loss": "Regression since the previous check"
+  },
   "Again": {
     "period": "Change the period or the figures before comparing again.",
     "closed": "Closed as incomplete",

@@ -21,6 +21,12 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
   const t = useTranslations();
   const router = useRouter();
   const { run, pending, error } = useFlow();
+  const [partner,setPartner]=useState('');
+  const [control,mode]=useState(false);
+  const [objective,prompt]=useState('');
+  const [expected,check]=useState('');
+  const decided=results.filter(r=>r.matched!==null);
+  const tracked=decided.filter(r=>r.adjusted!==null);
   const [first, choose] = useState(agents[0]?.id ?? '');
   useEffect(()=>{
     function inspect() {
@@ -49,11 +55,17 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
     <details className="min-w-0 rounded-2xl border bg-card p-4 text-sm" id="compare-agents">
       <summary className="cursor-pointer text-lg font-semibold">{t('Evaluate.title')}</summary>
       <p className="my-3 text-muted-foreground">{t('Evaluate.help')}</p>
-      {!others.length ? <Link className="underline" href="/workspace/agents/new">{t('Evaluate.add')}</Link> :
+      <p className="mb-3 text-muted-foreground">{t('Cases.help')}</p>
+      {decided.length>0&&<div data-scores="" className="mb-4 grid gap-2 rounded-xl bg-muted p-4 sm:grid-cols-2">
+        <p>{t('Cases.matches')} <strong>{decided.filter(r=>r.matched).length} / {decided.length}</strong></p>
+        <p>{t('Cases.adjusted')} <strong>{tracked.length?tracked.filter(r=>r.adjusted).length+' / '+tracked.length:'—'}</strong></p>
+      </div>}
+      <Button variant="outline" type="button" className="mb-3 h-auto whitespace-normal" aria-pressed={control} onClick={()=>mode(!control)}>{t('Cases.control')}</Button>
+      {!control&&!others.length ? <Link className="underline" href="/workspace/agents/new">{t('Evaluate.add')}</Link> :
         <form className="grid gap-3" onSubmit={e => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
-          run({action:'compare', id:crypto.randomUUID(), agent:first, other:String(form.get('other')),
+          run({action:'compare', id:crypto.randomUUID(), agent:first, other:control?first:String(form.get('other')),...(control&&{skillControl:true as const}),
             objective:String(form.get('objective')), expected:String(form.get('expected'))});
         }}>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -61,13 +73,14 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
               <label htmlFor="compare-a">{t('Flow.executor')} A</label>
               <Choice id="compare-a" items={items} value={first} onChange={choose} />
             </div>
-            <div className="min-w-0">
+            {control?<p className="rounded-xl bg-muted p-3">{t('Cases.scope')}</p>:<div className="min-w-0">
               <label htmlFor="compare-b">{t('Flow.executor')} B</label>
-              <Choice id="compare-b" name="other" key={first} items={others} defaultValue={others[0]?.value} />
-            </div>
+              <Choice id="compare-b" name="other" key={first+partner} items={others} defaultValue={others.find(o=>o.value===partner)?.value??others[0]?.value} />
+            </div>}
           </div>
-          <label>{t('Tasks.objective')}<Textarea name="objective" required maxLength={4000} /></label>
-          <label>{t('Evaluate.expected')}<Input name="expected" required maxLength={160} /></label>
+          <Button type="button" className="h-auto w-fit max-w-full whitespace-normal" variant="outline" onClick={()=>{prompt(t('Cases.prompt'));check('17');}}>{t('Cases.example')}</Button>
+          <label>{t('Tasks.objective')}<Textarea value={objective} onChange={e=>prompt(e.target.value)} name="objective" required maxLength={4000} /></label>
+          <label>{t('Evaluate.expected')}<Input name="expected" value={expected} onChange={e=>check(e.target.value)} required maxLength={160} /></label>
           <Button disabled={pending}>{t('Evaluate.run')}</Button>
         </form>}
       {error}
@@ -76,6 +89,10 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
         return <article key={id} className="mt-5 grid min-w-0 gap-3 border-t pt-4 [overflow-wrap:anywhere]">
           <h3 className="font-semibold">{pair[0]?.objective}</h3>
           <p>{t('Evaluate.expected')} · {pair[0]?.expected}</p>
+          <Button className="h-auto w-fit max-w-full whitespace-normal" variant="outline" size="sm" onClick={()=>{
+            prompt(pair[0]!.objective);check(pair[0]!.expected);choose(pair[0]!.agent);setPartner(pair[1]?.agent??'');mode(pair.some(r=>r.control));
+            document.querySelector<HTMLTextAreaElement>('#compare-agents textarea[name=objective]')?.focus();
+          }}>{t('Cases.reuse')}</Button>
           <Story label={t('Visual.learn')} key={pair.map(r=>r.task+r.state+r.current).join()} story={{
             schema:1,run:'evaluation-'+id,revision:pair[0]!.revision,
             frames:pair.map(r=>({
@@ -94,16 +111,26 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
             }))
           }}/>
           <div className="grid gap-3 md:grid-cols-2">
-            {pair.map(r => <div key={r.task} className="grid min-w-0 content-start gap-3 rounded-xl bg-sidebar p-4">
+            {pair.map(r => {
+              const earlier=results.slice(results.indexOf(r)+1).find(p=>p.agent===r.agent&&p.control===r.control&&p.expected===r.expected&&p.objective===r.objective&&p.matched!==null);
+              return <div key={r.task} className="grid min-w-0 content-start gap-3 rounded-xl bg-sidebar p-4">
               <Link className="font-semibold hover:underline" href={'/workspace/agents/'+r.agent}>
                 {r.name ?? t('Agents.defaultName')} · {t('Evaluate.version',{n:r.revision})}
               </Link>
-              <p>{r.model ?? t('Agents.deterministic')} · {t('Collaboration.modelRequests',{count:r.requests})}</p>
+              <p>{t(`Agents.${r.provider}`)} {r.model}</p>
+              <p className="text-muted-foreground">{r.control?t('Cases.without'):r.skills.map(s=>s.name+' · '+t('Evaluate.version',{n:s.revision})).join(', ')||t('Cases.none')}</p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                {[t('Collaboration.modelRequests',{count:r.requests}),t('Cases.tokens')+' '+(r.tokens??'—'),r.duration===null?'—':r.duration+' ms'].map((v,i)=><span key={i} className="rounded-lg border bg-background px-2 py-1">{v}</span>)}
+              </div>
+              {r.adjusted&&<p>{t('Cases.reviewed')}</p>}
+              {earlier&&r.matched!==null&&<Link className="underline" href={'/workspace/tasks/'+earlier.task}>
+                {t(earlier.matched===r.matched?'Cases.steady':r.matched?'Cases.gain':'Cases.loss')} · {t('Evaluate.version',{n:earlier.revision})}
+              </Link>}
               {r.matched === null ? <TaskStatus state={r.state}/> :
                 <strong>{t(r.matched ? 'Reliability.checked' : 'Reliability.mismatch')}</strong>}
               {r.reply && <p className="max-h-44 overflow-auto whitespace-pre-wrap">{r.reply}</p>}
               <Link className="underline" href={'/workspace/tasks/'+r.task}>{t('Approvals.openTask')}</Link>
-              {r.matched === false && r.current === r.revision && <details id={'proposal-'+r.task}>
+              {!r.control && r.matched === false && r.current === r.revision && <details id={'proposal-'+r.task}>
                 <summary className="cursor-pointer font-medium">{t('Evaluate.proposal')}</summary>
                 <form className="mt-3 grid gap-2" onSubmit={e => {
                   e.preventDefault();
@@ -117,7 +144,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
                   <Button disabled={pending} className="h-auto whitespace-normal">{t('Evaluate.apply')}</Button>
                 </form>
               </details>}
-            </div>)}
+            </div>})}
           </div>
         </article>;
       })}

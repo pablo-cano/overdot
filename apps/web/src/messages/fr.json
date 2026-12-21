@@ -1,4 +1,21 @@
 {
+  "Cases": {
+    "help": "Utilisez des données fictives. Les dix dernières comparaisons indiquent les contrôles terminés, les modifications des consignes enregistrées et les jetons déclarés. Un tiret indique une valeur inconnue. Les nouveaux essais utilisent les profils actuels.",
+    "matches": "Texte attendu trouvé",
+    "adjusted": "Consignes modifiées",
+    "control": "Tester le même agent avec et sans compétences",
+    "scope": "A utilise les compétences actives. B les ignore pour ce test uniquement. Activez au moins une compétence.",
+    "example": "Utiliser un exemple",
+    "prompt": "Sur 20 tickets, 3 sont ouverts. Répondez par le nombre de tickets fermés.",
+    "reuse": "Charger ce cas",
+    "without": "Témoin sans compétences",
+    "none": "Aucune compétence active",
+    "tokens": "Jetons déclarés",
+    "reviewed": "Consignes modifiées après ce test",
+    "steady": "Même résultat",
+    "gain": "Test désormais réussi",
+    "loss": "Régression par rapport au test précédent"
+  },
   "Again": {
     "period": "Changez la période ou les chiffres pour comparer à nouveau.",
     "closed": "Clôturé comme incomplet",

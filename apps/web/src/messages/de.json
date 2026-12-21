@@ -1,4 +1,21 @@
 {
+  "Cases": {
+    "help": "Nutze fiktive Daten. Die letzten zehn Vergleiche zeigen abgeschlossene Prüfungen, erfasste Anweisungsänderungen und gemeldete Tokens. Ein Strich steht für fehlende Daten. Wiederholungen verwenden die aktuellen Profile.",
+    "matches": "Erwarteter Text gefunden",
+    "adjusted": "Anweisungen geändert",
+    "control": "Denselben Agenten mit und ohne Fähigkeiten testen",
+    "scope": "A nutzt die aktiven Fähigkeiten. B lässt sie nur für diesen Test aus. Aktiviere zuerst mindestens eine Fähigkeit.",
+    "example": "Beispiel laden",
+    "prompt": "Von 20 Tickets sind 3 offen. Antworte mit der Anzahl geschlossener Tickets.",
+    "reuse": "Diesen Fall laden",
+    "without": "Kontrolle ohne Fähigkeiten",
+    "none": "Keine aktiven Fähigkeiten",
+    "tokens": "Gemeldete Tokens",
+    "reviewed": "Anweisungen nach diesem Test geändert",
+    "steady": "Gleiches Ergebnis wie zuvor",
+    "gain": "Prüfung jetzt bestanden",
+    "loss": "Verschlechterung seit der letzten Prüfung"
+  },
   "Again": {
     "period": "Ändere den Zeitraum oder die Zahlen für einen neuen Vergleich.",
     "closed": "Unvollständig geschlossen",
