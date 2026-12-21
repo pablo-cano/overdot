@@ -33,7 +33,7 @@ const turnColumns = {
   state: turns.state,
   reply: turns.reply,
   wordCount: turns.wordCount,
-  failure: turns.failure, recall:receiptView(turns.recall), modelRequests: turns.modelRequests, usage: turns.usage,
+  failure: turns.failure, recall:receiptView(turns.recall,'chat'), modelRequests: turns.modelRequests, usage: turns.usage,
   createdAt: turns.createdAt, finishedAt: turns.finishedAt,
   voiceModel:sql<RealtimeModel|null>`${turns.model}`,
 };

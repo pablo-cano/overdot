@@ -64,7 +64,10 @@ export type FlowAction=z.infer<typeof flowAction>;
 export const projectScopeSchema = z.strictObject({ projectId: idSchema, includeKnowledge: z.boolean() });
 export const createConversationSchema = z.strictObject({ agentId: idSchema, prompt: promptSchema, project: projectScopeSchema.optional(), searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
 export const createTurnSchema = z.strictObject({ id: idSchema, prompt: promptSchema, searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
-export const recallSchema=z.array(z.object({id:z.string(),version:z.int().positive(),title:z.string(),excerpt:z.string()})).nullish();
+export const recallSchema=z.array(z.object({
+  status:z.enum(['current','changed','unavailable','rule']),project:z.string().optional(),id:z.string().optional(),version:z.int().positive().optional(),
+  title:z.string().optional(),excerpt:z.string().optional(),latest:z.int().optional(),now:z.string().nullish()
+})).nullish();
 export const turnSnapshotSchema = z.object({
   recall: recallSchema,
   id: idSchema,

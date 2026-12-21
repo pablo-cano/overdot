@@ -1,4 +1,12 @@
 {
+  "Evidence": {
+    "changed": "Sources modifiées",
+    "missing": "Source indisponible",
+    "scope": "Seules les versions des notes du projet sont vérifiées. Une modification ne rend pas le résultat antérieur invalide.",
+    "history": "Ce résultat utilisait la version {from}. La source est à présent en version {to}.",
+    "inspect": "Voir le début de la note actuelle",
+    "repeat": "Préparer une nouvelle tâche du projet"
+  },
   "Visual": {
     "why": "Qu’est-ce qui a changé ?",
     "math": "Voir le calcul",

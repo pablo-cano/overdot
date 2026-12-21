@@ -1,4 +1,12 @@
 {
+  "Evidence": {
+    "changed": "Updated sources",
+    "missing": "Source unavailable",
+    "scope": "Version checks cover project notes only. A change does not invalidate an earlier result.",
+    "history": "This result used version {from}. The source is now at version {to}.",
+    "inspect": "Read the start of the current note",
+    "repeat": "Prepare a new project task"
+  },
   "Visual": {
     "why": "What changed?",
     "math": "See calculation",

@@ -19,7 +19,7 @@ type Row = OfficeData['rows'][number];
 
 function Inspector({row, at, manage, next, pulse}:{row:Row;at:string;manage:boolean;next?:Row;pulse:boolean}) {
   const t=useTranslations();
-  const task=useTask(row.id,true);
+  const task=useTask(row.id,true,at);
   const transfer=useRef<HTMLAnchorElement>(null);
   const recent=task && task.workflow?.filter(w=>w.result==='checked').at(-1);
   useEffect(()=>{

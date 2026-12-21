@@ -1,3 +1,4 @@
+import { freshSources } from './knowledge';
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import {
@@ -233,6 +234,7 @@ export async function startFlow(
           )
         ).rows;
         if (!run) return 'revisionConflict' as const;
+        if(action.approve && !await freshSources(tx,owner,action.task))return 'revisionConflict' as const;
         await advance(tx, run, permit, action.approve);
         return { id };
       }

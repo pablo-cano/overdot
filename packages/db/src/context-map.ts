@@ -1,3 +1,4 @@
+import { receiptView, type SourceReceipt } from './knowledge';
 import { canonicalResearchUrl } from '@overdot/core';
 import type { ContextGraph, ContextNode, MapFocus, MapRelation } from '@overdot/core';
 import { and, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
@@ -11,7 +12,7 @@ type Skill = { skillId: string; revision: number; name: string };
 type Receipt = {
   attachments: string[];
   skills: Skill[];
-  recalled: { id: string; version: number }[] | null;
+  recalled: SourceReceipt[] | null;
   saved: string | null;
   sources: string[];
 };
@@ -46,7 +47,7 @@ export async function contextMap(
     const threads = await tx.select({
       id: conversations.id, title: conversations.title, project: conversations.projectId, agent: conversations.agentId,
       receipts: sql<Receipt[]>`coalesce((select jsonb_agg(items) from (
-        select ct.attachment_ids as attachments, ${skillNames(sql`ct.skill_snapshot`)} as skills, ct.recall as recalled,
+        select ct.attachment_ids as attachments, ${skillNames(sql`ct.skill_snapshot`)} as skills, ${receiptView(sql`ct.recall`,'ct')} as recalled,
           w.knowledge_id as saved, ${retrievedUrls(sql`w.evidence->'sources'`)} as sources
         from conversation_turn ct left join web_search w on w.turn_id=ct.id and w.owner_id=${ownerId}
         where ct.conversation_id=conversation.id order by ct.created_at desc,ct.id limit 8
@@ -58,7 +59,7 @@ export async function contextMap(
       id: tasks.id, title: tasks.title, project: tasks.projectId, agent: tasks.agentId,
       chat: tasks.conversationId, parent: tasks.parentId, attachments: tasks.attachmentIds,
       skills: skillNames(sql`${tasks.skills}`),
-      recalled: sql<Receipt['recalled']>`(select recall from task_attempt where task_id=task.id and number=task.attempt_count)`,
+      recalled: sql<Receipt['recalled']>`(select ${receiptView(sql`task_attempt.recall`,'job')} from task_attempt where task_id=task.id and number=task.attempt_count)`,
       saved: sql<string | null>`coalesce(${tasks.researchKnowledgeId}, (select knowledge_id from web_search where task_id=task.id and owner_id=${ownerId}))`,
       sources: retrievedUrls(sql`coalesce((select evidence->'sources' from web_search where task_id=task.id and owner_id=${ownerId}),${tasks.researchLedger})`),
     }).from(tasks).where(scoped(tasks))
@@ -108,9 +109,14 @@ export async function contextMap(
     }
     const noteIds = new Set<string>();
     const fileIds = new Set<string>();
-    function receipt(from: string, item: Receipt) {
+    function receipt(from: string, item: Receipt, projectId:string|null) {
       skills(from, item.skills, 'snapshot');
       for (const ref of item.recalled ?? []) {
+        if(!ref.id || !ref.version || !ref.title)continue;
+        if(projectId && ref.status!=='rule'){
+          const key=add({key:`memory:${ref.id}:${ref.version}`,kind:'memory',title:ref.title,ref:ref.id,version:ref.version,projectId});
+          link('project:'+projectId,key,'project');
+        }
         noteIds.add(ref.id);
         link(from, `memory:${ref.id}:${ref.version}`, 'recall');
       }
@@ -134,9 +140,9 @@ export async function contextMap(
       link('agent:' + item.agent, key, 'agent');
       if (item.project) link('project:' + item.project, key, 'project');
       if ('receipts' in item) {
-        for (const part of item.receipts) receipt(key, part);
+        for (const part of item.receipts) receipt(key, part,item.project);
       } else {
-        receipt(key, item);
+        receipt(key, item,item.project);
         if (item.chat) link('chat:' + item.chat, key, 'handoff');
         if (item.parent) link('task:' + item.parent, key, 'child');
       }

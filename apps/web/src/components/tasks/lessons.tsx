@@ -1,5 +1,5 @@
 'use client';
-import { lessonPanel, type LessonPanel, type LessonAction, type ApiError } from '@overdot/core';
+import { lessonPanel, type LessonPanel, type LessonAction, type TaskSnapshot, type ApiError } from '@overdot/core';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -8,26 +8,27 @@ import { Button } from '../ui/button';
 import { Label, Input, Textarea } from '../ui/fields';
 import { Choice } from '../ui/choice';
 
-export function Recall({
-  items,
-}: {
-  items?: { id: string; title: string; version: number; excerpt: string }[] | null;
-}) {
-  const t = useTranslations('Learn');
-  if (!items?.length) return null;
-  return (
-    <details className="my-2 rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">{t('recall')}</summary>
-      {items.map((item) => (
-        <div key={item.id} className="mt-2 [overflow-wrap:anywhere]">
-          <strong dir="auto">
-            {item.title} · {item.version}
-          </strong>
-          <p dir="auto">{item.excerpt}</p>
-        </div>
-      ))}
-    </details>
-  );
+export function Recall({items}:{items?:TaskSnapshot['attempts'][number]['recall']}) {
+  const t=useTranslations();
+  if(!items?.length)return null;
+  const changed=items.some(i=>i.status==='changed');
+  const unknown=items.some(i=>i.status==='unavailable');
+  return <details data-evidence="" className="my-2 rounded-lg border p-3 text-sm [overflow-wrap:anywhere]">
+    <summary className="cursor-pointer font-medium">{t('Learn.recall')}{changed?' · '+t('Evidence.changed'):''}{unknown?' · '+t('Evidence.missing'):''}</summary>
+    <p className="mt-2 text-xs text-muted-foreground">{t('Evidence.scope')}</p>
+    {items.map((item,index)=><div key={index} className="mt-3 space-y-1">
+      {item.status==='unavailable'?<p>{t('Evidence.missing')}</p>:<>
+        <strong dir="auto">{item.title} · {item.version}</strong>
+        <p dir="auto" className="whitespace-pre-wrap">{item.excerpt}</p>
+        {item.status==='changed'&&<>
+          <p className="font-medium">{t('Evidence.history',{from:item.version!,to:item.latest!})}</p>
+          <details><summary className="cursor-pointer underline">{t('Evidence.inspect')}</summary>
+          <p className="whitespace-pre-wrap" dir="auto">{item.now}</p></details>
+          <Link className="inline-block font-medium underline" href={'/workspace/projects/'+item.project+'#projectTasks'}>{t('Evidence.repeat')}</Link>
+        </>}
+      </>}
+    </div>)}
+  </details>;
 }
 
 function Review({

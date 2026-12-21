@@ -1,3 +1,4 @@
+import { freshSources } from './knowledge';
 import { createHash, randomUUID } from 'node:crypto';
 import { connectionOffersTool, preferredToolConnection, protectedTool, toolArgumentsSchema, type ControlledTool, type IntegrationAction, type TaskState, type ToolArguments, type ToolJobRequest, type ToolWorkSnapshot } from '@overdot/core';
 import { and, asc, desc, eq, sql } from 'drizzle-orm';
@@ -124,6 +125,7 @@ export function toolWorkRepository(db: Database, ownerId: string) {
         const binding = checkApprovalBinding(expected, action.fingerprint, fingerprintFor(ownerId, taskId, task.agentId, action.connectionId, action.tool, parameters.data), expired);
         if (binding === 'invalid') return 'invalid';
         if (binding === 'expired') { await expirePending(tx, taskId); return 'busy'; }
+        if(approve && !await freshSources(tx,ownerId,taskId))return 'busy';
         if (approve && !await allowsScopedTool(tx, task, action.connectionId, action.tool)) return 'forbidden';
         await tx.update(toolWork).set({ state: approve ? 'approved' : 'rejected', decidedBy: ownerId, decidedActorId: actorId === ownerId ? null : actorId, decidedAt: wallTime }).where(actionIdentity(taskId));
         await changeTask(tx, taskId, approve ? 'queued' : 'cancelled', { finishedAt: approve ? null : wallTime, availableAt: wallTime });

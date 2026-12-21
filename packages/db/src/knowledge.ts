@@ -373,11 +373,51 @@ export async function recallReceipt(
   return notes.length ? notes : null;
 }
 
-export function receiptView(column: PgColumn) {
-  return sql<{ id: string; title: string; version: number; excerpt: string }[] | null>`(
- select jsonb_agg(jsonb_build_object('id',k.id,'title',k.title,'version',k.version,
- 'excerpt',substr(k.body,(ref->>'start')::int,(ref->>'size')::int)) order by position)
- from jsonb_array_elements(${column}) with ordinality as item(ref,position)
- join (select id,version,title,body from knowledge_entry union all select id,version,title,body from memory_rule where body is not null) k on k.id=(ref->>'id')::uuid and k.version=(ref->>'version')::int
- )`;
+export type SourceReceipt = {
+  status:'current'|'changed'|'unavailable'|'rule';
+  project?:string; id?:string; title?:string; version?:number; excerpt?:string; latest?:number; now?:string;
+};
+
+export function receiptView(column: PgColumn | ReturnType<typeof sql>, scope:'chat'|'task'|'ct'|'job') {
+  const subject=scope==='chat'?sql`conversation c where c.id=conversation_turn.conversation_id`:
+    scope==='ct'?sql`conversation c where c.id=ct.conversation_id`:
+    scope==='job'?sql`task c where c.id=task.id`:sql`task c where c.id=task_attempt.task_id`;
+  return sql<SourceReceipt[] | null>`(
+    select jsonb_agg(case
+      when k.id is not null and (k.version=r.v or h.version is not null) then
+        jsonb_build_object('id',k.id,'version',r.v,'latest',k.version,'project',k.project_id,'title',coalesce(h.title,k.title),
+          'status',case when h.version is null then 'current' else 'changed' end,
+          'excerpt',substr(coalesce(h.body,k.body),r.pos,r.len),
+          'now',case when h.version is not null then left(k.body,1200) end)
+      when m.id is not null then jsonb_build_object('status','rule','title',m.title,'version',m.version,
+          'id',m.id,'excerpt',substr(m.body,r.pos,r.len))
+      else jsonb_build_object('status','unavailable') end order by r.n)
+    from (select (x->>'id')::uuid id,(x->>'version')::int v,(x->>'start')::int pos,(x->>'size')::int len,n
+      from jsonb_array_elements(${column}) with ordinality as i(x,n) limit 7) r
+    left join lateral (select c.owner_id,c.project_id,c.agent_id from ${subject}
+      and exists(select from agent a where a.id=c.agent_id and a.owner_id=c.owner_id and a.knowledge_access)) s on true
+    left join knowledge_entry k on k.id=r.id and k.owner_id=s.owner_id and k.project_id=s.project_id
+    left join knowledge_revision h on h.entry_id=k.id and h.version=r.v and r.v<k.version
+    left join memory_rule m on m.id=r.id and m.owner_id=s.owner_id and m.body is not null and m.version=r.v
+      and (m.project_id=s.project_id or m.agent_id=s.agent_id or (m.project_id is null and m.agent_id is null))
+  )`;
+}
+
+export async function freshSources(tx:TaskTransaction,owner:string,task:string) {
+  const {rows:[result]}=await tx.execute<{ok:boolean}>(sql`
+    with refs as (select r.id,r.version,t.project_id,t.agent_id from task t
+      join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+      cross join lateral jsonb_to_recordset(a.recall) r(id uuid,version int)
+      where t.owner_id=${owner} and t.id=${task}),
+    allowed as (select g.id from agent g join refs r on r.agent_id=g.id
+      where g.owner_id=${owner} and g.knowledge_access for share of g),
+    notes as (select k.id,k.version from knowledge_entry k join refs r on r.id=k.id and r.project_id=k.project_id
+      where k.owner_id=${owner} order by k.id for share of k),
+    rules as (select m.id,m.version from memory_rule m join refs r on m.id=r.id
+      where m.owner_id=${owner} and m.body is not null and (m.project_id=r.project_id or m.agent_id=r.agent_id
+        or (m.project_id is null and m.agent_id is null)) order by m.id for share of m)
+    select not exists(select from refs r where not exists(select from allowed where id=r.agent_id)
+      or not exists(select from notes where id=r.id and version=r.version
+        union all select from rules where id=r.id and version=r.version)) as ok`);
+  return !!result?.ok;
 }

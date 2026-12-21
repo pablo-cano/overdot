@@ -8,7 +8,7 @@ import { LocalTimestamp } from '@/components/local-timestamp';
 import { approvalHref } from '@/lib/activity-links';
 import { TaskStatus } from './status';
 
-export function useTask(id: string, open: boolean) {
+export function useTask(id: string, open: boolean, revision?:string) {
   const [detail, setDetail] = useState<TaskSnapshot | null>();
   useEffect(() => {
     if (!open) return;
@@ -20,7 +20,7 @@ export function useTask(id: string, open: boolean) {
       if (!signal.aborted && task.id === id) setDetail(task);
     }).catch(() => { if (!signal.aborted) setDetail(null); });
     return () => controller.abort();
-  }, [id, open]);
+  }, [id, open, revision]);
   return detail;
 }
 

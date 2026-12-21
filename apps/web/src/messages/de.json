@@ -1,4 +1,12 @@
 {
+  "Evidence": {
+    "changed": "Geänderte Quellen",
+    "missing": "Quelle nicht verfügbar",
+    "scope": "Geprüft werden nur Versionen von Projektnotizen. Eine Änderung macht das frühere Ergebnis nicht ungültig.",
+    "history": "Dieses Ergebnis verwendete Version {from}. Die Quelle ist jetzt bei Version {to}.",
+    "inspect": "Anfang der aktuellen Notiz lesen",
+    "repeat": "Neue Projektaufgabe vorbereiten"
+  },
   "Visual": {
     "why": "Was hat sich geändert?",
     "math": "Berechnung ansehen",
