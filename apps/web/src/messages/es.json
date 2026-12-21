@@ -1,4 +1,13 @@
 {
+  "Signals": {
+    "title": "Sugerencias de aprendizaje",
+    "enable": "Activar sugerencias",
+    "disable": "Desactivar sugerencias",
+    "help": "Revisa las diez últimas comparaciones para detectar fallos repetidos y destaca en Inicio las revisiones de Atlas pendientes. Comprobaciones locales. Tú decides si editas el agente.",
+    "miss": "{agent} falló dos veces la misma comprobación. Revisa ambas tareas antes de guardar cambios.",
+    "clear": "Sin fallos repetidos en los perfiles actuales.",
+    "inspect": "Revisar sugerencia"
+  },
   "Monitor": {
     "title": "Monitor del sistema",
     "why": "¿En qué se fue el tiempo?",
@@ -974,10 +983,14 @@
       "tip": "Qué debes tener en cuenta"
     },
     "screens": {
-      "consumption": "Tres solicitudes de ejemplo con un recuento incompleto",
+      "atlas": "Leo ha comprobado las dos tasas y espera tu decisión",
+      "reuse": "B pasa de 15 a 22 y se abre otra revisión",
+      "monitor": "Cola, ejecución y espera por tarea",
+      "signals": "Dos comprobaciones repetidas con enlaces a los recibos y sugerencias editables",
+      "consumption": "Reservas y consumo agregado con cobertura individual desconocida",
       "plan": "Petición de Atlas y revisión vinculada en modo automático",
       "replay": "Recibo con dos intentos, tokens parciales y controles de reproducción",
-      "office": "Cinco escritorios de Atlas con una revisión y dos tareas en curso",
+      "office": "Cinco agentes de Atlas con una decisión pendiente y dos tareas en curso",
       "evaluations": "Dos agentes sin el texto esperado y una mejora propuesta para cada uno",
       "supervision": "Flujo pendiente de aprobación antes de que Leo revise el resultado de Vera",
       "sequence": "Pasos, condiciones y aprobación",
@@ -1048,11 +1061,43 @@
       "testSubscription": "Suscripción de prueba"
     },
     "topic": {
+      "atlas": {
+        "title": "Probar Atlas sin clave",
+        "summary": "¿En qué mercado vuelven más equipos?",
+        "first": "En Inicio o al configurar el proveedor, elige Probar Atlas sin clave. Confirma la creación del proyecto de ejemplo. Empieza con A en 21/24 y B en 15/24.",
+        "second": "Abre el recibo de Leo. A lidera por 25 puntos porcentuales. Aprueba el informe o pide otra semana e introduce nuevos recuentos.",
+        "third": "Abre la tarea aprobada o descarga el PDF si el almacenamiento local está activo. Para borrar el ejemplo, elige Eliminar Atlas y confirma.",
+        "limit": "Simulación privada. Nova asigna, Vega compara y Leo verifica. Tú decides. Sin llamadas de pago. La comparación solo describe la muestra."
+      },
+      "reuse": {
+        "title": "Volver a usar este flujo",
+        "summary": "Repite la comparación de Atlas con otra tabla y conserva el último informe aprobado.",
+        "first": "Tras aprobar, elige Volver a usar este flujo. Revisa el equipo y las comprobaciones. La configuración guardada excluye archivos originales, credenciales, historial y aprobaciones.",
+        "second": "Cambia B a 22/24 y confirma. Ahora B lidera por unos 4,17 puntos. Compara con el informe 1 antes de volver a decidir.",
+        "third": "Para usar tus datos, pega tres líneas con la cabecera market,returned,total y las filas A y B en ese orden. Comprueba la vista previa y confirma.",
+        "limit": "Conserva la cabecera y las filas A y B. Usa enteros hasta 999999 y un total positivo igual o mayor que los retornos."
+      },
+      "monitor": {
+        "title": "Monitor del sistema",
+        "summary": "¿En qué se fue el tiempo?",
+        "first": "En Tareas, elige Monitor del sistema. Comprueba cuántas tareas están listas y cuánto lleva esperando la primera. El tiempo programado va aparte.",
+        "second": "Selecciona una fila para reproducir su último evento. Compara reintentos, dependencias y aprobaciones. La espera entre pasos queda fuera del total de la tarea.",
+        "third": "Solo los operadores en su espacio personal ven la antigüedad de la última señal del Worker. Una señal reciente por sí sola no demuestra capacidad disponible.",
+        "limit": "Hasta 30 tareas de este espacio, con las decisiones primero. Tiempos en segundos. Un guion indica que falta el dato. Comprueba si la cola sigue creciendo al actualizar. La ejecución incluye herramientas y modelo. No hay medición de latencia del proveedor."
+      },
+      "signals": {
+        "title": "Sugerencias de aprendizaje",
+        "summary": "Revisa las diez últimas comparaciones para detectar fallos repetidos y destaca en Inicio las revisiones de Atlas pendientes. Comprobaciones locales. Tú decides si editas el agente.",
+        "first": "En Aprendizaje, activa las sugerencias. Compara dos veces los mismos agentes con el mismo objetivo y texto esperado.",
+        "second": "Si ambas comprobaciones fallan con el mismo perfil, abre los dos recibos en Inicio. Revisa la sugerencia y edita las instrucciones completas antes de guardar.",
+        "third": "Consulta la nueva revisión en Agentes. Repite la comparación o desactiva las sugerencias en Aprendizaje.",
+        "limit": "Se muestran las diez últimas comparaciones. Las dos tareas se ejecutan sin herramientas conectadas y pueden generar costes. Una coincidencia no garantiza la exactitud. Si el perfil cambia, repite la comparación antes de aplicar una propuesta."
+      },
       "consumption": {
         "title": "Consumo de modelos",
         "summary": "Consulta los tokens comunicados por agente y detecta qué mediciones faltan.",
         "first": "En Community, abre Configuración y elige Consumo de modelos. Los administradores del espacio pueden elegir 7, 30 o 90 días.",
-        "second": "Selecciona Nova y aplica el filtro. Los dos intentos incluyen un fallo sin datos de consumo. Selecciona todos los agentes para incluir el chat de Vega.",
+        "second": "Selecciona Nova. Dos intentos incluyen tres reservas. Uno agrupa solicitudes, así que se desconoce la cobertura individual. Un cero medido se distingue de un guion.",
         "third": "En el espacio personal, el operador de la instalación puede consultar el total sin nombres ni desglose de otros espacios.",
         "limit": "Una reserva puede no llegar al proveedor. El guion indica un valor desconocido. Evita sumar de nuevo la caché o el razonamiento. Las cifras no determinan una factura."
       },
@@ -1067,7 +1112,7 @@
       "replay": {
         "title": "Reproducir una ejecución",
         "summary": "Averigua por qué se detuvo una tarea y qué consiguió el intento siguiente.",
-        "first": "Abre una tarea desde Actividad u Oficina. Lee el recibo y compara los intentos, incluidos los fallidos.",
+        "first": "Abre una tarea completada. Su duración incluye cola, ejecución, aprobación, reintentos, dependencias, tiempo programado e intervalos sin clasificar. Las subtareas se miden aparte.",
         "second": "Reproduce el historial, pausa o avanza paso a paso. Cambia la velocidad o salta al siguiente bloqueo.",
         "third": "Sigue el enlace a las evidencias si aparece. Vuelve al último evento antes de revisar una acción pendiente.",
         "limit": "La reproducción solo lee eventos guardados. No pausa el Worker ni concede permisos. Un guion indica que falta la medición."
@@ -1077,7 +1122,7 @@
         "summary": "Averigua quién trabaja en Atlas y qué decisiones tienes pendientes.",
         "first": "En Tareas, elige Oficina. Filtra por agente o proyecto. La lista sigue siendo la vista inicial.",
         "second": "Abre Decisiones para encontrar la revisión de Vega aunque quede fuera de las seis primeras tarjetas. Comprueba el vencimiento si aparece.",
-        "third": "Selecciona un escritorio o usa la vista compacta. Abre una tarea, sigue una delegación registrada o explora el mapa de contexto.",
+        "third": "Elige la tarjeta de un agente o cambia a la vista compacta. Abre una tarea, sigue un traspaso o consulta el mapa de contexto.",
         "limit": "Marca los cambios como vistos en esta pestaña. Si la vista está desactualizada, recarga antes de decidir."
       },
       "evaluations": {

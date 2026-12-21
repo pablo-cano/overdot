@@ -1,4 +1,13 @@
 {
+  "Signals": {
+    "title": "Learning suggestions",
+    "enable": "Enable suggestions",
+    "disable": "Disable suggestions",
+    "help": "Check the last ten comparisons for repeated misses and flag pending Atlas reviews on Home. Local checks only. You choose whether to edit the agent.",
+    "miss": "{agent} missed the same check twice. Review both runs before saving a change.",
+    "clear": "No repeated misses on the current profiles.",
+    "inspect": "Review suggestion"
+  },
   "Monitor": {
     "title": "System monitor",
     "why": "Where did the time go?",
@@ -974,10 +983,14 @@
       "tip": "What to check"
     },
     "screens": {
-      "consumption": "Three example requests with one incomplete report",
+      "atlas": "Leo has checked the two sample rates and is waiting for your decision",
+      "reuse": "B changes from 15 to 22 and the new review is open",
+      "monitor": "Queue, execution and waiting time by task",
+      "signals": "Two repeated checks with links to the receipts and editable suggestions",
+      "consumption": "Reservations and aggregate usage with unknown per-request coverage",
       "plan": "Atlas request and linked review in automatic mode",
       "replay": "Receipt with two attempts, partial token counts and playback controls",
-      "office": "Five desks in Atlas with one review and two active tasks",
+      "office": "Five Atlas agents with one pending decision and two tasks running",
       "evaluations": "Two agents missing the expected phrase, with a proposed change for each",
       "supervision": "A workflow awaiting approval before Leo checks Vera’s result",
       "sequence": "Steps, conditions and approval",
@@ -1048,11 +1061,43 @@
       "testSubscription": "Test subscription"
     },
     "topic": {
+      "atlas": {
+        "title": "Try Atlas without a key",
+        "summary": "Which market has the higher return rate?",
+        "first": "From Home or provider setup, choose Try Atlas without a key. Confirm the new example project. Start with A at 21/24 and B at 15/24.",
+        "second": "Open Leo’s receipt. A leads by 25 percentage points. Approve the report or ask for one more week and enter new counts.",
+        "third": "Open the approved task or download the PDF when local file storage is enabled. To clean up, choose Remove Atlas and confirm.",
+        "limit": "Private simulation. Nova assigns, Vega compares and Leo verifies. You decide. No paid calls. The comparison describes the sample only."
+      },
+      "reuse": {
+        "title": "Use this workflow again",
+        "summary": "Run the Atlas comparison with a new table and keep the last approved report.",
+        "first": "After approval, choose Use this workflow again. Review the team and checks. The saved configuration excludes original files, credentials, history and approvals.",
+        "second": "Change B to 22/24 and confirm. B now leads by about 4.17 points. Compare with report #1 before deciding again.",
+        "third": "For your own data, paste three lines with the header market,returned,total and rows A and B in that order. Check the preview and confirm.",
+        "limit": "Keep the header and rows A and B. Use whole numbers up to 999999, with a positive total at least as large as the return count."
+      },
+      "monitor": {
+        "title": "System monitor",
+        "summary": "Where did the time go?",
+        "first": "Open Tasks and select System monitor. Check how many tasks are ready and how long the oldest has waited. Scheduled time is separate.",
+        "second": "Select a row to replay its last event. Compare retries, dependencies and approval waits. Time between steps is outside the task total.",
+        "third": "Only installation operators in a personal workspace see the age of the last Worker signal. A recent signal alone cannot establish capacity.",
+        "limit": "Up to 30 tasks in this workspace, with decisions first. Times are in seconds. A dash means unavailable. Check whether the queue keeps growing across refreshes. Execution includes tools and model time. Provider latency is unavailable."
+      },
+      "signals": {
+        "title": "Learning suggestions",
+        "summary": "Check the last ten comparisons for repeated misses and flag pending Atlas reviews on Home. Local checks only. You choose whether to edit the agent.",
+        "first": "In Learning, enable suggestions. Compare the same two agents twice with the same objective and expected text.",
+        "second": "If both checks fail on an unchanged profile, open the two receipts from Home. Review the suggestion and edit the full instructions before saving.",
+        "third": "Check the new revision under Agents. Run a fresh comparison or disable suggestions in Learning.",
+        "limit": "The last ten comparisons are shown. Both tasks run without connected tools and may incur costs. A match does not establish accuracy. A changed profile requires a fresh comparison before applying a suggestion."
+      },
       "consumption": {
         "title": "Model usage",
         "summary": "Check reported tokens by agent and identify missing measurements.",
         "first": "In Community, open Settings and choose Model usage. Workspace managers can select 7, 30 or 90 days.",
-        "second": "Select Nova and apply. The two attempts include a failure with missing usage. Switch to all agents to include Vega’s chat.",
+        "second": "Select Nova. Two attempts include three reservations. One attempt combines requests, so per-request coverage is unknown. A measured zero is different from a dash.",
         "third": "In a personal workspace, installation operators can see a combined total without names or a breakdown of other workspaces.",
         "limit": "Reservations may never reach the provider. A dash means unknown. Never add cache or reasoning to the totals again. These figures cannot determine a bill."
       },
@@ -1067,7 +1112,7 @@
       "replay": {
         "title": "Replay a run",
         "summary": "Find out why a task stopped and what the next attempt achieved.",
-        "first": "Open a task from Activity or Office. Read the receipt and compare the attempts, including failed ones.",
+        "first": "Open a completed task. Its elapsed time includes queue, execution, approval, retries, dependencies, scheduled time and unclassified gaps. Child durations are separate.",
         "second": "Play the history, pause or step through events. Change speed or jump to the next blocker.",
         "third": "Follow the evidence link if present. Return to the latest event before reviewing a pending action.",
         "limit": "Playback only reads saved events. It cannot pause the Worker or approve anything. A dash means the measurement is missing."
@@ -1077,7 +1122,7 @@
         "summary": "See who is working on Atlas and what needs your decision.",
         "first": "In Tasks, choose Office. Filter by agent or project. The list remains the default.",
         "second": "Open Decisions to find Vega’s review, even when it falls beyond the first six cards. Check the deadline if shown.",
-        "third": "Select a desk or use the compact view. Open a task, follow a recorded handoff or inspect the context map.",
+        "third": "Select an agent card or switch to compact view. Open a task, trace a handoff or inspect the context map.",
         "limit": "Mark changes as seen for this tab. If the snapshot is stale, refresh before acting."
       },
       "evaluations": {

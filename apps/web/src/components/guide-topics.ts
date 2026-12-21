@@ -18,8 +18,8 @@ export function captionKey<S extends Screenshot>(shot: S) {
 }
 
 export const chapters = {
-  start: ['capabilities', 'agents', 'projects', 'map', 'tasks', 'office', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
-  learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials', 'evaluations'],
+  start: ['capabilities', 'atlas', 'reuse', 'agents', 'projects', 'map', 'tasks', 'office', 'monitor', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
+  learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials', 'evaluations', 'signals'],
   web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
   routines: ['automations', 'events', 'pages'],
   collaboration: ['documents', 'voice', 'teams', 'store', 'github', 'coding'],
@@ -35,6 +35,10 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
   map: { path: '/workspace/map', shots: [] },
   projects: { path: '/workspace/projects', shots: ['projects', 'project', 'knowledge'] },
+  atlas: { path: '/workspace/atlas', shots: ['atlas'] },
+  reuse: { path: '/workspace/atlas', shots: ['reuse'] },
+  monitor: { path: '/workspace/tasks/monitor', shots: ['monitor'] },
+  signals: { path: '/workspace/practice', shots: ['signals'] },
   office: { path: '/workspace/tasks', shots: ['office'] },
   replay: { path: '/workspace/activity', shots: ['replay'] },
   plan: { path: '/workspace/conversations', shots: ['plan'] },
@@ -79,6 +83,10 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
 
 type Placement = 'intro' | number;
 const illustrationSteps: Partial<Record<Topic, Placement[]>> = {
+  atlas: [2],
+  reuse: [2],
+  monitor: [2],
+  signals: [2],
   office: [2],
   replay: [2],
   plan: [2],
@@ -106,7 +114,11 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   map: ['projects', 'memory', 'skills', 'documents'],
   projects: ['map', 'memory', 'pages', 'teams', 'documents'],
   agents: ['plan', 'evaluations', 'skills', 'providers', 'teams'],
-  office: ['tasks', 'supervision', 'replay'],
+  atlas: ['reuse', 'office', 'map'],
+  reuse: ['atlas', 'supervision', 'replay'],
+  monitor: ['office', 'replay', 'consumption'],
+  signals: ['evaluations', 'agents', 'atlas'],
+  office: ['monitor', 'tasks', 'supervision', 'replay'],
   replay: ['activity', 'supervision', 'consumption'],
   plan: ['agents', 'tasks', 'office'],
   consumption: ['settings', 'replay', 'plan'],

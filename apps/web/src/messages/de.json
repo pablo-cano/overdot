@@ -1,4 +1,13 @@
 {
+  "Signals": {
+    "title": "Lernvorschläge",
+    "enable": "Vorschläge aktivieren",
+    "disable": "Vorschläge deaktivieren",
+    "help": "Erkennt wiederholte Abweichungen in den letzten zehn Vergleichen und zeigt offene Atlas-Prüfungen auf der Startseite. Lokale Prüfung. Du entscheidest über Änderungen am Agenten.",
+    "miss": "{agent} hat dieselbe Prüfung zweimal verfehlt. Prüfe beide Aufgaben vor dem Speichern.",
+    "clear": "Keine wiederholten Abweichungen bei aktuellen Profilen.",
+    "inspect": "Vorschlag prüfen"
+  },
   "Monitor": {
     "title": "Systemmonitor",
     "why": "Wo ist die Zeit geblieben?",
@@ -978,10 +987,14 @@
       "tip": "Worauf du achten solltest"
     },
     "screens": {
-      "consumption": "Drei Beispielanfragen mit einer unvollständigen Meldung",
+      "atlas": "Leo hat beide Quoten geprüft und wartet auf deine Entscheidung",
+      "reuse": "B steigt von 15 auf 22 und eine neue Prüfung beginnt",
+      "monitor": "Warteschlange, Ausführung und Wartezeit je Aufgabe",
+      "signals": "Zwei wiederholte Prüfungen mit Links zu Protokollen und Vorschlägen",
+      "consumption": "Reservierungen und Sammelwerte bei unbekannter Abdeckung pro Anfrage",
       "plan": "Atlas-Anfrage und verknüpfte Prüfung im automatischen Modus",
       "replay": "Übersicht mit zwei Versuchen, unvollständiger Tokenzahl und Wiedergabesteuerung",
-      "office": "Fünf Schreibtische in Atlas mit einer Prüfung und zwei laufenden Aufgaben",
+      "office": "Fünf Atlas-Agenten mit einer offenen Entscheidung und zwei laufenden Aufgaben",
       "evaluations": "Zwei Antworten ohne den erwarteten Text mit je einem Verbesserungsvorschlag",
       "supervision": "Der Ablauf wartet auf die Freigabe, bevor Leo das Ergebnis von Vera prüft",
       "sequence": "Schritte, Bedingungen und Freigabe",
@@ -1052,11 +1065,43 @@
       "testSubscription": "Testabonnement"
     },
     "topic": {
+      "atlas": {
+        "title": "Atlas ohne Schlüssel testen",
+        "summary": "In welchem Markt kehren mehr Teams zurück?",
+        "first": "Wähle auf der Startseite oder bei der Anbietereinrichtung Atlas ohne Schlüssel testen. Erstelle das Beispielprojekt mit A bei 21/24 und B bei 15/24.",
+        "second": "Öffne Leos Protokoll. A führt mit 25 Prozentpunkten. Genehmige den Bericht oder fordere eine weitere Woche an und gib neue Zahlen ein.",
+        "third": "Öffne die genehmigte Aufgabe oder lade bei aktiviertem lokalem Dateispeicher die PDF herunter. Wähle zum Aufräumen Atlas entfernen und bestätige.",
+        "limit": "Private Simulation. Nova verteilt, Vega vergleicht und Leo prüft. Du entscheidest. Keine kostenpflichtigen Aufrufe. Der Vergleich beschreibt nur die Stichprobe."
+      },
+      "reuse": {
+        "title": "Diesen Ablauf erneut verwenden",
+        "summary": "Wiederhole den Atlas-Vergleich mit einer neuen Tabelle und behalte den letzten genehmigten Bericht.",
+        "first": "Wähle nach der Freigabe Diesen Ablauf erneut verwenden. Prüfe Team und Kontrollen. Originaldateien, Zugangsdaten, Verlauf und Freigaben werden nicht übernommen.",
+        "second": "Setze B auf 22/24 und bestätige. B führt nun mit rund 4,17 Punkten. Vergleiche mit Bericht 1 vor der erneuten Entscheidung.",
+        "third": "Füge drei Zeilen ein, zuerst market,returned,total und dann die Zeilen A und B. Prüfe die Vorschau und bestätige.",
+        "limit": "Kopfzeile und Zeilen A und B beibehalten. Ganze Zahlen bis 999999 verwenden. Die Gesamtzahl muss positiv und mindestens so groß wie die Anzahl der Rückkehrer sein."
+      },
+      "monitor": {
+        "title": "Systemmonitor",
+        "summary": "Wo ist die Zeit geblieben?",
+        "first": "Öffne unter Aufgaben den Systemmonitor. Prüfe die Zahl bereiter Aufgaben und wie lange die älteste wartet. Geplante Zeit zählt getrennt.",
+        "second": "Wähle eine Zeile für das letzte Ereignis. Vergleiche Wiederholungen, Abhängigkeiten und Freigaben. Wartezeit zwischen Schritten zählt separat.",
+        "third": "Nur Betreiber sehen im persönlichen Bereich das Alter des letzten Worker-Signals. Ein aktuelles Signal garantiert keine freie Kapazität.",
+        "limit": "Bis zu 30 Aufgaben in diesem Bereich, Entscheidungen zuerst. Zeiten in Sekunden. Ein Strich steht für fehlende Daten. Prüfe bei weiteren Aktualisierungen, ob die Warteschlange wächst. Die Ausführung umfasst Tools und Modell. Die Anbieterlatenz ist unbekannt."
+      },
+      "signals": {
+        "title": "Lernvorschläge",
+        "summary": "Erkennt wiederholte Abweichungen in den letzten zehn Vergleichen und zeigt offene Atlas-Prüfungen auf der Startseite. Lokale Prüfung. Du entscheidest über Änderungen am Agenten.",
+        "first": "Aktiviere Vorschläge unter Lernen. Vergleiche zweimal dieselben Agenten mit demselben Ziel und erwarteten Text.",
+        "second": "Schlagen beide Prüfungen bei gleichem Profil fehl, öffne auf der Startseite beide Protokolle. Prüfe den Vorschlag und bearbeite vor dem Speichern die Anweisungen.",
+        "third": "Prüfe die neue Revision unter Agenten. Vergleiche erneut oder deaktiviere Vorschläge unter Lernen.",
+        "limit": "Du siehst die letzten zehn Vergleiche. Beide Aufgaben laufen ohne verbundene Werkzeuge und können Kosten verursachen. Ein Treffer garantiert keine korrekte Antwort. Wiederhole nach Profiländerungen den Vergleich, bevor du einen Vorschlag übernimmst."
+      },
       "consumption": {
         "title": "Modellnutzung",
         "summary": "Prüfe gemeldete Token pro Agent und erkenne fehlende Messungen.",
         "first": "Öffne in Community die Modellnutzung unter Einstellungen. Verwalter können 7, 30 oder 90 Tage wählen.",
-        "second": "Wähle Nova und wende den Filter an. Bei einem der zwei Versuche fehlen nach einem Fehler die Daten. Alle Agenten schließt Vegas Chat ein.",
+        "second": "Wähle Nova. Zwei Versuche enthalten drei Reservierungen. Ein Versuch bündelt Anfragen, daher ist die einzelne Abdeckung unbekannt. Null und Strich haben verschiedene Bedeutungen.",
         "third": "Im persönlichen Bereich sehen Betreiber die Gesamtsumme ohne Namen oder Aufschlüsselung anderer Bereiche.",
         "limit": "Reservierte Anfragen erreichen den Anbieter eventuell nie. Ein Strich bedeutet unbekannt. Zähle Cache und Reasoning nicht doppelt. Eine Rechnung lässt sich daraus nicht ableiten."
       },
@@ -1071,7 +1116,7 @@
       "replay": {
         "title": "Ausführung wiedergeben",
         "summary": "Erfahre, warum eine Aufgabe stoppte und was der nächste Versuch erreichte.",
-        "first": "Öffne eine Aufgabe über Aktivität oder Büro. Prüfe die Übersicht und vergleiche auch fehlgeschlagene Versuche.",
+        "first": "Öffne eine abgeschlossene Aufgabe. Die Dauer umfasst Warteschlange, Ausführung, Freigaben, Wiederholungen, Abhängigkeiten, geplante Zeit und offene Lücken. Teilaufgaben zählen separat.",
         "second": "Starte die Wiedergabe, pausiere oder gehe schrittweise vor. Ändere das Tempo oder springe zur nächsten Blockade.",
         "third": "Öffne verfügbare Nachweise. Kehre zum aktuellen Ereignis zurück, bevor du eine ausstehende Aktion prüfst.",
         "limit": "Die Wiedergabe liest gespeicherte Ereignisse. Sie stoppt den Worker nicht und erteilt keine Freigaben. Ein Strich steht für fehlende Messwerte."
@@ -1081,7 +1126,7 @@
         "summary": "Sieh, wer an Atlas arbeitet und wo du entscheiden musst.",
         "first": "Öffne unter Aufgaben das Büro. Filtere nach Agent oder Projekt. Die Liste bleibt die Standardansicht.",
         "second": "Öffne Entscheidungen. Dort findest du Vegas Anfrage auch hinter den ersten sechs Karten. Prüfe die angezeigte Frist.",
-        "third": "Wähle einen Schreibtisch oder die Kompaktansicht. Öffne eine Aufgabe, verfolge eine erfasste Übergabe oder öffne die Kontextkarte.",
+        "third": "Wähle eine Agentenkarte oder die Kompaktansicht. Öffne eine Aufgabe, verfolge eine Übergabe oder prüfe die Kontextkarte.",
         "limit": "Markiere Änderungen für diesen Tab als gesehen. Aktualisiere veraltete Daten vor deiner Entscheidung."
       },
       "evaluations": {

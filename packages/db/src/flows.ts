@@ -157,6 +157,11 @@ export async function startFlow(
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
+      if (action.action==='signals') {
+        await tx.execute(sql`insert into learning_preference(owner_id,enabled) values(${owner},${action.enabled})
+          on conflict(owner_id) do update set enabled=excluded.enabled`);
+        return {id};
+      }
       if (action.action==='atlas') {
         const created=await startAtlas(tx,owner,action,locale,permit);
         if (!created) throw new Denied('revisionConflict');

@@ -1,4 +1,13 @@
 {
+  "Signals": {
+    "title": "Suggerimenti di apprendimento",
+    "enable": "Attiva suggerimenti",
+    "disable": "Disattiva suggerimenti",
+    "help": "Rileva errori ripetuti negli ultimi dieci confronti e mostra le revisioni Atlas in sospeso nella pagina iniziale. Controlli locali. Decidi tu se modificare l’agente.",
+    "miss": "{agent} ha fallito due volte lo stesso controllo. Verifica entrambe le attività prima di salvare.",
+    "clear": "Nessun errore ripetuto nei profili attuali.",
+    "inspect": "Esamina suggerimento"
+  },
   "Monitor": {
     "title": "Monitor di sistema",
     "why": "Come è stato impiegato il tempo?",
@@ -978,10 +987,14 @@
       "tip": "Cosa controllare"
     },
     "screens": {
-      "consumption": "Tre richieste di esempio con un conteggio incompleto",
+      "atlas": "Leo ha verificato i due tassi e attende la tua decisione",
+      "reuse": "B passa da 15 a 22 e si apre una nuova revisione",
+      "monitor": "Coda, esecuzione e attesa per attività",
+      "signals": "Due controlli ripetuti con link a ricevute e proposte modificabili",
+      "consumption": "Prenotazioni e utilizzo aggregato con copertura individuale sconosciuta",
       "plan": "Richiesta Atlas e verifica collegata in modalità automatica",
       "replay": "Riepilogo con due tentativi, token parziali e comandi di riproduzione",
-      "office": "Cinque scrivanie di Atlas con una richiesta e due attività in corso",
+      "office": "Cinque agenti Atlas con una decisione in sospeso e due attività in corso",
       "evaluations": "Due risposte prive del testo atteso con un miglioramento proposto per ciascun agente",
       "supervision": "Flusso in attesa di approvazione prima che Leo controlli il risultato di Vera",
       "sequence": "Passaggi, condizioni e approvazione",
@@ -1052,11 +1065,43 @@
       "testSubscription": "Abbonamento di prova"
     },
     "topic": {
+      "atlas": {
+        "title": "Prova Atlas senza chiave",
+        "summary": "Quale mercato ha il tasso di ritorno più alto?",
+        "first": "Dalla pagina iniziale o dalle impostazioni del fornitore scegli Prova Atlas senza chiave. Crea il progetto di esempio con A a 21/24 e B a 15/24.",
+        "second": "Apri la ricevuta di Leo. A è in vantaggio di 25 punti percentuali. Approva il rapporto o chiedi un’altra settimana e aggiorna i dati.",
+        "third": "Apri l’attività approvata o scarica il PDF se l’archiviazione locale è attiva. Per rimuovere l’esempio scegli Elimina Atlas e conferma.",
+        "limit": "Simulazione privata. Nova assegna, Vega confronta e Leo verifica. Decidi tu. Nessuna chiamata a pagamento. Il confronto descrive solo il campione."
+      },
+      "reuse": {
+        "title": "Riutilizza questo flusso",
+        "summary": "Ripeti il confronto Atlas con una nuova tabella e conserva l’ultimo rapporto approvato.",
+        "first": "Dopo l’approvazione scegli Riutilizza questo flusso. Verifica squadra e controlli. La configurazione esclude file originali, credenziali, cronologia e approvazioni.",
+        "second": "Porta B a 22/24 e conferma. B ora è avanti di circa 4,17 punti. Confronta con il primo rapporto prima di decidere.",
+        "third": "Incolla tre righe con l’intestazione market,returned,total e le righe A e B in ordine. Controlla l’anteprima e conferma.",
+        "limit": "Mantieni intestazione e righe A e B. Usa interi fino a 999999 e un totale positivo almeno pari ai ritorni."
+      },
+      "monitor": {
+        "title": "Monitor di sistema",
+        "summary": "Come è stato impiegato il tempo?",
+        "first": "In Attività apri il monitor di sistema. Verifica la coda e l’attesa della prima attività pronta. Il tempo programmato è separato.",
+        "second": "Scegli una riga per rivedere l’ultimo evento. Confronta tentativi, dipendenze e approvazioni. L’attesa tra fasi è esclusa dal totale.",
+        "third": "Solo gli operatori nel proprio spazio personale vedono l’età dell’ultimo segnale del Worker. Un segnale recente non garantisce capacità disponibile.",
+        "limit": "Fino a 30 attività dello spazio, prima le decisioni. Tempi in secondi. Il trattino indica un dato assente. Controlla se la coda continua a crescere a ogni aggiornamento. L’esecuzione include strumenti e modello. Latenza del fornitore non disponibile."
+      },
+      "signals": {
+        "title": "Suggerimenti di apprendimento",
+        "summary": "Rileva errori ripetuti negli ultimi dieci confronti e mostra le revisioni Atlas in sospeso nella pagina iniziale. Controlli locali. Decidi tu se modificare l’agente.",
+        "first": "In Apprendimento attiva i suggerimenti. Confronta due volte gli stessi agenti con lo stesso obiettivo e testo atteso.",
+        "second": "Se entrambi i controlli falliscono a profilo invariato, apri le due ricevute dalla pagina iniziale. Verifica la proposta e modifica le istruzioni prima di salvare.",
+        "third": "Controlla la revisione in Agenti. Ripeti il confronto o disattiva i suggerimenti in Apprendimento.",
+        "limit": "Vedi gli ultimi dieci confronti. Le due attività vengono eseguite senza strumenti collegati e possono comportare costi. Una corrispondenza non garantisce l’esattezza. Se il profilo cambia, ripeti il confronto prima di applicare la proposta."
+      },
       "consumption": {
         "title": "Consumo dei modelli",
         "summary": "Controlla i token dichiarati per agente e individua i dati mancanti.",
         "first": "In Community apri Impostazioni e scegli Consumo dei modelli. I gestori dello spazio possono scegliere 7, 30 o 90 giorni.",
-        "second": "Seleziona Nova e applica il filtro. I due tentativi includono un errore senza dati. Scegli tutti gli agenti per includere la chat di Vega.",
+        "second": "Seleziona Nova. Due tentativi includono tre prenotazioni. Un tentativo raggruppa più richieste, quindi la copertura individuale è ignota. Zero è diverso da un trattino.",
         "third": "Nello spazio personale, l’operatore vede il totale dell’installazione senza nomi né dettagli di altri spazi.",
         "limit": "Una prenotazione potrebbe non raggiungere il fornitore. Il trattino indica un valore ignoto. Non sommare di nuovo cache e ragionamento. I dati non determinano la fattura."
       },
@@ -1071,7 +1116,7 @@
       "replay": {
         "title": "Rivedere un’esecuzione",
         "summary": "Scopri perché un’attività si è fermata e cosa ha ottenuto il tentativo successivo.",
-        "first": "Apri un’attività da Attività o Ufficio. Leggi il riepilogo e confronta i tentativi, anche quelli falliti.",
+        "first": "Apri un’attività completata. Il totale include coda, esecuzione, approvazione, tentativi, dipendenze, tempo programmato e intervalli non classificati. Le sottoattività si misurano a parte.",
         "second": "Avvia la riproduzione, sospendila o avanza passo dopo passo. Cambia velocità o vai al blocco successivo.",
         "third": "Segui il collegamento alle prove, se disponibile. Torna all’ultimo evento prima di esaminare un’azione in sospeso.",
         "limit": "La riproduzione legge solo eventi salvati. Non sospende il Worker né approva azioni. Un trattino indica un dato mancante."
@@ -1081,7 +1126,7 @@
         "summary": "Scopri chi lavora ad Atlas e cosa richiede una decisione.",
         "first": "In Attività scegli Ufficio. Filtra per agente o progetto. La vista iniziale resta l’elenco.",
         "second": "Apri Decisioni per trovare la richiesta di Vega anche oltre le prime sei schede. Controlla la scadenza, se presente.",
-        "third": "Seleziona una scrivania o usa la vista compatta. Apri un’attività, segui un passaggio registrato o esplora la mappa del contesto.",
+        "third": "Seleziona una scheda agente o la vista compatta. Apri un’attività, segui un passaggio o consulta la mappa del contesto.",
         "limit": "Segna le modifiche come viste nella scheda. Se i dati sono obsoleti, aggiorna prima di decidere."
       },
       "evaluations": {

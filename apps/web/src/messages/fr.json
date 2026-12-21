@@ -1,4 +1,13 @@
 {
+  "Signals": {
+    "title": "Suggestions d’apprentissage",
+    "enable": "Activer les suggestions",
+    "disable": "Désactiver les suggestions",
+    "help": "Détectez les échecs répétés dans les dix dernières comparaisons et retrouvez les révisions Atlas en attente sur l’accueil. Vérification locale. Vous décidez de modifier l’agent.",
+    "miss": "{agent} a échoué deux fois au même contrôle. Vérifiez les deux tâches avant de modifier les consignes.",
+    "clear": "Aucun échec répété pour les profils actuels.",
+    "inspect": "Examiner la suggestion"
+  },
   "Monitor": {
     "title": "Moniteur système",
     "why": "Où est passé le temps ?",
@@ -978,10 +987,14 @@
       "tip": "À vérifier"
     },
     "screens": {
-      "consumption": "Trois requêtes fictives dont une avec des données partielles",
+      "atlas": "Leo a vérifié les deux taux et attend votre décision",
+      "reuse": "B passe de 15 à 22 et une nouvelle révision s’ouvre",
+      "monitor": "File, exécution et attente par tâche",
+      "signals": "Deux contrôles répétés avec liens vers les reçus et suggestions modifiables",
+      "consumption": "Réservations et consommation agrégée avec couverture individuelle inconnue",
       "plan": "Demande Atlas et vérification liée en mode automatique",
       "replay": "Bilan avec deux tentatives, décompte partiel des jetons et commandes de lecture",
-      "office": "Cinq postes dans Atlas avec une demande et deux tâches en cours",
+      "office": "Cinq agents Atlas avec une décision en attente et deux tâches en cours",
       "evaluations": "Deux réponses sans la phrase attendue et une amélioration proposée pour chaque agent",
       "supervision": "Flux en attente de validation avant que Leo ne vérifie le résultat de Vera",
       "sequence": "Étapes, conditions et validation",
@@ -1052,11 +1065,43 @@
       "testSubscription": "Abonnement de test"
     },
     "topic": {
+      "atlas": {
+        "title": "Essayer Atlas sans clé",
+        "summary": "Quel marché a le meilleur taux de retour ?",
+        "first": "Depuis l’accueil ou la configuration du fournisseur, choisissez Essayer Atlas sans clé. Créez le projet exemple avec A à 21/24 et B à 15/24.",
+        "second": "Ouvrez le reçu de Leo. A devance B de 25 points. Approuvez le rapport ou demandez une semaine de plus et modifiez les chiffres.",
+        "third": "Ouvrez la tâche approuvée ou téléchargez le PDF si le stockage local est actif. Pour nettoyer, choisissez Supprimer Atlas et confirmez.",
+        "limit": "Simulation privée. Nova attribue, Vega compare, Leo vérifie et vous décidez. Aucun appel payant. La comparaison décrit uniquement cet échantillon."
+      },
+      "reuse": {
+        "title": "Réutiliser ce flux",
+        "summary": "Reprenez la comparaison Atlas avec un autre tableau et gardez le dernier rapport approuvé.",
+        "first": "Après approbation, choisissez Réutiliser ce flux. Vérifiez l’équipe et les contrôles. La configuration exclut fichiers d’origine, identifiants, historique et approbations.",
+        "second": "Passez B à 22/24 et confirmez. B devance A d’environ 4,17 points. Comparez au rapport nº 1 avant de décider.",
+        "third": "Collez trois lignes avec l’en-tête market,returned,total et les lignes A puis B. Vérifiez l’aperçu et confirmez.",
+        "limit": "Gardez l’en-tête et les lignes A et B. Utilisez des entiers jusqu’à 999999 et un total positif au moins égal aux retours."
+      },
+      "monitor": {
+        "title": "Moniteur système",
+        "summary": "Où est passé le temps ?",
+        "first": "Dans Tâches, ouvrez le moniteur système. Vérifiez la file et l’attente de la première tâche prête. Le délai planifié est distinct.",
+        "second": "Sélectionnez une ligne pour revoir son dernier événement. Comparez essais, dépendances et validations. L’attente entre étapes est exclue du total.",
+        "third": "Dans leur espace personnel, seuls les opérateurs voient l’âge du dernier signal du Worker. Un signal récent ne garantit pas de capacité disponible.",
+        "limit": "Jusqu’à 30 tâches de cet espace, décisions en premier. Durées en secondes. Un tiret indique une valeur indisponible. Vérifiez si la file continue de croître à chaque actualisation. L’exécution inclut outils et modèle. La latence du fournisseur est indisponible."
+      },
+      "signals": {
+        "title": "Suggestions d’apprentissage",
+        "summary": "Détectez les échecs répétés dans les dix dernières comparaisons et retrouvez les révisions Atlas en attente sur l’accueil. Vérification locale. Vous décidez de modifier l’agent.",
+        "first": "Dans Apprentissage, activez les suggestions. Comparez deux fois les mêmes agents avec le même objectif et le même texte attendu.",
+        "second": "Si les deux contrôles échouent sans changement de profil, ouvrez les deux reçus depuis l’accueil. Relisez la suggestion et modifiez les consignes avant de les enregistrer.",
+        "third": "Consultez la révision dans Agents. Relancez la comparaison ou désactivez les suggestions dans Apprentissage.",
+        "limit": "Les dix dernières comparaisons sont affichées. Les deux tâches s’exécutent sans outils connectés et peuvent entraîner des frais. La présence de la phrase ne garantit pas l’exactitude. Si le profil change, relancez la comparaison avant d’appliquer la proposition."
+      },
       "consumption": {
         "title": "Utilisation des modèles",
         "summary": "Consultez les jetons déclarés par agent et les mesures manquantes.",
         "first": "Dans Community, ouvrez Paramètres puis Utilisation des modèles. Les responsables peuvent choisir 7, 30 ou 90 jours.",
-        "second": "Sélectionnez Nova et appliquez le filtre. Les deux tentatives incluent un échec sans mesure. Sélectionnez tous les agents pour inclure la discussion de Vega.",
+        "second": "Choisissez Nova. Deux essais comprennent trois réservations. Un essai regroupe plusieurs requêtes, donc la couverture individuelle est inconnue. Zéro est distinct d’un tiret.",
         "third": "Dans son espace personnel, l’opérateur voit le total de l’installation sans noms ni détail des autres espaces.",
         "limit": "Une réservation peut ne pas atteindre le fournisseur. Un tiret indique une valeur inconnue. Ne rajoutez pas le cache ni le raisonnement. Ces chiffres ne déterminent pas la facture."
       },
@@ -1071,7 +1116,7 @@
       "replay": {
         "title": "Revoir une exécution",
         "summary": "Comprenez pourquoi une tâche s’est arrêtée et ce que la tentative suivante a produit.",
-        "first": "Ouvrez une tâche dans Activité ou Bureau. Lisez le bilan et comparez les tentatives, y compris les échecs.",
+        "first": "Ouvrez une tâche terminée. La durée inclut file, exécution, approbation, essais, dépendances, temps planifié et intervalles non classés. Les sous-tâches sont mesurées séparément.",
         "second": "Lancez la lecture, faites une pause ou avancez pas à pas. Changez la vitesse ou passez au blocage suivant.",
         "third": "Suivez le lien vers les preuves, s’il existe. Revenez au dernier événement avant d’examiner une action en attente.",
         "limit": "La lecture consulte les événements enregistrés. Elle ne suspend pas le Worker et ne valide rien. Un tiret indique une mesure absente."
@@ -1081,7 +1126,7 @@
         "summary": "Découvrez qui travaille sur Atlas et quelles décisions vous attendent.",
         "first": "Dans Tâches, choisissez Bureau. Filtrez par agent ou projet. La liste reste la vue par défaut.",
         "second": "Ouvrez Décisions pour trouver la demande de Vega, même au-delà des six premières cartes. Vérifiez l’échéance indiquée.",
-        "third": "Sélectionnez un poste ou utilisez la vue compacte. Ouvrez la tâche, suivez une transmission enregistrée ou explorez la carte de contexte.",
+        "third": "Choisissez une fiche d’agent ou la vue compacte. Ouvrez une tâche, suivez un transfert ou consultez la carte de contexte.",
         "limit": "Marquez les changements comme vus dans cet onglet. Actualisez les données anciennes avant de décider."
       },
       "evaluations": {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { atlasPlan, atlasReply, type AtlasInput, type FlowAction, type Locale, type ModelPermission } from '@overdot/core';
-import { artifactStorageEnabled, deploymentPolicy } from '@overdot/core/config';
+import { artifactStorageEnabled, deploymentPolicy, remoteStorage } from '@overdot/core/config';
 import type { Database } from './database';
 import type { TaskTransaction } from './task-storage';
 import { enqueueTask } from './tasks';
@@ -74,7 +74,7 @@ export async function startAtlas(tx:TaskTransaction,owner:string,form:Extract<Fl
   await tx.execute(sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap)
     values(${form.id},${owner},${team[0]},${JSON.stringify(plan)}::jsonb,${first.id},'running',1)`);
   await tx.execute(sql`insert into atlas_run(id,owner_id,project_id,version,input,pdf)
-    values(${form.id},${owner},${project},${version},${JSON.stringify(form.input)}::jsonb,${artifactStorageEnabled()})`);
+    values(${form.id},${owner},${project},${version},${JSON.stringify(form.input)}::jsonb,${artifactStorageEnabled() && !remoteStorage()})`);
   return first.id;
 }
 
@@ -88,7 +88,7 @@ export async function atlasHandoff(tx:TaskTransaction,run:{id:string;owner:strin
   const review=atlasReply({input,version,position:2,previous:comparison!},run.locale);
   if (row.task!==run.task || run.reply!==[expected,comparison,review][run.position] || !await permitted(tx,run.owner,team,project)) return false;
   return {project:{projectId:project,includeKnowledge:false},eventData:{atlasComparison:{input,position,version,previous:run.reply}},
-    ...(position===3 && row.pdf && {documentFormat:'pdf' as const})};
+    ...(position===3 && row.pdf && !remoteStorage() && {documentFormat:'pdf' as const})};
 }
 
 export async function removeAtlas(tx:TaskTransaction,owner:string,id:string) {

@@ -218,6 +218,7 @@ export { capabilities, workspaceUsage } from './service-policy';
 export { billingRepository, platformRepository, platformRole } from './platform';
 export { monitor } from './monitor';
 export { atlasView } from './atlas';
+export { learningSignals } from './signals';
 export {startFlow,flowView,advanceFlow,decisionView,agentVersions,evaluations} from './flows';
 export { taskRepository } from './tasks';
 export { skillRepository } from './skills';

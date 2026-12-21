@@ -21,6 +21,21 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
   const router = useRouter();
   const { run, pending, error } = useFlow();
   const [first, choose] = useState(agents[0]?.id ?? '');
+  useEffect(()=>{
+    function inspect() {
+      if (!/^#proposal-[a-f0-9-]{36}$/.test(location.hash)) return;
+      const proposal=document.getElementById(location.hash.slice(1));
+      if (!(proposal instanceof HTMLDetailsElement)) return;
+      const comparisons=document.getElementById('compare-agents');
+      if (comparisons instanceof HTMLDetailsElement) comparisons.open=true;
+      proposal.open=true;
+      proposal.querySelector('summary')?.focus();
+      proposal.scrollIntoView({block:'center'});
+    }
+    inspect();
+    window.addEventListener('hashchange',inspect);
+    return ()=>window.removeEventListener('hashchange',inspect);
+  },[]);
   const active = results.some(row => isTaskActive(row.state));
   useEffect(() => {
     if (!active) return;
@@ -70,7 +85,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
                 <strong>{t(r.matched ? 'Reliability.checked' : 'Reliability.mismatch')}</strong>}
               {r.reply && <p className="max-h-44 overflow-auto whitespace-pre-wrap">{r.reply}</p>}
               <Link className="underline" href={'/workspace/tasks/'+r.task}>{t('Approvals.openTask')}</Link>
-              {r.matched === false && r.current === r.revision && <details>
+              {r.matched === false && r.current === r.revision && <details id={'proposal-'+r.task}>
                 <summary className="cursor-pointer font-medium">{t('Evaluate.proposal')}</summary>
                 <form className="mt-3 grid gap-2" onSubmit={e => {
                   e.preventDefault();

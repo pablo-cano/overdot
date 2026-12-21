@@ -330,6 +330,13 @@
       "when": 1797692400000,
       "tag": "0046_atlas_recipe",
       "breakpoints": false
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797696000000,
+      "tag": "0047_learning_preferences",
+      "breakpoints": false
     }
   ]
 }

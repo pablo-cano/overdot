@@ -1,3 +1,5 @@
+import { LearningReview } from '@/components/learning-review';
+import { learningSignals } from '@overdot/db/workspace';
 import { Computer } from '@/components/computer';
 import { mayManage } from '@overdot/core';
 import { navigationAllowed } from '@overdot/core/config';
@@ -42,6 +44,7 @@ export default async function PracticePage() {
           <Link href="/workspace/integrations">{t('Workspace.integrations')}</Link>
         </div>
       </header>
+      {personal && <LearningReview data={await learningSignals(db,ownerId)} />}
       {personal && <EvaluationPanel agents={groups.agents} results={await evaluations(db,ownerId)} />}
       {personal && process.env.OVERDOT_COMPUTER_SOCKET && <Computer agent={agents[0]?.id ?? ''} />}
       <WorkflowControls

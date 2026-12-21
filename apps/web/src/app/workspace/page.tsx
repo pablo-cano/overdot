@@ -1,3 +1,5 @@
+import { LearningReview } from '@/components/learning-review';
+import { learningSignals } from '@overdot/db/workspace';
 import {Notices,Opportunities} from '@/components/studio-tools';
 import {sourceNotices,opportunities} from '@overdot/db/workspace';
 import { idSchema, knowledgeSearchSchema } from '@overdot/core';
@@ -84,6 +86,8 @@ export default async function WorkspacePage({
         <FirstModel personal={scope.role==='personal'} key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
           desktop={desktopCommunity() && process.env.OVERDOT_DESKTOP_TASKS === '1'} />
       )}
+      {!selected && !filtered && scope.role==='personal' && scope.actorId===ownerId &&
+        <LearningReview compact data={await learningSignals(getDatabase(),ownerId)} />}
       {setup && !selected && (
         <div className="mb-4 text-center">
           <Button asChild variant="outline">
