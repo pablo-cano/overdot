@@ -25,7 +25,9 @@
     "quote": "Fragmento de la respuesta",
     "question": "Pregunta original",
     "answer": "Respuesta",
-    "more": "Continuar en la respuesta original"
+    "more": "Continuar en la respuesta original",
+    "learn": "Comparar las evidencias",
+    "observed": "Respuesta observada"
   },
   "Signals": {
     "title": "Sugerencias de aprendizaje",

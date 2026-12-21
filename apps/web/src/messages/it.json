@@ -25,7 +25,9 @@
     "quote": "Estratto della risposta",
     "question": "Domanda originale",
     "answer": "Risposta",
-    "more": "Continua nella risposta originale"
+    "more": "Continua nella risposta originale",
+    "learn": "Confronta le prove",
+    "observed": "Risposta osservata"
   },
   "Signals": {
     "title": "Suggerimenti di apprendimento",

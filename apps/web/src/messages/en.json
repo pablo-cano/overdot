@@ -25,7 +25,9 @@
     "quote": "Excerpt from the response",
     "question": "Original question",
     "answer": "Response",
-    "more": "Continue in the original response"
+    "more": "Continue in the original response",
+    "learn": "Compare the evidence",
+    "observed": "Observed response"
   },
   "Signals": {
     "title": "Learning suggestions",

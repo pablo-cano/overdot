@@ -25,7 +25,9 @@
     "quote": "답변 발췌",
     "question": "원래 질문",
     "answer": "답변",
-    "more": "원래 답변에서 이어서 읽기"
+    "more": "원래 답변에서 이어서 읽기",
+    "learn": "근거 비교",
+    "observed": "관찰된 답변"
   },
   "Signals": {
     "title": "학습 제안",

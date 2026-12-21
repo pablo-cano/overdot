@@ -25,7 +25,9 @@
     "quote": "Extrait de la réponse",
     "question": "Question initiale",
     "answer": "Réponse",
-    "more": "Lire la suite dans la réponse"
+    "more": "Lire la suite dans la réponse",
+    "learn": "Comparer les éléments",
+    "observed": "Réponse observée"
   },
   "Signals": {
     "title": "Suggestions d’apprentissage",

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { isTaskActive } from '@overdot/core';
+import { Story } from './visual/story';
 import { useFlow } from './flows';
 import { LocalTimestamp } from './local-timestamp';
 import { TaskStatus } from './tasks/status';
@@ -75,6 +76,23 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
         return <article key={id} className="mt-5 grid min-w-0 gap-3 border-t pt-4 [overflow-wrap:anywhere]">
           <h3 className="font-semibold">{pair[0]?.objective}</h3>
           <p>{t('Evaluate.expected')} · {pair[0]?.expected}</p>
+          <Story label={t('Visual.learn')} key={pair.map(r=>r.task+r.state+r.current).join()} story={{
+            schema:1,run:'evaluation-'+id,revision:pair[0]!.revision,
+            frames:pair.map(r=>({
+              key:r.task,kind:'fact',refs:[r.task,String(r.revision)],href:'/workspace/tasks/'+r.task+'#history',
+              title:(r.name??t('Agents.defaultName'))+' · '+t('Evaluate.version',{n:r.revision}),
+              label:r.matched===null?t('Visual.fact'):t(r.matched?'Reliability.checked':'Reliability.mismatch'),
+              visual:<div className="grid gap-3 rounded-xl bg-muted/50 p-4">
+                <div><strong>{t('Evaluate.expected')}</strong><p>{r.expected}</p></div>
+                <div className={'border-s-2 ps-3 '+(r.matched===null?'border-muted-foreground':r.matched?'border-emerald-500':'border-amber-500')}>
+                  <strong>{t('Visual.observed')}</strong>
+                  <p className="max-h-44 overflow-auto whitespace-pre-wrap">{r.reply??'—'}</p>
+                  <TaskStatus state={r.state}/>
+                </div>
+              </div>,
+              text:t('Collaboration.modelRequests',{count:r.requests})
+            }))
+          }}/>
           <div className="grid gap-3 md:grid-cols-2">
             {pair.map(r => <div key={r.task} className="grid min-w-0 content-start gap-3 rounded-xl bg-sidebar p-4">
               <Link className="font-semibold hover:underline" href={'/workspace/agents/'+r.agent}>
