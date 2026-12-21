@@ -18,7 +18,7 @@ export function captionKey<S extends Screenshot>(shot: S) {
 }
 
 export const chapters = {
-  start: ['capabilities', 'atlas', 'reuse', 'agents', 'projects', 'map', 'tasks', 'office', 'monitor', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
+  start: ['capabilities', 'atlas', 'visuals', 'reuse', 'agents', 'projects', 'map', 'tasks', 'office', 'monitor', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
   learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials', 'evaluations', 'signals'],
   web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
   routines: ['automations', 'events', 'pages'],
@@ -35,6 +35,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
   map: { path: '/workspace/map', shots: [] },
   projects: { path: '/workspace/projects', shots: ['projects', 'project', 'knowledge'] },
+  visuals: { path: '/workspace/atlas', shots: ['visuals', 'lesson', 'depth'] },
   atlas: { path: '/workspace/atlas', shots: ['atlas'] },
   reuse: { path: '/workspace/atlas', shots: ['reuse'] },
   monitor: { path: '/workspace/tasks/monitor', shots: ['monitor'] },
@@ -83,6 +84,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
 
 type Placement = 'intro' | number;
 const illustrationSteps: Partial<Record<Topic, Placement[]>> = {
+  visuals: [1, 2, 2],
   atlas: [2],
   reuse: [2],
   monitor: [2],
@@ -114,7 +116,8 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   map: ['projects', 'memory', 'skills', 'documents'],
   projects: ['map', 'memory', 'pages', 'teams', 'documents'],
   agents: ['plan', 'evaluations', 'skills', 'providers', 'teams'],
-  atlas: ['reuse', 'office', 'map'],
+  visuals: ['atlas', 'monitor', 'replay', 'evaluations'],
+  atlas: ['visuals', 'reuse', 'office', 'map'],
   reuse: ['atlas', 'supervision', 'replay'],
   monitor: ['office', 'replay', 'consumption'],
   signals: ['evaluations', 'agents', 'atlas'],

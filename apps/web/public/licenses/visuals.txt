@@ -1,0 +1,14 @@
+Overdot visual explanations
+
+Lantern d65fd1da5f11f8e902b43eaf2e1598decee9abcb
+Only the smooth and lerp helpers and their types from src/rate.ts and src/vec.ts are included in lantern.ts. See lantern.txt.
+
+Anime.js 5.1.0 is used for the Office handoff. See animejs.txt.
+
+Mografy 0.1.8
+mografy.js adapts drawing and frame timing for a browser canvas, without the command line renderer. See mografy.txt.
+
+Motion Canvas Core 3.17.2 is used for lesson tweening. See motion-canvas.txt and chroma-js.txt.
+
+Cadra 0f24bf2e6554cd22ebc89d42cd816521b3c813bc
+cadra.ts is a modified subset of Cadra. Overdot narrowed the types of Shape, Camera and createIdentityTransform for the experimental local SVG projection. See cadra.txt.

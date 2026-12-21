@@ -1,3 +1,6 @@
+import dynamic from 'next/dynamic';
+import { useState } from 'react';
+import { Button } from '../ui/button';
 import { compareAtlas, example, type AtlasInput } from '@overdot/core';
 import type { atlasView } from '@overdot/db/workspace';
 import { useLocale, useTranslations } from 'next-intl';
@@ -5,6 +8,8 @@ import { AgentAvatar } from '../agent-avatar';
 import { Lesson } from './lesson';
 import { FilmButton } from './film-button';
 import { Story, type Frame } from './story';
+
+const Depth=dynamic(()=>import('./depth'),{ssr:false});
 
 type Run=Awaited<ReturnType<typeof atlasView>>[number];
 
@@ -31,6 +36,7 @@ function Ratios({input,unit}:{input:AtlasInput;unit:boolean}) {
 export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
   const t=useTranslations();
   const locale=useLocale();
+  const [depth,toggle]=useState(false);
   const frames:Frame[]=[];
   const sample=baseline?.input.every((n,i)=>n===example[i])&&current.input.every((n,i)=>n===[21,24,22,24][i]);
   const href=(task:string)=>'/workspace/tasks/'+task+'#history';
@@ -57,5 +63,5 @@ export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
         <AgentAvatar agentId={current.team[i]!} className="size-8"/>{name}
       </div>)}
     </div>});
-  return <Story extra={<><FilmButton frames={frames} version={current.version}/><Lesson input={current.input}/></>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>;
+  return <><Story extra={<><FilmButton frames={frames} version={current.version}/><Lesson input={current.input}/><Button data-scene="" type="button" className="h-auto min-h-9 whitespace-normal" variant="outline" aria-expanded={depth} onClick={()=>toggle(!depth)}>{t('Visual.depth')}</Button></>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>{depth&&<Depth input={current.input}/>}</>;
 }
