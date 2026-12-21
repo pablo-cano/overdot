@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.5.2/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.5.7/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.5.2"><strong>Downloads · 0.5.2 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.5.7"><strong>Downloads · 0.5.7 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -31,13 +31,21 @@ Overdot brings conversations, tasks, files and agents into one private workspace
 
 The screenshots show the **overdot.dev** portal. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
+## Try Atlas without a key
+
+Choose **Try Atlas** to start a private example with simulated agents. Compare two small samples, inspect Leo’s review and decide whether to create a PDF. Change B from 15 to 22 out of 24 and run it again. The lead changes from A to B. The previous report stays available and the new result needs its own review. You can reuse this comparison with a small table of your own or remove the example.
+
+[Walkthrough](https://overdot.dev/#atlas) · [Atlas guide](https://overdot.dev/docs/atlas) · [Repeat a comparison](https://overdot.dev/docs/reuse)
+
 ## Follow the work
 
-Open **Tasks → Office** to see which agents are working, waiting for another task or asking for your decision. Select a desk to see its tasks or use the compact view. Open a run to play its recorded events and compare attempts. Playback is read-only. Older runs can have gaps.
+Open **Tasks → Office** to see which agents are working, waiting for another task or asking for your decision. Select an agent card to see its tasks or use the compact view. Open a run to play its recorded events and compare attempts. Playback is read-only. Older runs can have gaps.
 
 In chat, choose **Automatic**, **Always** or **Off** to follow recorded work without an extra planning request. Under **Settings → Model usage**, check reported tokens by agent and identify incomplete counts. Installation operators can see a combined total in their personal workspace. The figures do not determine an invoice.
 
-[Office](https://overdot.dev/docs/office) · [Run history](https://overdot.dev/docs/replay) · [Chat plans](https://overdot.dev/docs/plan) · [Usage](https://overdot.dev/docs/consumption) · [Try the Atlas example](https://overdot.dev/#atlas)
+[Office](https://overdot.dev/docs/office) · [Run history](https://overdot.dev/docs/replay) · [Chat plans](https://overdot.dev/docs/plan) · [Usage](https://overdot.dev/docs/consumption) · [System Monitor](https://overdot.dev/docs/monitor)
+
+Use **System Monitor** to see how long tasks spent in the queue, running, retrying or waiting for a decision. A report can cover several model reservations. Individual usage may be unknown. In [Learning](https://overdot.dev/docs/signals), opt in to suggestions about repeated evaluation misses and pending Atlas decisions. You decide what to change.
 
 ## Supervise a workflow
 
@@ -51,13 +59,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.5.2/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.5.7/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.5.2) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.5.7) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.5.2/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.5.2/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.5.7/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.5.7/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
@@ -85,7 +93,7 @@ node deployment/community/install.mjs install "$HOME/.overdot-community" overdot
 
 ## Follow a report back to its sources
 
-In the **Atlas** example, Vega created `Atlas.pdf`. Select **Compare markets** in the context map to see the conversation that started the task, the launch criteria Vega retrieved and the exact revision of the skill used to check the figures.
+In the context map example pictured below, Vega created `Atlas.pdf`. Select **Compare markets** in the context map to see the conversation that started the task, the launch criteria Vega retrieved and the exact revision of the skill used to check the figures.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/context-map-dark.png">
