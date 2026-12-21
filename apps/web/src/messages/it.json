@@ -1,4 +1,22 @@
 {
+  "Own": {
+    "start": "Usa i miei dati",
+    "sample": "Esempio",
+    "metric": "Metrica",
+    "first": "Primo gruppo",
+    "second": "Secondo gruppo",
+    "part": "Numeratore",
+    "total": "Denominatore",
+    "period": "Periodo",
+    "paste": "Incolla due righe in ordine di gruppo. Separa numeratore e totale con tabulazione, virgola o punto e virgola. Usa interi fino a 999999, nomi distinti e totali positivi.",
+    "invalid": "Verifica righe, totali ed etichette.",
+    "manual": "Dati inseriti manualmente",
+    "confirm": "Conferma e confronta",
+    "more": "Altre opzioni",
+    "higher": "Il tasso di {market} è superiore di {delta} punti percentuali",
+    "points": "punti percentuali",
+    "remove": "Elimina il confronto e i suoi rapporti"
+  },
   "Evidence": {
     "changed": "Fonti modificate",
     "missing": "Fonte non disponibile",

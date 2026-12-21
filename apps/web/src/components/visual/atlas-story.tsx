@@ -38,16 +38,17 @@ export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
   const locale=useLocale();
   const [depth,toggle]=useState(false);
   const frames:Frame[]=[];
-  const sample=baseline?.input.every((n,i)=>n===example[i])&&current.input.every((n,i)=>n===[21,24,22,24][i]);
+  const sample=!current.definition&&baseline?.input.every((n,i)=>n===example[i])&&current.input.every((n,i)=>n===[21,24,22,24][i]);
   const href=(task:string)=>'/workspace/tasks/'+task+'#history';
   function add(row:Run,key:string,input:AtlasInput,illustration=false){
     const result=compareAtlas(input,locale);
-    const lead=result.leader==='='?t('Lab.tie'):t('Lab.lead',{market:result.leader,delta:result.delta});
+    const d=row.definition;
+    const lead=result.leader==='='?t('Lab.tie'):d?t('Own.higher',{market:result.leader==='A'?d.first:d.second,delta:result.delta}):t('Lab.lead',{market:result.leader,delta:result.delta});
     const unit=!!sample&&key==='result';
     const task=row.history[1]??row.task;
-    const fractions='A · '+input[0]+'/'+input[1]+'    B · '+input[2]+'/'+input[3];
+    const fractions=(d?d.metric+' · '+d.period+' · '+d.part+' / '+d.total+'\nA · '+d.first+'   B · '+d.second+'\n':'')+'A · '+input[0]+'/'+input[1]+'    B · '+input[2]+'/'+input[3];
     frames.push({key,kind:illustration?'example':'fact',title:illustration?t('Lab.tie'):unit?t('Visual.unit'):lead,
-      label:illustration?t('Visual.example'):'Atlas #'+row.version+' · '+t(key==='before'?'Visual.past':'Visual.fact'),
+      label:illustration?t('Visual.example'):(row.status==='done'?'':t('Lab.draft')+' · ')+'Atlas #'+row.version+' · '+t(key==='before'?'Visual.past':'Visual.fact'),
       text:illustration?t('Visual.tie'):fractions+(unit?'\n'+lead:''),refs:[row.id,String(row.revision),task],
       href:href(task),marker:unit,metrics:[{count:input[0],total:input[1],percent:result.a},{count:input[2],total:input[3],percent:result.b}],
       visual:<Ratios input={input} unit={unit}/>});
@@ -63,5 +64,5 @@ export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
         <AgentAvatar agentId={current.team[i]!} className="size-8"/>{name}
       </div>)}
     </div>});
-  return <><Story extra={<><FilmButton frames={frames} version={current.version}/><Lesson input={current.input}/><Button data-scene="" type="button" className="h-auto min-h-9 whitespace-normal" variant="outline" aria-expanded={depth} onClick={()=>toggle(!depth)}>{t('Visual.depth')}</Button></>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>{depth&&<Depth input={current.input}/>}</>;
+  return <><Story extra={!current.definition&&<details className="max-w-full"><summary className="cursor-pointer py-2 font-medium">{t('Own.more')}</summary><div className="flex flex-wrap gap-2"><FilmButton frames={frames} version={current.version}/><Lesson input={current.input}/><Button data-scene="" type="button" className="h-auto min-h-9 whitespace-normal" variant="outline" aria-expanded={depth} onClick={()=>toggle(!depth)}>{t('Visual.depth')}</Button></div></details>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>{depth&&<Depth input={current.input}/>}</>;
 }

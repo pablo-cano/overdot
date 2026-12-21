@@ -1,4 +1,22 @@
 {
+  "Own": {
+    "start": "Eigene Daten verwenden",
+    "sample": "Beispiel",
+    "metric": "Kennzahl",
+    "first": "Erste Gruppe",
+    "second": "Zweite Gruppe",
+    "part": "Zähler",
+    "total": "Nenner",
+    "period": "Zeitraum",
+    "paste": "Zwei Zeilen in Gruppenreihenfolge einfügen. Zähler und Gesamtzahl mit Tabulator, Komma oder Semikolon trennen. Ganze Zahlen bis 999999, unterschiedliche Namen und positive Gesamtzahlen verwenden.",
+    "invalid": "Zeilen, Summen und Namen prüfen.",
+    "manual": "Manuell eingegebene Daten",
+    "confirm": "Bestätigen und vergleichen",
+    "more": "Weitere Optionen",
+    "higher": "Die Quote von {market} ist um {delta} Prozentpunkte höher",
+    "points": "Prozentpunkte",
+    "remove": "Vergleich und Berichte löschen"
+  },
   "Evidence": {
     "changed": "Geänderte Quellen",
     "missing": "Quelle nicht verfügbar",
@@ -81,7 +99,7 @@
   },
   "Lab": {
     "try": "Atlas ohne Schlüssel testen",
-    "title": "In welchem Markt kehren mehr Teams zurück?",
+    "title": "Welcher Markt hat die höhere Rückkehrrate?",
     "intro": "Private Simulation. Nova verteilt, Vega vergleicht und Leo prüft. Du entscheidest. Keine kostenpflichtigen Aufrufe. Der Vergleich beschreibt nur die Stichprobe.",
     "source": "Zurückgekehrte Teams / Gesamtzahl",
     "lead": "{market} liegt {delta} Prozentpunkte vorn",

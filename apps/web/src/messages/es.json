@@ -1,4 +1,22 @@
 {
+  "Own": {
+    "start": "Usar mis datos",
+    "sample": "Ejemplo",
+    "metric": "Métrica",
+    "first": "Primer grupo",
+    "second": "Segundo grupo",
+    "part": "Numerador",
+    "total": "Denominador",
+    "period": "Periodo",
+    "paste": "Pega dos filas en el orden de los grupos. Separa el numerador y el total con tabulador, coma o punto y coma. Usa enteros hasta 999999, etiquetas distintas y totales positivos.",
+    "invalid": "Revisa las filas, los totales y las etiquetas.",
+    "manual": "Datos introducidos manualmente",
+    "confirm": "Confirmar y comparar",
+    "more": "Más opciones",
+    "higher": "La tasa de {market} es mayor por {delta} puntos porcentuales",
+    "points": "puntos porcentuales",
+    "remove": "Eliminar esta comparación y sus informes"
+  },
   "Evidence": {
     "changed": "Fuentes modificadas",
     "missing": "Fuente no disponible",
@@ -81,7 +99,7 @@
   },
   "Lab": {
     "try": "Probar Atlas sin clave",
-    "title": "¿En qué mercado vuelven más equipos?",
+    "title": "¿Qué mercado tiene la mayor tasa de retorno?",
     "intro": "Simulación privada. Nova asigna, Vega compara y Leo verifica. Tú decides. Sin llamadas de pago. La comparación solo describe la muestra.",
     "source": "Equipos que vuelven / total de equipos",
     "lead": "{market} lidera por {delta} puntos porcentuales",

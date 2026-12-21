@@ -5,10 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowUpRight, Check, Download, Trash2 } from 'lucide-react';
-import { compareAtlas, example, parseAtlas, type AtlasInput } from '@overdot/core';
+import { compareAtlas, example, parseAtlas, parseSheet, atlasDefinition, type AtlasDefinition, type AtlasInput } from '@overdot/core';
 import type { atlasView } from '@overdot/db/workspace';
 import { Button } from './ui/button';
-import { Textarea } from './ui/fields';
+import { Input, Textarea } from './ui/fields';
 import { AtlasStory } from './visual/atlas-story';
 import { useFlow } from './flows';
 
@@ -16,22 +16,39 @@ function csv([a,x,b,y]:AtlasInput) {
   return `market,returned,total\nA,${a},${x}\nB,${b},${y}`;
 }
 
-function Comparison({input}:{input:AtlasInput}) {
+function Comparison({input,d}:{input:AtlasInput;d?:AtlasDefinition|null}) {
+  const own=useTranslations('Own');
   const t=useTranslations('Lab');
   const result=compareAtlas(input,useLocale());
   return <div className="grid gap-2">
-    <p className="text-sm text-muted-foreground">{t('source')}</p>
+    <p className="text-sm text-muted-foreground">{d?<>{own('manual')} · {d.metric} · {d.period}<br/>{d.part} / {d.total}</>:t('source')}</p>
     <div className="grid grid-cols-2 gap-3 tabular-nums">
       {['A','B'].map((m,i)=><div key={m} className="rounded-xl border bg-card px-4 py-3">
-        <p className="text-sm">{m} · {input[i*2]}/{input[i*2+1]}</p>
+        <p className="text-sm">{d?(i?d.second:d.first):m} · {input[i*2]}/{input[i*2+1]}</p>
         <strong className="text-2xl tracking-tight">{i?result.b:result.a}%</strong>
       </div>)}
     </div>
-    <strong>{result.leader==='='?t('tie'):t('lead',{market:result.leader,delta:result.delta})}</strong>
+    <strong>{result.leader==='='?t('tie'):d?own('higher',{market:result.leader==='A'?d.first:d.second,delta:result.delta}):t('lead',{market:result.leader,delta:result.delta})}</strong>
   </div>;
 }
 
-export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
+type Runs=Awaited<ReturnType<typeof atlasView>>;
+export function Atlas({runs}:{runs:Runs}) {
+  const t=useTranslations('Own');
+  const [selected,select]=useState(runs[0]?.definition?runs[0].project:'sample');
+  const groups=runs.filter((r,i)=>r.definition&&runs.findIndex(v=>v.project===r.project)===i);
+  const own=selected!=='sample';
+  const subset=runs.filter(r=>own?r.project===selected:!r.definition);
+  return <div className="min-w-0">
+    <nav className="mx-auto flex max-w-3xl flex-wrap gap-2 px-4 pt-5 sm:px-8">
+      {[['sample',t('sample')],...groups.map(g=>[g.project,g.definition!.metric+' · '+g.definition!.period+' #'+g.version]),['new',t('start')]].map(([key,title])=>
+        <Button data-series={key} type="button" className="h-auto min-h-9 max-w-full whitespace-normal [overflow-wrap:anywhere]" key={key} variant={selected===key?'default':'outline'} aria-pressed={selected===key} onClick={()=>select(key!)}>{title}</Button>)}
+    </nav>
+    <ComparisonSeries key={selected} runs={subset} own={own}/>
+  </div>;
+}
+
+function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
   const t=useTranslations();
   const router=useRouter();
   const current=runs[0];
@@ -39,10 +56,12 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
   const [preview,show]=useState(false);
   const baseline=runs.slice(1).find(row=>row.reusable);
   const locale=useLocale();
-  const [text,edit]=useState(csv(current?.input ?? example));
+  const [fields,setFields]=useState<AtlasDefinition>(current?.definition??{metric:'',first:'',second:'',part:'',total:'',period:''});
+  const definition=own?atlasDefinition.safeParse(fields).data:undefined;
+  const [text,edit]=useState(own?'':csv(current?.input ?? example));
   const [remove,ask]=useState(false);
   const {run,pending,error}=useFlow();
-  const input=parseAtlas(text);
+  const input=own?(definition&&parseSheet(text)):parseAtlas(text);
   const busy=current?.status==='running';
   const review=current?.status==='waiting';
   useEffect(()=>{
@@ -53,8 +72,8 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
   return <div data-atlas="" className="mx-auto grid max-w-3xl gap-5 p-4 text-sm [overflow-wrap:anywhere] sm:p-8">
     <header className="grid gap-2">
       <Link href="/workspace" className="w-fit font-medium hover:underline">← Atlas</Link>
-      <h1 className="text-3xl font-semibold tracking-tight">{t('Lab.title')}</h1>
-      <p className="leading-6 text-muted-foreground">{t('Lab.intro')}</p>
+      <h1 className="text-3xl font-semibold tracking-tight">{own?current?.definition?.metric??t('Own.start'):t('Lab.title')}</h1>
+      <p className="leading-6 text-muted-foreground">{own?t('Own.manual'):t('Lab.intro')}</p>
     </header>
     {error}
     {current && <section data-result={current.status} className="grid gap-4 rounded-2xl border p-5">
@@ -68,14 +87,19 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
           {['Nova','Vega','Leo','Atlas'][i]}<ArrowUpRight className="size-3"/>
         </Link>)}
       </div>
-      {current.position>=1 && <Comparison input={current.input}/>}
+      {current.position>=1 && <Comparison input={current.input} d={current.definition}/>}
       {baseline && current.position>=1 && <div className="grid gap-1 border-s-2 ps-3">
         <Link className="underline" href={'/workspace/tasks/'+baseline.task+'#history'}>{t('Reuse.relative',{version:baseline.version})}</Link>
         <span>{compareAtlas(baseline.input,locale).leader} → {compareAtlas(current.input,locale).leader}</span>
         {['A','B'].map((m,i)=>{
           const before=baseline.input.slice(2*i,2*i+2).join('/');
           const after=current.input.slice(2*i,2*i+2).join('/');
-          return before!==after && <strong key={m}>{m} · {before} → {after}</strong>;
+          const d=current.definition;
+          const a=baseline.input[2*i]!,b=current.input[2*i]!,x=baseline.input[2*i+1]!,y=current.input[2*i+1]!;
+          const diff=compareAtlas([a,x,b,y],locale);
+          return before!==after && <strong key={m}>{d?(i?d.second:d.first):m} · {before} → {after}
+            {d&&<span className="block font-normal">{d.part} {b>a?'+':''}{b-a} · {d.total} {x} → {y} · {diff.leader==='B'?'+':diff.leader==='A'?'−':''}{diff.delta} {t('Own.points')}</span>}
+          </strong>;
         })}
       </div>}
       {current.position>=1 && <AtlasStory key={JSON.stringify([current,baseline])} current={current} baseline={baseline}/>}
@@ -93,31 +117,35 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
     </section>}
     {!busy && !review && template && !preview && <Button data-reuse="" className="h-auto min-h-10 whitespace-normal" onClick={()=>show(true)}>{t('Reuse.again')}</Button>}
     {!busy && !review && (!template||preview) && <section className="grid gap-4 rounded-2xl border p-5">
-      {template && <div className="grid gap-2 rounded-xl bg-sidebar p-4">
+      {template && !own && <div className="grid gap-2 rounded-xl bg-sidebar p-4">
         <strong>{t('Reuse.preview')} · #1</strong>
         <p>Nova → Vega → Leo → {t('Lab.approve')} → Vega</p>
         <p>{t('Reuse.rules')}</p>
       </div>}
-      <label htmlFor="source"  className="font-semibold">{t('Lab.sourceLabel')}</label>
+      {own&&<div className="grid gap-3 sm:grid-cols-2">
+        {(['metric','period','first','second','part','total'] as const).map(key=><label key={key} className="grid min-w-0 gap-1 font-medium">{t(`Own.${key}`)}
+          <Input name={key} value={fields[key]} maxLength={64} readOnly={!!current&&key!=='period'} onChange={e=>setFields({...fields,[key]:e.target.value})}/></label>)}
+      </div>}
+      <label htmlFor="source" className="font-semibold">{t(own?'Own.paste':'Lab.sourceLabel')}</label>
       <Textarea id="source" spellCheck={false} maxLength={128} value={text} onChange={e=>edit(e.target.value)}
         className="min-h-24 font-mono" aria-invalid={!input}/>
-      {input?<Comparison input={input}/>:<p role="alert">{t('Lab.invalid')}</p>}
+      {input?<Comparison input={input} d={definition}/>:text&&<p role="alert">{t(own?'Own.invalid':'Lab.invalid')}</p>}
       <div className="flex flex-wrap gap-2">
         <Button data-start="" disabled={!input||pending||(current?.status==='stopped' && input?.every((n,i)=>n===current.input[i]))}
-          onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input,confirmed:true,recipe:template?.id})}>
-          {t(template?'Reuse.confirm':current?'Flow.run':'Lab.start')}
+          onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input,definition,confirmed:true,recipe:template?.id})}>
+          {t(own?'Own.confirm':template?'Reuse.confirm':current?'Flow.run':'Lab.start')}
         </Button>
-        <Button variant="outline" data-change="" disabled={!input || !input.every((n,i)=>n===example[i])} onClick={()=>edit(csv([21,24,22,24]))}>{t('Lab.change')}</Button>
-        <Button data-reset="" variant="ghost" disabled={text===csv(example)} onClick={()=>edit(csv(example))}>{t('Visual.reset')}</Button>
+        {!own&&<><Button variant="outline" data-change="" disabled={!input || !input.every((n,i)=>n===example[i])} onClick={()=>edit(csv([21,24,22,24]))}>{t('Lab.change')}</Button>
+        <Button data-reset="" variant="ghost" disabled={text===csv(example)} onClick={()=>edit(csv(example))}>{t('Visual.reset')}</Button></>}
       </div>
     </section>}
     {runs.slice(1).map(row=><div key={row.id} className="flex flex-wrap items-center gap-3 border-t py-3">
-      <Link href={'/workspace/tasks/'+row.task+'#history'} className="font-medium underline">Atlas #{row.version} · {t(`Flow.${row.status}`)}</Link>
+      <Link href={'/workspace/tasks/'+row.task+'#history'} className="font-medium underline">{row.definition&&row.definition.period+' · '}Atlas #{row.version} · {t(`Flow.${row.status}`)}</Link>
       {row.file && <a className="underline" href={'/api/files/'+row.file}>PDF</a>}
       {csv(row.input)!==csv(current!.input) && <Link className="underline" href={'/workspace/tasks/'+current!.task+'#history'}>{t('Lab.earlier')} → #{current!.version}</Link>}
     </div>)}
     {current && !busy && <Button className="h-auto min-h-10 max-w-full justify-self-start whitespace-normal" disabled={pending}
       variant={remove?'outline':'ghost'} data-remove="" onClick={()=>remove?run({action:'removeAtlas',id:current.id}):ask(true)}>
-      <Trash2/>{t(remove?'Lab.confirm':'Lab.remove')}</Button>}
+      <Trash2/>{t(remove?'Lab.confirm':own?'Own.remove':'Lab.remove')}</Button>}
   </div>;
 }

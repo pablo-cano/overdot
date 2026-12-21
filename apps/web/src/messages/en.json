@@ -1,4 +1,22 @@
 {
+  "Own": {
+    "start": "Use my data",
+    "sample": "Example",
+    "metric": "Metric",
+    "first": "First group",
+    "second": "Second group",
+    "part": "Numerator",
+    "total": "Denominator",
+    "period": "Period",
+    "paste": "Paste two rows in group order. Separate the numerator and total with a tab, comma or semicolon. Use whole numbers up to 999999, distinct labels and positive totals.",
+    "invalid": "Check both rows, totals and labels.",
+    "manual": "Manually entered data",
+    "confirm": "Confirm and compare",
+    "more": "More options",
+    "higher": "{market} has the higher rate by {delta} percentage points",
+    "points": "percentage points",
+    "remove": "Delete this comparison and its reports"
+  },
   "Evidence": {
     "changed": "Updated sources",
     "missing": "Source unavailable",

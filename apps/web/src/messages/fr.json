@@ -1,4 +1,22 @@
 {
+  "Own": {
+    "start": "Utiliser mes données",
+    "sample": "Exemple",
+    "metric": "Indicateur",
+    "first": "Premier groupe",
+    "second": "Deuxième groupe",
+    "part": "Numérateur",
+    "total": "Dénominateur",
+    "period": "Période",
+    "paste": "Collez deux lignes dans l’ordre des groupes. Séparez numérateur et total par une tabulation, une virgule ou un point-virgule. Utilisez des entiers jusqu’à 999999, des noms distincts et des totaux positifs.",
+    "invalid": "Vérifiez les lignes, totaux et libellés.",
+    "manual": "Données saisies manuellement",
+    "confirm": "Confirmer et comparer",
+    "more": "Plus d’options",
+    "higher": "Le taux de {market} est supérieur de {delta} points de pourcentage",
+    "points": "points de pourcentage",
+    "remove": "Supprimer cette comparaison et ses rapports"
+  },
   "Evidence": {
     "changed": "Sources modifiées",
     "missing": "Source indisponible",
@@ -81,7 +99,7 @@
   },
   "Lab": {
     "try": "Essayer Atlas sans clé",
-    "title": "Quel marché a le meilleur taux de retour ?",
+    "title": "Quel marché a le taux de retour le plus élevé ?",
     "intro": "Simulation privée. Nova attribue, Vega compare, Leo vérifie et vous décidez. Aucun appel payant. La comparaison décrit uniquement cet échantillon.",
     "source": "Équipes revenues / total",
     "lead": "{market} devance de {delta} points de pourcentage",
