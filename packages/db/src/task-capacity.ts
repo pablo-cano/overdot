@@ -29,10 +29,14 @@ export async function nextAdmittedTask(tx: TaskTransaction, capacity: TaskCapaci
       and (queued.state in ('queued', 'retry_wait') or (queued.scheduled_for is not null and queued.attempt_count = 0 and queued.state::text = 'scheduled'))
       and queued.available_at <= statement_timestamp()
       and (queued.deadline_at is null or queued.deadline_at > statement_timestamp())
-    ), selected as (select owner_id from eligible order by slots,available_at,created_at,id limit 1)
+    ), selected as (
+      select distinct on (owner_id) owner_id,slots,available_at,created_at,id
+      from eligible order by owner_id,available_at,created_at,id
+    )
     select queued.id from task queued join eligible e on queued.id=e.id join selected s on s.owner_id=e.owner_id
     where queued.state in ('queued','retry_wait','scheduled') and queued.available_at<=statement_timestamp()
-    order by (queued.available_at<=statement_timestamp()-interval '15 minutes') desc,
+    order by s.slots,s.available_at,s.created_at,s.id,
+      (queued.available_at<=statement_timestamp()-interval '15 minutes') desc,
       case when queued.available_at<=statement_timestamp()-interval '15 minutes' then queued.available_at end,
       queued.priority desc,coalesce(queued.queue_rank,(extract(epoch from queued.available_at)*1000000)::bigint),
       queued.created_at,queued.id

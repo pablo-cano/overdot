@@ -8,6 +8,7 @@ import { reserveRequest } from '../packages/db/src/budgets.ts';
 import { organizationAccess, organizationRepository } from '../packages/db/src/organizations.ts';
 import { toolWorkRepository } from '../packages/db/src/tool-work.ts';
 import { taskQueue } from '../packages/db/src/task-queue.ts';
+import { coordination } from './coordination.mjs';
 import { withTestDatabase } from './test-database.mjs';
 
 await withTestDatabase(async ({ db, root, rows }) => {
@@ -102,6 +103,8 @@ await withTestDatabase(async ({ db, root, rows }) => {
   for (const phase of ['before', 'sent', 'connector', 'saved']) await interrupt(phase);
   console.log('Concurrent recovery, stale claims, uncertain dispatch and durable result passed');
 
+
+  await coordination({ db, rows, owner, other, queue, agent, post, execute });
 
   const { id: org } = await organizationRepository(db, owner).mutate({ action: 'create', name: 'Team' });
   assert.equal(await organizationAccess(db, other, org), undefined);
