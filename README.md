@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.5.24/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.6.4/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.5.24"><strong>Downloads · 0.5.24 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.6.4"><strong>Downloads · 0.6.4 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -45,13 +45,21 @@ You can make a silent video locally in a compatible browser, practice comparing 
 
 [Interactive example](https://overdot.dev/#visual-atlas) · [Visual guide](https://overdot.dev/docs/visuals) · [Visual features in 0.5.16](https://overdot.dev/news/visuals)
 
+## Check whether a change helped
+
+In **Learning**, load the example with 20 tickets. Three are open. Does the agent report 17 closed? Compare two configurations, or test one agent with and without its assigned skills. Inspect the replies, skill versions, reported tokens and elapsed time. The text check can flag a regression. Read the underlying work before trusting the result. Both runs count toward usage.
+
+Enable suggestions to review a repeated miss. You can edit a proposed skill and save it to your library. Assignment is a separate choice. Compare two revisions under **Agents → Versions**. Restoring one keeps current permissions, limits and skills.
+
+**Upgrading to 0.6.4?** This preview migrates the database. Finish active work, keep your current installer, and test recovery with the original build on a fresh profile. Back up files and database together on servers. Desktop users can verify a matching encrypted backup in **Settings → About Overdot** starting in 0.6.4. Keep provider keys separately.
+
+[Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
+
 ## Bring your own numbers to Atlas
 
 Name a metric and two teams. Paste two rows with the number of cases resolved on time and the total eligible in each team. Check the rates and approve the PDF. Repeat the comparison next week. Every revision needs its own review. A pasted table is a snapshot. For project notes, check the cited version to see whether a source has changed.
 
 Use **Tasks** to prioritize the queue and give two to four agents different assignments. In a personal chat, review a plan before starting it and approve each subsequent step. Open **System Monitor** for seven days of outcomes and concurrency. Set agent and project request limits under **Settings → Usage**. They count model reservations for chat, tasks and coding, including unsuccessful attempts. Voice and other services are separate.
-
-**Upgrading from 0.5.16?** This preview migrates the database. Before updating, finish active work, back up your files and database and check recovery with the original build on a fresh profile. Keep the matching installer. Check outstanding work and backup options in **Settings → About Overdot**.
 
 [Weekly report guide](https://overdot.dev/docs/reuse) · [What’s new in 0.5.24](https://overdot.dev/news/reuse) · [Roadmap](https://overdot.dev/roadmap)
 
@@ -79,13 +87,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.5.24/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.6.4/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.5.24) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.6.4) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.5.24/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.5.24/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.6.4/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.6.4/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
