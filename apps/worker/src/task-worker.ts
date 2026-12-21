@@ -44,8 +44,10 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
     if (action) {
       signal.throwIfAborted();
       if (!await queue.beginDispatch(task)) throw new ExecutionFailure('interrupted');
+      signal.throwIfAborted();
       const admission = await queue.admitTool(task);
       if (admission) throw new ExecutionFailure(admission);
+      signal.throwIfAborted();
       const output = await invokeControlledTool(action.tool, action.parameters, signal);
       signal.throwIfAborted();
       const result = { reply: JSON.stringify(output), wordCount: null };
@@ -164,7 +166,8 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
       if (Date.now() >= sweepAt) {
         await queue.expireApprovals();
         await queue.advanceTrees();
-        const recovered = await queue.reconcileExpired();
+        let recovered = 0;
+        while (recovered < 8 && !shutdown.aborted && await queue.reconcileExpired()) recovered++;
         if (recovered) console.warn(JSON.stringify({ event: 'task_leases_reconciled', count: recovered }));
         sweepAt = Date.now() + 300;
       }

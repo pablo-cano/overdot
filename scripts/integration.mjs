@@ -62,6 +62,45 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.ok((await atlasView(db, owner))[0].file);
   assert.equal(await queue.claim(8000), undefined);
 
+  const expire = id => rows("update task set lease_until=clock_timestamp()-interval '1 second' where id=$1", [id]);
+  const state = async id => (await rows('select state from task where id=$1', [id]))[0].state;
+  async function interrupt(kind) {
+    const [{ id }] = await rows(`insert into task(owner_id,request_id,agent_id,provider,instructions,locale,title,objective,document_format)
+      values($1,gen_random_uuid(),$2,'deterministic','','en','Report','Summarize',$3) returning id`, [owner, agent, kind === 'sent' ? 'pdf' : null]);
+    if (kind === 'connector') {
+      await rows('update task set connector_pin=$1 where id=$2', [{ id: randomUUID(), revision: 1 }, id]);
+    }
+    const claim = await queue.claim(8000);
+    assert.equal(claim.id, id);
+    if (kind !== 'before') {
+      assert.equal(await queue.beginDispatch(claim), true);
+      assert.equal(await queue.beginDispatch(claim), false);
+    }
+    if (kind === 'saved') assert.ok(await queue.checkpoint(claim, { reply: 'Saved', wordCount: null }));
+    await expire(id);
+    assert.equal(await queue.renew(claim, 8000), false);
+    const sweeps = await Promise.all([queue.reconcileExpired(), queue.reconcileExpired()]);
+    assert.equal(sweeps[0] + sweeps[1], 1);
+    assert.equal(await queue.reconcileExpired(), 0);
+    assert.equal(await queue.settle(claim, 'interrupted'), undefined);
+    assert.equal(await queue.checkpoint(claim, { reply: 'Late', wordCount: null }), false);
+    if (kind === 'before') {
+      assert.equal(await state(id), 'retry_wait');
+      await rows('update task set available_at=now() where id=$1', [id]);
+      assert.equal(await execute(), id);
+      assert.equal(await state(id), 'completed');
+    } else {
+      assert.equal(await state(id), kind === 'saved' ? 'completed' : 'failed');
+      assert.equal(await queue.claim(8000), undefined);
+      const attempts = await rows('select reply from task_attempt where task_id=$1', [id]);
+      assert.equal(attempts.length, 1);
+      if (kind === 'saved') assert.equal(attempts[0].reply, 'Saved');
+    }
+  }
+  for (const phase of ['before', 'sent', 'connector', 'saved']) await interrupt(phase);
+  console.log('Concurrent recovery, stale claims, uncertain dispatch and durable result passed');
+
+
   const cap = { scope: 'project', id: project, limit: 1, revision: 0, used: 0, reset: false };
   assert.equal((await budgets(db, owner, owner, cap))[0].limit, 1);
   const requests = [agent, writer].map(agentId => db.transaction(tx =>

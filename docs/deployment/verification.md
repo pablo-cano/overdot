@@ -6,6 +6,10 @@ Run `node --import tsx scripts/integration.mjs` with Docker available. The integ
 
 Use `node --import tsx scripts/upgrade.mjs` for a separate database populated at the 0.5.16 schema. The test stops one upgrade with a table conflict, checks atomic rollback and migrates again. It verifies ownership, an artifact digest and execution of a previously queued task.
 
+## Interrupted work
+
+The integration suite interrupts a claim before dispatch, after dispatch and after a saved result. Two concurrent recovery passes must settle each expired attempt once. Test that stale claims cannot renew, write results or settle a newer attempt. Check the original result before manually resubmitting any work that may have reached a connected service.
+
 ## Repeatable checks
 
 - Follow the [local checks](../../CONTRIBUTING.md#local-checks) on a clean checkout. Use a disposable installation with synthetic accounts. Check operator setup, protected routes, Worker tasks, restart and restore for the storage profile in use.

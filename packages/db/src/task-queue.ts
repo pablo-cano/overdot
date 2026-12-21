@@ -39,7 +39,9 @@ async function lockLease(tx: TaskTransaction, claim: TaskClaim) {
 }
 
 function permitsRetry(task: TaskRow, dispatched: boolean, failure: TaskFailure) {
-  if (task.attemptCount >= maxTaskAttempts || (dispatched && (task.provider !== 'deterministic' || !!task.codingRepositoryId || (task.researchUrls.length > 0 || task.searchWeb || !!task.documentFormat)))) return false;
+  if (task.attemptCount >= maxTaskAttempts) return false;
+  if (dispatched && (task.provider !== 'deterministic' || task.codingRepositoryId || task.researchUrls.length ||
+      task.searchWeb || task.documentFormat || task.connectorPin || task.catalogConnection || task.reviewConnection)) return false;
   return failure === 'interrupted' || failure === 'deadline' || failure === 'execution_error';
 }
 
@@ -79,7 +81,10 @@ async function settleLocked(tx: TaskTransaction, task: TaskRow, failure: TaskFai
   await tx.update(taskAttempts).set({
     state: failure === 'interrupted' ? 'interrupted' : 'failed', finishedAt: wallTime, failure,
   }).where(identity);
-  if (permitsRetry(task, Boolean(attempt.dispatched), failure) && await workspaceActorAllowed(tx,task.ownerId,task.initiatorId)) {
+  const retryable = permitsRetry(task, Boolean(attempt.dispatched), failure);
+  const toolSent = retryable && attempt.dispatched && (await tx.select({ id: toolWork.taskId })
+    .from(toolWork).where(eq(toolWork.taskId, task.id)).limit(1)).length > 0;
+  if (retryable && !toolSent && await workspaceActorAllowed(tx,task.ownerId,task.initiatorId)) {
     await changeTask(tx, task.id, 'retry_wait', { leaseUntil: null, availableAt: future(retryBaseMs * 2 ** (number - 1)) });
     await recordTaskEvent(tx, task.id, { ...event, kind: 'retry_scheduled', failure });
     return 'retry_wait';
