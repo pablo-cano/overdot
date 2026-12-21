@@ -1,4 +1,18 @@
 {
+  "Order": {
+    "title": "Prioridades de la cola",
+    "ready": "Con plazo de inicio cumplido",
+    "high": "Alta",
+    "normal": "Normal",
+    "low": "Baja",
+    "up": "Subir",
+    "down": "Bajar",
+    "reset": "Restablecer prioridad y orden",
+    "age": "Por antigüedad tras 15 min",
+    "saved": "Orden guardado",
+    "conflict": "La cola ha cambiado. Revisa la lista actualizada.",
+    "help": "Hasta 100 tareas. Mueve las que estén listas dentro de la misma prioridad y tipo. Se respetan la capacidad, las aprobaciones y los horarios."
+  },
   "Own": {
     "start": "Usar mis datos",
     "sample": "Ejemplo",

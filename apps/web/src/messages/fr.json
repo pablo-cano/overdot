@@ -1,4 +1,18 @@
 {
+  "Order": {
+    "title": "Priorités de la file",
+    "ready": "Échéance atteinte",
+    "high": "Haute",
+    "normal": "Normale",
+    "low": "Basse",
+    "up": "Monter",
+    "down": "Descendre",
+    "reset": "Réinitialiser la priorité et l’ordre",
+    "age": "Par ancienneté après 15 min",
+    "saved": "Ordre enregistré",
+    "conflict": "La file a changé. Vérifiez la liste actualisée.",
+    "help": "Jusqu’à 100 tâches. Réordonnez les tâches prêtes de même priorité et type. Capacité, approbations et horaires restent applicables."
+  },
   "Own": {
     "start": "Utiliser mes données",
     "sample": "Exemple",

@@ -30,7 +30,8 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
         (select jsonb_agg(jsonb_build_object('count',model_requests,'usage',usage)) from task_attempt where task_id=t.id)
         else (select jsonb_agg(jsonb_build_object('count',1,'usage',usage)) from coding_model_request where task_id=t.id) end,'[]') meter
     from sample t`);
-  const [queue]=(await db.execute<{count:number;age:number|null}>(sql`select count(*)::int as count,extract(epoch from statement_timestamp()-min(available_at))::float8 age from task where owner_id=${owner} and state='queued' and available_at<=statement_timestamp()`)).rows;
+  const [queue]=(await db.execute<{count:number;age:number|null}>(sql`select count(*)::int as count,extract(epoch from statement_timestamp()-min(available_at))::float8 age from task where owner_id=${owner} and (state in ('queued','retry_wait') or (state='scheduled' and scheduled_for is not null and attempt_count=0))
+      and available_at<=statement_timestamp() and (deadline_at is null or deadline_at>statement_timestamp())`)).rows;
   return {pulse,queue,rows:rows.map(row=>{
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;

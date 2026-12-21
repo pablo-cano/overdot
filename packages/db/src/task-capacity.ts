@@ -11,7 +11,9 @@ export async function nextAdmittedTask(tx: TaskTransaction, capacity: TaskCapaci
     ), by_owner as (select owner_id, count(*) as slots from active group by owner_id),
     by_agent as (select agent_id, count(*) as slots from active group by agent_id),
     by_parent as (select parent_id, count(*) as slots from active where parent_id is not null group by parent_id)
-    select queued.id from task queued
+    , eligible as materialized (
+    select queued.id,queued.owner_id,coalesce(by_owner.slots,0) slots,queued.available_at,queued.created_at
+    from task queued
     left join by_owner on by_owner.owner_id = queued.owner_id
     left join by_agent on by_agent.agent_id = queued.agent_id
     left join by_parent on by_parent.parent_id = queued.parent_id
@@ -27,7 +29,13 @@ export async function nextAdmittedTask(tx: TaskTransaction, capacity: TaskCapaci
       and (queued.state in ('queued', 'retry_wait') or (queued.scheduled_for is not null and queued.attempt_count = 0 and queued.state::text = 'scheduled'))
       and queued.available_at <= statement_timestamp()
       and (queued.deadline_at is null or queued.deadline_at > statement_timestamp())
-    order by coalesce(by_owner.slots, 0), queued.available_at, queued.created_at, queued.id
+    ), selected as (select owner_id from eligible order by slots,available_at,created_at,id limit 1)
+    select queued.id from task queued join eligible e on queued.id=e.id join selected s on s.owner_id=e.owner_id
+    where queued.state in ('queued','retry_wait','scheduled') and queued.available_at<=statement_timestamp()
+    order by (queued.available_at<=statement_timestamp()-interval '15 minutes') desc,
+      case when queued.available_at<=statement_timestamp()-interval '15 minutes' then queued.available_at end,
+      queued.priority desc,coalesce(queued.queue_rank,(extract(epoch from queued.available_at)*1000000)::bigint),
+      queued.created_at,queued.id
     limit 1 for update of queued skip locked
   `);
   return rows[0]?.id;

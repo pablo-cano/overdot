@@ -1,3 +1,4 @@
+import { TaskOrder } from '@/components/tasks/task-order';
 import { TaskTrail } from '@/components/tasks/trail';
 import { mayManage, idSchema, isTaskActive } from '@overdot/core';
 import {
@@ -68,6 +69,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           />
         </ActionDialog>
       </header>
+      {(scope.actorId===ownerId||mayManage(scope))&&<TaskOrder/>}
       {scope.actorId === ownerId && (
         <FlowPanel
           data={await flowView(getDatabase(), ownerId)}

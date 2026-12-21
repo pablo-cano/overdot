@@ -1,4 +1,18 @@
 {
+  "Order": {
+    "title": "Warteschlangenprioritäten",
+    "ready": "Startzeit erreicht",
+    "high": "Hoch",
+    "normal": "Normal",
+    "low": "Niedrig",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "reset": "Priorität und Reihenfolge zurücksetzen",
+    "age": "Nach 15 Min. nach Alter",
+    "saved": "Reihenfolge gespeichert",
+    "conflict": "Die Warteschlange hat sich geändert. Liste prüfen.",
+    "help": "Bis zu 100 Aufgaben. Bereite Aufgaben gleicher Priorität und Art verschieben. Kapazität, Freigaben und Termine bleiben gültig."
+  },
   "Own": {
     "start": "Eigene Daten verwenden",
     "sample": "Beispiel",

@@ -15,7 +15,7 @@ export default async function MonitorPage() {
   const [t,{pulse,queue,rows}]=await Promise.all([getTranslations(),monitor(getDatabase(),ownerId,personal,operator)]);
   const seconds=(n:number|null|undefined)=>n==null?'—':t('Playback.seconds',{n:Math.round(n*1000)/1000});
   const metrics=[
-    [t('Playback.queue'),queue?.count],[t('Monitor.queue'),seconds(queue?.age)],
+    [t('Order.ready'),queue?.count],[t('Monitor.queue'),seconds(queue?.age)],
     ...(personal && operator?[[t('Monitor.fresh'),seconds(pulse)]]:[]),
   ];
   return <section data-monitor="" className="mx-auto grid max-w-5xl gap-5 p-5 text-sm [overflow-wrap:anywhere] sm:p-10">

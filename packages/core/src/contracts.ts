@@ -259,3 +259,13 @@ export * from './studio-tools';
 export * from './live';
 export * from './workflows';
 export * from './api-builder';
+
+export const orderAction=z.discriminatedUnion('action',[
+  z.strictObject({action:z.literal('list')}),
+  z.strictObject({action:z.literal('set'),id:idSchema,revision:z.int().nonnegative(),move:z.enum(['up','down','high','normal','low','reset'])})
+]);
+export const orderPanel=z.object({rows:z.array(z.object({
+  id:idSchema,title:z.string(),priority:z.number(),revision:z.number(),ready:z.boolean(),aged:z.boolean(),coding:z.boolean(),state:z.enum(taskStates)
+}))});
+export type OrderAction=z.infer<typeof orderAction>;
+export type OrderPanel=z.infer<typeof orderPanel>;

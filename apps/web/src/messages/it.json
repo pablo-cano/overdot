@@ -1,4 +1,18 @@
 {
+  "Order": {
+    "title": "Priorità della coda",
+    "ready": "Pronte per l’avvio",
+    "high": "Alta",
+    "normal": "Normale",
+    "low": "Bassa",
+    "up": "Sposta su",
+    "down": "Sposta giù",
+    "reset": "Ripristina priorità e ordine",
+    "age": "In ordine di arrivo dopo 15 min",
+    "saved": "Ordine salvato",
+    "conflict": "La coda è cambiata. Controlla la lista aggiornata.",
+    "help": "Fino a 100 attività. Sposta quelle pronte con pari priorità e tipo. Restano validi capacità, approvazioni e orari."
+  },
   "Own": {
     "start": "Usa i miei dati",
     "sample": "Esempio",

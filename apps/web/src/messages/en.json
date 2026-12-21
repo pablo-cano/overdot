@@ -1,4 +1,18 @@
 {
+  "Order": {
+    "title": "Queue priorities",
+    "ready": "Due for execution",
+    "high": "High",
+    "normal": "Normal",
+    "low": "Low",
+    "up": "Move up",
+    "down": "Move down",
+    "reset": "Reset priority and order",
+    "age": "Oldest first after 15 min",
+    "saved": "Order saved",
+    "conflict": "The queue changed. Check the refreshed list.",
+    "help": "Up to 100 tasks. Move ready tasks within one priority and type. Capacity, approvals and scheduled times still apply."
+  },
   "Own": {
     "start": "Use my data",
     "sample": "Example",
