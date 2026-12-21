@@ -28,6 +28,7 @@ export type DelegatedResult = { id: string; agentName: string | null; state: 'co
 };
 
 export const usageSchema = z.strictObject({
+  calls: z.int().nonnegative().optional(),
   inputTokens: z.number().int().nonnegative().nullable(),
   outputTokens: z.number().int().nonnegative().nullable(),
   reasoningTokens: z.number().int().nonnegative().nullable(),

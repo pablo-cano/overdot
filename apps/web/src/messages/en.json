@@ -1,4 +1,19 @@
 {
+  "Intervals": {
+    "elapsed": "Elapsed",
+    "retry": "Retry delay",
+    "dependency": "Waiting for dependencies",
+    "scheduled": "Before scheduled start",
+    "gap": "Unclassified",
+    "gaps": "Some intervals lack reliable events.",
+    "calls": "Recorded calls",
+    "records": "Usage records",
+    "aggregates": "Aggregate reports",
+    "missing": "Incomplete records",
+    "unknown": "Per-request coverage unknown",
+    "complete": "{n} of {total} records complete",
+    "note": "A reservation can go unused. Recorded calls count observed dispatches. A turn or attempt may combine several requests."
+  },
   "Consumption": {
     "title": "Model usage",
     "workspace": "This workspace",

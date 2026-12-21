@@ -328,6 +328,7 @@ function runProvider(options: ExternalModel, endpoint: string, bind: (transport:
       };
       if (requests) {
         const observation = {
+          calls: requests,
           inputTokens: reported ? usage.inputTokens : null, outputTokens: reported ? usage.outputTokens : null,
           reasoningTokens: detail(usage.outputTokensDetails, 'reasoning_tokens'), cachedInputTokens: detail(usage.inputTokensDetails, 'cached_tokens'),
         };

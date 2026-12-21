@@ -1,4 +1,19 @@
 {
+  "Intervals": {
+    "elapsed": "Tiempo total",
+    "retry": "Espera de reintento",
+    "dependency": "Espera de dependencias",
+    "scheduled": "Hasta el inicio programado",
+    "gap": "Sin clasificar",
+    "gaps": "Faltan eventos fiables en algunos intervalos.",
+    "calls": "Llamadas registradas",
+    "records": "Registros de consumo",
+    "aggregates": "Informes agregados",
+    "missing": "Registros incompletos",
+    "unknown": "Cobertura por solicitud desconocida",
+    "complete": "{n} de {total} registros completos",
+    "note": "Una reserva puede quedar sin usar. Las llamadas cuentan envíos registrados. Un turno o intento puede agrupar varias solicitudes."
+  },
   "Consumption": {
     "title": "Consumo de modelos",
     "workspace": "Este espacio",

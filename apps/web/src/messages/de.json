@@ -1,4 +1,19 @@
 {
+  "Intervals": {
+    "elapsed": "Gesamtdauer",
+    "retry": "Wartezeit vor neuem Versuch",
+    "dependency": "Warten auf Abhängigkeiten",
+    "scheduled": "Bis zum geplanten Start",
+    "gap": "Nicht zugeordnet",
+    "gaps": "Für einige Zeiträume fehlen zuverlässige Ereignisse.",
+    "calls": "Erfasste Aufrufe",
+    "records": "Nutzungseinträge",
+    "aggregates": "Sammelberichte",
+    "missing": "Unvollständige Einträge",
+    "unknown": "Abdeckung pro Anfrage unbekannt",
+    "complete": "{n} von {total} Einträgen vollständig",
+    "note": "Reservierungen können ungenutzt bleiben. Aufrufe zählen erfasste Sendungen. Ein Dialogschritt oder Versuch kann mehrere Anfragen bündeln."
+  },
   "Consumption": {
     "title": "Modellnutzung",
     "workspace": "Dieser Arbeitsbereich",

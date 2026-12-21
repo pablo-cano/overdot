@@ -1,4 +1,19 @@
 {
+  "Intervals": {
+    "elapsed": "Tempo totale",
+    "retry": "Attesa prima di riprovare",
+    "dependency": "Attesa delle dipendenze",
+    "scheduled": "Prima dell’avvio previsto",
+    "gap": "Non classificato",
+    "gaps": "Alcuni intervalli non hanno eventi attendibili.",
+    "calls": "Chiamate registrate",
+    "records": "Registrazioni di utilizzo",
+    "aggregates": "Resoconti aggregati",
+    "missing": "Registrazioni incomplete",
+    "unknown": "Copertura per richiesta sconosciuta",
+    "complete": "{n} registrazioni complete su {total}",
+    "note": "Una prenotazione può restare inutilizzata. Le chiamate contano gli invii osservati. Un turno o tentativo può raggruppare più richieste."
+  },
   "Consumption": {
     "title": "Consumo dei modelli",
     "workspace": "Questo spazio",

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { AgentAppearance } from '@overdot/core/appearance';
-import { isTaskActive } from '@overdot/core';
+import { isTaskActive, metered, receipt } from '@overdot/core';
 import { ArrowRight, BellRing, Building2, CircleAlert, Clock3, GitBranch, List, Play, RotateCw, X } from 'lucide-react';
 import { AgentAvatar } from '../agent-avatar';
 import { LocalTimestamp } from '../local-timestamp';
@@ -50,10 +50,8 @@ function Desk({id,appearance,active,waiting}:{id:string;appearance?:AgentAppeara
 function Inspector({row, at, manage}:{row:Row;at:string;manage:boolean}) {
   const t=useTranslations();
   const task=useTask(row.id,true);
-  const elapsed=Math.max(0,Math.floor((Date.parse(task?.finishedAt ?? at)-Date.parse(row.at))/1000));
-  const attempts = task?.codingMode==='gateway' ? task.codingRequests : task?.attempts;
-  const tokens=attempts?.flatMap(a=>[a.usage?.inputTokens,a.usage?.outputTokens]).filter((n):n is number=>n!=null);
-  const report=attempts?.reduce((n,a)=>n+('modelRequests' in a ? a.modelRequests : 1),0);
+  const totals=task && metered(task);
+  const elapsed=task && receipt(task,at).elapsed;
   return <div className="mt-3 grid gap-3 border-t pt-3">
     {row.kind && <p>{t('Office.last')} · {t(`Tasks.event.${taskEventKeys[row.kind]}`)}</p>}
     {row.expires && <p>{t('Office.expires')} · <LocalTimestamp value={new Date(row.expires).toISOString()}/></p>}
@@ -64,9 +62,10 @@ function Inspector({row, at, manage}:{row:Row;at:string;manage:boolean}) {
       <span className="block">{t('Playback.evidence')}</span>
     </Link>}
     {task === null ? <p>{t('Playback.missing')}</p> : task && <>
-      <p>{t('Office.elapsed')} · {t('Playback.seconds',{n:elapsed})}</p>
+      <p>{t('Office.elapsed')} · {elapsed==null?'—':t('Playback.seconds',{n:elapsed/1000})}</p>
       <p>{t('Collaboration.toolUsage',{used:task.toolUses,limit:task.toolLimit})}</p>
-      <p>{t('Playback.requests')} · {report} / {t('Playback.tokens')} · {tokens?.length ? tokens.reduce((n,x)=>n+x,0) : '—'}</p>
+      <p>{t('Playback.requests')} · {totals?.requests} / {t('Playback.tokens')} · {totals?.tokens ?? '—'}</p>
+      {!!totals?.requests && <p>{totals.coverage===null ? t('Intervals.unknown') : t('Intervals.complete',{n:totals.complete,total:totals.records})}</p>}
       {task.attempts.map(a=><Recall key={a.number} items={a.recall}/>)}
     </>}
     <div className="flex flex-wrap gap-2">

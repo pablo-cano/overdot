@@ -26,7 +26,7 @@ export default async function ConsumptionPage({ searchParams }: { searchParams: 
     installation ? { installation: true } : { owner: scope.ownerId });
   const people = new Map(data.flatMap(r => r.id ? [[r.id, r.name ?? t('Agents.defaultName')] as const] : []));
   const rows = agent === 'all' ? data : data.filter(row => row.id === agent);
-  const sum = (key: typeof metrics[number] | 'requests' | 'missing') =>
+  const sum = (key: typeof metrics[number] | 'requests' | 'missing' | 'aggregates' | 'records' | 'calls') =>
     rows.some(r => r[key] !== null) ? fmt.number(rows.reduce((total,row) => total+(row[key] ?? 0),0)) : '—';
   return <SystemSettings active="usage" heading={t('Consumption.title')} intro={t('Usage.intro')} help="/docs/consumption">
     <section data-consumption="" className="grid min-w-0 gap-4 text-sm">
@@ -53,16 +53,18 @@ export default async function ConsumptionPage({ searchParams }: { searchParams: 
       </form>
       {!rows.length ? <p>{t('Usage.empty')}</p> : <>
         <dl className="grid min-w-0 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {(['requests',...metrics,'missing'] as const).map(key=><div key={key} className="rounded-xl border p-4">
-            <dt className="text-muted-foreground">{key==='missing'?t('Consumption.partial'):t(`Usage.metrics.${(key==='requests'?'modelRequest':key)}`)}</dt>
+          {(['requests','calls',...metrics,'records','aggregates','missing'] as const).map(key=><div key={key} className="rounded-xl border p-4">
+            <dt className="text-muted-foreground">{key==='requests'?t('Playback.requests'):key==='records'||key==='calls'||key==='missing'||key==='aggregates'?t(`Intervals.${key}`):t(`Usage.metrics.${key}`)}</dt>
             <dd data-metric={key} className="mt-1 text-xl font-medium tabular-nums">{sum(key)}</dd>
           </div>)}
         </dl>
-        <p className="text-muted-foreground">{t('Consumption.note')}</p>
+        <p data-coverage="">{rows.some(row=>row.requests!==row.records)?t('Intervals.unknown'):t('Intervals.complete',{n:rows.reduce((n,r)=>n+r.records-r.missing,0),total:rows.reduce((n,r)=>n+r.records,0)})}</p>
+        <p className="text-muted-foreground">{t('Consumption.note')} {t('Intervals.note')}</p>
         {!installation && <ul className="divide-y rounded-xl border">
           {rows.map((r,i)=><li className="grid gap-1 p-4 [overflow-wrap:anywhere]" key={i}>
             <strong>{people.get(r.id!)} · {r.provider==='deterministic'?t('Agents.deterministic'):[r.provider,r.model].filter(Boolean).join(' · ')}</strong>
-            <span>{t('Usage.metrics.modelRequest')} · {fmt.number(r.requests)}</span>
+            <span>{t('Playback.requests')} · {fmt.number(r.requests)}</span>
+            <span>{r.requests!==r.records?t('Intervals.unknown'):t('Intervals.complete',{n:r.records-r.missing,total:r.records})} · {t('Intervals.aggregates')} {r.aggregates}</span>
             <div className="flex flex-wrap gap-x-4 text-muted-foreground">
               {metrics.map(key=><span key={key}>{t(`Usage.metrics.${key}`)} · {r[key]===null?'—':fmt.number(r[key])}</span>)}
             </div>

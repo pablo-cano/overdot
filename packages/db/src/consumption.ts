@@ -7,6 +7,9 @@ type Totals = {
   provider: string | null;
   model: string | null;
   requests: number;
+  records: number;
+  calls: number | null;
+  aggregates: number;
   missing: number;
   inputTokens: number | null;
   outputTokens: number | null;
@@ -37,7 +40,10 @@ export async function consumption(db: Database, days: 7 | 30 | 90, scope: { owne
     )
     select ${local ? sql`r.agent_id id, a.name, r.provider, r.model` : sql`null id, null as name, null as provider, null as model`},
       sum(requests)::float8 requests,
-      (sum(requests)-count(*) filter(where usage->>'inputTokens' is not null and usage->>'outputTokens' is not null))::float8 missing,
+      count(*)::float8 records,
+      sum((usage->>'calls')::int)::float8 calls,
+      count(*) filter(where requests>1 and (usage->>'inputTokens' is not null or usage->>'outputTokens' is not null))::float8 aggregates,
+      (count(*)-count(*) filter(where usage->>'inputTokens' is not null and usage->>'outputTokens' is not null))::float8 missing,
       sum((usage->>'inputTokens')::numeric)::float8 "inputTokens",
       sum((usage->>'outputTokens')::numeric)::float8 "outputTokens",
       sum((usage->>'cachedInputTokens')::numeric)::float8 "cachedInputTokens",

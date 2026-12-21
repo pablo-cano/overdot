@@ -1,4 +1,19 @@
 {
+  "Intervals": {
+    "elapsed": "Durée totale",
+    "retry": "Attente avant nouvel essai",
+    "dependency": "Attente des dépendances",
+    "scheduled": "Avant le début prévu",
+    "gap": "Non classé",
+    "gaps": "Certains intervalles manquent de données fiables.",
+    "calls": "Appels enregistrés",
+    "records": "Relevés de consommation",
+    "aggregates": "Rapports agrégés",
+    "missing": "Relevés incomplets",
+    "unknown": "Couverture par requête inconnue",
+    "complete": "{n} relevés complets sur {total}",
+    "note": "Une réservation peut rester inutilisée. Les appels comptent les envois observés. Un tour ou un essai peut regrouper plusieurs requêtes."
+  },
   "Consumption": {
     "title": "Utilisation des modèles",
     "workspace": "Cet espace",

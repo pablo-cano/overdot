@@ -1,6 +1,6 @@
 'use client';
 
-import { isTaskActive, type ReportMetadata, type TaskSnapshot } from '@overdot/core';
+import { receipt, metered, type ReportMetadata, type TaskSnapshot } from '@overdot/core';
 import { ArrowLeft, ArrowRight, CirclePause, Play, Radio, SkipForward } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -8,41 +8,6 @@ import { useEffect, useState } from 'react';
 import { LocalTimestamp } from '../local-timestamp';
 import { Button } from '../ui/button';
 import { taskEventKeys, taskFailureKeys, TaskStatus } from './status';
-
-function receipt(task: TaskSnapshot) {
-  const sums = { queue: 0, active: 0, human: 0 };
-  let mode: keyof typeof sums | undefined;
-  let previous: number | undefined;
-  let incomplete = !task.events.length;
-  for (const e of task.events) {
-    const at = Date.parse(e.createdAt);
-    if (previous !== undefined && at < previous) incomplete = true;
-    if (previous !== undefined && mode) sums[mode] += Math.max(0, at - previous);
-    previous = at;
-    switch (e.kind) {
-      case 'queued': case 'approval_granted': case 'dependencies_ready': mode = 'queue'; break;
-      case 'started': mode = 'active'; break;
-      case 'approval_requested': mode = 'human'; break;
-      case 'delegated': case 'checkpoint_saved': case 'cancel_requested': break;
-      default: mode = undefined;
-    }
-  }
-  return { sums, incomplete };
-}
-
-function metered(task: TaskSnapshot, attempt?: number) {
-  const entries = task.codingMode === 'gateway'
-    ? task.codingRequests.filter(a => !attempt || a.attempt === attempt).map(a => ({ count: 1, usage: a.usage }))
-    : task.attempts.filter(a => !attempt || a.number === attempt).map(a => ({ count: a.modelRequests, usage: a.usage }));
-  let requests = 0, tokens = 0, reported = false, partial = false;
-  for (const { count, usage } of entries) {
-    requests += count;
-    if (usage?.inputTokens != null || usage?.outputTokens != null) reported = true;
-    tokens += (usage?.inputTokens ?? 0) + (usage?.outputTokens ?? 0);
-    if (count && (usage?.inputTokens == null || usage?.outputTokens == null || count > 1)) partial = true;
-  }
-  return { requests, tokens: reported ? tokens : '—', partial };
-}
 
 export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; reports: ReportMetadata[]; zone?: string }) {
   const t = useTranslations();
@@ -81,10 +46,10 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
   },[playing,next,speed,i]);
   const jump = (id?:string) => { toggle(false); seek(id); };
   const blocker = events.slice(i+1).find(e=>e.blocked) ?? events.find(e=>e.blocked);
-  const {sums,incomplete}=receipt(task);
+  const {sums,elapsed,incomplete}=receipt(task);
   const totals=metered(task);
-  const terminal=!isTaskActive(task.state);
-  const seconds=(value:number)=>t('Playback.seconds',{n:Math.round(value/100)/10});
+  const durations={elapsed,...sums};
+  const seconds=(value:number)=>t('Playback.seconds',{n:value/1000});
   const unknown=task.codingRequests.some(r=>r.state==='uncertain') ||
     task.attempts.some(a=>a.dispatchedAt && !a.checkpointAt && a.failure==='interrupted') ||
     task.research.some(r=>r.state==='uncertain');
@@ -94,14 +59,17 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
       <TaskStatus state={task.state} />
     </div>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {(['queue','active','human'] as const).map(key=><div key={key}>
-        <dt className="text-muted-foreground">{labels(key)}</dt>
-        <dd className="font-semibold tabular-nums">{terminal && !incomplete && sums[key] ? seconds(sums[key]) : '—'}</dd>
+      {(['elapsed','queue','active','human','retry','dependency','scheduled','gap'] as const).map(key=><div key={key}>
+        <dt className="text-muted-foreground">{key==='queue'||key==='active'||key==='human'?labels(key):t(`Intervals.${key}`)}</dt>
+        <dd data-duration={key} className="font-semibold tabular-nums">{elapsed===null || (incomplete && !durations[key] && key!=='elapsed') ? '—' : seconds(durations[key]!)}</dd>
       </div>)}
       <div><dt>{t('Tasks.attempts')}</dt><dd>{task.attemptCount}</dd></div>
       <div><dt>{labels('requests')}</dt><dd>{totals.requests}</dd></div>
-      <div><dt>{labels('tokens')}</dt><dd>{totals.tokens}{totals.partial && ' · '+labels('partial')}</dd></div>
+      <div><dt>{labels('tokens')}</dt><dd>{totals.tokens ?? '—'}{totals.missing>0 && ' · '+labels('partial')}</dd></div>
+      <div><dt>{t('Intervals.calls')}</dt><dd>{totals.calls || '—'}</dd></div>
     </dl>
+    {totals.requests>0 && <p>{totals.coverage===null ? t('Intervals.unknown') : t('Intervals.complete',{n:totals.complete,total:totals.records})} · {t('Intervals.aggregates')} {totals.aggregates}</p>}
+    {incomplete && task.finishedAt && <p>{t('Intervals.gaps')}</p>}
     <div className="flex flex-wrap gap-3 text-xs">
       <a className="underline" href="#attempts-heading">{t('Collaboration.toolUsage',{used:task.toolUses,limit:task.toolLimit})}</a>
       <Link prefetch={false} className="underline" href={'/workspace/map?task='+task.id}>{t('Workspace.map')}</Link>
@@ -114,7 +82,7 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
         return <div key={a.number} className="mt-2 flex flex-wrap items-center gap-3 border-t pt-2">
           <span>#{a.number}</span><TaskStatus state={a.state}/>
           {a.finishedAt && seconds(Date.parse(a.finishedAt)-Date.parse(a.startedAt))}
-          <span>{labels('requests')} · {m.requests}</span><span>{labels('tokens')} · {m.tokens}</span>
+          <span>{labels('requests')} · {m.requests}</span><span>{labels('tokens')} · {m.tokens ?? '—'}</span>
         </div>;
       })}
     </details>}
@@ -141,7 +109,7 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
         <Button size="sm" variant="outline" disabled={!cursor} onClick={()=>jump()}><Radio/>{labels('live')}</Button>
       </div>
       <details className="mt-3"><summary className="cursor-pointer">{t('Tasks.activity')}</summary>
-        <ol className="mt-2 max-h-60 overflow-auto">{events.map((e,n)=><li key={e.id}>
+        <ol className="mt-2 max-h-60 overflow-auto">{events.map((e,n)=><li key={e.id} id={e.id}>
           <button type="button" className="w-full rounded-lg p-2 text-start hover:bg-card aria-current:bg-card" aria-current={i===n} onClick={()=>jump(e.id)}>{n+1} · {e.text}</button>
         </li>)}</ol>
       </details>
