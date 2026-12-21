@@ -1,4 +1,11 @@
 {
+  "Reuse": {
+    "again": "Volver a usar este flujo",
+    "relative": "Último informe aprobado · #{version}",
+    "preview": "Vista previa del flujo privado",
+    "rules": "Dos filas, recuentos enteros y totales positivos. Leo revisa ambas tasas. Solo se reutilizan pasos, funciones y comprobaciones. Cada informe necesita tu aprobación.",
+    "confirm": "Confirmar y ejecutar"
+  },
   "Lab": {
     "try": "Probar Atlas sin clave",
     "title": "¿En qué mercado vuelven más equipos?",

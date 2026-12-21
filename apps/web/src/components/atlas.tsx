@@ -34,6 +34,10 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
   const t=useTranslations();
   const router=useRouter();
   const current=runs[0];
+  const template=runs.find(row=>row.reusable);
+  const [preview,show]=useState(false);
+  const baseline=runs.slice(1).find(row=>row.reusable);
+  const locale=useLocale();
   const [text,edit]=useState(csv(current?.input ?? example));
   const [remove,ask]=useState(false);
   const {run,pending,error}=useFlow();
@@ -64,6 +68,15 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
         </Link>)}
       </div>
       {current.position>=1 && <Comparison input={current.input}/>}
+      {baseline && current.position>=1 && <div className="grid gap-1 border-s-2 ps-3">
+        <Link className="underline" href={'/workspace/tasks/'+baseline.task+'#history'}>{t('Reuse.relative',{version:baseline.version})}</Link>
+        <span>{compareAtlas(baseline.input,locale).leader} → {compareAtlas(current.input,locale).leader}</span>
+        {['A','B'].map((m,i)=>{
+          const before=baseline.input.slice(2*i,2*i+2).join('/');
+          const after=current.input.slice(2*i,2*i+2).join('/');
+          return before!==after && <strong key={m}>{m} · {before} → {after}</strong>;
+        })}
+      </div>}
       {current.blocked && <p role="alert">{t('Lab.blocked')}</p>}
       {review && <div className="flex flex-wrap gap-2">
         {[true,false].map(approve=><Button key={String(approve)} data-approve={String(approve)} className="h-auto min-h-10 max-w-full whitespace-normal"
@@ -76,23 +89,29 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
         <Link className="underline" href={'/workspace/map?task='+current.task}>{t('Workspace.map')}</Link>
       </div>
     </section>}
-    {!busy && !review && <section className="grid gap-4 rounded-2xl border p-5">
-      <label htmlFor="source" className="font-semibold">{t('Lab.sourceLabel')}</label>
+    {!busy && !review && template && !preview && <Button data-reuse="" className="h-auto min-h-10 whitespace-normal" onClick={()=>show(true)}>{t('Reuse.again')}</Button>}
+    {!busy && !review && (!template||preview) && <section className="grid gap-4 rounded-2xl border p-5">
+      {template && <div className="grid gap-2 rounded-xl bg-sidebar p-4">
+        <strong>{t('Reuse.preview')} · #1</strong>
+        <p>Nova → Vega → Leo → {t('Lab.approve')} → Vega</p>
+        <p>{t('Reuse.rules')}</p>
+      </div>}
+      <label htmlFor="source"  className="font-semibold">{t('Lab.sourceLabel')}</label>
       <Textarea id="source" spellCheck={false} maxLength={128} value={text} onChange={e=>edit(e.target.value)}
         className="min-h-24 font-mono" aria-invalid={!input}/>
       {input?<Comparison input={input}/>:<p role="alert">{t('Lab.invalid')}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button data-start="" disabled={!input||pending||(current?.status==='stopped' && csv(current.input)===text.trim())}
-          onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input})}>
-          {t(current?'Flow.run':'Lab.start')}
+        <Button data-start="" disabled={!input||pending||(current?.status==='stopped' && input?.every((n,i)=>n===current.input[i]))}
+          onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input,confirmed:true,recipe:template?.id})}>
+          {t(template?'Reuse.confirm':current?'Flow.run':'Lab.start')}
         </Button>
-        <Button variant="outline" data-change="" onClick={()=>edit(csv([21,24,22,24]))}>{t('Lab.change')}</Button>
+        <Button variant="outline" data-change="" onClick={()=>edit(csv([input?.[0]??21,input?.[1]??24,22,input?.[3]??24]))}>{t('Lab.change')}</Button>
       </div>
     </section>}
     {runs.slice(1).map(row=><div key={row.id} className="flex flex-wrap items-center gap-3 border-t py-3">
       <Link href={'/workspace/tasks/'+row.task+'#history'} className="font-medium underline">Atlas #{row.version} · {t(`Flow.${row.status}`)}</Link>
       {row.file && <a className="underline" href={'/api/files/'+row.file}>PDF</a>}
-      {csv(row.input)!==csv(current!.input) && <span>{t('Lab.earlier')}</span>}
+      {csv(row.input)!==csv(current!.input) && <Link className="underline" href={'/workspace/tasks/'+current!.task+'#history'}>{t('Lab.earlier')} → #{current!.version}</Link>}
     </div>)}
     {current && !busy && <Button className="h-auto min-h-10 max-w-full justify-self-start whitespace-normal" disabled={pending}
       variant={remove?'outline':'ghost'} data-remove="" onClick={()=>remove?run({action:'removeAtlas',id:current.id}):ask(true)}>

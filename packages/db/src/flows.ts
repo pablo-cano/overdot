@@ -9,7 +9,7 @@ import {
   type CatalogModel,
 } from '@overdot/core';
 import type { Database } from './database';
-import { startAtlas, removeAtlas, atlasHandoff } from './atlas';
+import { freezeRecipe, startAtlas, removeAtlas, atlasHandoff } from './atlas';
 import { agents } from './schema';
 import { enqueueTask } from './tasks';
 import { effectiveAccountModels } from './model-control';
@@ -131,6 +131,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
   const kind = blocked ? 'blocked' : approval === false ? 'rejected' : status === 'waiting' ? 'review'
     : status === 'running' ? (approval ? 'approved' : 'handoff') : status;
   await recordStep(tx, run.owner, run.id, run.task, kind, receipt.result);
+  if (status==='done') await freezeRecipe(tx,run.owner,run.id);
 }
 export async function advanceFlow(db: Database, available: (owner: string) => readonly CatalogModel[]) {
   return db.transaction(async (tx) => {

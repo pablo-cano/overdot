@@ -46,7 +46,7 @@ export const createAgentSchema = z.strictObject({
   reasoningEffort: z.enum(reasoningEfforts).optional(),
 });
 export const flowAction=z.discriminatedUnion('action',[
- z.strictObject({action:z.literal('atlas'),id:idSchema,previous:idSchema.nullable(),input:atlasInput}),
+ z.strictObject({action:z.literal('atlas'),id:idSchema,previous:idSchema.nullable(),input:atlasInput,recipe:idSchema.optional(),confirmed:z.literal(true)}),
  z.strictObject({action:z.literal('removeAtlas'),id:idSchema}),
  z.strictObject({action:z.literal('compare'),id:idSchema,agent:idSchema,other:idSchema,objective:promptSchema,expected:safeText(160).refine(Boolean)}),
  z.strictObject({action:z.literal('restoreAgent'),id:idSchema,revision:z.int().positive(),current:z.int().positive()}),

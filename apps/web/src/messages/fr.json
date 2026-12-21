@@ -1,4 +1,11 @@
 {
+  "Reuse": {
+    "again": "Réutiliser ce flux",
+    "relative": "Dernier rapport approuvé · nº {version}",
+    "preview": "Aperçu du flux privé",
+    "rules": "Deux lignes, décomptes entiers et totaux positifs. Leo vérifie les deux taux. Seuls les étapes, rôles et contrôles sont repris. Chaque rapport exige votre accord.",
+    "confirm": "Confirmer et lancer"
+  },
   "Lab": {
     "try": "Essayer Atlas sans clé",
     "title": "Quel marché a le meilleur taux de retour ?",

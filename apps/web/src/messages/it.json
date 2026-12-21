@@ -1,4 +1,11 @@
 {
+  "Reuse": {
+    "again": "Riutilizza questo flusso",
+    "relative": "Ultimo rapporto approvato · n. {version}",
+    "preview": "Anteprima del flusso privato",
+    "rules": "Due righe, conteggi interi e totali positivi. Leo verifica entrambi i tassi. Si riutilizzano solo passaggi, ruoli e controlli. Ogni rapporto richiede la tua approvazione.",
+    "confirm": "Conferma e avvia"
+  },
   "Lab": {
     "try": "Prova Atlas senza chiave",
     "title": "Quale mercato ha il tasso di ritorno più alto?",

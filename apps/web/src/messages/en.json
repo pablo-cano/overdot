@@ -1,4 +1,11 @@
 {
+  "Reuse": {
+    "again": "Use this workflow again",
+    "relative": "Last approved report · #{version}",
+    "preview": "Private workflow preview",
+    "rules": "Two rows, whole counts and positive totals. Leo rechecks both rates. Only the steps, roles and checks are reused. Approval is required each time.",
+    "confirm": "Confirm and run"
+  },
   "Lab": {
     "try": "Try Atlas without a key",
     "title": "Which market has the higher return rate?",

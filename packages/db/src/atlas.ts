@@ -6,19 +6,34 @@ import type { Database } from './database';
 import type { TaskTransaction } from './task-storage';
 import { enqueueTask } from './tasks';
 
+const recipe={
+  revision:1,columns:['market','returned','total'],markets:['A','B'],
+  checks:['integers','positiveTotal','returnedWithinTotal','compareFractions'],
+  steps:['assign','compare','verify','report'],roles:['Nova','Vega','Leo','Vega'],
+  review:{independent:true,humanBeforeReport:true},
+} as const;
+
+export async function freezeRecipe(tx:TaskTransaction,owner:string,id:string) {
+  await tx.execute(sql`update atlas_run set recipe=${JSON.stringify(recipe)}::jsonb
+    where owner_id=${owner} and id=${id} and recipe is null`);
+}
+
 type Run = {
-  id:string; project:string; version:number; input:AtlasInput; pdf:boolean;
+  reusable:boolean; id:string; project:string; version:number; input:AtlasInput; pdf:boolean;
   team:string[]; status:'running'|'waiting'|'done'|'stopped'|'failed';
   task:string; revision:number; position:number; history:string[]; file:string|null; blocked:boolean;
 };
 
-const columns=sql`select r.id,r.project_id as project,r.version,r.input,r.pdf,w.status,w.position,w.revision,w.history,
+const columns=sql`select coalesce(r.recipe=${JSON.stringify(recipe)}::jsonb,false) reusable,r.id,r.project_id as project,r.version,r.input,r.pdf,w.status,w.position,w.revision,w.history,
   w.current_task task,w.blocked,array(select s->>'executor' from jsonb_array_elements(w.plan) s limit 3) team,
   (select id from artifact where owner_id=w.owner_id and task_id=w.current_task and state='ready' and format='pdf' limit 1) as file
   from atlas_run r join work_chain w on w.owner_id=r.owner_id and w.id=r.id`;
 
 export async function atlasView(db:Database,owner:string) {
-  return (await db.execute<Run>(sql`${columns} where r.owner_id=${owner} order by version desc limit 40`)).rows;
+  return (await db.execute<Run>(sql`${columns} where r.owner_id=${owner} and
+    (r.version in (select version from atlas_run where owner_id=${owner} order by version desc limit 40)
+     or r.version=(select max(version) from atlas_run where owner_id=${owner} and recipe is not null))
+    order by version desc`)).rows;
 }
 
 async function current(tx:TaskTransaction,owner:string) {
@@ -37,6 +52,10 @@ export async function startAtlas(tx:TaskTransaction,owner:string,form:Extract<Fl
   const last=await current(tx,owner);
   if ((last?.id ?? null)!==form.previous || last?.status==='running' || last?.status==='waiting' ||
     (await tx.execute(sql`select 1 from work_chain where id=${form.id} union all select 1 from task where owner_id=${owner} and request_id=${form.id}`)).rowCount) return;
+  const [template]=(await tx.execute<{id:string}>(sql`select r.id from atlas_run r
+    join work_chain w on w.owner_id=r.owner_id and w.id=r.id and w.status='done'
+    where r.owner_id=${owner} and r.recipe=${JSON.stringify(recipe)}::jsonb order by version desc limit 1 for share of r`)).rows;
+  if (!form.confirmed || template?.id!==form.recipe || (last?.status==='stopped' && form.input.every((n,i)=>n===last.input[i]))) return;
   const project=last?.project ?? randomUUID();
   const team=last?.team ?? [randomUUID(),randomUUID(),randomUUID()];
   if (!last) {
@@ -47,7 +66,7 @@ export async function startAtlas(tx:TaskTransaction,owner:string,form:Extract<Fl
   }
   if (!await permitted(tx,owner,team,project)) return;
   const version=(last?.version ?? 0)+1;
-  const plan=atlasPlan(locale,version).map((prompt,i)=>({prompt,executor:team[i===3?1:i]!,review:i===3,independent:i===2}));
+  const plan=atlasPlan(locale,version).map((prompt,i)=>({prompt,executor:team[recipe.roles.indexOf(recipe.roles[i]!)]!,review:recipe.steps[i]==='report',independent:recipe.steps[i]==='verify'}));
   const first=await enqueueTask(tx,owner,{requestId:form.id,locale,agentId:team[0]!,objective:plan[0]!.prompt,
     project:{projectId:project,includeKnowledge:false},eventData:{atlasComparison:{input:form.input,position:0,version,previous:''}}},
     permit,{toolLimit:1,maxChildren:0,isolated:true,atlas:true});

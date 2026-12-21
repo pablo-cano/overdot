@@ -1,4 +1,11 @@
 {
+  "Reuse": {
+    "again": "Diesen Ablauf erneut verwenden",
+    "relative": "Zuletzt genehmigter Bericht · Nr. {version}",
+    "preview": "Vorschau des privaten Ablaufs",
+    "rules": "Zwei Zeilen, ganze Zahlen und positive Summen. Leo prüft beide Quoten. Nur Schritte, Rollen und Prüfungen werden übernommen. Jeder Bericht braucht deine Zustimmung.",
+    "confirm": "Bestätigen und starten"
+  },
   "Lab": {
     "try": "Atlas ohne Schlüssel testen",
     "title": "In welchem Markt kehren mehr Teams zurück?",
