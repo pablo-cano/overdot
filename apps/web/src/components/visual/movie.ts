@@ -91,11 +91,13 @@ export async function makeMovie(frames:Frame[],signal:AbortSignal,progress:(valu
       signal.addEventListener('abort',abort);
       const start=performance.now();
       let previous=-1;
+      let lastPaint=start;
       function tick(now:number){
         try{
+          if(now-lastPaint>1000){abort();return;}
           const k=Math.max(0,Math.floor((now-start)*fps/1000));
           if(k>=total){recorder.stop();return;}
-          if(k!==previous){paint(k);progress(Math.floor(k*100/total));previous=k;}
+          if(k!==previous){lastPaint=now;paint(k);progress(Math.floor(k*100/total));previous=k;}
           request=requestAnimationFrame(tick);
         }catch{abort();}
       }

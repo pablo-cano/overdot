@@ -42,7 +42,7 @@ export function LearningReview({data,compact=false}:{data:Awaited<ReturnType<typ
           <label>{t('Agents.name')}<Input name="name" required maxLength={60} defaultValue={t('Adopt.name')}/></label>
           <label>{t('Agents.instructions')}<Textarea name="instructions" required maxLength={2000} rows={4} defaultValue={t('Evaluate.suggestion',{expected})}/></label>
           <div className="flex flex-wrap gap-2">
-            <Button className="h-auto whitespace-normal" disabled={pending}>{t('Adopt.save')}</Button>
+            <Button className="h-auto min-h-10 whitespace-normal py-2" disabled={pending}>{t('Adopt.save')}</Button>
             <Button type="button" variant="outline" disabled={pending} onClick={()=>run({action:'reviewSkill',id:task,agent,previous,revision,skill:null})}>{t('Learn.dismiss')}</Button>
           </div>
         </form>

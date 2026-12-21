@@ -33,10 +33,11 @@ export function ParallelWork({agents,projects}:{agents:Option[];projects:Option[
     const controller=new AbortController();
     let timer:ReturnType<typeof setTimeout>;
     async function read(){
+      if(document.hidden){timer=setTimeout(read,5000);return;}
       const res=await post('/api/parallel',{after:pages.at(-1)},parallelPanel,false,controller.signal);
       if(controller.signal.aborted)return;
       warn('error' in res);
-      if('error' in res)return show([]);
+      if('error' in res){hasMore(false);return show([]);}
       show(res.data.groups);hasMore(res.data.more);
       if(res.data.groups.some(g=>g.items.some(i=>isTaskActive(i.state))))timer=setTimeout(read,5000);
     }

@@ -46,7 +46,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
   const active = results.some(row => isTaskActive(row.state));
   useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => router.refresh(), 4000);
+    const timer = setInterval(() => { if (!document.hidden) router.refresh(); }, 4000);
     return () => clearInterval(timer);
   }, [router, active]);
   const items = agents.map(a => ({value:a.id, label:a.name}));
@@ -60,7 +60,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
         <p>{t('Cases.matches')} <strong>{decided.filter(r=>r.matched).length} / {decided.length}</strong></p>
         <p>{t('Cases.adjusted')} <strong>{tracked.length?tracked.filter(r=>r.adjusted).length+' / '+tracked.length:'—'}</strong></p>
       </div>}
-      <Button variant="outline" type="button" className="mb-3 h-auto whitespace-normal" aria-pressed={control} onClick={()=>mode(!control)}>{t('Cases.control')}</Button>
+      <Button variant="outline" type="button" className="mb-3 h-auto min-h-10 whitespace-normal py-2" aria-pressed={control} onClick={()=>mode(!control)}>{t('Cases.control')}</Button>
       {!control&&!others.length ? <Link className="underline" href="/workspace/agents/new">{t('Evaluate.add')}</Link> :
         <form className="grid gap-3" onSubmit={e => {
           e.preventDefault();
@@ -78,7 +78,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
               <Choice id="compare-b" name="other" key={first+partner} items={others} defaultValue={others.find(o=>o.value===partner)?.value??others[0]?.value} />
             </div>}
           </div>
-          <Button type="button" className="h-auto w-fit max-w-full whitespace-normal" variant="outline" onClick={()=>{prompt(t('Cases.prompt'));check('17');}}>{t('Cases.example')}</Button>
+          <Button type="button" className="h-auto min-h-10 py-2 w-fit max-w-full whitespace-normal" variant="outline" onClick={()=>{prompt(t('Cases.prompt'));check('17');}}>{t('Cases.example')}</Button>
           <label>{t('Tasks.objective')}<Textarea value={objective} onChange={e=>prompt(e.target.value)} name="objective" required maxLength={4000} /></label>
           <label>{t('Evaluate.expected')}<Input name="expected" value={expected} onChange={e=>check(e.target.value)} required maxLength={160} /></label>
           <Button disabled={pending}>{t('Evaluate.run')}</Button>
@@ -89,7 +89,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
         return <article key={id} className="mt-5 grid min-w-0 gap-3 border-t pt-4 [overflow-wrap:anywhere]">
           <h3 className="font-semibold">{pair[0]?.objective}</h3>
           <p>{t('Evaluate.expected')} · {pair[0]?.expected}</p>
-          <Button className="h-auto w-fit max-w-full whitespace-normal" variant="outline" size="sm" onClick={()=>{
+          <Button className="h-auto min-h-10 py-2 w-fit max-w-full whitespace-normal" variant="outline" size="sm" onClick={()=>{
             prompt(pair[0]!.objective);check(pair[0]!.expected);choose(pair[0]!.agent);setPartner(pair[1]?.agent??'');mode(pair.some(r=>r.control));
             document.querySelector<HTMLTextAreaElement>('#compare-agents textarea[name=objective]')?.focus();
           }}>{t('Cases.reuse')}</Button>
@@ -141,7 +141,7 @@ export function EvaluationPanel({ agents, results }: { agents: { id: string; nam
                     <Textarea required name="instructions" rows={6} maxLength={3000}
                       defaultValue={[r.instructions,t('Evaluate.suggestion',{expected:r.expected})].filter(Boolean).join('\n\n')} />
                   </label>
-                  <Button disabled={pending} className="h-auto whitespace-normal">{t('Evaluate.apply')}</Button>
+                  <Button disabled={pending} className="h-auto min-h-10 whitespace-normal py-2">{t('Evaluate.apply')}</Button>
                 </form>
               </details>}
             </div>})}
@@ -162,7 +162,7 @@ export function ProfileHistory({ id, versions }: { id: string; versions: Version
   const after=versions.find(v=>String(v.revision)===right);
   const choices=versions.map(v=>({value:String(v.revision),label:t('Evaluate.version',{n:v.revision})}));
   const keys=['name','description','provider','model','reasoningEffort','instructions','knowledgeAccess','acceptDelegation','maxChildren','toolLimit','skillAssignmentsVersion'] as const;
-  const names=[t('Agents.name'),t('Agents.description'),t('Agents.provider'),t('Agents.model'),t('Adopt.effort'),t('Agents.instructions'),t('Adopt.notes'),t('Adopt.delegate'),t('Adopt.children'),t('Adopt.tools'),t('Adopt.skills')];
+  const names=[t('Agents.name'),t('Agents.description'),t('Agents.provider'),t('Models.providerModel'),t('Adopt.effort'),t('Agents.instructions'),t('Adopt.notes'),t('Adopt.delegate'),t('Adopt.children'),t('Adopt.tools'),t('Adopt.skills')];
   return <section className="grid min-w-0 gap-3 rounded-2xl border bg-card p-4 text-sm sm:p-6">
     <h2 className="text-xl font-semibold">{t('Evaluate.history')}</h2>
     <p>{t('Evaluate.scope')}</p>
@@ -177,7 +177,7 @@ export function ProfileHistory({ id, versions }: { id: string; versions: Version
               const v=profile[key],different=before.profile[key]!==after.profile[key];
               return <div key={key} className={different?'border-s-2 border-foreground ps-2':'text-muted-foreground'}>
                 <dt className="text-xs font-medium">{names[n]}{different&&' · '+t('Adopt.changed')}</dt>
-                <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">{typeof v==='boolean'?t(v?'Adopt.yes':'Adopt.no'):key==='provider'?t(`Agents.${profile.provider}`):v??'—'}</dd>
+                <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">{typeof v==='boolean'?t(v?'Adopt.yes':'Adopt.no'):key==='provider'?t(`Agents.${profile.provider}`):key==='reasoningEffort'&&profile.reasoningEffort?t(`Models.effort.${profile.reasoningEffort}`):v||v===0?v:'—'}</dd>
               </div>;
             })}
           </dl>
@@ -194,7 +194,7 @@ export function ProfileHistory({ id, versions }: { id: string; versions: Version
         <p className="my-2">{t(`Agents.${profile.provider}`)}{profile.model && ' · '+profile.model}</p>
         <p className="whitespace-pre-wrap">{profile.instructions || t('Agents.noInstructions')}</p>
         {current && revision < current &&
-          <Button variant="outline" className="mt-3 h-auto whitespace-normal" disabled={pending}
+          <Button variant="outline" className="mt-3 h-auto min-h-10 whitespace-normal py-2" disabled={pending}
             onClick={()=>run({action:'restoreAgent',id,revision,current},()=>window.location.reload())}>
             {t('Evaluate.restore')}
           </Button>}
