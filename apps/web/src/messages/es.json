@@ -18,7 +18,9 @@
     "duration": "¿En qué se fue el tiempo?",
     "checked": "Último resultado verificado",
     "next": "Siguiente acción",
-    "follow": "Seguir la ejecución"
+    "follow": "Seguir la ejecución",
+    "replay": "Reproducción del agente",
+    "attention": "Requiere atención"
   },
   "Signals": {
     "title": "Sugerencias de aprendizaje",

@@ -18,7 +18,9 @@
     "duration": "Come è stato impiegato il tempo?",
     "checked": "Ultimo risultato verificato",
     "next": "Prossima azione",
-    "follow": "Segui l’esecuzione"
+    "follow": "Segui l’esecuzione",
+    "replay": "Rivedi il lavoro dell’agente",
+    "attention": "Richiede attenzione"
   },
   "Signals": {
     "title": "Suggerimenti di apprendimento",

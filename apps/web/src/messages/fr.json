@@ -18,7 +18,9 @@
     "duration": "Où est passé le temps ?",
     "checked": "Dernier résultat vérifié",
     "next": "Prochaine action",
-    "follow": "Suivre l’exécution"
+    "follow": "Suivre l’exécution",
+    "replay": "Revoir le travail de l’agent",
+    "attention": "À vérifier"
   },
   "Signals": {
     "title": "Suggestions d’apprentissage",

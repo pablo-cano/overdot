@@ -18,7 +18,9 @@
     "duration": "Wo ist die Zeit geblieben?",
     "checked": "Letztes geprüftes Ergebnis",
     "next": "Nächster Schritt",
-    "follow": "Ausführung verfolgen"
+    "follow": "Ausführung verfolgen",
+    "replay": "Agentenablauf ansehen",
+    "attention": "Aufmerksamkeit nötig"
   },
   "Signals": {
     "title": "Lernvorschläge",

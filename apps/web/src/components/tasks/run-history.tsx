@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, CirclePause, Play, Radio, SkipForward } from 'lu
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Story } from '../visual/story';
 import { LocalTimestamp } from '../local-timestamp';
 import { Button } from '../ui/button';
 import { taskEventKeys, taskFailureKeys, TaskStatus } from './status';
@@ -14,13 +15,23 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
   const labels = useTranslations('Playback');
   const [cursor, seek] = useState<string>();
   useEffect(()=>{
+    function follow(){
     const event=location.hash.slice(1);
     if (/^[we]\d+$/.test(event)) {
       seek(event);
       document.getElementById('history')?.scrollIntoView();
     }
+    }
+    follow();
+    addEventListener('hashchange',follow);
+    return ()=>removeEventListener('hashchange',follow);
   },[]);
   const [playing, toggle] = useState(false);
+  useEffect(()=>{
+    const suspend=()=>{if(document.hidden)toggle(false);};
+    document.addEventListener('visibilitychange',suspend);
+    return ()=>document.removeEventListener('visibilitychange',suspend);
+  },[]);
   const [speed, setSpeed] = useState(1);
   const entries = [
     ...task.events.map(e => ({
@@ -93,6 +104,24 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
         </div>;
       })}
     </details>}
+    {events.length>0&&<div onClickCapture={()=>toggle(false)}>
+      <Story key={task.id+events.length} label={t('Visual.replay')} story={{
+        schema:1,run:'replay-'+task.id,revision:events.length,
+        frames:events.map((entry,n)=>({
+          key:entry.id,kind:'fact',title:entry.text,refs:[task.id,entry.id],
+          label:entry.blocked?t('Visual.attention'):t('Visual.fact'),
+          text:task.objective,
+          href:entry.link?(entry.link.startsWith('#')?entry.link:'/workspace/tasks/'+entry.link+'#history'):'#'+entry.id,
+          visual:<div className="grid gap-3 rounded-xl bg-muted/50 p-4">
+            <LocalTimestamp value={entry.at} configuredTimeZone={zone}/>
+            {events.slice(Math.max(0,n-1),n+2).map(item=><div key={item.id} className={'flex items-start gap-2 '+(item===entry?'font-semibold':'text-muted-foreground')}>
+              <span className={'mt-1.5 size-2 shrink-0 rounded-full '+(item.blocked?'bg-amber-500':item===entry?'bg-emerald-500':'bg-muted-foreground/50')}/>
+              {item.text}
+            </div>)}
+          </div>
+        }))
+      }}/>
+    </div>}
     <div className="rounded-xl bg-sidebar p-3" data-playback="">
       <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
         <h3>{labels('history')}</h3>
