@@ -6,7 +6,10 @@ const { pipeline } = require('node:stream/promises');
 const { promisify } = require('node:util');
 const { createGzip, createGunzip } = require('node:zlib');
 
-const magic = Buffer.from('OverdotPG18v1');
+function signature(version) {
+  if (!/^\d{1,8}\.\d{1,8}\.\d{1,8}$/u.test(version)) throw Error('Invalid desktop version');
+  return Buffer.from('OverdotPG18v2:' + version.padEnd(26));
+}
 const maximum = 16 * 1024 ** 3;
 const invalid = () => { throw Error('Invalid desktop backup'); };
 
@@ -49,7 +52,8 @@ async function* records(root, directory = root, limit = { bytes: 0, entries: 0 }
   if (directory === root) yield Buffer.alloc(4);
 }
 
-async function backup(profile, target, pass) {
+async function backup(profile, target, pass, version) {
+  const magic = signature(version);
   const root = join(profile, 'store');
   await validate(root);
   if (existsSync(target) || (await realpath(dirname(target)) + sep).startsWith(resolve(profile) + sep)) invalid();
@@ -106,7 +110,8 @@ async function unpack(input, root) {
   invalid();
 }
 
-async function restore(profile, source, pass) {
+async function restore(profile, source, pass, version) {
+  const magic = signature(version);
   const current = join(profile, 'store');
   await validate(current);
   const staging = await mkdtemp(join(profile, 'restore-'));

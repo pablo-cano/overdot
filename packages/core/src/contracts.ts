@@ -46,6 +46,9 @@ export const createAgentSchema = z.strictObject({
   reasoningEffort: z.enum(reasoningEfforts).optional(),
 });
 export const flowAction=z.discriminatedUnion('action',[
+ z.strictObject({action:z.literal('parallel'),id:idSchema,objective:safeText(2000).refine(v=>!!v),project:idSchema.optional(),
+    branches:z.array(z.strictObject({agent:idSchema,role:safeText(1000).refine(v=>!!v)})).min(2).max(4)}),
+ z.strictObject({action:z.literal('closeGroup'),id:idSchema,review:safeText(1200).refine(v=>!!v)}),
  z.strictObject({action:z.literal('signals'),id:idSchema,enabled:z.boolean()}),
  z.strictObject({action:z.literal('atlas'),id:idSchema,previous:idSchema.nullable(),definition:atlasDefinition.optional(),input:atlasInput,recipe:idSchema.optional(),confirmed:z.literal(true)}),
  z.strictObject({action:z.literal('removeAtlas'),id:idSchema}),
@@ -277,3 +280,10 @@ export const requestBudget=z.strictObject({
 export const budgetRow=requestBudget.omit({reset:true}).extend({name:z.string().nullable()});
 export type RequestBudget=z.infer<typeof requestBudget>;
 export type BudgetRow=z.infer<typeof budgetRow>;
+
+export const parallelPanel=z.object({groups:z.array(z.object({
+  id:idSchema,objective:z.string(),review:z.string().nullable(),items:z.array(z.object({
+    id:idSchema,name:z.string().nullable(),state:z.enum(taskStates),role:z.string(),result:z.string().nullable(),
+  })),
+}))});
+export type ParallelPanel=z.infer<typeof parallelPanel>;

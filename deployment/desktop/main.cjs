@@ -253,7 +253,7 @@ ipcMain.handle('desktop-tools-save', async (event, data) => {
     const options = { filters: [{ name: 'Overdot', extensions: ['overdot'] }] };
     let path;
     if (mode === 'backup') {
-      const result = await dialog.showSaveDialog(tools, { ...options, defaultPath: 'Overdot-' + new Date().toISOString().slice(0, 10) + '.overdot' });
+      const result = await dialog.showSaveDialog(tools, { ...options, defaultPath: 'Overdot-' + app.getVersion() + '-' + new Date().toISOString().slice(0, 10) + '.overdot' });
       if (result.canceled) return;
       path = result.filePath;
       if (existsSync(path)) return 'failedAction';
@@ -388,7 +388,7 @@ async function finish() {
   if (!failure && savedAction) {
     const { mode, path, pass } = savedAction;
     try {
-      await require('./archive.cjs')[mode](profile, path, pass);
+      await require('./archive.cjs')[mode](profile, path, pass, app.getVersion());
       await info(t.saved);
     } catch { failure = 'failedAction'; }
   }

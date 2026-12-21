@@ -1,3 +1,4 @@
+import { ParallelWork } from '@/components/tasks/parallel-work';
 import { TaskOrder } from '@/components/tasks/task-order';
 import { TaskTrail } from '@/components/tasks/trail';
 import { mayManage, idSchema, isTaskActive } from '@overdot/core';
@@ -70,6 +71,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         </ActionDialog>
       </header>
       {(scope.actorId===ownerId||mayManage(scope))&&<TaskOrder/>}
+      {scope.actorId===ownerId&&<ParallelWork agents={agents.map(({id,name})=>({id,name}))} projects={projects}/>}
       {scope.actorId === ownerId && (
         <FlowPanel
           data={await flowView(getDatabase(), ownerId)}

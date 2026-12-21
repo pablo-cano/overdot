@@ -164,6 +164,12 @@ export async function startFlow(
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = action.id;
+      if(action.action==='closeGroup'){
+        const result=await tx.execute(sql`update parallel_work g set review=${action.review},reviewed_at=statement_timestamp()
+          where owner_id=${owner} and id=${id} and review is null and cardinality(g.tasks)=
+          (select count(*) from task t where t.owner_id=g.owner_id and t.id=any(g.tasks) and t.state='completed')`);
+        return result.rowCount?{id}:'revisionConflict' as const;
+      }
       if (action.action==='signals') {
         await tx.execute(sql`insert into learning_preference(owner_id,enabled) values(${owner},${action.enabled})
           on conflict(owner_id) do update set enabled=excluded.enabled`);
@@ -273,11 +279,26 @@ export async function startFlow(
       if (
         (
           await tx.execute(
-            sql`select 1 from task where owner_id=${owner} and request_id=${id} union all select 1 from work_chain where id=${id} union all select 1 from research_group where id=${id} union all select 1 from agent_evaluation where id=${id}`,
+            sql`select 1 from task where owner_id=${owner} and request_id=${id} union all select 1 from work_chain where id=${id} union all select 1 from parallel_work where id=${id} union all select 1 from research_group where id=${id} union all select 1 from agent_evaluation where id=${id}`,
           )
         ).rowCount
       )
         return 'idempotencyConflict' as const;
+      if(action.action==='parallel'){
+        if(new Set(action.branches.map(b=>b.agent.toLowerCase())).size!==action.branches.length)return 'invalid' as const;
+        const tasks=[];
+        for(const branch of action.branches){
+          const task=await enqueueTask(tx,owner,{
+            agentId:branch.agent,requestId:randomUUID(),objective:action.objective+'\n\n'+branch.role,locale,
+            project:action.project?{projectId:action.project,includeKnowledge:false}:undefined,
+          },permit,isolated);
+          if('error' in task)throw new Denied(task.error);
+          tasks.push(sql`${task.id}::uuid`);
+        }
+        await tx.execute(sql`insert into parallel_work(id,owner_id,objective,tasks)
+          values(${id},${owner},${action.objective},array[${sql.join(tasks,sql`,`)}])`);
+        return {id};
+      }
       if (action.action === 'compare') {
         const pair = (await tx.execute<{id:string; revision:number}>(sql`
           select id, profile_revision revision from agent where owner_id=${owner}

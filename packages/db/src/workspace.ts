@@ -239,7 +239,21 @@ export async function outstandingWork(db:Database,owner:string) {
   const {rows:[row]}=await db.execute<{count:number}>(sql`select (
     (select count(*) from task where owner_id=${owner} and finished_at is null)+
     (select count(*) from conversation_turn ct join conversation c on c.id=ct.conversation_id where c.owner_id=${owner} and ct.state in ('queued','running'))+
-    (select count(*) from work_chain where owner_id=${owner} and status='waiting')
+    (select count(*) from work_chain where owner_id=${owner} and status='waiting')+
+    (select count(*) from parallel_work g where owner_id=${owner} and review is null and cardinality(g.tasks)=
+      (select count(*) from task t where t.owner_id=g.owner_id and t.id=any(g.tasks) and t.state='completed'))
   )::int as count`);
   return row!.count;
+}
+
+export async function parallelWork(db:Database,owner:string){
+  const {rows:groups}=await db.execute<import('@overdot/core').ParallelPanel['groups'][number]>(sql`
+    with recent as (select * from parallel_work where owner_id=${owner} order by created_at desc,id limit 20)
+    select g.id,g.objective,g.review,
+      jsonb_agg(jsonb_build_object('id',t.id,'name',t.agent_name,'state',t.state,'role',substr(t.objective,length(g.objective)+3),
+        'result',case when t.state='completed' then left(a.reply,600) end) order by b.n) items
+    from recent g cross join lateral unnest(g.tasks) with ordinality b(id,n)
+    join task t on t.owner_id=g.owner_id and t.id=b.id left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    group by g.id,g.objective,g.review,g.created_at,g.tasks having count(*)=cardinality(g.tasks) order by g.created_at desc,g.id`);
+  return {groups};
 }
