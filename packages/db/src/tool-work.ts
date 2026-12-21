@@ -7,7 +7,7 @@ import { checkApprovalBinding } from './approval-boundary';
 import type { Database } from './database';
 import { agents, agentToolGrants, mcpConnections, tasks, toolWork } from './schema';
 import { changeTask, recordTaskEvent, taskIdentity, wallTime, type TaskRow, type TaskTransaction } from './task-storage';
-import { lockWorkspaceManager } from './workspace-authority';
+import { lockWorkspaceManager, workspaceActorAllowed } from './workspace-authority';
 
 const scope = (ownerId: string, id: string) => and(eq(mcpConnections.ownerId, ownerId), eq(mcpConnections.id, id));
 const ownTask = (ownerId: string, id: string) => and(eq(tasks.ownerId, ownerId), eq(tasks.id, id));
@@ -125,6 +125,7 @@ export function toolWorkRepository(db: Database, ownerId: string) {
         const binding = checkApprovalBinding(expected, action.fingerprint, fingerprintFor(ownerId, taskId, task.agentId, action.connectionId, action.tool, parameters.data), expired);
         if (binding === 'invalid') return 'invalid';
         if (binding === 'expired') { await expirePending(tx, taskId); return 'busy'; }
+        if (approve && !await workspaceActorAllowed(tx, ownerId, task.initiatorId)) return 'forbidden';
         if(approve && !await freshSources(tx,ownerId,taskId))return 'busy';
         if (approve && !await allowsScopedTool(tx, task, action.connectionId, action.tool)) return 'forbidden';
         await tx.update(toolWork).set({ state: approve ? 'approved' : 'rejected', decidedBy: ownerId, decidedActorId: actorId === ownerId ? null : actorId, decidedAt: wallTime }).where(actionIdentity(taskId));
@@ -190,5 +191,7 @@ export async function authorizedTool(tx: TaskTransaction, task: typeof tasks.$in
     work.fingerprint !== fingerprintFor(task.ownerId, task.id, task.agentId, connection.id, work.tool, parameters.data) ||
     (protectedTool(work.tool) ? work.state !== 'approved' || !validUntil : work.state !== 'not_required') ||
     !await allowsScopedTool(tx, task, connection.id, work.tool)) return null;
+  if (protectedTool(work.tool) && (work.decidedBy !== task.ownerId ||
+    !await lockWorkspaceManager(tx, task.ownerId, work.decidedActorId ?? task.ownerId))) return null;
   return { ...work, parameters: parameters.data };
 }

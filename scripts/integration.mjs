@@ -5,6 +5,8 @@ import { advanceFlow, atlasView, budgets, localArtifactStore, parallelWork, star
 import { executeTask } from '../apps/worker/src/task-worker.ts';
 import { documentWorker } from '../apps/worker/src/document-work.ts';
 import { reserveRequest } from '../packages/db/src/budgets.ts';
+import { organizationAccess, organizationRepository } from '../packages/db/src/organizations.ts';
+import { toolWorkRepository } from '../packages/db/src/tool-work.ts';
 import { taskQueue } from '../packages/db/src/task-queue.ts';
 import { withTestDatabase } from './test-database.mjs';
 
@@ -100,6 +102,48 @@ await withTestDatabase(async ({ db, root, rows }) => {
   for (const phase of ['before', 'sent', 'connector', 'saved']) await interrupt(phase);
   console.log('Concurrent recovery, stale claims, uncertain dispatch and durable result passed');
 
+
+  const { id: org } = await organizationRepository(db, owner).mutate({ action: 'create', name: 'Team' });
+  assert.equal(await organizationAccess(db, other, org), undefined);
+  const scope = (await organizationAccess(db, owner, org)).ownerId;
+  await rows("insert into organization_member(organization_id,account_id,role) values ($1,$2,'admin')", [org, other]);
+  const [{ id: reviewer }] = await workspaceRepository(db, scope).listAgents();
+  const [{ id: connectionId }] = await rows(`insert into mcp_connection(owner_id,name,tools,discover_state)
+    values ($1,'Review','["stage_review"]','ready') returning id`, [scope]);
+  await rows("insert into agent_tool_grant(owner_id,agent_id,connection_id,tool) values ($1,$2,$3,'stage_review')", [scope, reviewer, connectionId]);
+  const work = toolWorkRepository(db, scope);
+  async function proposal() {
+    const input = { agentId: reviewer, connectionId, tool: 'stage_review', parameters: { code: 'ALPHA' }, requestId: randomUUID() };
+    const pending = await work.submit(input);
+    assert.equal(pending.state, 'awaiting_approval');
+    assert.deepEqual(await work.submit(input), pending);
+    const [{ fingerprint }] = await rows('select fingerprint from tool_work where task_id=$1', [pending.id]);
+    return [pending.id, fingerprint];
+  }
+  const action = await proposal();
+  assert.equal(await toolWorkRepository(db, owner).decide(...action, true), 'notFound');
+  assert.equal(await work.decide(...action, true), 'forbidden');
+  assert.equal(await work.decide(action[0], 'changed', true, other), 'invalid');
+  assert.equal(await work.decide(...action, true, other), 'saved');
+  const current = await queue.claim(8000);
+  assert.equal(current.id, action[0]);
+  assert.equal((await queue.tool(current)).fingerprint, action[1]);
+  assert.equal(await queue.beginDispatch(current), true);
+  await rows("update organization_member set role='member' where organization_id=$1", [org]);
+  assert.equal(await queue.admitTool(current, undefined, action[1]), 'tool_unavailable');
+  assert.equal(await queue.tool(current), null);
+  await queue.settle(current, 'tool_unavailable');
+  assert.equal((await rows('select executed_at from tool_work where task_id=$1', [current.id]))[0].executed_at, null);
+  const race = await proposal();
+  assert.equal(await work.decide(...race, true, other), 'forbidden');
+  const choose = approve => work.decide(...race, approve, owner);
+  assert.deepEqual((await Promise.all([choose(true), choose(false)])).sort(), ['busy', 'saved']);
+  const removed = await proposal();
+  await rows('update task set initiator_id=$1 where id=$2', [other, removed[0]]);
+  await rows('delete from organization_member where organization_id=$1', [org]);
+  assert.equal(await work.decide(...removed, true, owner), 'forbidden');
+  assert.equal(await work.decide(...removed, false, owner), 'saved');
+  console.log('Approval isolation, revocation and concurrent decisions passed');
 
   const cap = { scope: 'project', id: project, limit: 1, revision: 0, used: 0, reset: false };
   assert.equal((await budgets(db, owner, owner, cap))[0].limit, 1);

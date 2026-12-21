@@ -262,11 +262,14 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
       const parsed = usageSchema.safeParse(usage);
       if (parsed.success) await db.update(taskAttempts).set({ usage: parsed.data }).where(and(attemptIdentity(claim.id, claim.number), sql`${taskAttempts.modelRequests} > 0 and ${taskAttempts.usage} is null`));
     },
-    async admitTool(claim: TaskClaim, tool?: ControlledTool) {
+    async admitTool(claim: TaskClaim, tool?: ControlledTool, fingerprint?: string) {
       return db.transaction(async (tx) => {
         const task = await authorizedLease(tx, claim);
         if (task?.state !== 'running') return 'interrupted' as const;
-        if (tool) {
+        if (fingerprint !== undefined) {
+          const action = await authorizedTool(tx, task);
+          if (!action || action.fingerprint !== fingerprint) return 'tool_unavailable' as const;
+        } else if (tool) {
           const connection = tool === 'read_catalog' ? task.catalogConnection : task.reviewConnection;
           if (!connection || !await allowsScopedTool(tx, task, connection, tool)) return 'tool_unavailable' as const;
         } else if (await childScope(tx, task) === null) return 'delegation_denied' as const;

@@ -45,7 +45,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
       signal.throwIfAborted();
       if (!await queue.beginDispatch(task)) throw new ExecutionFailure('interrupted');
       signal.throwIfAborted();
-      const admission = await queue.admitTool(task);
+      const admission = await queue.admitTool(task, undefined, action.fingerprint);
       if (admission) throw new ExecutionFailure(admission);
       signal.throwIfAborted();
       const output = await invokeControlledTool(action.tool, action.parameters, signal);

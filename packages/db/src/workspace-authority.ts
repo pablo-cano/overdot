@@ -18,6 +18,6 @@ export async function lockWorkspaceManager(tx: TaskTransaction, ownerId: string,
   if (!org) return false;
   if (org.owner === actorId) return true;
   const { rowCount } = await tx.execute(sql`
-    select 1 from organization_member where organization_id=${org.id} and account_id=${actorId} and role='admin'`);
+    select 1 from organization_member where organization_id=${org.id} and account_id=${actorId} and role='admin' for share`);
   return rowCount === 1;
 }
