@@ -1,0 +1,58 @@
+import { compareAtlas, example, type AtlasInput } from '@overdot/core';
+import type { atlasView } from '@overdot/db/workspace';
+import { useLocale, useTranslations } from 'next-intl';
+import { AgentAvatar } from '../agent-avatar';
+import { Story, type Frame } from './story';
+
+type Run=Awaited<ReturnType<typeof atlasView>>[number];
+
+function Ratios({input,unit}:{input:AtlasInput;unit:boolean}) {
+  const locale=useLocale();
+  const result=compareAtlas(input,locale);
+  return <div className="grid gap-4 rounded-xl bg-muted/50 p-4 tabular-nums">
+    {(['A','B'] as const).map((name,i)=>{
+      const count=input[i*2]!,total=input[i*2+1]!;
+      const color=i?'#8060da':'#0c8976';
+      return <div key={name}>
+        <div className="mb-1 flex justify-between font-semibold"><span>{name} · {count}/{total}</span><span>{i?result.b:result.a}%</span></div>
+        {input[1]===24&&input[3]===24?<svg viewBox="0 0 288 48" className="max-w-80" aria-hidden="true">
+          {Array.from({length:24},(_,j)=><circle key={j} cx={12+24*(j%12)} cy={j<12?12:36} r="9" fill={unit&&i===1&&j===21?'#ea7919':j<count?color:'currentColor'} opacity={j<count?1:.13}/>)}
+          {unit&&i===1&&<circle cx="228" cy="36" r="11" stroke="currentColor" fill="none"/>}
+        </svg>:<svg viewBox="0 0 300 10" className="w-full" aria-hidden="true">
+          <rect width="300" height="10" rx="4" fill="currentColor" opacity=".1"/><rect width={300*count/total} height="10" rx="4" fill={color}/>
+        </svg>}
+      </div>;
+    })}
+  </div>;
+}
+
+export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
+  const t=useTranslations();
+  const locale=useLocale();
+  const frames:Frame[]=[];
+  const sample=baseline?.input.every((n,i)=>n===example[i])&&current.input.every((n,i)=>n===[21,24,22,24][i]);
+  const href=(task:string)=>'/workspace/tasks/'+task+'#history';
+  function add(row:Run,key:string,input:AtlasInput,illustration=false){
+    const result=compareAtlas(input,locale);
+    const lead=result.leader==='='?t('Lab.tie'):t('Lab.lead',{market:result.leader,delta:result.delta});
+    const unit=!!sample&&key==='result';
+    const task=row.history[1]??row.task;
+    const fractions='A · '+input[0]+'/'+input[1]+'    B · '+input[2]+'/'+input[3];
+    frames.push({key,kind:illustration?'example':'fact',title:illustration?t('Lab.tie'):unit?t('Visual.unit'):lead,
+      label:illustration?t('Visual.example'):'Atlas #'+row.version+' · '+t(key==='before'?'Visual.past':'Visual.fact'),
+      text:illustration?t('Visual.tie'):fractions+(unit?'\n'+lead:''),refs:[row.id,String(row.revision),task],
+      href:href(task),visual:<Ratios input={input} unit={unit}/>});
+  }
+  if(baseline)add(baseline,'before',baseline.input);
+  if(sample)add(current,'tie',[21,24,21,24],true);
+  add(current,'result',current.input);
+  const review=current.history[2]??current.task;
+  frames.push({key:'review',kind:current.status==='waiting'?'decision':'fact',title:t(`Flow.${current.status}`),
+    text:[current.verified?t('Visual.check'):t('Playback.missing'),current.blocked?t('Lab.blocked'):current.status==='waiting'?t('Playback.consequence'):current.status==='stopped'?t('Lab.revise'):''].filter(Boolean).join('\n'),
+    refs:[current.id,review],href:href(review),visual:<div className="flex items-center gap-3 rounded-xl bg-muted/50 p-4">
+      {['Nova','Vega','Leo'].map((name,i)=><div key={name} className="flex flex-col items-center gap-1">
+        <AgentAvatar agentId={current.team[i]!} className="size-8"/>{name}
+      </div>)}
+    </div>});
+  return <Story label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>;
+}

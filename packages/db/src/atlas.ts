@@ -19,12 +19,22 @@ export async function freezeRecipe(tx:TaskTransaction,owner:string,id:string) {
 }
 
 type Run = {
-  reusable:boolean; id:string; project:string; version:number; input:AtlasInput; pdf:boolean;
+  verified:boolean; reusable:boolean; id:string; project:string; version:number; input:AtlasInput; pdf:boolean;
   team:string[]; status:'running'|'waiting'|'done'|'stopped'|'failed';
   task:string; revision:number; position:number; history:string[]; file:string|null; blocked:boolean;
 };
 
-const columns=sql`select coalesce(r.recipe=${JSON.stringify(recipe)}::jsonb,false) reusable,r.id,r.project_id as project,r.version,r.input,r.pdf,w.status,w.position,w.revision,w.history,
+const columns=sql`select exists(
+  select 1 from task check_task join task source on source.id=(w.history->>1)::uuid and source.owner_id=w.owner_id
+  join task_attempt result on result.task_id=source.id and result.number=source.attempt_count
+  where check_task.id=coalesce((w.history->>2)::uuid,w.current_task) and check_task.owner_id=w.owner_id
+    and check_task.agent_id=(w.plan->2->>'executor')::uuid and source.agent_id=(w.plan->1->>'executor')::uuid
+    and check_task.state='completed' and source.state='completed' and w.position>=2
+    and check_task.event_data->'atlasComparison'=jsonb_build_object('position',2,'version',r.version,'input',r.input,'previous',result.reply)
+    and source.event_data->'atlasComparison'->'input'=r.input
+    and source.event_data->'atlasComparison'->'version'=to_jsonb(r.version)
+    and source.event_data->'atlasComparison'->>'position'='1'
+  ) as verified,coalesce(r.recipe=${JSON.stringify(recipe)}::jsonb,false) reusable,r.id,r.project_id as project,r.version,r.input,r.pdf,w.status,w.position,w.revision,w.history,
   w.current_task task,w.blocked,array(select s->>'executor' from jsonb_array_elements(w.plan) s limit 3) team,
   (select id from artifact where owner_id=w.owner_id and task_id=w.current_task and state='ready' and format='pdf' limit 1) as file
   from atlas_run r join work_chain w on w.owner_id=r.owner_id and w.id=r.id`;
@@ -86,7 +96,7 @@ export async function atlasHandoff(tx:TaskTransaction,run:{id:string;owner:strin
   const expected=atlasReply({input,version,position:0,previous:''},run.locale);
   const comparison=atlasReply({input,version,position:1,previous:expected!},run.locale);
   const review=atlasReply({input,version,position:2,previous:comparison!},run.locale);
-  if (row.task!==run.task || run.reply!==[expected,comparison,review][run.position] || !await permitted(tx,run.owner,team,project)) return false;
+  if ((run.position===2 && !row.verified) || row.position!==run.position || row.task!==run.task || run.reply!==[expected,comparison,review][run.position] || !await permitted(tx,run.owner,team,project)) return false;
   return {project:{projectId:project,includeKnowledge:false},eventData:{atlasComparison:{input,position,version,previous:run.reply}},
     ...(position===3 && row.pdf && !remoteStorage() && {documentFormat:'pdf' as const})};
 }

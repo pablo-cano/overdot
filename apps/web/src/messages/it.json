@@ -1,4 +1,21 @@
 {
+  "Visual": {
+    "why": "Cosa è cambiato?",
+    "math": "Vedi calcolo",
+    "past": "Approvazione precedente",
+    "tie": "Con sei resi in più ci sarebbe parità. È un esempio, non una versione salvata.",
+    "unit": "Il 22° reso porta B in testa",
+    "fact": "Dati registrati",
+    "example": "Esempio",
+    "check": "Leo ha controllato i tassi nella simulazione locale.",
+    "decision": "Decisione umana",
+    "again": "Ripeti",
+    "close": "Chiudi",
+    "reset": "Ripristina esempio",
+    "steps": "Passaggi",
+    "copy": "Copia link al passaggio",
+    "copied": "Link copiato"
+  },
   "Signals": {
     "title": "Suggerimenti di apprendimento",
     "enable": "Attiva suggerimenti",

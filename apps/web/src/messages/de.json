@@ -1,4 +1,21 @@
 {
+  "Visual": {
+    "why": "Was hat sich geändert?",
+    "math": "Berechnung ansehen",
+    "past": "Vorherige Freigabe",
+    "tie": "Sechs weitere Rückläufe ergäben Gleichstand. Dieses Beispiel ist keine gespeicherte Version.",
+    "unit": "Rücklauf 22 bringt B in Führung",
+    "fact": "Erfasste Daten",
+    "example": "Beispiel",
+    "check": "Leo hat die Quoten in der lokalen Simulation geprüft.",
+    "decision": "Menschliche Entscheidung",
+    "again": "Wiederholen",
+    "close": "Schließen",
+    "reset": "Beispiel zurücksetzen",
+    "steps": "Schritte",
+    "copy": "Link zum Schritt kopieren",
+    "copied": "Link kopiert"
+  },
   "Signals": {
     "title": "Lernvorschläge",
     "enable": "Vorschläge aktivieren",

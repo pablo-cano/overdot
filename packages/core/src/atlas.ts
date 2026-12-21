@@ -33,7 +33,7 @@ export function atlasPlan(locale:Locale,version:number) {
 }
 
 export const atlasStep=z.strictObject({input:atlasInput,position:z.int().min(0).max(3),version:z.int().positive(),previous:z.string().max(4000)});
-export function atlasReply(step:z.infer<typeof atlasStep>,locale:Locale) {
+export function atlasReply(step:z.infer<typeof atlasStep>,locale:Locale):string|undefined {
   const {input,position,version}=step;
   const [a,x,b,y]=input;
   const result=compareAtlas(input,locale);
@@ -42,7 +42,10 @@ export function atlasReply(step:z.infer<typeof atlasStep>,locale:Locale) {
   const values=`A · ${a}/${x} = ${result.a}%   B · ${b}/${y} = ${result.b}%`;
   const conclusion=`${result.leader} · ${result.delta} ${words[5]}`;
   if (position===0) return `${title}\nNova → Vega → Leo\nA · ${a}/${x}   B · ${b}/${y}`;
-  if (position===2 && (!step.previous.includes(values) || !step.previous.includes(conclusion))) return;
-  if (position===3 && !step.previous.includes('Leo ✓')) return;
+  if (position>=2) {
+    const comparison=atlasReply({input,version,position:1,previous:''},locale);
+    const expected=position===2?comparison:atlasReply({input,version,position:2,previous:comparison!},locale);
+    if (!expected || step.previous!==expected) return;
+  }
   return `${title}\n${position===1?'Vega':'Leo ✓'} · ${values}\n${conclusion}\n${words[6]}`;
 }

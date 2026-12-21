@@ -1,4 +1,21 @@
 {
+  "Visual": {
+    "why": "¿Qué cambió?",
+    "math": "Ver cálculo",
+    "past": "Aprobación anterior",
+    "tie": "Con seis retornos más habría empate. Es un ejemplo, no una versión guardada.",
+    "unit": "El retorno 22 da la ventaja a B",
+    "fact": "Datos registrados",
+    "example": "Paso ilustrativo",
+    "check": "Leo comprobó las tasas en la simulación local.",
+    "decision": "Decisión humana",
+    "again": "Repetir",
+    "close": "Cerrar",
+    "reset": "Restaurar ejemplo",
+    "steps": "Pasos",
+    "copy": "Copiar enlace al paso",
+    "copied": "Enlace copiado"
+  },
   "Signals": {
     "title": "Sugerencias de aprendizaje",
     "enable": "Activar sugerencias",

@@ -1,4 +1,21 @@
 {
+  "Visual": {
+    "why": "Qu’est-ce qui a changé ?",
+    "math": "Voir le calcul",
+    "past": "Approbation précédente",
+    "tie": "Six retours de plus donneraient une égalité. Cette illustration ne fait pas partie des versions enregistrées.",
+    "unit": "Le 22ᵉ retour place B en tête",
+    "fact": "Données enregistrées",
+    "example": "Illustration",
+    "check": "Léo a vérifié les taux dans la simulation locale.",
+    "decision": "Décision humaine",
+    "again": "Revoir",
+    "close": "Fermer",
+    "reset": "Rétablir l’exemple",
+    "steps": "Étapes",
+    "copy": "Copier le lien de l’étape",
+    "copied": "Lien copié"
+  },
   "Signals": {
     "title": "Suggestions d’apprentissage",
     "enable": "Activer les suggestions",

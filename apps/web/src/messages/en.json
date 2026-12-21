@@ -1,4 +1,21 @@
 {
+  "Visual": {
+    "why": "What changed?",
+    "math": "See calculation",
+    "past": "Previous approval",
+    "tie": "Six more returns would tie the markets. This is an illustration, not a saved version.",
+    "unit": "Return 22 puts B ahead",
+    "fact": "Recorded data",
+    "example": "Illustration",
+    "check": "Leo checked the ratios in the local simulation.",
+    "decision": "Human decision",
+    "again": "Replay",
+    "close": "Close",
+    "reset": "Restore example",
+    "steps": "Steps",
+    "copy": "Copy step link",
+    "copied": "Link copied"
+  },
   "Signals": {
     "title": "Learning suggestions",
     "enable": "Enable suggestions",

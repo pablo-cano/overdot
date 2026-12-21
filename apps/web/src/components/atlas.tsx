@@ -9,6 +9,7 @@ import { compareAtlas, example, parseAtlas, type AtlasInput } from '@overdot/cor
 import type { atlasView } from '@overdot/db/workspace';
 import { Button } from './ui/button';
 import { Textarea } from './ui/fields';
+import { AtlasStory } from './visual/atlas-story';
 import { useFlow } from './flows';
 
 function csv([a,x,b,y]:AtlasInput) {
@@ -77,6 +78,7 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
           return before!==after && <strong key={m}>{m} · {before} → {after}</strong>;
         })}
       </div>}
+      {current.position>=1 && <AtlasStory key={JSON.stringify([current,baseline])} current={current} baseline={baseline}/>}
       {current.blocked && <p role="alert">{t('Lab.blocked')}</p>}
       {review && <div className="flex flex-wrap gap-2">
         {[true,false].map(approve=><Button key={String(approve)} data-approve={String(approve)} className="h-auto min-h-10 max-w-full whitespace-normal"
@@ -105,7 +107,8 @@ export function Atlas({runs}:{runs:Awaited<ReturnType<typeof atlasView>>}) {
           onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input,confirmed:true,recipe:template?.id})}>
           {t(template?'Reuse.confirm':current?'Flow.run':'Lab.start')}
         </Button>
-        <Button variant="outline" data-change="" onClick={()=>edit(csv([input?.[0]??21,input?.[1]??24,22,input?.[3]??24]))}>{t('Lab.change')}</Button>
+        <Button variant="outline" data-change="" disabled={!input || !input.every((n,i)=>n===example[i])} onClick={()=>edit(csv([21,24,22,24]))}>{t('Lab.change')}</Button>
+        <Button data-reset="" variant="ghost" disabled={text===csv(example)} onClick={()=>edit(csv(example))}>{t('Visual.reset')}</Button>
       </div>
     </section>}
     {runs.slice(1).map(row=><div key={row.id} className="flex flex-wrap items-center gap-3 border-t py-3">
