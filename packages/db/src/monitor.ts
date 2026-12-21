@@ -32,7 +32,31 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
     from sample t`);
   const [queue]=(await db.execute<{count:number;age:number|null}>(sql`select count(*)::int as count,extract(epoch from statement_timestamp()-min(available_at))::float8 age from task where owner_id=${owner} and (state in ('queued','retry_wait') or (state='scheduled' and scheduled_for is not null and attempt_count=0))
       and available_at<=statement_timestamp() and (deadline_at is null or deadline_at>statement_timestamp())`)).rows;
-  return {pulse,queue,rows:rows.map(row=>{
+  const {rows:week}=await db.execute<{day:string;done:number;failed:number;median:number|null;peak:number;active:number}>(sql`
+    with dates as (
+      select (statement_timestamp() at time zone 'UTC')::date-n d from generate_series(0,6) n
+    ), bounds as (
+      select d,d::timestamp at time zone 'UTC' lo,(d+1)::timestamp at time zone 'UTC' hi from dates
+    ), finishes as (
+      select (finished_at at time zone 'UTC')::date d,
+        count(*) filter(where state='completed')::int done,count(*) filter(where state='failed')::int failed,
+        percentile_cont(0.5) within group (order by extract(epoch from finished_at-created_at)) filter(where state='completed') as median
+      from task where owner_id=${owner} and finished_at>=(select min(lo) from bounds) group by 1
+    ), spans as (
+      select a.started_at start_at,coalesce(a.finished_at,least(t.lease_until,statement_timestamp())) stop_at
+      from task_attempt a join task t on t.id=a.task_id where t.owner_id=${owner}
+        and (a.finished_at is null or a.finished_at>=(select min(lo) from bounds))
+    ), edges as (
+      select d,e.instant,e.delta from bounds b join spans s on s.start_at<b.hi and s.stop_at>b.lo and s.stop_at>s.start_at
+      cross join lateral (values(greatest(s.start_at,b.lo),1),(least(s.stop_at,b.hi),-1)) e(instant,delta)
+    ), peaks as (
+      select d,sum(delta) over(partition by d order by instant) slots from edges
+    )
+    select d::text as "day",coalesce(done,0) done,coalesce(failed,0) failed,median,
+      coalesce((select max(slots) from peaks p where p.d=b.d),0)::int peak,
+      (select count(*)::int from task where owner_id=${owner} and state in ('running','cancel_requested') and lease_until>statement_timestamp()) active
+    from bounds b left join finishes using(d) order by d`);
+  return {pulse,week,queue,rows:rows.map(row=>{
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;
     const event=row.events.at(-1);

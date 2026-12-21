@@ -3,7 +3,7 @@ import { monitor } from '@overdot/db/workspace';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getDatabase, requireWorkspace } from '@/server/context';
 import { TaskStatus } from '@/components/tasks/status';
 import { Button } from '@/components/ui/button';
@@ -12,10 +12,12 @@ export default async function MonitorPage() {
   const {ownerId,scope,operator,invalidSelection}=await requireWorkspace();
   if (invalidSelection) notFound();
   const personal=scope.role==='personal' && scope.actorId===ownerId;
-  const [t,{pulse,queue,rows}]=await Promise.all([getTranslations(),monitor(getDatabase(),ownerId,personal,operator)]);
+  const [t,{pulse,week,queue,rows},locale]=await Promise.all([getTranslations(),monitor(getDatabase(),ownerId,personal,operator),getLocale()]);
+  const date=new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',timeZone:'UTC'});
+  const scale=Math.max(1,...week.map(d=>d.done+d.failed));
   const seconds=(n:number|null|undefined)=>n==null?'—':t('Playback.seconds',{n:Math.round(n*1000)/1000});
   const metrics=[
-    [t('Order.ready'),queue?.count],[t('Monitor.queue'),seconds(queue?.age)],
+    [t('Trends.active'),week[0]?.active],[t('Order.ready'),queue?.count],[t('Monitor.queue'),seconds(queue?.age)],
     ...(personal && operator?[[t('Monitor.fresh'),seconds(pulse)]]:[]),
   ];
   return <section data-monitor="" className="mx-auto grid max-w-5xl gap-5 p-5 text-sm [overflow-wrap:anywhere] sm:p-10">
@@ -33,6 +35,23 @@ export default async function MonitorPage() {
         <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
       </div>)}
     </dl>
+    <section data-week="" className="grid gap-3 rounded-xl border p-4">
+      <h2 className="font-semibold">{t('Trends.weekly')}</h2>
+      <p className="text-xs leading-relaxed text-muted-foreground">{t('Trends.info')}</p>
+      <div className="grid gap-2 text-xs tabular-nums">
+        {week.map(d=><div key={d.day} className="grid items-center gap-x-3 gap-y-1 border-t pt-2 sm:grid-cols-[5rem_1fr_2fr]">
+          <time dateTime={d.day} className="font-medium">{date.format(new Date(d.day))}</time>
+          <div className="flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+            <span className="bg-brand-accent" style={{width:`${100*d.done/scale}%`}}/>
+            <span className="bg-danger" style={{width:`${100*d.failed/scale}%`}}/>
+          </div>
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            <span>{t('Tasks.status.completed')} {d.done}</span><span>{t('Tasks.status.failed')} {d.failed}</span>
+            <span>{t('Trends.median')} {seconds(d.median)}</span><span>{t('Trends.peak')} {d.peak}</span>
+          </p>
+        </div>)}
+      </div>
+    </section>
     <p>{t('Monitor.hint')}</p>
     <p className="text-muted-foreground">{t('Monitor.scope')}</p>
     {rows.map(({id,title,state,time,usage,review,event})=>

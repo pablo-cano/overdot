@@ -1,4 +1,11 @@
 {
+  "Trends": {
+    "weekly": "Letzte sieben Tage · UTC",
+    "active": "Belegte Plätze",
+    "peak": "Spitze",
+    "median": "Median",
+    "info": "Die Balken zählen abgeschlossene und fehlgeschlagene Aufgaben nach Enddatum. Der Median enthält Wartezeiten erfolgreicher Aufgaben. Die Spitze zählt gleichzeitige Versuche. Belegte Plätze zeigen aktuelle Reservierungen in diesem Bereich."
+  },
   "Upgrade": {
     "title": "Update vorbereiten",
     "status": "Offene Aufgaben und Nachrichten in diesem Bereich · {count}",

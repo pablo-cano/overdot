@@ -1,4 +1,11 @@
 {
+  "Trends": {
+    "weekly": "Últimos siete días · UTC",
+    "active": "Puestos ocupados",
+    "peak": "Pico",
+    "median": "Mediana",
+    "info": "Las barras cuentan tareas completadas y fallidas por día de cierre. La mediana incluye las esperas de las completadas. El pico mide los intentos simultáneos y los puestos ocupados indican cuántos siguen activos en este espacio."
+  },
   "Upgrade": {
     "title": "Preparar la actualización",
     "status": "Tareas y mensajes sin terminar en este espacio · {count}",

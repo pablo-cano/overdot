@@ -1,4 +1,11 @@
 {
+  "Trends": {
+    "weekly": "Ultimi sette giorni · UTC",
+    "active": "Posti occupati",
+    "peak": "Picco",
+    "median": "Mediana",
+    "info": "Le barre contano le attività completate e fallite per data di fine. La mediana include le attese delle attività completate. Il picco misura i tentativi simultanei e i posti occupati indicano le prenotazioni attive in questo spazio."
+  },
   "Upgrade": {
     "title": "Prepara l’aggiornamento",
     "status": "Attività e messaggi incompleti in questo spazio · {count}",

@@ -1,4 +1,11 @@
 {
+  "Trends": {
+    "weekly": "Sept derniers jours · UTC",
+    "active": "Places occupées",
+    "peak": "Pic",
+    "median": "Médiane",
+    "info": "Les barres comptent les tâches terminées et en échec par date de fin. La médiane inclut les attentes des tâches réussies. Le pic mesure les tentatives simultanées et les places occupées indiquent les réservations actives de cet espace."
+  },
   "Upgrade": {
     "title": "Préparer une mise à jour",
     "status": "Tâches et messages inachevés dans cet espace · {count}",

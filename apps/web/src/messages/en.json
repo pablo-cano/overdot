@@ -1,4 +1,11 @@
 {
+  "Trends": {
+    "weekly": "Last seven days · UTC",
+    "active": "Occupied slots",
+    "peak": "Peak",
+    "median": "Median",
+    "info": "Bars count completed and failed tasks by finish date. Median time includes waits for completed tasks. Peak counts overlapping attempts. Occupied slots count current leases in this workspace."
+  },
   "Upgrade": {
     "title": "Prepare an update",
     "status": "Unfinished tasks and messages in this workspace · {count}",
