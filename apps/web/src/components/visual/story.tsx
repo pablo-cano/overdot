@@ -8,6 +8,7 @@ import { Button } from '../ui/button';
 export type Frame = {
   key:string; kind:'fact'|'example'|'decision'; title:string; text:string;
   href?:string; refs:string[]; label?:string; visual?:ReactNode;
+  metrics?:{count:number;total:number;percent:string}[];marker?:boolean;
 };
 
 export type Presentation = {schema:1; run:string; revision:number; frames:Frame[]};

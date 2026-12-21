@@ -27,7 +27,12 @@
     "answer": "Antwort",
     "more": "In der Originalantwort weiterlesen",
     "learn": "Nachweise vergleichen",
-    "observed": "Beobachtete Antwort"
+    "observed": "Beobachtete Antwort",
+    "video": "Video erstellen",
+    "saveVideo": "Video herunterladen",
+    "cancel": "Abbrechen",
+    "stay": "Diesen Tab während der lokalen Videoerstellung sichtbar lassen.",
+    "failed": "Export unterbrochen. Tab sichtbar lassen und einen Browser mit Videoaufnahme verwenden."
   },
   "Signals": {
     "title": "Lernvorschläge",

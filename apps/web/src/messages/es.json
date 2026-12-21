@@ -27,7 +27,12 @@
     "answer": "Respuesta",
     "more": "Continuar en la respuesta original",
     "learn": "Comparar las evidencias",
-    "observed": "Respuesta observada"
+    "observed": "Respuesta observada",
+    "video": "Crear vídeo",
+    "saveVideo": "Descargar vídeo",
+    "cancel": "Cancelar",
+    "stay": "Mantén esta pestaña visible mientras se crea el vídeo en tu dispositivo.",
+    "failed": "Exportación interrumpida. Mantén la pestaña visible y usa un navegador compatible con la grabación de vídeo."
   },
   "Signals": {
     "title": "Sugerencias de aprendizaje",

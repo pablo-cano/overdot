@@ -27,7 +27,12 @@
     "answer": "Response",
     "more": "Continue in the original response",
     "learn": "Compare the evidence",
-    "observed": "Observed response"
+    "observed": "Observed response",
+    "video": "Create video",
+    "saveVideo": "Download video",
+    "cancel": "Cancel",
+    "stay": "Keep this tab visible while the video is created locally.",
+    "failed": "Video export stopped. Keep this tab visible and use a browser with video recording support."
   },
   "Signals": {
     "title": "Learning suggestions",

@@ -2,6 +2,7 @@ import { compareAtlas, example, type AtlasInput } from '@overdot/core';
 import type { atlasView } from '@overdot/db/workspace';
 import { useLocale, useTranslations } from 'next-intl';
 import { AgentAvatar } from '../agent-avatar';
+import { FilmButton } from './film-button';
 import { Story, type Frame } from './story';
 
 type Run=Awaited<ReturnType<typeof atlasView>>[number];
@@ -41,18 +42,19 @@ export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
     frames.push({key,kind:illustration?'example':'fact',title:illustration?t('Lab.tie'):unit?t('Visual.unit'):lead,
       label:illustration?t('Visual.example'):'Atlas #'+row.version+' · '+t(key==='before'?'Visual.past':'Visual.fact'),
       text:illustration?t('Visual.tie'):fractions+(unit?'\n'+lead:''),refs:[row.id,String(row.revision),task],
-      href:href(task),visual:<Ratios input={input} unit={unit}/>});
+      href:href(task),marker:unit,metrics:[{count:input[0],total:input[1],percent:result.a},{count:input[2],total:input[3],percent:result.b}],
+      visual:<Ratios input={input} unit={unit}/>});
   }
   if(baseline)add(baseline,'before',baseline.input);
   if(sample)add(current,'tie',[21,24,21,24],true);
   add(current,'result',current.input);
   const review=current.history[2]??current.task;
-  frames.push({key:'review',kind:current.status==='waiting'?'decision':'fact',title:t(`Flow.${current.status}`),
+  frames.push({key:'review',label:current.status==='waiting'?t('Visual.decision'):t('Visual.fact'),kind:current.status==='waiting'?'decision':'fact',title:t(`Flow.${current.status}`),
     text:[current.verified?t('Visual.check'):t('Playback.missing'),current.blocked?t('Lab.blocked'):current.status==='waiting'?t('Playback.consequence'):current.status==='stopped'?t('Lab.revise'):''].filter(Boolean).join('\n'),
     refs:[current.id,review],href:href(review),visual:<div className="flex items-center gap-3 rounded-xl bg-muted/50 p-4">
       {['Nova','Vega','Leo'].map((name,i)=><div key={name} className="flex flex-col items-center gap-1">
         <AgentAvatar agentId={current.team[i]!} className="size-8"/>{name}
       </div>)}
     </div>});
-  return <Story label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>;
+  return <Story extra={<FilmButton frames={frames} version={current.version}/>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>;
 }

@@ -27,7 +27,12 @@
     "answer": "Risposta",
     "more": "Continua nella risposta originale",
     "learn": "Confronta le prove",
-    "observed": "Risposta osservata"
+    "observed": "Risposta osservata",
+    "video": "Crea video",
+    "saveVideo": "Scarica video",
+    "cancel": "Annulla",
+    "stay": "Tieni visibile questa scheda mentre il video viene creato in locale.",
+    "failed": "Esportazione interrotta. Tieni visibile la scheda e usa un browser che supporti la registrazione video."
   },
   "Signals": {
     "title": "Suggerimenti di apprendimento",
