@@ -20,7 +20,12 @@
     "next": "Prochaine action",
     "follow": "Suivre l’exécution",
     "replay": "Revoir le travail de l’agent",
-    "attention": "À vérifier"
+    "attention": "À vérifier",
+    "explain": "Explique-moi",
+    "quote": "Extrait de la réponse",
+    "question": "Question initiale",
+    "answer": "Réponse",
+    "more": "Lire la suite dans la réponse"
   },
   "Signals": {
     "title": "Suggestions d’apprentissage",

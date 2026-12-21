@@ -20,7 +20,12 @@
     "next": "Prossima azione",
     "follow": "Segui l’esecuzione",
     "replay": "Rivedi il lavoro dell’agente",
-    "attention": "Richiede attenzione"
+    "attention": "Richiede attenzione",
+    "explain": "Spiegami",
+    "quote": "Estratto della risposta",
+    "question": "Domanda originale",
+    "answer": "Risposta",
+    "more": "Continua nella risposta originale"
   },
   "Signals": {
     "title": "Suggerimenti di apprendimento",

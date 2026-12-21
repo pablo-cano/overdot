@@ -27,6 +27,7 @@ import { ResearchConsent } from './research-consent';
 import { taskFailureKeys } from './tasks/status';
 import { TaskForm } from './tasks/task-form';
 import { Button } from './ui/button';
+import { AnswerStory } from './visual/answer-story';
 import { submitWithShortcut } from './composer-shortcut';
 import { Label, Textarea } from './ui/fields';
 import { useWorkspaceDraft, useWorkspaceSession } from './workspace-session';
@@ -55,6 +56,7 @@ function Turn({ turn, agent, model, timeZone, documents, inspect }: {
             </p>
           )}
           {turn.reply && <div className="mt-2.5"><AssistantText text={turn.reply} />{turn.state === 'completed' && <SpeakReply text={turn.reply} />}</div>}
+          {turn.reply && turn.state==='completed' && !turn.stopped && <AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
           <p role="status" className={turn.state === 'failed' && !turn.stopped ? 'mt-2 text-sm text-danger' : 'mt-2 text-xs text-muted-foreground'}>{turn.stopped ? t('Chat.stopped') : turn.failure ? t(`Tasks.failure.${taskFailureKeys[turn.failure]}`) : t(`Chat.${turn.state}`)}</p>
           <div className="mt-1 flex flex-wrap gap-1">
             {documents && !isActive(turn.state) && <Button type="button" size="sm" variant="ghost" onClick={(event) => inspect('files', event.currentTarget)}><Paperclip aria-hidden="true" />{t('Files.deliverables')}</Button>}

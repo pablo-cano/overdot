@@ -20,7 +20,12 @@
     "next": "Siguiente acción",
     "follow": "Seguir la ejecución",
     "replay": "Reproducción del agente",
-    "attention": "Requiere atención"
+    "attention": "Requiere atención",
+    "explain": "Explica esto",
+    "quote": "Fragmento de la respuesta",
+    "question": "Pregunta original",
+    "answer": "Respuesta",
+    "more": "Continuar en la respuesta original"
   },
   "Signals": {
     "title": "Sugerencias de aprendizaje",

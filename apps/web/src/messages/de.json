@@ -20,7 +20,12 @@
     "next": "Nächster Schritt",
     "follow": "Ausführung verfolgen",
     "replay": "Agentenablauf ansehen",
-    "attention": "Aufmerksamkeit nötig"
+    "attention": "Aufmerksamkeit nötig",
+    "explain": "Erklären",
+    "quote": "Auszug aus der Antwort",
+    "question": "Ursprüngliche Frage",
+    "answer": "Antwort",
+    "more": "In der Originalantwort weiterlesen"
   },
   "Signals": {
     "title": "Lernvorschläge",

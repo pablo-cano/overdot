@@ -20,7 +20,12 @@
     "next": "Next action",
     "follow": "Follow execution",
     "replay": "Agent replay",
-    "attention": "Needs attention"
+    "attention": "Needs attention",
+    "explain": "Explain this",
+    "quote": "Excerpt from the response",
+    "question": "Original question",
+    "answer": "Response",
+    "more": "Continue in the original response"
   },
   "Signals": {
     "title": "Learning suggestions",
