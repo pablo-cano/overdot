@@ -1,4 +1,12 @@
 {
+  "Feedback": {
+    "title": "Prepara un commento",
+    "help": "Controlla il testo con versione e piattaforma prima di condividerlo con chi gestisce l’installazione. Ometti dati personali, chiavi e file. Nessun invio automatico.",
+    "prompt": "Cosa ti aspettavi e cosa è successo?",
+    "copy": "Copia commento",
+    "copied": "Copiato negli appunti",
+    "failed": "Seleziona il testo e copialo manualmente."
+  },
   "Adopt": {
     "title": "Esamina una competenza riutilizzabile",
     "help": "Controlla entrambi i risultati. Rimuovi i dati privati e generalizza la regola. Salvandola la aggiungi alla libreria. Assegnala separatamente quando è pronta.",
@@ -100,7 +108,7 @@
     "backup": "Apri backup cifrato",
     "platform": "Installazione su server",
     "pause": "Completa o sospendi il lavoro in tutti gli spazi. Controlla le decisioni prima di uscire.",
-    "local": "Salva un backup cifrato fuori dal profilo. Il ripristino richiede la stessa piattaforma e versione. Conserva le chiavi separatamente. Nessun backup precedente è stato verificato qui.",
+    "local": "Conserva il backup cifrato fuori dal profilo e le chiavi dei fornitori separatamente. Verificalo con la stessa versione sulla stessa piattaforma.",
     "host": "Chiedi al gestore di fermare le scritture, salvare database e file insieme e provare il ripristino prima di sostituire l’immagine.",
     "restore": "Guida al ripristino"
   },
@@ -605,6 +613,10 @@
     "readyConnect": "Installazione compatibile trovata. Continua per aprirla."
   },
   "Desktop": {
+    "verify": "Verifica backup",
+    "verifyHint": "Inserisci la passphrase e scegli un backup per questa versione e piattaforma. Lascia spazio per una copia temporanea. I dati attuali sono preservati.",
+    "verifying": "Verifica in corso…",
+    "verified": "Passphrase, integrità e struttura verificate. Prima di aggiornare, prova il ripristino in un nuovo profilo.",
     "returnToSetup": "Torna alla finestra di configurazione di Overdot.",
     "remoteIntro": "Crea l’account proprietario di questa installazione PostgreSQL.",
     "changeConnection": "Cambia connessione",

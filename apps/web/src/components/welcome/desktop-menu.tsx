@@ -6,7 +6,7 @@ import { Button } from '../ui/button';
 
 declare global {
   interface Window {
-    overdotDesktop?: { localBackup?():Promise<boolean>; backup?():void; keys(): void; menu(): void; updateChecks(enabled?: boolean): Promise<boolean> };
+    overdotDesktop?: { localBackup?():Promise<boolean>; backup?():void; verify?():void; keys(): void; menu(): void; updateChecks(enabled?: boolean): Promise<boolean> };
   }
 }
 

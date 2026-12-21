@@ -110,11 +110,11 @@ async function unpack(input, root) {
   invalid();
 }
 
-async function restore(profile, source, pass, version) {
+async function inspectArchive(profile, source, pass, version, replace) {
   const magic = signature(version);
   const current = join(profile, 'store');
-  await validate(current);
-  const staging = await mkdtemp(join(profile, 'restore-'));
+  if (replace) await validate(current);
+  const staging = await mkdtemp(join(profile, replace ? 'restore-' : 'check-'));
   const root = join(staging, 'store');
   const compressed = join(staging, 'snapshot.gz');
   try {
@@ -136,6 +136,7 @@ async function restore(profile, source, pass, version) {
     await mkdir(root, { mode: 0o700 });
     await pipeline(createReadStream(compressed), createGunzip(), input => unpack(input, root));
     await validate(root);
+    if (!replace) return;
     for (const name of ['pg_ident.conf', 'pg_hba.conf', 'postgresql.conf', 'postgresql.auto.conf'])
       await copyFile(join(current, 'postgres', name), join(root, 'postgres', name));
     await writeFile(join(root, '.restored'), '', { mode: 0o600, flag: 'wx' });
@@ -147,4 +148,6 @@ async function restore(profile, source, pass, version) {
   } finally { await rm(staging, { recursive: true, force: true }); }
 }
 
-module.exports = { backup, restore };
+const restore = (profile, source, pass, version) => inspectArchive(profile, source, pass, version, true);
+const verify = (profile, source, pass, version) => inspectArchive(profile, source, pass, version, false);
+module.exports = { backup, restore, verify };

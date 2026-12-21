@@ -8,6 +8,7 @@ import { post } from '@/lib/http-client';
 import { newer, packageName, releases, releaseSchema, type DesktopPackage, type Release } from '@/lib/community-release';
 import { BrandMark } from './brand-mark';
 import { Badge } from './ui/badge';
+import { Textarea } from './ui/fields';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 
@@ -111,6 +112,11 @@ export function AboutOverdot({ version, previews, platform, outstanding }: {
   version: string; previews: boolean; platform: DesktopPackage | 'server' | 'store';
 }) {
   const u=useTranslations('Upgrade');
+  const f=useTranslations('Feedback');
+  const desk=useTranslations('Desktop');
+  const [comment,write]=useState('');
+  const [copied,result]=useState<'copied'|'failed'>();
+  const draft=['Overdot '+version+' · '+platform,comment.trim()].join('\n');
   const [backup,setBackup]=useState(false);
   useEffect(()=>{
     let live=true;
@@ -144,9 +150,22 @@ export function AboutOverdot({ version, previews, platform, outstanding }: {
       <p className="text-muted-foreground">{u(backup?'local':'host')}</p>
       <div className="flex flex-wrap items-center gap-3">
         {backup&&<Button type="button" variant="outline" className="h-auto min-h-9 whitespace-normal" onClick={()=>window.overdotDesktop?.backup?.()}>{u('backup')}</Button>}
+        {backup&&<Button data-verify="" type="button" variant="outline" className="h-auto min-h-9 whitespace-normal" onClick={()=>window.overdotDesktop?.verify?.()}>{desk('verify')}</Button>}
         <a className="font-medium underline" href="/docs/installation">{u('restore')}</a>
       </div>
     </section>
+    <details className="min-w-0 rounded-xl border p-4" data-feedback-note="">
+      <summary className="cursor-pointer font-semibold">{f('title')}</summary>
+      <div className="mt-3 grid min-w-0 gap-3">
+        <p>{f('help')}</p>
+        <label>{f('prompt')}<Textarea maxLength={1200} rows={3} value={comment} onChange={e=>{write(e.target.value);result(undefined);}}/></label>
+        <p className="whitespace-pre-wrap rounded-lg bg-muted p-3 [overflow-wrap:anywhere]">{draft}</p>
+        <Button type="button" className="h-auto justify-self-start whitespace-normal" variant="outline" disabled={!comment.trim()} onClick={async()=>{
+          try{await navigator.clipboard.writeText(draft);result('copied');}catch{result('failed');}
+        }}>{f('copy')}</Button>
+        <p role="status">{copied&&f(copied)}</p>
+      </div>
+    </details>
     {updates && <div className="grid min-w-0 gap-3">
       <div role="status" className="grid gap-1 empty:hidden">
         {checking ? <p>{t('checking')}</p> : failed ? <p>{t('failed')}</p> : release ?

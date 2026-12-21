@@ -1,4 +1,12 @@
 {
+  "Feedback": {
+    "title": "Préparer un avis",
+    "help": "Relisez le texte avec la version et la plateforme avant de le partager avec votre administrateur. Omettez les données personnelles, les clés et les fichiers. Aucun envoi automatique.",
+    "prompt": "Qu’attendiez-vous et que s’est-il passé ?",
+    "copy": "Copier l’avis",
+    "copied": "Copié dans le presse-papiers",
+    "failed": "Sélectionnez le texte et copiez-le manuellement."
+  },
   "Adopt": {
     "title": "Examiner une compétence réutilisable",
     "help": "Vérifiez les deux résultats. Retirez les données privées et généralisez la règle. Enregistrez-la dans votre bibliothèque puis attribuez-la séparément.",
@@ -100,7 +108,7 @@
     "backup": "Ouvrir la sauvegarde chiffrée",
     "platform": "Installation hébergée",
     "pause": "Terminez ou suspendez le travail dans tous les espaces. Vérifiez les décisions avant de quitter.",
-    "local": "Gardez une sauvegarde chiffrée hors du profil. La restauration exige la même plateforme et la même version. Conservez les clés à part. Aucune sauvegarde antérieure n’a été vérifiée ici.",
+    "local": "Conservez la sauvegarde chiffrée hors du profil et les clés des fournisseurs séparément. Vérifiez-la avec la même version sur la même plateforme.",
     "host": "Demandez à l’opérateur d’arrêter les écritures, de sauvegarder ensemble base et fichiers et de tester la restauration avant de remplacer l’image.",
     "restore": "Guide de récupération"
   },
@@ -605,6 +613,10 @@
     "readyConnect": "Installation compatible trouvée. Continuez pour l’ouvrir."
   },
   "Desktop": {
+    "verify": "Vérifier la sauvegarde",
+    "verifyHint": "Saisissez la phrase secrète et choisissez une sauvegarde pour cette version et cette plateforme. Prévoyez de la place pour une copie temporaire. Vos données sont préservées.",
+    "verifying": "Vérification en cours…",
+    "verified": "Phrase secrète, intégrité et structure vérifiées. Avant la mise à jour, testez la restauration dans un nouveau profil.",
     "returnToSetup": "Revenez à la fenêtre de configuration d’Overdot.",
     "remoteIntro": "Créez le compte propriétaire de cette installation PostgreSQL.",
     "changeConnection": "Changer de connexion",

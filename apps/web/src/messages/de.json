@@ -1,4 +1,12 @@
 {
+  "Feedback": {
+    "title": "Feedback vorbereiten",
+    "help": "Prüfe Text, Version und Plattform vor der Weitergabe an die Administration. Lass persönliche Daten, Schlüssel und Dateien weg. Es wird nichts automatisch gesendet.",
+    "prompt": "Was hast du erwartet und was ist passiert?",
+    "copy": "Feedback kopieren",
+    "copied": "In die Zwischenablage kopiert",
+    "failed": "Text markieren und manuell kopieren."
+  },
   "Adopt": {
     "title": "Wiederverwendbare Fähigkeit prüfen",
     "help": "Prüfe beide Ergebnisse. Entferne private Daten und verallgemeinere die Regel. Speichere sie in der Bibliothek und weise sie später separat zu.",
@@ -100,7 +108,7 @@
     "backup": "Verschlüsselte Sicherung öffnen",
     "platform": "Serverinstallation",
     "pause": "Arbeit in allen Bereichen beenden oder pausieren. Offene Entscheidungen vor dem Schließen prüfen.",
-    "local": "Verschlüsselte Sicherung außerhalb des Profils speichern. Wiederherstellung erfordert dieselbe Plattform und Version. Schlüssel separat aufbewahren. Vorhandene Sicherungen sind hier ungeprüft.",
+    "local": "Bewahre die verschlüsselte Sicherung außerhalb des Profils und Anbieterschlüssel getrennt auf. Prüfe sie mit derselben Version auf derselben Plattform.",
     "host": "Vor dem Imagewechsel Schreibzugriffe stoppen lassen, Datenbank und Dateien gemeinsam sichern und Wiederherstellung testen.",
     "restore": "Anleitung zur Wiederherstellung"
   },
@@ -605,6 +613,10 @@
     "readyConnect": "Kompatible Installation gefunden. Zum Öffnen fortfahren."
   },
   "Desktop": {
+    "verify": "Sicherung prüfen",
+    "verifyHint": "Gib die Passphrase ein und wähle eine Sicherung für diese Version und Plattform. Plane Platz für eine temporäre Kopie ein. Die aktuellen Daten bleiben erhalten.",
+    "verifying": "Sicherung wird geprüft…",
+    "verified": "Passphrase, Integrität und Struktur geprüft. Teste vor dem Update die vollständige Wiederherstellung in einem neuen Profil.",
     "returnToSetup": "Zur Overdot-Einrichtung zurückkehren.",
     "remoteIntro": "Eigentümerkonto für diese PostgreSQL-Installation erstellen.",
     "changeConnection": "Verbindung ändern",

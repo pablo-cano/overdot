@@ -262,6 +262,11 @@ ipcMain.handle('desktop-tools-save', async (event, data) => {
       const result = await dialog.showOpenDialog(tools, { ...options, properties: ['openFile'] });
       if (result.canceled) return;
       path = result.filePaths[0];
+      if (mode === 'verify') {
+        if (external || !tools || quitting || !await authorized()) return 'signedIn';
+        await require('./archive.cjs').verify(profile, path, pass, app.getVersion());
+        return 'verified';
+      }
       if (!await checkState('empty')) return 'signedIn';
     }
     if (await checkState('busy')) return 'busyAction';
@@ -529,6 +534,7 @@ async function start() {
   ipcMain.on('desktop-command', (event, command) => {
     if (!trusted(event)) return;
     if (command === 'menu') Menu.buildFromTemplate(commands()).popup({ window });
+    if (command === 'verify' && !external) openTools('verify').catch(() => info(t.failedAction));
     if (command === 'backup' && !external) openTools('backup').catch(() => info(t.failedAction));
     if (command === 'keys' && (!external || external.tasks)) openTools('credentials').catch(() => info(t.failedAction));
   });

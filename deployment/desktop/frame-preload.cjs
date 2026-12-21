@@ -4,6 +4,7 @@ if (process.isMainFrame && location.protocol === 'http:') {
   contextBridge.exposeInMainWorld('overdotDesktop', {
     updateChecks: enabled => ipcRenderer.invoke('desktop-update-checks', enabled),
     localBackup: () => ipcRenderer.invoke('desktop-local-backup'),
+    verify: () => ipcRenderer.send('desktop-command', 'verify'),
     backup: () => ipcRenderer.send('desktop-command', 'backup'),
     keys: () => ipcRenderer.send('desktop-command', 'keys'),
     menu: () => ipcRenderer.send('desktop-command', 'menu'),

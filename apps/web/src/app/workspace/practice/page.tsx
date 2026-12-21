@@ -17,12 +17,13 @@ export default async function PracticePage() {
   const { ownerId, repository, models, scope } = await requireWorkspace();
   if (!mayManage(scope)) notFound();
   const db = getDatabase();
-  const [data, agents, { projects }, t, tools] = await Promise.all([
+  const [data, agents, { projects }, t, tools, results] = await Promise.all([
     practiceView(db, ownerId),
     repository.listAgents(),
     projectRepository(db, ownerId).list(),
     getTranslations(),
     toolView(db, ownerId),
+    scope.actorId===ownerId?evaluations(db,ownerId):[],
   ]);
   const groups = {
     agents: agents.map((a) => ({ id: a.id, name: a.name ?? t('Agents.defaultName') })),
@@ -44,8 +45,8 @@ export default async function PracticePage() {
           <Link href="/workspace/integrations">{t('Workspace.integrations')}</Link>
         </div>
       </header>
-      {personal && <LearningReview data={await learningSignals(db,ownerId)} />}
-      {personal && <EvaluationPanel agents={groups.agents} results={await evaluations(db,ownerId)} />}
+      {personal && <LearningReview data={await learningSignals(db,ownerId,results)} />}
+      {personal && <EvaluationPanel agents={groups.agents} results={results} />}
       {personal && process.env.OVERDOT_COMPUTER_SOCKET && <Computer agent={agents[0]?.id ?? ''} />}
       <WorkflowControls
         settings={await workflowSettings(db, ownerId)}

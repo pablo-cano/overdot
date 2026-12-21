@@ -1,4 +1,12 @@
 {
+  "Feedback": {
+    "title": "Preparar comentarios",
+    "help": "Revisa el texto con la versión y la plataforma antes de compartirlo con quien administra tu instalación. Omite datos personales, claves y archivos. No se envía nada automáticamente.",
+    "prompt": "¿Qué esperabas y qué ocurrió?",
+    "copy": "Copiar comentarios",
+    "copied": "Copiado al portapapeles",
+    "failed": "Selecciona el texto y cópialo manualmente."
+  },
   "Adopt": {
     "title": "Revisar una habilidad reutilizable",
     "help": "Comprueba ambos resultados. Elimina datos privados y generaliza la regla. Al guardar se añade a tu biblioteca. Asígnala por separado cuando esté lista.",
@@ -100,7 +108,7 @@
     "backup": "Abrir copia cifrada",
     "platform": "Instalación en servidor",
     "pause": "Termina o pausa el trabajo en todos los espacios. Revisa las decisiones pendientes antes de cerrar.",
-    "local": "Guarda una copia cifrada fuera del perfil. Para restaurarla necesitas la misma plataforma y versión. Conserva las claves de proveedores por separado. Aquí no se ha verificado ninguna copia previa.",
+    "local": "Guarda la copia cifrada fuera del perfil y las claves de proveedores por separado. Verifícala con la misma versión en la misma plataforma.",
     "host": "Pide al operador que detenga las escrituras, guarde juntos la base de datos y los archivos y pruebe la restauración antes de sustituir la imagen.",
     "restore": "Guía de recuperación"
   },
@@ -605,6 +613,10 @@
     "readyConnect": "Instalación compatible encontrada. Continúa para abrirla."
   },
   "Desktop": {
+    "verify": "Verificar copia",
+    "verifyHint": "Introduce la contraseña y elige una copia para esta versión y plataforma. Deja espacio para una copia temporal. Tus datos actuales se conservan.",
+    "verifying": "Comprobando la copia…",
+    "verified": "Contraseña, integridad y estructura verificadas. Antes de actualizar, prueba una restauración completa en un perfil nuevo.",
     "returnToSetup": "Vuelve a la ventana de configuración de Overdot.",
     "remoteIntro": "Crea la cuenta propietaria de esta instalación PostgreSQL.",
     "changeConnection": "Cambiar conexión",

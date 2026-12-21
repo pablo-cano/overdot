@@ -19,6 +19,10 @@ To add the portable Linux app to the desktop menu, run `bash install.sh` from th
 3. Use **Ctrl+Shift+I** for service status and the profile location. Opening another instance focuses the existing window. **Ctrl+Q** or closing the window stops the runtime. An active task can trigger a confirmation. Scheduled work needs the application running and the computer awake.
 4. Sign in with the same account on return. Remembering a session requires a supported protected key store. A changed port or unavailable key store may require a new login. Use [account recovery](access.md) for a forgotten password. Keep the code outside the profile and renew it within 365 days. Docker console commands in that guide apply only to Docker.
 
+## Verify an encrypted copy
+
+On a local desktop, sign in and open Settings → About Overdot → Verify backup. Enter its passphrase and choose a file created on this platform with this version. Overdot authenticates and expands the archive into a private temporary directory and checks the profile, object identity and PostgreSQL layout. Allow free space for both the compressed and expanded copy. The running store stays in place. A successful check does not exercise database startup or file retrieval. Rehearse a full restore to a fresh profile before upgrading. Keep the matching installer and provider keys separately.
+
 ## Check for updates
 
 Find the running version under **Settings → About Overdot** or press **Ctrl+Shift+I**. Choose **Check for updates** or enable daily checks for this profile. To update a shared site, ask its operator to follow the [server procedure](backups.md#updates-and-rollback). The desktop app asks before opening a release or package link in your browser. It never replaces files or runs a downloaded installer on its own.

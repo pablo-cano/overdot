@@ -1,4 +1,12 @@
 {
+  "Feedback": {
+    "title": "Prepare feedback",
+    "help": "Review the text with the version and platform before sharing it with your operator. Leave out personal data, keys and files. Nothing is sent automatically.",
+    "prompt": "What did you expect and what happened?",
+    "copy": "Copy feedback",
+    "copied": "Copied to clipboard",
+    "failed": "Select the text and copy it manually."
+  },
   "Adopt": {
     "title": "Review a reusable skill",
     "help": "Check both results. Remove private details and make the rule general. Saving adds it to your library. Assign it separately when ready.",
@@ -100,7 +108,7 @@
     "backup": "Open encrypted backup",
     "platform": "Hosted installation",
     "pause": "Finish or pause work across all workspaces. Check pending decisions before closing.",
-    "local": "Keep an encrypted backup outside the profile. Restore requires the same platform and version. Keep provider keys separately. An existing backup has not been verified here.",
+    "local": "Keep the encrypted backup outside this profile and keep provider keys separately. Verify it with the same version on the same platform.",
     "host": "Ask the operator to stop writers, back up the database and files together and test restoring them before replacing the image.",
     "restore": "Recovery guide"
   },
@@ -605,6 +613,10 @@
     "readyConnect": "Compatible installation found. Continue to open it."
   },
   "Desktop": {
+    "verify": "Verify backup",
+    "verifyHint": "Enter the passphrase and choose a backup for this version and platform. Make room for a temporary copy. Your current data stays in place.",
+    "verifying": "Checking the backup…",
+    "verified": "Password, integrity and layout checked. Test a full restore in a fresh profile before upgrading.",
     "returnToSetup": "Return to the Overdot setup window.",
     "remoteIntro": "Create the owner account for this PostgreSQL installation.",
     "changeConnection": "Change connection",
