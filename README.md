@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.6.4/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.6.11/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.6.4"><strong>Downloads · 0.6.4 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.6.11"><strong>Downloads · 0.6.11 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -51,9 +51,15 @@ In **Learning**, load the example with 20 tickets. Three are open. Does the agen
 
 Enable suggestions to review a repeated miss. You can edit a proposed skill and save it to your library. Assignment is a separate choice. Compare two revisions under **Agents → Versions**. Restoring one keeps current permissions, limits and skills.
 
-**Upgrading to 0.6.4?** This preview migrates the database. Finish active work, keep your current installer, and test recovery with the original build on a fresh profile. Back up files and database together on servers. Desktop users can verify a matching encrypted backup in **Settings → About Overdot** starting in 0.6.4. Keep provider keys separately.
+## Follow a task through an interruption
 
-[Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
+Use the column shortcuts on narrow screens or press Tab to reach them on the board. Open a card and check its latest attempt. After an interruption, a saved result can be recovered. Check the destination before retrying an action with an uncertain outcome. Protected tools check the approver’s permissions again before execution.
+
+Chat and tasks share the project’s request limit. When only one request remains, a single reservation can succeed. Open **System monitor** to compare waiting time and overlapping attempts across UTC days.
+
+**Upgrading to 0.6.11?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately.
+
+[Tasks](https://overdot.dev/docs/tasks) · [Protected actions](https://overdot.dev/docs/approvals) · [System monitor](https://overdot.dev/docs/monitor) · [Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
 
 ## Bring your own numbers to Atlas
 
@@ -87,13 +93,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.6.4/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.6.11/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.6.4) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.6.11) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.6.4/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.6.4/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.6.11/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.6.11/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
