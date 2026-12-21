@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.5.7/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.5.16/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.5.7"><strong>Downloads · 0.5.7 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.5.16"><strong>Downloads · 0.5.16 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -37,7 +37,17 @@ Choose **Try Atlas** to start a private example with simulated agents. Compare t
 
 [Walkthrough](https://overdot.dev/#atlas) · [Atlas guide](https://overdot.dev/docs/atlas) · [Repeat a comparison](https://overdot.dev/docs/reuse)
 
+## See why the result changed
+
+Open **What changed?** on the second Atlas comparison. At 21/24 the two markets would tie. One more return puts B ahead. Jump to the evidence to check the figures before deciding whether to approve the report.
+
+You can make a silent video locally in a compatible browser, practice comparing the rates in a short lesson or rotate the experimental 3D view. For close results, use the fractions. Review exported videos before sharing.
+
+[Interactive example](https://overdot.dev/#visual-atlas) · [Visual guide](https://overdot.dev/docs/visuals) · [What’s new in 0.5.16](https://overdot.dev/news/visuals)
+
 ## Follow the work
+
+Select an agent in **Office** to find the latest handoff and next action. Follow a time segment in **System Monitor** to its event or [replay recorded steps](https://overdot.dev/docs/replay) without starting another run. **Explain this** turns completed answers into excerpts linked to the original. [Learning](https://overdot.dev/docs/evaluations) shows expected and observed evaluation results together with the evidence.
 
 Open **Tasks → Office** to see which agents are working, waiting for another task or asking for your decision. Select an agent card to see its tasks or use the compact view. Open a run to play its recorded events and compare attempts. Playback is read-only. Older runs can have gaps.
 
@@ -59,13 +69,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.5.7/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.5.16/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.5.7) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.5.16) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. This preview migrates the database. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.5.7/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.5.7/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.5.16/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.5.16/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
