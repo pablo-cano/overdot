@@ -29,6 +29,7 @@ export async function Board({ cards, filters, agents, projects, timeZone }: {
   const t = await getTranslations();
   const names = new Map(projects.map(p => [p.id, p.name]));
   const people = new Map(agents.map(a => [a.id, a]));
+  const visible = boardLanes.filter(key => (key !== 'failed' && key !== 'cancelled') || cards.some(task => task.lane === key));
   function column(key: BoardLane) {
     const items = cards.filter(task => task.lane === key);
     const total = items[0]?.total ?? 0;
@@ -36,8 +37,8 @@ export async function Board({ cards, filters, agents, projects, timeZone }: {
     if (secondary && !total) return null;
     const [Icon, tint] = lanes[key];
     return (
-      <section key={key} data-lane={key} aria-labelledby={'lane-' + key}
-        className={'min-w-0 rounded-2xl border bg-sidebar p-2.5 ' + (secondary ? 'sm:col-span-2' : '')}>
+      <section key={key} data-lane={key} id={'column-' + key} tabIndex={-1} aria-labelledby={'lane-' + key}
+        className={'min-w-0 scroll-mt-24 rounded-2xl border bg-sidebar p-2.5 focus-visible:ring-2 focus-visible:ring-ring ' + (secondary ? 'sm:col-span-2' : '')}>
         <h3 id={'lane-' + key} className="flex items-center gap-2 px-1 pt-1 pb-3 text-sm font-semibold">
           <span className={'grid size-7 shrink-0 place-items-center rounded-full text-neutral-950 ' + tint}>
             <Icon className="size-4" aria-hidden="true" />
@@ -54,7 +55,7 @@ export async function Board({ cards, filters, agents, projects, timeZone }: {
               const stamp = retry ? task.availableAt : task.state === 'scheduled' ? task.scheduledFor : undefined;
               return (
                 <li key={task.id} className="min-w-0 rounded-xl border bg-card text-sm shadow-xs [overflow-wrap:anywhere] hover:border-input">
-                  <Link prefetch={false} href={'/workspace/tasks/' + task.id} className="group grid gap-2.5 rounded-xl p-3">
+                  <Link prefetch={false} href={'/workspace/tasks/' + task.id} className="group grid gap-2.5 rounded-xl p-3 focus-visible:ring-2 focus-visible:ring-ring">
                     <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                       <AgentAvatar className="size-7 shrink-0 bg-transparent" agentId={task.agentId} appearance={agent?.appearance} />
                       <span className="truncate" dir="auto">{task.agentName ?? agent?.name ?? t('Agents.defaultName')}</span>
@@ -72,10 +73,20 @@ export async function Board({ cards, filters, agents, projects, timeZone }: {
             })}
           </ul>
         )}
-        {total > items.length && <Link className="block px-1 pt-3 pb-1 text-center text-sm underline"
+        {total > items.length && <Link aria-label={t('Board.more') + ' · ' + t('Board.allIn', { lane: t(`Board.${key}`) })} className="block px-1 pt-3 pb-1 text-center text-sm underline"
           href={'/workspace/tasks?' + new URLSearchParams({ ...filters, state: key })}>{t('Board.more')}</Link>}
       </section>
     );
   }
-  return <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">{boardLanes.map(column)}</div>;
+  return <>
+    <nav data-columns="" aria-label={t('Board.jump')}
+      className="flex flex-wrap gap-1.5 xl:sr-only xl:focus-within:not-sr-only">
+      {visible.map(key => <a key={key} href={'#column-' + key}
+        className="inline-flex min-h-9 items-center gap-2 rounded-full border bg-card px-3 text-xs font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+        <span aria-hidden="true" className={'size-2.5 shrink-0 rounded-full ' + lanes[key][1]} />
+        {t(`Board.${key}`)}
+      </a>)}
+    </nav>
+    <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">{visible.map(column)}</div>
+  </>;
 }
