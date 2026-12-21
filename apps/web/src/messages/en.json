@@ -1,4 +1,21 @@
 {
+  "Adopt": {
+    "title": "Review a reusable skill",
+    "help": "Check both results. Remove private details and make the rule general. Saving adds it to your library. Assign it separately when ready.",
+    "name": "Review the evidence",
+    "save": "Approve and save skill",
+    "compare": "Compare profile revisions",
+    "effort": "Reasoning effort",
+    "notes": "Knowledge access",
+    "delegate": "Accepts assignments",
+    "children": "Subtask limit",
+    "tools": "Tool call limit",
+    "skills": "Skill assignment revision",
+    "changed": "Changed",
+    "yes": "Yes",
+    "no": "No",
+    "saved": "Skill saved in your library"
+  },
   "Cases": {
     "help": "Use fictional inputs. The last ten comparisons show completed checks, changes to instructions since tracking began and reported tokens. A dash means unknown. Repeating uses current profiles.",
     "matches": "Expected text found",

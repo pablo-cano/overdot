@@ -1,4 +1,21 @@
 {
+  "Adopt": {
+    "title": "Examiner une compétence réutilisable",
+    "help": "Vérifiez les deux résultats. Retirez les données privées et généralisez la règle. Enregistrez-la dans votre bibliothèque puis attribuez-la séparément.",
+    "name": "Vérifier les preuves",
+    "save": "Approuver et enregistrer",
+    "compare": "Comparer les versions du profil",
+    "effort": "Effort de raisonnement",
+    "notes": "Accès aux connaissances",
+    "delegate": "Accepte les délégations",
+    "children": "Limite de sous-tâches",
+    "tools": "Limite d’appels aux outils",
+    "skills": "Version des attributions de compétences",
+    "changed": "Modifié",
+    "yes": "Oui",
+    "no": "Non",
+    "saved": "Compétence enregistrée dans la bibliothèque"
+  },
   "Cases": {
     "help": "Utilisez des données fictives. Les dix dernières comparaisons indiquent les contrôles terminés, les modifications des consignes enregistrées et les jetons déclarés. Un tiret indique une valeur inconnue. Les nouveaux essais utilisent les profils actuels.",
     "matches": "Texte attendu trouvé",

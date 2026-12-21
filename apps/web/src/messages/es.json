@@ -1,4 +1,21 @@
 {
+  "Adopt": {
+    "title": "Revisar una habilidad reutilizable",
+    "help": "Comprueba ambos resultados. Elimina datos privados y generaliza la regla. Al guardar se añade a tu biblioteca. Asígnala por separado cuando esté lista.",
+    "name": "Revisar las evidencias",
+    "save": "Aprobar y guardar habilidad",
+    "compare": "Comparar versiones del perfil",
+    "effort": "Esfuerzo de razonamiento",
+    "notes": "Acceso al conocimiento",
+    "delegate": "Acepta delegaciones",
+    "children": "Límite de subtareas",
+    "tools": "Límite de uso de herramientas",
+    "skills": "Versión de las asignaciones de habilidades",
+    "changed": "Cambio",
+    "yes": "Sí",
+    "no": "No",
+    "saved": "Habilidad guardada en la biblioteca"
+  },
   "Cases": {
     "help": "Usa datos ficticios. Las diez últimas comparaciones muestran las comprobaciones terminadas, los cambios de instrucciones registrados y los tokens declarados. Un guion indica que falta el dato. Al repetir se usan los perfiles actuales.",
     "matches": "Con el texto esperado",

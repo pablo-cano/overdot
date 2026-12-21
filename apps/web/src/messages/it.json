@@ -1,4 +1,21 @@
 {
+  "Adopt": {
+    "title": "Esamina una competenza riutilizzabile",
+    "help": "Controlla entrambi i risultati. Rimuovi i dati privati e generalizza la regola. Salvandola la aggiungi alla libreria. Assegnala separatamente quando è pronta.",
+    "name": "Verifica le prove",
+    "save": "Approva e salva la competenza",
+    "compare": "Confronta versioni del profilo",
+    "effort": "Sforzo di ragionamento",
+    "notes": "Accesso alle conoscenze",
+    "delegate": "Accetta deleghe",
+    "children": "Limite di sottoattività",
+    "tools": "Limite chiamate agli strumenti",
+    "skills": "Versione assegnazione competenze",
+    "changed": "Modifica",
+    "yes": "Sì",
+    "no": "No",
+    "saved": "Competenza salvata nella libreria"
+  },
   "Cases": {
     "help": "Usa dati fittizi. Gli ultimi dieci confronti mostrano le verifiche completate, le modifiche registrate alle istruzioni e i token dichiarati. Un trattino indica un dato mancante. Le nuove prove usano i profili attuali.",
     "matches": "Testo previsto trovato",

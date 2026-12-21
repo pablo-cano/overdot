@@ -156,9 +156,34 @@ export function ProfileHistory({ id, versions }: { id: string; versions: Version
   const t = useTranslations();
   const { run, pending, error } = useFlow();
   const current = versions[0]?.revision;
+  const [left,setLeft]=useState(String(versions[1]?.revision??''));
+  const [right,setRight]=useState(String(current??''));
+  const before=versions.find(v=>String(v.revision)===left);
+  const after=versions.find(v=>String(v.revision)===right);
+  const choices=versions.map(v=>({value:String(v.revision),label:t('Evaluate.version',{n:v.revision})}));
+  const keys=['name','description','provider','model','reasoningEffort','instructions','knowledgeAccess','acceptDelegation','maxChildren','toolLimit','skillAssignmentsVersion'] as const;
+  const names=[t('Agents.name'),t('Agents.description'),t('Agents.provider'),t('Agents.model'),t('Adopt.effort'),t('Agents.instructions'),t('Adopt.notes'),t('Adopt.delegate'),t('Adopt.children'),t('Adopt.tools'),t('Adopt.skills')];
   return <section className="grid min-w-0 gap-3 rounded-2xl border bg-card p-4 text-sm sm:p-6">
     <h2 className="text-xl font-semibold">{t('Evaluate.history')}</h2>
     <p>{t('Evaluate.scope')}</p>
+    {before&&after&&<section data-profile-diff="" className="grid min-w-0 gap-3 rounded-xl bg-muted p-3">
+      <h3 className="font-semibold">{t('Adopt.compare')}</h3>
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+        {([before,after] as const).map(({profile,revision},i)=><div className="min-w-0 rounded-xl bg-background p-3" key={i}>
+          <label htmlFor={'revision-'+i}>{t('Evaluate.version',{n:revision})} · {i?'B':'A'}</label>
+          <Choice id={'revision-'+i} value={String(revision)} items={choices} onChange={i?setRight:setLeft}/>
+          <dl className="mt-3 grid gap-2">
+            {keys.map((key,n)=>{
+              const v=profile[key],different=before.profile[key]!==after.profile[key];
+              return <div key={key} className={different?'border-s-2 border-foreground ps-2':'text-muted-foreground'}>
+                <dt className="text-xs font-medium">{names[n]}{different&&' · '+t('Adopt.changed')}</dt>
+                <dd className="whitespace-pre-wrap [overflow-wrap:anywhere]">{typeof v==='boolean'?t(v?'Adopt.yes':'Adopt.no'):key==='provider'?t(`Agents.${profile.provider}`):v??'—'}</dd>
+              </div>;
+            })}
+          </dl>
+        </div>)}
+      </div>
+    </section>}
     {error}
     {versions.map(({profile,revision,saved}) => (
       <details className="min-w-0 border-t pt-3 [overflow-wrap:anywhere]" key={revision}>

@@ -1,3 +1,5 @@
+import { skillRepository } from './skills';
+import { suitableLesson } from '@overdot/core';
 import { freshSources } from './knowledge';
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
@@ -172,6 +174,25 @@ export async function startFlow(
               and bool_or(t.state<>'completed')=${!!action.incomplete}
             from task t where t.owner_id=g.owner_id and t.id=any(g.tasks))`);
         return result.rowCount?{id}:'revisionConflict' as const;
+      }
+      if(action.action==='reviewSkill'){
+        const allowed=await tx.execute(sql`select 1 from learning_preference where owner_id=${owner} and enabled for share`);
+        if(!allowed.rowCount)return 'revisionConflict' as const;
+        const live=await tx.execute(sql`select 1 from agent where owner_id=${owner} and id=${action.agent} and profile_revision=${action.revision} for share`);
+        if(!live.rowCount)return 'revisionConflict' as const;
+        const match=repeatedMisses(await evaluations(tx,owner)).find(r=>r.task===id&&r.previous===action.previous&&r.agent===action.agent);
+        if(!match)return 'revisionConflict' as const;
+        let skillId:string|null=null;
+        if(action.skill){
+          if(!suitableLesson(action.skill.name+' '+action.skill.instructions))return 'invalid' as const;
+          const store=skillRepository(tx,owner);
+          const saved=(await store.list()).find(r=>r.instructions===action.skill!.instructions)??await store.create(owner,action.skill);
+          if(typeof saved==='string')return saved;
+          skillId=saved.skillId;
+        }
+        await tx.execute(sql`insert into evaluation_skill_decision(owner_id,task_id,prior_task,accepted,skill_id)
+          values(${owner},${id},${action.previous},${!!action.skill},${skillId})`);
+        return {id};
       }
       if (action.action==='signals') {
         await tx.execute(sql`insert into learning_preference(owner_id,enabled) values(${owner},${action.enabled})
@@ -428,15 +449,16 @@ export async function agentVersions(db:Database, owner:string, agent:string) {
     where owner_id=${owner} and agent_id=${agent} order by revision desc`)).rows;
 }
 
-export async function evaluations(db:Database, owner:string) {
+export async function evaluations(db:Pick<Database,'execute'>, owner:string) {
   return (await db.execute<{
     id:string; task:string; agent:string; name:string|null; state:import('@overdot/core').TaskState;
     objective:string; expected:string; reply:string|null; matched:boolean|null; revision:number; current:number;
-    instructions:string; requests:number; model:string|null; provider:Profile['provider']; control:boolean; adjusted:boolean|null;
+    instructions:string; requests:number; model:string|null; provider:Profile['provider']; control:boolean; adjusted:boolean|null; reviewed:boolean;
     skills:{name:string;revision:number}[]; tokens:number|null; duration:number|null; attempt:number;
   }>(sql`
     with recent as (select * from agent_evaluation where owner_id=${owner} order by created_at desc,id desc limit 10)
     select e.id,t.id task,t.agent_id agent,t.agent_name name,t.state,t.objective,t.model,t.provider,e.expected,left(a.reply,1200) reply,
+      exists(select 1 from evaluation_skill_decision d where d.owner_id=e.owner_id and d.task_id=t.id) reviewed,
       e.skill_control and t.id=e.second_task as control,t.id=any(e.adjustments) as adjusted,t.attempt_count as attempt,
       coalesce((select jsonb_agg(jsonb_build_object('name',s->>'name','revision',s->'revision')) from jsonb_array_elements(t.skill_snapshot) as s),'[]'::jsonb) skills,
       (select round(sum(extract(epoch from finished_at-started_at))*1000)::float8 from task_attempt where task_id=t.id and finished_at is not null) duration,
@@ -449,4 +471,20 @@ export async function evaluations(db:Database, owner:string) {
     join agent g on g.id=t.agent_id and g.owner_id=e.owner_id
     left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
     order by e.created_at desc,e.id,(e.first_task=t.id) desc`)).rows;
+}
+
+export function repeatedMisses(results:Awaited<ReturnType<typeof evaluations>>){
+  const suggestions:{task:string;previous:string;agent:string;name:string|null;revision:number;expected:string}[]=[];
+  const latest=new Map<string,typeof results>();
+  for(const row of results){
+    if(row.control||row.revision!==row.current)continue;
+    const key=JSON.stringify([row.agent,row.objective,row.expected]);
+    const history=latest.get(key)??[];
+    history.push(row);
+    latest.set(key,history);
+    const first=history[0];
+    if(history.length===2&&row.matched===false&&first?.matched===false&&!first.reviewed)
+      suggestions.push({task:first.task,previous:row.task,agent:first.agent,name:first.name,revision:first.revision,expected:first.expected});
+  }
+  return suggestions;
 }

@@ -22,6 +22,7 @@ export * from './media';
 export * from './realtime';
 export * from './operations';
 export * from './skills';
+import { skillDefinitionSchema } from './skills';
 export * from './tools';
 
 export * from './project-access';
@@ -46,6 +47,7 @@ export const createAgentSchema = z.strictObject({
   reasoningEffort: z.enum(reasoningEfforts).optional(),
 });
 export const flowAction=z.discriminatedUnion('action',[
+ z.strictObject({action:z.literal('reviewSkill'),id:idSchema,previous:idSchema,agent:idSchema,revision:z.int().positive(),skill:skillDefinitionSchema.nullable()}),
  z.strictObject({action:z.literal('parallel'),id:idSchema,objective:safeText(2000).refine(v=>!!v),project:idSchema.optional(),
     branches:z.array(z.strictObject({agent:idSchema,role:safeText(1000).refine(v=>!!v)})).min(2).max(4)}),
  z.strictObject({action:z.literal('closeGroup'),incomplete:z.literal(true).optional(),id:idSchema,review:safeText(1200).refine(v=>!!v)}),

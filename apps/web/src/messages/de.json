@@ -1,4 +1,21 @@
 {
+  "Adopt": {
+    "title": "Wiederverwendbare Fähigkeit prüfen",
+    "help": "Prüfe beide Ergebnisse. Entferne private Daten und verallgemeinere die Regel. Speichere sie in der Bibliothek und weise sie später separat zu.",
+    "name": "Belege prüfen",
+    "save": "Fähigkeit bestätigen und speichern",
+    "compare": "Profilversionen vergleichen",
+    "effort": "Denkaufwand",
+    "notes": "Wissenszugriff",
+    "delegate": "Nimmt Aufträge an",
+    "children": "Teilaufgabenlimit",
+    "tools": "Limit für Werkzeugaufrufe",
+    "skills": "Version der Fähigkeitszuweisung",
+    "changed": "Geändert",
+    "yes": "Ja",
+    "no": "Nein",
+    "saved": "Fähigkeit in der Bibliothek gespeichert"
+  },
   "Cases": {
     "help": "Nutze fiktive Daten. Die letzten zehn Vergleiche zeigen abgeschlossene Prüfungen, erfasste Anweisungsänderungen und gemeldete Tokens. Ein Strich steht für fehlende Daten. Wiederholungen verwenden die aktuellen Profile.",
     "matches": "Erwarteter Text gefunden",
