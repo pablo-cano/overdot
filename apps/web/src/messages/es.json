@@ -1,4 +1,14 @@
 {
+  "Budgets": {
+    "title": "Presupuestos de solicitudes",
+    "none": "Sin límite",
+    "count": "{used} de {total} reservadas",
+    "cap": "Límite de solicitudes para {name}",
+    "agent": "Agentes",
+    "project": "Proyectos",
+    "save": "Guardar",
+    "help": "Limita las solicitudes al modelo en chat, tareas y código. Se aplican ambos límites. Cada reserva cuenta aunque falle. La voz y otros servicios van aparte. Usa 0 para bloquear o deja el campo vacío para quitar el límite y borrar el contador. Restablecer inicia otro periodo."
+  },
   "Trends": {
     "weekly": "Últimos siete días · UTC",
     "active": "Puestos ocupados",

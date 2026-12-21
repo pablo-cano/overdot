@@ -1,4 +1,14 @@
 {
+  "Budgets": {
+    "title": "Budgets de requêtes",
+    "none": "Illimité",
+    "count": "{used} sur {total} réservées",
+    "cap": "Plafond pour {name}",
+    "agent": "Agents",
+    "project": "Projets",
+    "save": "Enregistrer",
+    "help": "Limitez les requêtes au modèle du chat, des tâches et du code. Les deux plafonds s’appliquent. Chaque réservation compte même en cas d’échec. La voix et les autres services sont à part. Saisissez 0 pour bloquer ou laissez vide pour supprimer le plafond et le compteur. Réinitialisez pour une nouvelle période."
+  },
   "Trends": {
     "weekly": "Sept derniers jours · UTC",
     "active": "Places occupées",

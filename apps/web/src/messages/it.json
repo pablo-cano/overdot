@@ -1,4 +1,14 @@
 {
+  "Budgets": {
+    "title": "Budget di richieste",
+    "none": "Illimitato",
+    "count": "{used} di {total} prenotate",
+    "cap": "Limite per {name}",
+    "agent": "Agenti",
+    "project": "Progetti",
+    "save": "Salva",
+    "help": "Limita le richieste al modello per chat, attività e codice. Valgono entrambi i limiti. Ogni prenotazione conta anche in caso di errore. Voce e altri servizi sono separati. Usa 0 per bloccare o lascia vuoto per eliminare limite e contatore. Reimposta per un nuovo periodo."
+  },
   "Trends": {
     "weekly": "Ultimi sette giorni · UTC",
     "active": "Posti occupati",

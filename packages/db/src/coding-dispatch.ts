@@ -1,3 +1,4 @@
+import { reserveRequest } from './budgets';
 import { codingProvider, permitsModel, usageSchema, type ModelUsage, type OpenAIModel } from '@overdot/core';
 import { gatewayLimits, liveProbeCaps, scriptedCodingModel } from '@overdot/core/coding';
 import { and, desc, eq, sql } from 'drizzle-orm';
@@ -28,6 +29,7 @@ export async function reserveCoding(tx: TaskTransaction, task: TaskRow, sequence
       .where(and(byAttempt, eq(codingRequests.sequence, sequence - 1)));
     if (!prior?.admitted) return false;
   }
+  if(task.provider!=='deterministic'&&!await reserveRequest(tx,task))return false;
   await tx.insert(codingRequests).values({ taskId: task.id, attempt: task.attemptCount, sequence, reserved, state: 'dispatched', startedAt: wallTime });
   return true;
 }

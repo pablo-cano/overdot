@@ -1,4 +1,14 @@
 {
+  "Budgets": {
+    "title": "Anfragebudgets",
+    "none": "Unbegrenzt",
+    "count": "{used} von {total} reserviert",
+    "cap": "Anfragelimit für {name}",
+    "agent": "Agenten",
+    "project": "Projekte",
+    "save": "Speichern",
+    "help": "Beide Limits gelten für Modellanfragen in Chat, Aufgaben und Code. Jede Reservierung zählt auch bei Fehlern. Sprache und andere Dienste sind getrennt. 0 blockiert, ein leeres Feld entfernt Limit und Zähler. Zurücksetzen beginnt einen neuen Zeitraum."
+  },
   "Trends": {
     "weekly": "Letzte sieben Tage · UTC",
     "active": "Belegte Plätze",

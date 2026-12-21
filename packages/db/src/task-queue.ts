@@ -20,6 +20,7 @@ import { codingRepositories, codingRequests, taskAttempts, tasks, toolWork } fro
 import { allowsScopedTool, authorizedTool, expireApprovals, fingerprintFor } from './tool-work';
 import { nextAdmittedTask } from './task-capacity';
 import { workspaceActorAllowed } from './workspace-authority';
+import { reserveRequest } from './budgets';
 import { admitService } from './service-policy';
 import { attemptIdentity, cancelTree, changeTask, consumeTool, recordTaskEvent, wallTime, type TaskRow, type TaskTransaction } from './task-storage';
 
@@ -246,7 +247,7 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
           select id,requests<request_cap as available from work_chain
           where owner_id=${task.ownerId} and current_task=${task.id} and status='running' for update`)).rows : [];
         if (flow && !flow.available) return false;
-        if(!attempt || attempt.count>=executionLimits.requestsPerPhase || !await admitService(tx,task.ownerId,'model_request',`task:${claim.id}:${claim.number}:request:${attempt.count+1}`)) return false;
+        if(!attempt || attempt.count>=executionLimits.requestsPerPhase || !await reserveRequest(tx,task,`task:${claim.id}:${claim.number}:request:${attempt.count+1}`)) return false;
         if (flow) await tx.execute(sql`update work_chain set requests=requests+1 where id=${flow.id}`);
         await tx.update(taskAttempts).set({recall,modelRequests:attempt.count+1}).where(identity);
         return true;

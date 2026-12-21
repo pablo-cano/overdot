@@ -1,6 +1,7 @@
 import { idSchema, mayManage } from '@overdot/core';
 import { deploymentPolicy } from '@overdot/core/config';
-import { consumption } from '@overdot/db/workspace';
+import { BudgetPanel } from '@/components/budget-panel';
+import { budgets,consumption } from '@overdot/db/workspace';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
@@ -71,6 +72,7 @@ export default async function ConsumptionPage({ searchParams }: { searchParams: 
           </li>)}
         </ul>}
       </>}
+      {!installation&&<BudgetPanel rows={await budgets(getDatabase(),scope.ownerId,scope.actorId)??[]}/>}
     </section>
   </SystemSettings>;
 }

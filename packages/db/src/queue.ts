@@ -9,7 +9,7 @@ import { recallReceipt, referencesForRun, type ProjectReferenceScope } from './k
 import { effectiveAccountModels } from './model-control';
 import { conversations, turns } from './schema';
 import { workspaceActorAllowed } from './workspace-authority';
-import { admitService } from './service-policy';
+import { reserveRequest } from './budgets';
 
 const liveClaim = (id: string) => and(eq(turns.id, id), eq(turns.state, 'running'), sql`${turns.leaseUntil} > clock_timestamp()`);
 
@@ -61,7 +61,7 @@ export function turnQueue(db: Database) {
         if(turn.attachmentIds.length&&!mayUseAttachments(turn,await attachedContext(tx,turn.ownerId,turn,turn.attachmentIds),turn.attachmentIds.length)) return false;
         const recall=await recallReceipt(tx,turn,references);
         if(recall===false)return false;
-        if(turn.modelRequests>=executionLimits.requestsPerPhase || !await admitService(tx,turn.ownerId,'model_request',`turn:${claim.id}:request:${turn.modelRequests+1}`)) return false;
+        if(turn.modelRequests>=executionLimits.requestsPerPhase || !await reserveRequest(tx,turn,`turn:${claim.id}:request:${turn.modelRequests+1}`)) return false;
         await tx.update(turns).set({ recall,modelRequests: turn.modelRequests+1 }).where(eq(turns.id,claim.id));
         return true;
       });

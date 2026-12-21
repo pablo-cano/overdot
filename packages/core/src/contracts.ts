@@ -269,3 +269,11 @@ export const orderPanel=z.object({rows:z.array(z.object({
 }))});
 export type OrderAction=z.infer<typeof orderAction>;
 export type OrderPanel=z.infer<typeof orderPanel>;
+
+export const requestBudget=z.strictObject({
+  id:idSchema,scope:z.enum(['agent','project']),revision:z.int().nonnegative(),
+  limit:z.int().min(0).max(1000000).nullable(),used:z.int().nonnegative(),reset:z.boolean(),
+});
+export const budgetRow=requestBudget.omit({reset:true}).extend({name:z.string().nullable()});
+export type RequestBudget=z.infer<typeof requestBudget>;
+export type BudgetRow=z.infer<typeof budgetRow>;

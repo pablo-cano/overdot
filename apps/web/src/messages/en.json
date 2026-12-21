@@ -1,4 +1,14 @@
 {
+  "Budgets": {
+    "title": "Request budgets",
+    "none": "Unlimited",
+    "count": "{used} of {total} reserved",
+    "cap": "Request limit for {name}",
+    "agent": "Agents",
+    "project": "Projects",
+    "save": "Save",
+    "help": "Limit model requests in chat, tasks and coding. Both limits apply. Each reservation counts even on failure. Voice and other services are separate. Use 0 to block or leave blank to remove the limit and clear its counter. Reset starts a new period."
+  },
   "Trends": {
     "weekly": "Last seven days · UTC",
     "active": "Occupied slots",
