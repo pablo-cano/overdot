@@ -14,7 +14,8 @@
     "reset": "예시 복원",
     "steps": "단계",
     "copy": "단계 링크 복사",
-    "copied": "링크 복사됨"
+    "copied": "링크 복사됨",
+    "duration": "어디에 시간이 걸렸나요?"
   },
   "Signals": {
     "title": "학습 제안",

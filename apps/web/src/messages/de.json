@@ -14,7 +14,8 @@
     "reset": "Beispiel zurücksetzen",
     "steps": "Schritte",
     "copy": "Link zum Schritt kopieren",
-    "copied": "Link kopiert"
+    "copied": "Link kopiert",
+    "duration": "Wo ist die Zeit geblieben?"
   },
   "Signals": {
     "title": "Lernvorschläge",

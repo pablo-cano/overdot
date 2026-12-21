@@ -14,7 +14,8 @@
     "reset": "Restaurar ejemplo",
     "steps": "Pasos",
     "copy": "Copiar enlace al paso",
-    "copied": "Enlace copiado"
+    "copied": "Enlace copiado",
+    "duration": "¿En qué se fue el tiempo?"
   },
   "Signals": {
     "title": "Sugerencias de aprendizaje",

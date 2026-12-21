@@ -1,3 +1,4 @@
+import { TimeBar } from '@/components/visual/time-bar';
 import { monitor } from '@overdot/db/workspace';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { notFound } from 'next/navigation';
@@ -35,8 +36,9 @@ export default async function MonitorPage() {
     <p>{t('Monitor.hint')}</p>
     <p className="text-muted-foreground">{t('Monitor.scope')}</p>
     {rows.map(({id,title,state,time,usage,review,event})=>
-      <Link key={id} prefetch={false} href={'/workspace/tasks/'+id+'#'+(event??'history')}
-        className="grid gap-3 rounded-xl border bg-card p-4 hover:border-foreground/30">
+      <article key={id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
+      <Link prefetch={false} href={'/workspace/tasks/'+id+'#'+(event??'history')}
+        className="grid gap-3 hover:underline">
         <span className="flex flex-wrap items-center gap-2 font-semibold">{title}<TaskStatus state={state}/><ArrowUpRight className="ms-auto size-4"/></span>
         <span className="flex flex-wrap gap-x-5 gap-y-2 tabular-nums">
           <strong>{t('Intervals.elapsed')} · {seconds(time.elapsed===null?null:time.elapsed/1000)}</strong>
@@ -48,6 +50,8 @@ export default async function MonitorPage() {
           {t('Playback.requests')} · {usage.requests}　{t('Playback.tokens')} · {usage.tokens??'—'}
           {usage.requests>0 && ' · '+(usage.coverage===null?t('Intervals.unknown'):t('Intervals.complete',{n:usage.complete,total:usage.records}))}
         </span>
-      </Link>)}
+      </Link>
+      <TimeBar id={id} time={time}/>
+      </article>)}
   </section>;
 }

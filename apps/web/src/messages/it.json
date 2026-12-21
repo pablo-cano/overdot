@@ -14,7 +14,8 @@
     "reset": "Ripristina esempio",
     "steps": "Passaggi",
     "copy": "Copia link al passaggio",
-    "copied": "Link copiato"
+    "copied": "Link copiato",
+    "duration": "Come è stato impiegato il tempo?"
   },
   "Signals": {
     "title": "Suggerimenti di apprendimento",

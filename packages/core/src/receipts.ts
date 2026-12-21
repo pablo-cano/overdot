@@ -4,6 +4,8 @@ type Timeline = Pick<TaskSnapshot,'createdAt'|'finishedAt'|'events'|'scheduledFo
 
 export function receipt(task: Timeline, asOf?: string) {
   const sums = { queue:0, active:0, human:0, retry:0, dependency:0, scheduled:0, gap:0 };
+  const segments:{kind:keyof typeof sums;ms:number;event:number|null}[]=[];
+  let event:number|null=null;
   const start = Date.parse(task.createdAt);
   const end = Date.parse(task.finishedAt ?? asOf ?? '');
   const elapsed = end >= start ? end-start : null;
@@ -12,19 +14,26 @@ export function receipt(task: Timeline, asOf?: string) {
   let incomplete = elapsed === null;
   const seen = new Map<number,Timeline['events'][number]>();
   const events = [...task.events].sort((a,b)=>a.id-b.id);
-  const invalid = () => ({elapsed, sums:{queue:0,active:0,human:0,retry:0,dependency:0,scheduled:0,gap:elapsed ?? 0},incomplete:true});
+  const invalid = () => ({elapsed,segments:[] as typeof segments, sums:{queue:0,active:0,human:0,retry:0,dependency:0,scheduled:0,gap:elapsed ?? 0},incomplete:true});
   if (elapsed === null) return invalid();
+  const record=(ms:number)=>{
+    if(!ms)return;
+    sums[mode]+=ms;
+    const last=segments.at(-1);
+    if(last && last.kind===mode)last.ms+=ms;
+    else segments.push({kind:mode,ms,event:mode==='gap'?null:event});
+  };
   const add = (until:number) => {
     if (mode === 'scheduled') {
       const due = Date.parse(task.scheduledFor ?? '');
       if (!Number.isFinite(due)) mode = 'gap';
       else if (due < until) {
-        sums.scheduled += Math.max(0,due-previous);
+        record(Math.max(0,due-previous));
         previous = Math.max(previous,due);
         mode = 'queue';
       }
     }
-    sums[mode] += until-previous;
+    record(until-previous);
     previous = until;
   };
   let closed = false;
@@ -43,6 +52,7 @@ export function receipt(task: Timeline, asOf?: string) {
       mode='gap';
     }
     add(Math.min(at,end));
+    event=e.id;
     switch(e.kind) {
       case 'scheduled': mode='scheduled'; break;
       case 'queued': case 'approval_granted': case 'dependencies_ready': mode='queue'; break;
@@ -59,7 +69,7 @@ export function receipt(task: Timeline, asOf?: string) {
     mode='gap';
   }
   add(end);
-  return {elapsed,sums,incomplete:incomplete || sums.gap>0};
+  return {elapsed,sums,segments,incomplete:incomplete || sums.gap>0};
 }
 
 type Entry = {count:number;usage:{inputTokens:number|null;outputTokens:number|null;calls?:number}|null};

@@ -14,7 +14,8 @@
     "reset": "Restore example",
     "steps": "Steps",
     "copy": "Copy step link",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "duration": "Where did the time go?"
   },
   "Signals": {
     "title": "Learning suggestions",
