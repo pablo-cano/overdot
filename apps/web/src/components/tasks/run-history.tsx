@@ -13,6 +13,13 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
   const t = useTranslations();
   const labels = useTranslations('Playback');
   const [cursor, seek] = useState<string>();
+  useEffect(()=>{
+    const event=location.hash.slice(1);
+    if (/^[we]\d+$/.test(event)) {
+      seek(event);
+      document.getElementById('history')?.scrollIntoView();
+    }
+  },[]);
   const [playing, toggle] = useState(false);
   const [speed, setSpeed] = useState(1);
   const entries = [

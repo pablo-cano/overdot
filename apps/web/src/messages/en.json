@@ -1,4 +1,13 @@
 {
+  "Monitor": {
+    "title": "System monitor",
+    "why": "Where did the time go?",
+    "queue": "Oldest ready task",
+    "fresh": "Last Worker signal",
+    "review": "Between steps",
+    "scope": "Up to 30 tasks in this workspace, with decisions first. Times are in seconds. A dash means unavailable.",
+    "hint": "Check whether the queue keeps growing across refreshes. Execution includes tools and model time. Provider latency is unavailable."
+  },
   "Reuse": {
     "again": "Use this workflow again",
     "relative": "Last approved report · #{version}",

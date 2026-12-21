@@ -53,7 +53,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       />
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t('Tasks.headline')}</h1>
-        <Link href="/workspace/approvals" className="ml-auto mr-2 text-sm font-medium hover:underline">{t('Supervision.inbox')}</Link>
+        <Link prefetch={false} href="/workspace/tasks/monitor" className="ms-auto text-sm font-medium hover:underline">{t('Monitor.title')}</Link>
+        <Link href="/workspace/approvals" className="mr-2 text-sm font-medium hover:underline">{t('Supervision.inbox')}</Link>
         <ActionDialog label={t('Hub.newTask')} primary wide>
           <p className="mb-3 text-sm text-muted-foreground">{t('Tasks.intro')}</p>
           <TaskForm

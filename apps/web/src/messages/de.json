@@ -1,4 +1,13 @@
 {
+  "Monitor": {
+    "title": "Systemmonitor",
+    "why": "Wo ist die Zeit geblieben?",
+    "queue": "Älteste bereite Aufgabe",
+    "fresh": "Letztes Worker-Signal",
+    "review": "Zwischen Schritten",
+    "scope": "Bis zu 30 Aufgaben in diesem Bereich, Entscheidungen zuerst. Zeiten in Sekunden. Ein Strich steht für fehlende Daten.",
+    "hint": "Prüfe bei weiteren Aktualisierungen, ob die Warteschlange wächst. Die Ausführung umfasst Tools und Modell. Die Anbieterlatenz ist unbekannt."
+  },
   "Reuse": {
     "again": "Diesen Ablauf erneut verwenden",
     "relative": "Zuletzt genehmigter Bericht · Nr. {version}",

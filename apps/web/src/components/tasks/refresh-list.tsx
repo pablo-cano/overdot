@@ -7,9 +7,9 @@ export function RefreshTaskList({ active, nextAt, board }: { active: boolean; bo
   const router = useRouter();
   useEffect(() => {
     if (!active && !nextAt && !board) return;
-    const refresh = () => { if (document.visibilityState === 'visible') router.refresh(); };
+    const refresh = () => { if (document.visibilityState === 'visible' && navigator.onLine) router.refresh(); };
     let interval: number | undefined;
-    const start = () => { interval = window.setInterval(refresh, active ? 3500 : 15000); };
+    const start = () => { interval = window.setInterval(refresh, active ? 5000 : 20000); };
     let timer: number | undefined;
     const wait = () => {
       const remaining = Date.parse(nextAt ?? '') - Date.now();
@@ -19,7 +19,8 @@ export function RefreshTaskList({ active, nextAt, board }: { active: boolean; bo
     if (active || board) start();
     else wait();
     document.addEventListener('visibilitychange', refresh);
-    return () => { document.removeEventListener('visibilitychange', refresh); window.clearTimeout(timer); window.clearInterval(interval); };
+    window.addEventListener('online', refresh);
+    return () => { window.removeEventListener('online',refresh); document.removeEventListener('visibilitychange', refresh); window.clearTimeout(timer); window.clearInterval(interval); };
   }, [router, active, nextAt, board]);
   return null;
 }

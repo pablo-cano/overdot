@@ -1,6 +1,6 @@
 services:
   app:
-    image: overdot-personal-preview:0.5.5
+    image: overdot-personal-preview:0.5.6
     platform: linux/amd64
     pull_policy: never
     init: true

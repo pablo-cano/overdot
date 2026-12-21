@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import type { AgentAppearance } from '@overdot/core/appearance';
 import { isTaskActive, metered, receipt } from '@overdot/core';
 import { ArrowRight, BellRing, Building2, CircleAlert, Clock3, GitBranch, List, Play, RotateCw, X } from 'lucide-react';
 import { AgentAvatar } from '../agent-avatar';
@@ -17,35 +16,6 @@ import { Recall } from './lessons';
 import type { OfficeData, OfficeProps } from './office-loader';
 
 type Row = OfficeData['rows'][number];
-
-function Desk({id,appearance,active,waiting}:{id:string;appearance?:AgentAppearance|null;active:boolean;waiting:boolean}) {
-  const color=waiting?'#ffbf68':active?'#51c7a6':'#9ba9c1';
-  return <span aria-hidden="true" className="relative block w-40 max-w-full">
-    <svg viewBox="0 0 180 128" className="block w-full" fill="none" strokeLinejoin="round">
-      <path d="M3 83 90 40 177 83 90 126Z" fill="currentColor" opacity=".055"/>
-      <path d="M28 86 83 58 151 92 94 119Z" fill="#162137" opacity=".13"/>
-      <path d="M41 54 68 41 93 53 65 67Z" fill="#8a94b4"/>
-      <path d="M38 52V24Q38 15 46 12L61 5Q69 2 69 11V40L44 55Z" fill="#8592b2"/>
-      <path d="M39 23 62 12V39L39 49Z" fill="#677292"/>
-      <path d="M37 68V91L47 96V73M96 93V119L105 114V88M144 67V91L153 86V62" fill="#77829c" />
-      <path d="M31 63 94 32 158 64V72L96 103 31 71Z" fill="#a5adc2"/>
-      <path d="M31 63 94 32 158 64 96 95Z" fill="#fff5df" stroke="#dacfb8"/>
-      <path d="M31 63 96 95V103L31 71Z" fill="#d5bc96"/>
-      <path d="M64 64 89 52 105 60 81 72Z" fill="#94a1ba"/>
-      <path d="M73 64 91 55M78 66 96 57M83 68 101 59" stroke="#f4f8ff" strokeWidth="2"/>
-      <path d="M103 65 111 61 125 68 116 73Z" fill="#667389"/>
-      <path d="M112 54 112 66" stroke="#57647e" strokeWidth="5"/>
-      <path d="M92 22 96 20 137 40V69L133 71 92 51Z" fill="#263449"/>
-      <path d="M93 22 133 42V71L93 51Z" fill="#42516b"/>
-      <path d="M97 29 128 44V62L97 47Z" fill="#263449"/>
-      <path d="M102 36 123 46M102 41 116 48" stroke={color} strokeWidth="3" strokeLinecap="round"/>
-      <path d="M67 77 84 85" stroke={color} strokeWidth="4" strokeLinecap="round"/>
-      <path d="M135 82 149 88 146 103 138 100Z" fill="#bc7956"/>
-      <path d="M142 90Q122 78 132 72Q141 73 142 90M142 88Q140 67 152 67Q159 76 142 88M143 91Q152 77 159 84Q157 91 143 91" fill="#41ac89"/>
-    </svg>
-    <AgentAvatar agentId={id} appearance={appearance} className="absolute start-[24%] top-[8%] size-[35%]"/>
-  </span>;
-}
 
 function Inspector({row, at, manage}:{row:Row;at:string;manage:boolean}) {
   const t=useTranslations();
@@ -97,6 +67,7 @@ export default function Office({data,agents,projects,filters,scope,manage}:Offic
   }
   const moving=(row:Row)=>isTaskActive(row.state)||!!row.flow;
   const staff=agents.filter(a=>(!filters.agent || a.id===filters.agent)&&(!(filters.q||filters.project)||bucket.has(a.id)));
+  staff.sort((a,b)=>Number(!!bucket.get(b.id)?.[0]?.pending)-Number(!!bucket.get(a.id)?.[0]?.pending));
   const person=staff.find(a=>a.id===selected);
   const mine=bucket.get(selected)??[];
   const row=mine.find(r=>r.id===picked)??mine[0];
@@ -137,20 +108,20 @@ export default function Office({data,agents,projects,filters,scope,manage}:Offic
     ['input',CircleAlert,relevant.filter(r=>r.blocked||r.held||r.expired)],
   ] as const;
   return <section data-office="" className="grid min-w-0 gap-4 text-sm [overflow-wrap:anywhere]">
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-center gap-1 border-b pb-3">
       {categories.map(([label,Icon,items])=><button type="button" key={label} disabled={!items.length}
         onClick={e=>open(items[0]!.agent,items[0]!.id,e.currentTarget)}
-        className={'flex min-h-10 items-center gap-2 rounded-xl border px-3 font-medium enabled:hover:underline disabled:text-muted-foreground '+(label==='decision'&&items.length?'bg-amber-100 text-amber-950':'bg-card')}>
-        <Icon className="size-4"/>{o(label)} <b>{items.length}</b>
+        className={'flex min-h-9 items-center gap-2 rounded-lg px-2.5 text-xs font-medium enabled:hover:bg-accent disabled:text-muted-foreground '+(label==='decision'&&items.length?'bg-amber-500/10 text-amber-800 dark:text-amber-300':'')}>
+        <Icon className="size-4"/>{o(label)} <span className="rounded-md bg-muted px-1.5 py-0.5 tabular-nums text-foreground">{items.length}</span>
       </button>)}
-      <Link href={'/workspace/tasks?'+new URLSearchParams({...filters,state:'failed'})} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 hover:underline">
+      <Link href={'/workspace/tasks?'+new URLSearchParams({...filters,state:'failed'})} className="inline-flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-accent">
         {t('Tasks.status.failed')} <b>{failures}</b>
       </Link>
     </div>
-    {!!decisions.length && <details className="rounded-xl border p-3" open={decisions.length<=3}>
-      <summary className="cursor-pointer font-semibold">{t('Supervision.inbox')} · {decisions.length}</summary>
-      {decisions.map(d=><button type="button" key={d.id} className="mt-2 flex w-full flex-wrap justify-between gap-2 rounded-lg bg-sidebar p-3 text-start hover:underline" onClick={e=>open(d.agent,d.id,e.currentTarget)}>
-        <span>{d.name??t('Agents.defaultName')} · {d.title}</span>
+    {!!decisions.length && <details className="rounded-xl border bg-card px-4 py-3" open={decisions.length<=3}>
+      <summary className="cursor-pointer text-sm font-medium">{t('Supervision.inbox')} · {decisions.length}</summary>
+      {decisions.map(d=><button type="button" key={d.id} className="mt-3 flex w-full flex-wrap items-center justify-between gap-2 border-t pt-3 text-start text-sm hover:underline" onClick={e=>open(d.agent,d.id,e.currentTarget)}>
+        <span className="inline-flex items-center gap-2"><span className="size-2 shrink-0 rounded-full bg-amber-500"/>{d.name??t('Agents.defaultName')} · {d.title}</span>
         {d.expires && <span>{o('expires')} · <LocalTimestamp value={new Date(d.expires).toISOString()}/></span>}
       </button>)}
     </details>}
@@ -160,27 +131,43 @@ export default function Office({data,agents,projects,filters,scope,manage}:Offic
       {(!seen||changed>0)&&<button type="button" className="underline" onClick={()=>{try{sessionStorage.setItem(key,String(latest));mark(latest);}catch{}}}>
         {seen ? o('changed',{n:changed})+' · ' : ''}{o('ack')}
       </button>}
-      <Button size="sm" variant="outline" className="ms-auto" onClick={()=>mode(!compact)}>{compact?<Building2/>:<List/>}{compact?o('title'):o('compact')}</Button>
+      <Button asChild size="sm" variant="ghost" className="ms-auto">
+        <Link prefetch={false} href="/workspace/tasks/monitor">{t('Monitor.title')}<ArrowRight/></Link>
+      </Button>
+      <Button size="sm" variant="outline" onClick={()=>mode(!compact)}>{compact?<Building2/>:<List/>}{compact?o('title'):o('compact')}</Button>
     </div>
     <div className={'grid min-w-0 items-start gap-4 '+(person?'lg:grid-cols-[minmax(0,1fr)_21rem]':'')}>
       <div className="grid min-w-0 gap-4">
         {!staff.length&&<p>{o('empty')}</p>}
-        {[...groups].map(([project,team])=><section key={project} className="rounded-3xl border bg-sidebar p-3 sm:p-5">
-          <h3 className="mb-3 flex items-center gap-2 font-semibold"><Building2 className="size-4"/>{projects.find(p=>p.id===project)?.name??o('team')} · {team.length}</h3>
-          <div className={compact?'grid gap-1':'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2 rounded-2xl p-1'}
-            style={compact?undefined:{backgroundImage:'repeating-linear-gradient(26.565deg,transparent 0 31px,#858aa21c 31px 32px),repeating-linear-gradient(-26.565deg,transparent 0 31px,#858aa21c 31px 32px)'}}>
+        {[...groups].map(([project,team])=><section key={project} className="grid min-w-0 gap-3">
+          <h3 className="flex items-center gap-2 font-semibold tracking-tight"><Building2 className="size-4 text-muted-foreground"/>
+            {projects.find(p=>p.id===project)?.name??o('team')}
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{team.length}</span>
+          </h3>
+          <div className={compact?'grid min-w-0 divide-y overflow-hidden rounded-xl border':'grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-3'}>
             {team.map(a=>{
               const tasks=bucket.get(a.id)??[], current=tasks.filter(moving), work=current[0];
               const waiting=tasks.some(r=>r.pending);
               return <button type="button" key={a.id} aria-pressed={a.id===selected} data-desk={a.id}
                 onClick={e=>open(a.id,work?.id??'',e.currentTarget)}
-                className={'group relative flex min-w-0 items-center gap-1 rounded-2xl border border-transparent p-2 hover:bg-card focus-visible:outline-2 aria-pressed:border-foreground aria-pressed:bg-card '+(compact?'flex-wrap gap-3 bg-card text-start':'flex-col justify-end')}>
-                {compact ? <AgentAvatar agentId={a.id} appearance={a.appearance} className="size-8"/> :
-                  <Desk id={a.id} appearance={a.appearance} active={!!tasks[0]?.active} waiting={waiting}/>}
-                <strong className="max-w-full truncate">{a.name??t('Agents.defaultName')}</strong>
-                {current.length>1&&<b className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{current.length}</b>}
-                {waiting ? <span className="rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-950">{o('decision')}</span> :
-                  work ? work.held || work.blocked ? <span>{o('input')}</span> : <TaskStatus state={work.state}/> : <span className="text-xs text-muted-foreground">{o('idle')}</span>}
+                className={'group flex min-w-0 gap-3 bg-card text-start transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none '+
+                  (compact?'flex-wrap items-center px-4 py-3 aria-pressed:bg-muted':'flex-col justify-between rounded-xl border p-4 shadow-xs hover:border-foreground/30 aria-pressed:border-foreground')}>
+                <span className="flex min-w-0 max-w-full items-center gap-2.5">
+                  <span className="relative grid size-9 shrink-0 place-items-center rounded-full bg-muted">
+                    <AgentAvatar agentId={a.id} appearance={a.appearance} className="size-7"/>
+                    <span aria-hidden="true" className={'absolute end-0 bottom-0 size-2.5 rounded-full ring-2 ring-card '+(waiting?'bg-amber-500':work?.state==='running'?'bg-emerald-500':work?'bg-sky-500':'bg-neutral-400')}/>
+                  </span>
+                  <strong className="min-w-0 truncate font-semibold tracking-tight">{a.name??t('Agents.defaultName')}</strong>
+                  {current.length>1&&<span className="rounded-md bg-muted px-1.5 text-xs tabular-nums">{current.length}</span>}
+                </span>
+                <span className={'min-w-0 text-muted-foreground '+(compact?'flex-1 basis-32 truncate':'line-clamp-2 min-h-10 leading-5')}>
+                  {work?.title??tasks[0]?.title??o('idle')}
+                </span>
+                <span className={'flex min-w-0 items-center justify-between gap-1 text-xs '+(compact?'':'w-full border-t pt-3')}>
+                  {waiting?<span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2 py-1 font-medium text-amber-800 dark:text-amber-300"><BellRing className="size-3.5"/>{o('decision')}</span>:
+                    work ? work.held || work.blocked ? <span>{o('input')}</span> : <TaskStatus state={work.state}/> : <span className="text-muted-foreground">{o('idle')}</span>}
+                  {!compact&&<ArrowRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground"/>}
+                </span>
                 {compact && tasks[0]?.source && <span>{tasks[0].sourceName??t('Agents.defaultName')} → {a.name??t('Agents.defaultName')}</span>}
               </button>;
             })}

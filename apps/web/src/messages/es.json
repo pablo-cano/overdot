@@ -1,4 +1,13 @@
 {
+  "Monitor": {
+    "title": "Monitor del sistema",
+    "why": "¿En qué se fue el tiempo?",
+    "queue": "Tarea lista más antigua",
+    "fresh": "Última señal del Worker",
+    "review": "Entre pasos",
+    "scope": "Hasta 30 tareas de este espacio, con las decisiones primero. Tiempos en segundos. Un guion indica que falta el dato.",
+    "hint": "Comprueba si la cola sigue creciendo al actualizar. La ejecución incluye herramientas y modelo. No hay medición de latencia del proveedor."
+  },
   "Reuse": {
     "again": "Volver a usar este flujo",
     "relative": "Último informe aprobado · #{version}",

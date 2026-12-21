@@ -1,4 +1,13 @@
 {
+  "Monitor": {
+    "title": "Moniteur système",
+    "why": "Où est passé le temps ?",
+    "queue": "Plus ancienne tâche prête",
+    "fresh": "Dernier signal du Worker",
+    "review": "Entre les étapes",
+    "scope": "Jusqu’à 30 tâches de cet espace, décisions en premier. Durées en secondes. Un tiret indique une valeur indisponible.",
+    "hint": "Vérifiez si la file continue de croître à chaque actualisation. L’exécution inclut outils et modèle. La latence du fournisseur est indisponible."
+  },
   "Reuse": {
     "again": "Réutiliser ce flux",
     "relative": "Dernier rapport approuvé · nº {version}",

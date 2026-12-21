@@ -1,4 +1,13 @@
 {
+  "Monitor": {
+    "title": "Monitor di sistema",
+    "why": "Come è stato impiegato il tempo?",
+    "queue": "Attività pronta più vecchia",
+    "fresh": "Ultimo segnale del Worker",
+    "review": "Tra le fasi",
+    "scope": "Fino a 30 attività dello spazio, prima le decisioni. Tempi in secondi. Il trattino indica un dato assente.",
+    "hint": "Controlla se la coda continua a crescere a ogni aggiornamento. L’esecuzione include strumenti e modello. Latenza del fornitore non disponibile."
+  },
   "Reuse": {
     "again": "Riutilizza questo flusso",
     "relative": "Ultimo rapporto approvato · n. {version}",
