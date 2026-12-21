@@ -161,6 +161,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
 export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, leaseMs = 8_000, resolve: RuntimeResolver = runtimeFor, slots: number = defaultTaskCapacity.local, fetchSource?: ResearchFetch, discover?: DiscoverForRun, documents?: DocumentForRun, visualInputs?:VisualForRun,remote?:(task:ClaimedTask,signal:AbortSignal)=>Promise<{reading:string}>) {
   const active = new Set<Promise<void>>();
   let sweepAt = 0;
+  let idleMs = 120;
   while (!shutdown.aborted) {
     try {
       if (Date.now() >= sweepAt) {
@@ -169,11 +170,12 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
         let recovered = 0;
         while (recovered < 8 && !shutdown.aborted && await queue.reconcileExpired()) recovered++;
         if (recovered) console.warn(JSON.stringify({ event: 'task_leases_reconciled', count: recovered }));
-        sweepAt = Date.now() + 300;
+        sweepAt = Date.now() + (active.size || recovered ? 300 : Math.max(300, idleMs));
       }
       if (shutdown.aborted) break;
       const task = active.size < slots ? await queue.claim(leaseMs) : undefined;
       if (task) {
+        idleMs = 120;
         const execution = executeTask(queue, task, shutdown, leaseMs, resolve, fetchSource, discover, documents,visualInputs,remote)
           .catch(() => console.error(JSON.stringify({ event: 'worker_task_settlement_unavailable' })))
           .finally(() => { active.delete(execution); });
@@ -184,7 +186,8 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
       console.error(JSON.stringify({ event: 'worker_task_queue_unavailable' }));
       await delay(1200, undefined, { signal: shutdown }).catch(() => undefined);
     }
-    await delay(120, undefined, { signal: shutdown }).catch(() => undefined);
+    await delay(active.size ? 120 : idleMs, undefined, { signal: shutdown }).catch(() => undefined);
+    idleMs = active.size ? 120 : Math.min(480, idleMs * 2);
   }
   await Promise.all(active);
 }

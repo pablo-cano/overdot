@@ -51,11 +51,13 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
       cross join lateral (values(greatest(s.start_at,b.lo),1),(least(s.stop_at,b.hi),-1)) e(instant,delta)
     ), peaks as (
       select d,sum(delta) over(partition by d order by instant) slots from edges
+    ), daily as (
+      select d,max(slots)::int peak from peaks group by d
     )
     select d::text as "day",coalesce(done,0) done,coalesce(failed,0) failed,median,
-      coalesce((select max(slots) from peaks p where p.d=b.d),0)::int peak,
+      coalesce(daily.peak,0) peak,
       (select count(*)::int from task where owner_id=${owner} and state in ('running','cancel_requested') and lease_until>statement_timestamp()) active
-    from bounds b left join finishes using(d) order by d`);
+    from bounds b left join finishes using(d) left join daily using(d) order by d`);
   return {pulse,week,queue,rows:rows.map(row=>{
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;

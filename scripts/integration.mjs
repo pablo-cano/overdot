@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { flowAction, parseAtlas } from '@overdot/core';
-import { advanceFlow, atlasView, budgets, localArtifactStore, parallelWork, startFlow, workspaceRepository } from '@overdot/db/workspace';
+import { advanceFlow, atlasView, budgets, localArtifactStore, monitor, parallelWork, startFlow, workspaceRepository } from '@overdot/db/workspace';
 import { executeTask } from '../apps/worker/src/task-worker.ts';
 import { documentWorker } from '../apps/worker/src/document-work.ts';
 import { reserveRequest } from '../packages/db/src/budgets.ts';
@@ -31,6 +31,22 @@ await withTestDatabase(async ({ db, root, rows }) => {
     await executeTask(queue, task, new AbortController().signal, 8000, undefined, undefined, undefined, documents);
     return task.id;
   }
+
+  const [{ midnight }] = await rows("select (date_trunc('day',now() at time zone 'UTC') at time zone 'UTC') - interval '24 hours' midnight");
+  for (const [start, end] of [[-60, 60], [-30, 0], [0, 30]]) {
+    await rows(`with report as (
+      insert into task(owner_id,request_id,agent_id,provider,instructions,locale,title,objective,state,attempt_count,created_at,finished_at)
+      values($1,gen_random_uuid(),$2,'deterministic','','en','Review','Check','completed',1,
+        $3::timestamptz+make_interval(secs=>$4),$3::timestamptz+make_interval(secs=>$5)) returning id,created_at,finished_at)
+      insert into task_attempt(task_id,number,state,started_at,dispatched_at,checkpoint_at,finished_at,reply)
+      select id,1,'completed',created_at,created_at,finished_at,finished_at,'Done' from report`, [owner, agent, midnight, start, end]);
+  }
+  const { week } = await monitor(db, owner, true, false);
+  assert.equal(week.length, 7);
+  const boundary = week.findIndex(day => day.day === midnight.toISOString().slice(0, 10));
+  assert.deepEqual(week.slice(boundary - 1, boundary + 1).map(d => [d.done, d.peak]), [[0, 2], [3, 2]]);
+  assert.ok((await monitor(db, other, true, false)).week.every(d => d.peak === 0 && d.done === 0));
+  console.log('UTC midnight, equal boundaries, overlapping work and isolated peaks passed');
 
   const group = {
     action: 'parallel', id: randomUUID(), objective: 'Review the report', project,
