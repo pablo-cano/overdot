@@ -32,7 +32,14 @@
     "saveVideo": "Video herunterladen",
     "cancel": "Abbrechen",
     "stay": "Diesen Tab während der lokalen Videoerstellung sichtbar lassen.",
-    "failed": "Export unterbrochen. Tab sichtbar lassen und einen Browser mit Videoaufnahme verwenden."
+    "failed": "Export unterbrochen. Tab sichtbar lassen und einen Browser mit Videoaufnahme verwenden.",
+    "lesson": "Quoten vergleichen lernen",
+    "divide": "Rückläufe durch die Gesamtzahl teilen und mit 100 multiplizieren.",
+    "quiz": "Welche Quote ist höher? Nutze die exakten Brüche.",
+    "right": "Richtig",
+    "retry": "Brüche erneut vergleichen",
+    "continue": "Weiter",
+    "back": "Zurück"
   },
   "Signals": {
     "title": "Lernvorschläge",

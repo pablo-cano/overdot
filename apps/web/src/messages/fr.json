@@ -32,7 +32,14 @@
     "saveVideo": "Télécharger la vidéo",
     "cancel": "Annuler",
     "stay": "Gardez cet onglet visible pendant la création locale de la vidéo.",
-    "failed": "Export interrompu. Gardez cet onglet visible et utilisez un navigateur qui permet l’enregistrement vidéo."
+    "failed": "Export interrompu. Gardez cet onglet visible et utilisez un navigateur qui permet l’enregistrement vidéo.",
+    "lesson": "Apprendre à comparer les taux",
+    "divide": "Divisez les retours par le total et multipliez par 100.",
+    "quiz": "Quel taux est le plus élevé ? Utilisez les fractions exactes.",
+    "right": "Correct",
+    "retry": "Comparez de nouveau les fractions",
+    "continue": "Suivant",
+    "back": "Précédent"
   },
   "Signals": {
     "title": "Suggestions d’apprentissage",

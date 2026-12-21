@@ -2,6 +2,7 @@ import { compareAtlas, example, type AtlasInput } from '@overdot/core';
 import type { atlasView } from '@overdot/db/workspace';
 import { useLocale, useTranslations } from 'next-intl';
 import { AgentAvatar } from '../agent-avatar';
+import { Lesson } from './lesson';
 import { FilmButton } from './film-button';
 import { Story, type Frame } from './story';
 
@@ -56,5 +57,5 @@ export function AtlasStory({current,baseline}:{current:Run;baseline?:Run}) {
         <AgentAvatar agentId={current.team[i]!} className="size-8"/>{name}
       </div>)}
     </div>});
-  return <Story extra={<FilmButton frames={frames} version={current.version}/>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>;
+  return <Story extra={<><FilmButton frames={frames} version={current.version}/><Lesson input={current.input}/></>} label={t(baseline?'Visual.why':'Visual.math')} story={{schema:1,run:current.id,revision:current.revision,frames}}/>;
 }

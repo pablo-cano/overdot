@@ -32,7 +32,14 @@
     "saveVideo": "Descargar vídeo",
     "cancel": "Cancelar",
     "stay": "Mantén esta pestaña visible mientras se crea el vídeo en tu dispositivo.",
-    "failed": "Exportación interrumpida. Mantén la pestaña visible y usa un navegador compatible con la grabación de vídeo."
+    "failed": "Exportación interrumpida. Mantén la pestaña visible y usa un navegador compatible con la grabación de vídeo.",
+    "lesson": "Aprende a comparar tasas",
+    "divide": "Divide los retornos entre el total y multiplica por 100.",
+    "quiz": "¿Qué tasa es mayor? Usa las fracciones exactas.",
+    "right": "Correcto",
+    "retry": "Vuelve a comparar las fracciones",
+    "continue": "Siguiente",
+    "back": "Anterior"
   },
   "Signals": {
     "title": "Sugerencias de aprendizaje",

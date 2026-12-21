@@ -32,7 +32,14 @@
     "saveVideo": "Download video",
     "cancel": "Cancel",
     "stay": "Keep this tab visible while the video is created locally.",
-    "failed": "Video export stopped. Keep this tab visible and use a browser with video recording support."
+    "failed": "Video export stopped. Keep this tab visible and use a browser with video recording support.",
+    "lesson": "Learn to compare rates",
+    "divide": "Divide returns by the total, then multiply by 100.",
+    "quiz": "Which rate is higher? Use the exact fractions.",
+    "right": "Correct",
+    "retry": "Compare the fractions again",
+    "continue": "Next",
+    "back": "Back"
   },
   "Signals": {
     "title": "Learning suggestions",

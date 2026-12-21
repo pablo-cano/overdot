@@ -32,7 +32,14 @@
     "saveVideo": "Scarica video",
     "cancel": "Annulla",
     "stay": "Tieni visibile questa scheda mentre il video viene creato in locale.",
-    "failed": "Esportazione interrotta. Tieni visibile la scheda e usa un browser che supporti la registrazione video."
+    "failed": "Esportazione interrotta. Tieni visibile la scheda e usa un browser che supporti la registrazione video.",
+    "lesson": "Impara a confrontare i tassi",
+    "divide": "Dividi i resi per il totale e moltiplica per 100.",
+    "quiz": "Quale tasso è più alto? Usa le frazioni esatte.",
+    "right": "Corretto",
+    "retry": "Confronta di nuovo le frazioni",
+    "continue": "Avanti",
+    "back": "Indietro"
   },
   "Signals": {
     "title": "Suggerimenti di apprendimento",
