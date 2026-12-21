@@ -48,6 +48,23 @@ jobs:
       - name: Build Community
         run: corepack pnpm build
 
+  integration:
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (!github.event.repository.private || !inputs.windows_asset)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22.24.0
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: corepack pnpm install --frozen-lockfile
+      - name: Test migrations, Worker and concurrent decisions with PostgreSQL
+        run: node --import tsx scripts/integration.mjs
+
   fetch-preview:
     if: github.event_name == 'workflow_dispatch' && github.event.repository.private && github.actor == github.repository_owner && inputs.windows_asset
     runs-on: ubuntu-latest

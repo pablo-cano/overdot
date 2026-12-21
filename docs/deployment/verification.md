@@ -1,5 +1,9 @@
 # Acceptance and publication
 
+## PostgreSQL integration
+
+Run `node --import tsx scripts/integration.mjs` with Docker available. The integration job starts its own PostgreSQL 18 instance on a random loopback port, uses an isolated database role and checks the installation identity. It applies the migrations twice and runs real Worker tasks with the deterministic provider. The assertions cover concurrent task claims, parallel work, duplicate reviews, Atlas approval, PDF creation, owner isolation and shared request budgets. The test removes its own container and files.
+
 ## Repeatable checks
 
 - Follow the [local checks](../../CONTRIBUTING.md#local-checks) on a clean checkout. Use a disposable installation with synthetic accounts. Check operator setup, protected routes, Worker tasks, restart and restore for the storage profile in use.
