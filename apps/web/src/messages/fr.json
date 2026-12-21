@@ -15,7 +15,10 @@
     "steps": "Étapes",
     "copy": "Copier le lien de l’étape",
     "copied": "Lien copié",
-    "duration": "Où est passé le temps ?"
+    "duration": "Où est passé le temps ?",
+    "checked": "Dernier résultat vérifié",
+    "next": "Prochaine action",
+    "follow": "Suivre l’exécution"
   },
   "Signals": {
     "title": "Suggestions d’apprentissage",

@@ -17,14 +17,32 @@ import type { OfficeData, OfficeProps } from './office-loader';
 
 type Row = OfficeData['rows'][number];
 
-function Inspector({row, at, manage}:{row:Row;at:string;manage:boolean}) {
+function Inspector({row, at, manage, next, pulse}:{row:Row;at:string;manage:boolean;next?:Row;pulse:boolean}) {
   const t=useTranslations();
   const task=useTask(row.id,true);
+  const transfer=useRef<HTMLAnchorElement>(null);
+  const recent=task && task.workflow?.filter(w=>w.result==='checked').at(-1);
+  useEffect(()=>{
+    if(!pulse || !next || !transfer.current || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    let cancelled=false;
+    let stop:(()=>void)|undefined;
+    import('animejs/animation').then(({animate})=>{
+      if(cancelled || !transfer.current || document.hidden)return;
+      const move=animate(transfer.current,{opacity:[.5,1],translateX:[-6,0],duration:450,ease:'outQuad'});
+      stop=()=>move.revert();
+    }).catch(()=>{});
+    return ()=>{cancelled=true;stop?.();};
+  },[pulse,next?.id]);
   const totals=task && metered(task);
   const elapsed=task && receipt(task,at).elapsed;
   return <div className="mt-3 grid gap-3 border-t pt-3">
     {row.kind && <p>{t('Office.last')} · {t(`Tasks.event.${taskEventKeys[row.kind]}`)}</p>}
     {row.expires && <p>{t('Office.expires')} · <LocalTimestamp value={new Date(row.expires).toISOString()}/></p>}
+    {next && <a data-transfer="" ref={transfer} className="rounded-lg border p-3 font-medium hover:underline" href={'/workspace/tasks/'+next.id+'#history'}>
+      {t('Playback.handoff')} · {row.name??t('Agents.defaultName')} → {next.name??t('Agents.defaultName')} · {next.title}
+    </a>}
+    {recent && <a className="underline" href={'/workspace/tasks/'+row.id+'#w'+recent.revision}>{t('Visual.checked')} · {t('Flow.step',{number:recent.step})}</a>}
+    <p>{t('Visual.next')} · {row.blocked?t('Playback.blocked'):row.held?t('Playback.held'):row.pending?t('Activity.review'):next?t('Playback.handoff'):isTaskActive(row.state)?t('Visual.follow'):t('Playback.evidence')}</p>
     {row.source && <Link prefetch={false} href={'/workspace/tasks/'+row.source} className="rounded-xl bg-sidebar p-3 hover:underline">
       {row.sourceName ?? t('Agents.defaultName')} → {row.name ?? t('Agents.defaultName')}
       {row.step && ' · '+t('Flow.step',{number:row.step})}
@@ -71,6 +89,22 @@ export default function Office({data,agents,projects,filters,scope,manage}:Offic
   const person=staff.find(a=>a.id===selected);
   const mine=bucket.get(selected)??[];
   const row=mine.find(r=>r.id===picked)??mine[0];
+  const next=row && data.rows.filter(r=>r.source===row.id).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0];
+  const last=useRef<{at:number;task?:string;next?:string}>(undefined);
+  const [transition,signal]=useState('');
+  useEffect(()=>{
+    const prior=last.current;
+    const at=Date.parse(data.at);
+    last.current={at,task:row?.id,next:next?.id};
+    if(!prior || !row || !next || prior.task!==row.id || prior.next===next.id ||
+      Date.parse(next.at)<=prior.at || at-prior.at>15000 || document.hidden || !navigator.onLine){signal('');return;}
+    const stamp='office.handoff.'+scope+'.'+next.id;
+    try{
+      if(sessionStorage.getItem(stamp))return;
+      sessionStorage.setItem(stamp,'1');
+      signal(next.id);
+    }catch{}
+  },[data.at,scope,row?.id,next?.id]);
   const groups=new Map<string,typeof staff>();
   for (const a of staff) {
     const project=filters.project ?? (bucket.get(a.id)??[]).find(r=>r.project)?.project ?? '';
@@ -187,7 +221,7 @@ export default function Office({data,agents,projects,filters,scope,manage}:Offic
             <span>{r.title}</span>{r.flow?<span>{r.pending?o('decision'):o('input')}</span>:<TaskStatus state={r.state}/>}
           </button>)}
         </div>
-        {row ? <Inspector key={row.id+row.changed} row={row} at={data.at} manage={manage}/> : <p>{o('idle')}</p>}
+        {row ? <Inspector next={next} pulse={!!next && transition===next.id} key={row.id} row={row} at={data.at} manage={manage}/> : <p>{o('idle')}</p>}
         <Link href={'/workspace/tasks?'+new URLSearchParams({...filters,agent:person.id})} className="inline-flex items-center gap-1 hover:underline">{t('Tasks.history')}<ArrowRight className="size-4"/></Link>
       </aside>}
     </div>

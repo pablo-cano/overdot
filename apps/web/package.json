@@ -12,6 +12,7 @@
     "@overdot/core": "workspace:*",
     "@overdot/db": "workspace:*",
     "@overdot/documents": "workspace:*",
+    "animejs": "5.1.0",
     "better-auth": "1.7.30",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

@@ -15,7 +15,10 @@
     "steps": "단계",
     "copy": "단계 링크 복사",
     "copied": "링크 복사됨",
-    "duration": "어디에 시간이 걸렸나요?"
+    "duration": "어디에 시간이 걸렸나요?",
+    "checked": "마지막 검증 결과",
+    "next": "다음 작업",
+    "follow": "실행 추적"
   },
   "Signals": {
     "title": "학습 제안",

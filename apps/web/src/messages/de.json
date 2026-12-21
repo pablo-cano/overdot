@@ -15,7 +15,10 @@
     "steps": "Schritte",
     "copy": "Link zum Schritt kopieren",
     "copied": "Link kopiert",
-    "duration": "Wo ist die Zeit geblieben?"
+    "duration": "Wo ist die Zeit geblieben?",
+    "checked": "Letztes geprüftes Ergebnis",
+    "next": "Nächster Schritt",
+    "follow": "Ausführung verfolgen"
   },
   "Signals": {
     "title": "Lernvorschläge",
