@@ -1,4 +1,16 @@
 {
+  "Propose": {
+    "title": "Aus diesem Chat planen",
+    "use": "Letzte Nachricht als ersten Schritt nutzen",
+    "step": "Schritt {n}",
+    "remove": "Schritt {n} entfernen",
+    "open": "Gesendeten Plan öffnen",
+    "add": "Schritt hinzufügen",
+    "preview": "Plan prüfen",
+    "edit": "Bearbeiten",
+    "run": "Schritt 1 starten",
+    "help": "Schreibe 2–8 Schritte für diesen Agenten. Nur Anweisungen und letztes Ergebnis werden übernommen. Der Start kann Modellanfragen verbrauchen. Jeder weitere Schritt wartet auf deine Freigabe."
+  },
   "Budgets": {
     "title": "Anfragebudgets",
     "none": "Unbegrenzt",

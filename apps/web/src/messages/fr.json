@@ -1,4 +1,16 @@
 {
+  "Propose": {
+    "title": "Planifier depuis ce chat",
+    "use": "Utiliser mon dernier message pour la première étape",
+    "step": "Étape {n}",
+    "remove": "Retirer l’étape {n}",
+    "open": "Ouvrir le plan envoyé",
+    "add": "Ajouter une étape",
+    "preview": "Vérifier le plan",
+    "edit": "Modifier",
+    "run": "Lancer l’étape 1",
+    "help": "Rédigez 2 à 8 étapes pour cet agent. Seuls les consignes et le résultat précédent sont transmis. Le lancement peut consommer des requêtes. Chaque étape suivante attend votre accord."
+  },
   "Budgets": {
     "title": "Budgets de requêtes",
     "none": "Illimité",

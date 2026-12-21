@@ -34,7 +34,7 @@ export default async function ConversationPage({ params, searchParams }: {
   const voice = realtimeConfig();
   const realtime = thread.agent.provider === 'openai' && voice?.workspaces.includes(ownerId) ? voice.models : [];
   const { id, name, model, provider, reasoningEffort, maxChildren, knowledgeAccess, appearance } = thread.agent;
-  return <Conversation memberships={memberships.filter(p=>p.agent===id)} key={`${conversationId}:${before ?? 'latest'}`} id={conversationId} title={thread.title} initial={turns}
+  return <Conversation personal={scope.role==='personal'&&scope.actorId===ownerId} memberships={memberships.filter(p=>p.agent===id)} key={`${conversationId}:${before ?? 'latest'}`} id={conversationId} title={thread.title} initial={turns}
     agent={name ?? t('defaultName')} before={before} olderThan={olderThan} composerDisabled={!permitsModel(thread.agent, models)} manage={mayManage(scope)}
     configuredTimeZone={preferences.timeZone} allowSearch={webSearchEnabled()} project={project && thread.project ? { id: project.id, name: project.name, includeKnowledge: thread.project.includeKnowledge } : undefined}
     documents={documents} initialFiles={files} projectFiles={projectFiles} model={{ id, name, model, provider, reasoningEffort, maxChildren, knowledgeAccess, appearance }} models={models}

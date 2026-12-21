@@ -23,7 +23,12 @@ class Denied extends Error {
     super(reason);
   }
 }
-type Chain = {
+type Thread={conversationId:string|null;projectId:string|null};
+function chatLink(source:Thread){
+  if(source.conversationId)return {conversationId:source.conversationId,
+    project:source.projectId?{projectId:source.projectId,includeKnowledge:false}:undefined};
+}
+type Chain = Thread & {
   id: string;
   owner: string;
   agent: string;
@@ -48,7 +53,7 @@ type Chain = {
 const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
    left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,
- w.position,w.status,w.receipts,w.blocked,w.request_cap as "requestCap",w.requests,w.recoveries,t.objective,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
+ t.conversation_id as "conversationId",t.project_id as "projectId",w.position,w.status,w.receipts,w.blocked,w.request_cap as "requestCap",w.requests,w.recoveries,t.objective,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
  from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task left join task_attempt a on a.task_id=t.id and a.number=t.attempt_count`;
 async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['receipts'][number]['result']> {
   if (run.state !== 'completed' || !run.reply?.trim()) return 'failed';
@@ -110,6 +115,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
         {
           requestId: randomUUID(),
           objective: run.direction || objective,
+          ...chatLink(run),
           ...input,
           ...atlas,
           locale: run.locale,
@@ -207,7 +213,7 @@ export async function startFlow(
           ) q join task t on t.id=q.task and t.owner_id=q.owner and t.rehearsal`)).rows;
         if (!run || run.receipts.at(-1)?.task!==action.task) return 'revisionConflict' as const;
         const retry = await enqueueTask(tx, owner, {
-          agentId: run.executor, requestId: randomUUID(), locale:run.locale, objective: action.objective,
+          ...chatLink(run),agentId: run.executor, requestId: randomUUID(), locale:run.locale, objective: action.objective,
           eventData: run.input ?? undefined,
         }, permit, isolated);
         if ('error' in retry) return retry.error;
@@ -309,6 +315,7 @@ export async function startFlow(
         return { id };
       }
       if (action.action === 'chain') {
+        if(action.conversationId && action.steps.some((step,i)=>step.executor||step.source||step.independent||step.when||step.otherwise||step.expect||step.review!==(i>0)))return 'invalid' as const;
         const used = new Set<string>();
         for (const [index, step] of action.steps.entries()) {
           const executor = step.executor ?? action.agent;
@@ -320,10 +327,16 @@ export async function startFlow(
           (${sql.join([...used].map(id => sql`${id}::uuid`),sql`,`)}) for share`);
         if (agents.rowCount!==used.size) return 'notFound' as const;
       }
+      let thread:Thread|undefined;
+      if(action.action==='chain'&&action.conversationId){
+        [thread]=(await tx.execute<Thread>(sql`select id as "conversationId",project_id as "projectId" from conversation
+          where owner_id=${owner} and agent_id=${action.agent} and id=${action.conversationId} for share`)).rows;
+        if(!thread)return 'notFound' as const;
+      }
       const first = await enqueueTask(
         tx,
         owner,
-        { ...base, objective: action.action === 'dryRun' ? action.objective : action.steps[0]!.prompt },
+        { ...base,...(thread&&chatLink(thread)), objective: action.action === 'dryRun' ? action.objective : action.steps[0]!.prompt },
         permit,
         { ...isolated, preview: action.action === 'dryRun' ? action.draft : undefined },
       );

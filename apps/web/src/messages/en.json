@@ -1,4 +1,16 @@
 {
+  "Propose": {
+    "title": "Plan from this chat",
+    "use": "Use my last message as step 1",
+    "step": "Step {n}",
+    "remove": "Remove step {n}",
+    "open": "Open the submitted plan",
+    "add": "Add step",
+    "preview": "Review plan",
+    "edit": "Edit",
+    "run": "Start step 1",
+    "help": "Write 2–8 steps for this agent. Only the instructions and the previous result carry over. Starting the plan can use model requests. Each later step waits for you."
+  },
   "Budgets": {
     "title": "Request budgets",
     "none": "Unlimited",

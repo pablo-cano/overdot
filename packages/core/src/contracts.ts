@@ -56,7 +56,7 @@ export const flowAction=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('batch'),id:idSchema,agent:idSchema,objective:promptSchema,urls:z.array(researchUrlsSchema.element).min(1).max(25).refine(a=>a.length===new Set(a).size)}),
  z.strictObject({action:z.literal('retry'),id:idSchema,task:idSchema}),
  z.strictObject({action:z.literal('recover'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),objective:promptSchema}),
- z.strictObject({action:z.literal('chain'),id:idSchema,agent:idSchema,requestCap:z.int().min(1).max(48).optional(),steps:z.array(z.strictObject({prompt:promptSchema,executor:idSchema.optional(),source:z.int().min(1).max(7).optional(),independent:z.boolean().optional(),expect:safeText(120).optional(),when:safeText(120).optional(),otherwise:promptSchema.optional(),review:z.boolean()})).min(2).max(8)}),
+ z.strictObject({action:z.literal('chain'),id:idSchema,agent:idSchema,conversationId:idSchema.optional(),requestCap:z.int().min(1).max(48).optional(),steps:z.array(z.strictObject({prompt:promptSchema,executor:idSchema.optional(),source:z.int().min(1).max(7).optional(),independent:z.boolean().optional(),expect:safeText(120).optional(),when:safeText(120).optional(),otherwise:promptSchema.optional(),review:z.boolean()})).min(2).max(8)}),
  z.strictObject({action:z.literal('supervise'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),held:z.boolean(),direction:safeText(limits.prompt)}),
  z.strictObject({action:z.literal('decision'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),approve:z.boolean()})
 ]);

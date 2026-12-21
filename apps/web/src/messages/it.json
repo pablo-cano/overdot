@@ -1,4 +1,16 @@
 {
+  "Propose": {
+    "title": "Pianifica da questa chat",
+    "use": "Usa il mio ultimo messaggio come primo passo",
+    "step": "Passo {n}",
+    "remove": "Elimina passo {n}",
+    "open": "Apri il piano inviato",
+    "add": "Aggiungi passo",
+    "preview": "Rivedi piano",
+    "edit": "Modifica",
+    "run": "Avvia passo 1",
+    "help": "Scrivi da 2 a 8 passi per questo agente. Si trasmettono solo istruzioni e risultato precedente. L’avvio può consumare richieste al modello. Ogni passo successivo richiede la tua approvazione."
+  },
   "Budgets": {
     "title": "Budget di richieste",
     "none": "Illimitato",

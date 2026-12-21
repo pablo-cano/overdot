@@ -1,4 +1,5 @@
 'use client';
+import { ProposedSteps } from './proposed-steps';
 import { ChatPlan } from './chat-plan';
 import {ChatDrafts} from './from-chat';
 
@@ -84,10 +85,11 @@ const emptyDraft: ReplyDraft = { prompt: '', searchWeb: false, attachments: [] }
 const inspectorId = 'conversation-inspector';
 type Option = 'files' | 'dictation' | 'live' | 'search';
 
-export function Conversation({ id, title, initial, agent, before, olderThan, composerDisabled, manage, configuredTimeZone, allowSearch, memberships,project, documents, initialFiles, projectFiles, models, model, transcription, realtime, linked }: {
+export function Conversation({ personal,id, title, initial, agent, before, olderThan, composerDisabled, manage, configuredTimeZone, allowSearch, memberships,project, documents, initialFiles, projectFiles, models, model, transcription, realtime, linked }: {
   id: string;
   title: string;
   initial: TurnSnapshot[];
+  personal:boolean;
   agent: string;
   before?: string;
   olderThan?: string;
@@ -286,6 +288,7 @@ export function Conversation({ id, title, initial, agent, before, olderThan, com
               {turns.map((turn) => <Turn key={turn.id} turn={turn} agent={agent} model={model} timeZone={configuredTimeZone} documents={documents}
                 inspect={(tab, button) => openInspector({ tab, turnId: turn.id }, button)} />)}
             </ol>
+            {personal&&!before&&!composerDisabled&&<ProposedSteps conversationId={id} agent={model.id} prompt={turns.at(-1)?.prompt??''}/>}
             {!before && <ChatPlan id={id} turns={turns} linked={linked}
               inspect={(turnId,button)=>openInspector({tab:'activity',turnId},button)}/>}
           </div>
