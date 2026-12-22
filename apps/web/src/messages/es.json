@@ -1,4 +1,16 @@
 {
+  "AtlasProgress": {
+    "title": "Progreso del informe",
+    "data": "Datos",
+    "review": "Revisión",
+    "report": "Informe",
+    "jump": "Ir a la decisión",
+    "start": "Comprueba las dos filas e inicia la comparación.",
+    "waiting": "Comprueba las tasas antes de aprobar el informe.",
+    "building": "Informe aprobado. Atlas está preparando el resultado.",
+    "checking": "Los agentes están comprobando la comparación.",
+    "ready": "El informe está listo."
+  },
   "Feedback": {
     "title": "Preparar comentarios",
     "help": "Revisa el texto con la versión y la plataforma antes de compartirlo con quien administra tu instalación. Omite datos personales, claves y archivos. No se envía nada automáticamente.",

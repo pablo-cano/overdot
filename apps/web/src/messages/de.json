@@ -1,4 +1,16 @@
 {
+  "AtlasProgress": {
+    "title": "Berichtsfortschritt",
+    "data": "Daten",
+    "review": "Prüfung",
+    "report": "Bericht",
+    "jump": "Zur Entscheidung",
+    "start": "Prüfe beide Zeilen und starte den Vergleich.",
+    "waiting": "Prüfe die Quoten, bevor du den Bericht freigibst.",
+    "building": "Bericht freigegeben. Atlas bereitet das Ergebnis vor.",
+    "checking": "Die Agenten prüfen den Vergleich.",
+    "ready": "Dein Bericht ist fertig."
+  },
   "Feedback": {
     "title": "Feedback vorbereiten",
     "help": "Prüfe Text, Version und Plattform vor der Weitergabe an die Administration. Lass persönliche Daten, Schlüssel und Dateien weg. Es wird nichts automatisch gesendet.",

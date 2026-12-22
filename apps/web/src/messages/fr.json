@@ -1,4 +1,16 @@
 {
+  "AtlasProgress": {
+    "title": "Suivi du rapport",
+    "data": "Données",
+    "review": "Vérification",
+    "report": "Rapport",
+    "jump": "Aller à la décision",
+    "start": "Vérifiez les deux lignes, puis lancez la comparaison.",
+    "waiting": "Vérifiez les taux avant de valider le rapport.",
+    "building": "Rapport approuvé. Atlas prépare le résultat.",
+    "checking": "Les agents vérifient la comparaison.",
+    "ready": "Votre rapport est prêt."
+  },
   "Feedback": {
     "title": "Préparer un avis",
     "help": "Relisez le texte avec la version et la plateforme avant de le partager avec votre administrateur. Omettez les données personnelles, les clés et les fichiers. Aucun envoi automatique.",

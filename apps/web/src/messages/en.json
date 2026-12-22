@@ -1,4 +1,16 @@
 {
+  "AtlasProgress": {
+    "title": "Report progress",
+    "data": "Data",
+    "review": "Review",
+    "report": "Report",
+    "jump": "Go to decision",
+    "start": "Check the two rows, then start the comparison.",
+    "waiting": "Check the rates before you approve the report.",
+    "building": "Report approved. Atlas is preparing the result.",
+    "checking": "The agents are checking the comparison.",
+    "ready": "Your report is ready."
+  },
   "Feedback": {
     "title": "Prepare feedback",
     "help": "Review the text with the version and platform before sharing it with your operator. Leave out personal data, keys and files. Nothing is sent automatically.",

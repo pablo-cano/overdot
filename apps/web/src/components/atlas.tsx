@@ -22,10 +22,10 @@ function Comparison({input,d}:{input:AtlasInput;d?:AtlasDefinition|null}) {
   const result=compareAtlas(input,useLocale());
   return <div className="grid gap-2">
     <p className="text-sm text-muted-foreground">{d?<>{own('manual')} · {d.metric} · {d.period}<br/>{d.part} / {d.total}</>:t('source')}</p>
-    <div className="grid grid-cols-2 gap-3 tabular-nums">
+    <div className="grid gap-3 tabular-nums min-[400px]:grid-cols-2">
       {['A','B'].map((m,i)=><div key={m} className="rounded-xl border bg-card px-4 py-3">
         <p className="text-sm">{d?(i?d.second:d.first):m} · {input[i*2]}/{input[i*2+1]}</p>
-        <strong className="text-2xl tracking-tight">{i?result.b:result.a}%</strong>
+        <strong className="text-xl tracking-tight sm:text-2xl">{i?result.b:result.a}%</strong>
       </div>)}
     </div>
     <strong>{result.leader==='='?t('tie'):d?own('higher',{market:result.leader==='A'?d.first:d.second,delta:result.delta}):t('lead',{market:result.leader,delta:result.delta})}</strong>
@@ -46,6 +46,28 @@ export function Atlas({runs}:{runs:Runs}) {
     </nav>
     <ComparisonSeries key={selected} runs={subset} own={own}/>
   </div>;
+}
+
+function ReportProgress({current}:{current?:Runs[number]}) {
+  const t=useTranslations('AtlasProgress');
+  const step=current?.status==='done'||current?.position===3?2:current?1:0;
+  const message=!current?'start':current.status==='done'?'ready':current.status==='waiting'?'waiting':step===2?'building':'checking';
+  return <section aria-label={t('title')} data-progress="" className="grid gap-3 rounded-2xl border bg-card p-4">
+    <ol className="grid grid-cols-3 gap-2 text-sm font-medium">
+      {(['data','review','report'] as const).map((label,i)=>{
+        const done=i<step || current?.status==='done';
+        return <li key={label} aria-current={i===step?'step':undefined} className="grid min-w-0 content-start gap-1.5">
+          <span aria-hidden="true" className={'h-1 rounded-full '+(done?'bg-emerald-500':i===step?'bg-foreground':'bg-muted')}/>
+          <span className="flex items-start gap-1.5">{done?<Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600"/>:
+            <span aria-hidden="true" className="tabular-nums text-muted-foreground">{i+1}</span>}{t(label)}</span>
+        </li>;
+      })}
+    </ol>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <p role="status" aria-atomic="true" className="text-muted-foreground">{t(message)}</p>
+      {current?.status==='waiting'&&<a href="#atlas-decision" className="font-medium underline underline-offset-4">{t('jump')}</a>}
+    </div>
+  </section>;
 }
 
 function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
@@ -71,11 +93,13 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
   },[busy,router]);
   return <div data-atlas="" className="mx-auto grid max-w-3xl gap-5 p-4 text-sm [overflow-wrap:anywhere] sm:p-8">
     <header className="grid gap-2">
-      <Link href="/workspace" className="w-fit font-medium hover:underline">← Atlas</Link>
+      <Link href="/workspace" className="w-fit font-medium hover:underline">← {t('Workspace.home')}</Link>
       <h1 className="text-3xl font-semibold tracking-tight">{own?current?.definition?.metric??t('Own.start'):t('Lab.title')}</h1>
       <p className="leading-6 text-muted-foreground">{own?t('Own.manual'):t('Lab.intro')}</p>
     </header>
     {error}
+    {!current?.blocked && current?.status!=='failed' && current?.status!=='stopped' &&
+      <ReportProgress current={preview?undefined:current}/>}
     {current && <section data-result={current.status} className="grid gap-4 rounded-2xl border p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Atlas #{current.version} · {current.status==='done'?t('Lab.approved'):t('Lab.draft')}</h2>
@@ -84,7 +108,7 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
       <div className="flex flex-wrap gap-3">
         {[...current.history,current.task].map((id,i)=><Link className="inline-flex items-center gap-1 font-medium hover:underline" key={id} href={'/workspace/tasks/'+id+'#history'}>
           {i<current.position||!busy&&current.status!=='failed'?<Check className="size-4 text-emerald-600"/>:null}
-          {['Nova','Vega','Leo','Atlas'][i]}<ArrowUpRight className="size-3"/>
+          {['Nova','Vega','Leo','Vega'][i]}<ArrowUpRight className="size-3"/>
         </Link>)}
       </div>
       {current.position>=1 && <Comparison input={current.input} d={current.definition}/>}
@@ -104,7 +128,7 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
       </div>}
       {current.position>=1 && <AtlasStory key={JSON.stringify([current,baseline])} current={current} baseline={baseline}/>}
       {current.blocked && <p role="alert">{t('Lab.blocked')}</p>}
-      {review && <div className="flex flex-wrap gap-2">
+      {review && <div id="atlas-decision" tabIndex={-1} className="flex scroll-mt-24 flex-wrap gap-2 rounded-lg focus-visible:ring-2 focus-visible:ring-ring">
         {[true,false].map(approve=><Button key={String(approve)} data-approve={String(approve)} className="h-auto min-h-10 max-w-full whitespace-normal"
           disabled={pending || (approve && current.blocked)} variant={approve?'default':'outline'}
           onClick={()=>run({action:'decision',id:current.id,task:current.task,revision:current.revision,approve})}>{t(approve?'Lab.approve':'Lab.another')}</Button>)}
@@ -128,14 +152,14 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
       </div>}
       <label htmlFor="source" className="font-semibold">{t(own?'Own.paste':'Lab.sourceLabel')}</label>
       <Textarea id="source" spellCheck={false} maxLength={128} value={text} onChange={e=>edit(e.target.value)}
-        className="min-h-24 font-mono" aria-invalid={!input}/>
-      {input?<Comparison input={input} d={definition}/>:text&&<p role="alert">{t(own?'Own.invalid':'Lab.invalid')}</p>}
+        className="min-h-24 font-mono" aria-invalid={!!text&&!input} aria-describedby={text&&!input?'atlas-error':undefined}/>
+      {input?<Comparison input={input} d={definition}/>:text&&<p id="atlas-error" role="alert">{t(own?'Own.invalid':'Lab.invalid')}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button data-start="" disabled={!input||pending||(current && repeatedObservation(current,input,definition))}
+        <Button data-start="" className="h-auto min-h-10 max-w-full whitespace-normal" disabled={!input||pending||(current && repeatedObservation(current,input,definition))}
           onClick={()=>input && run({action:'atlas',id:crypto.randomUUID(),previous:current?.id ?? null,input,definition,confirmed:true,recipe:template?.id})}>
           {t(own?'Own.confirm':template?'Reuse.confirm':current?'Flow.run':'Lab.start')}
         </Button>
-        {!own&&<><Button variant="outline" data-change="" disabled={!input || !input.every((n,i)=>n===example[i])} onClick={()=>edit(csv([21,24,22,24]))}>{t('Lab.change')}</Button>
+        {!own&&<><Button variant="outline" className="h-auto min-h-10 max-w-full whitespace-normal" data-change="" disabled={!input || !input.every((n,i)=>n===example[i])} onClick={()=>edit(csv([21,24,22,24]))}>{t('Lab.change')}</Button>
         <Button data-reset="" variant="ghost" disabled={text===csv(example)} onClick={()=>edit(csv(example))}>{t('Visual.reset')}</Button></>}
       </div>
     </section>}
