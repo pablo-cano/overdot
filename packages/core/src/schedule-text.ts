@@ -41,7 +41,53 @@ export function mentionedWeekdays(text: string) {
   return weekdays.flatMap((day, i) => (day.test(s) ? [i + 1] : []));
 }
 
+export function alternativeWeekdays(text: string) {
+  const parts = scheduleText(text).split(/\b(?:o|or|ou|oder|oppure)\b|또는|아니면|이나/u);
+  return parts.length > 1 && parts.filter((part) => mentionedWeekdays(part).length).length > 1;
+}
+
+export function unsupportedWeeklyPattern(text: string) {
+  const s = scheduleText(text);
+  if (!mentionedWeekdays(s).length) return false;
+  return (
+    /\b(?:mensual|cada mes|del mes|monthly|of (?:each|every|the) month|chaque mois|ogni mese|jeden monat|monats|monatlich|quincenal|biweekly|fortnightly|alternos?|alternate|except|excepto|salvo|sauf|ausser|tranne|until|hasta el|a partir (?:de|del)|starting (?:on|from))\b|매월|매달|격주|제외|\b\d{1,4}[/-]\d{1,2}(?:[/-]\d{1,4})?\b/u.test(
+      s,
+    ) ||
+    /\b(?:cada|every|each|tous les|toutes les|ogni|jeden) (?:other|\d+|dos|two|deux|due|zwei|tres|three|trois|tre|drei|cuatro|four|quatre|quattro|vier)\b/u.test(
+      s,
+    ) ||
+    /\b(?:each|every|cada|chaque|ogni|jede) (?:\w+ )?(?:months?|meses|mois|mesi|monate)\b/u.test(s) ||
+    /\balle (?:\d+|zwei|drei|vier) (?:wochen|montage|dienstage|mittwoche|donnerstage|freitage|samstage|sonntage)\b/u.test(
+      s,
+    ) ||
+    /(?:\d+|두|세)\s*주마다/u.test(s)
+  );
+}
+
 export function weekCount(text: string) {
+  const s = scheduleText(text);
+  if (
+    /\b(?:last|past|previous|ultim[ao]s?|pasad[ao]s?|anteriores|hace|dernieres?|precedentes?|ultime|scorse|letzten|vergangenen) (?:\w+ )?(?:semanas?|weeks?|wochen?|semaines?|settiman[ae])\b|\b(?:semanas?|weeks?|wochen?|semaines?|settiman[ae]) (?:ago|atras|anteriores|pasadas|fa|dernieres)\b|(?:지난|최근)\s*\S*\s*주|주 전/u.test(
+      s,
+    )
+  ) {
+    const duration = s.match(
+      /\b(?:durante|por|for|pendant|per|fur) (?:\w+ )+(?:semanas?|weeks?|wochen?|semaines?|settiman[ae])\b/u,
+    );
+    if (
+      !duration ||
+      duration[0] === s ||
+      /\b(?:last|past|ultimas|letzten|dernieres|ultime)\b/u.test(duration[0])
+    )
+      return;
+    return weekCount(duration[0]);
+  }
+  if (
+    /\b(?:\w+) (?:o|or|ou|oder|oppure|to) \w+ (?:semanas?|weeks?|wochen?|semaines?|settiman[ae])\b|(?:주|\d+)(?:이나|나| 또는)\s*\S+주/u.test(
+      s,
+    )
+  )
+    return;
   if (
     /\b\d+\s*(?:[-–]|o|or|ou|oder|oppure|to)\s*\d+\s*(?:semanas?|weeks?|wochen?|semaines?|settiman[ae])\b/u.test(
       scheduleText(text),
@@ -79,6 +125,21 @@ export function scheduleClock(text: string) {
     .replace(/(\d{1,2})시\s*반/gu, '$1시 30분')
     .replace(/(\d{1,2})\s*(?:h|heures?|uhr)\s*(\d{2})\b/gu, '$1:$2');
 
+  if (
+    /\b(?:de|desde|from|entre|between|von|dalle) (?:las? |le )?\w+(?::\d+)? (?:a|hasta|to|y|and|bis|alle) (?:las? )?\w+\b/u.test(
+      s,
+    ) &&
+    /\b(?:de|desde|from|entre|between|von|dalle) (?:las? |le )?(?:\d+|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b/u.test(
+      s,
+    )
+  )
+    return null;
+  if (
+    /\b(?:am|pm|manana|tarde|noche|morning|evening|matin|soir|mattina|sera|morgens|abends) (?:o|or|ou|oder|oppure)\b|오전.*오후|오후.*오전|\bmenos\s/u.test(
+      s,
+    )
+  )
+    return null;
   const matches = [
     ...s.matchAll(
       /(?<![\d:])([01]?\d|2[0-3])[:h]([0-5]\d)(?![\d:])|\b(?:a las?|at|um|alle|all['’]|a)\s+([01]?\d|2[0-3])(?=\b|h\b)(?![:h.]\d|\s*:\s*\d)|(?<!\d)([01]?\d|2[0-3])시(?:\s*([0-5]?\d)분)?|\b(1[0-2]|[1-9])(?= [ap]m\b)/gu,

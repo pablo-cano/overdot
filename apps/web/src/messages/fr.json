@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "onceFile": "Créer une fois",
+    "weeks": "Nombre de semaines",
+    "chooseDays": "Choisissez les jours à programmer",
+    "unsupportedWeeks": "Cette règle nécessite un autre calendrier. Ici, seuls des jours fixes chaque semaine sont possibles. Modifiez la demande ou ouvrez Automatisations.",
+    "fixedEnd": "Les dates manquées sont ignorées sans prolonger le calendrier.",
+    "until": "Dernière date",
+    "changedDates": "La première date a changé. Vérifiez les dates et confirmez à nouveau.",
     "fileType": "Utilisez un nom court commençant par une lettre ou un chiffre. Choisissez un fichier JPG, PNG, PDF, TXT, MD, JSON, CSV, DOCX, XLSX ou PPTX.",
     "noMatches": "Aucune conversation ne correspond à cette recherche.",
     "replace": "Remplacer le fichier",

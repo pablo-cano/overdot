@@ -33,13 +33,15 @@ export function nextOccurrence(rule: AutomationRule, zone: string, anchor: numbe
 }
 
 export function dueOccurrences(rule: AutomationRule, zone: string, anchor: number, cursor: number, now: number, missed: MissedPolicy) {
+  const end = missed.kind === 'skip' && missed.until ? Date.parse(missed.until) : Infinity;
   const cutoff = now - minute * (missed.kind === 'skip' ? automationLimits.graceMinutes : automationLimits.windowHours * 60);
   let candidate = cursor >= cutoff ? cursor : nextOccurrence(rule, zone, anchor, cutoff - 1);
   const candidates: number[] = [];
-  while (candidate !== null && candidate <= now && candidates.length < 100) {
+  while (candidate !== null && candidate <= now && candidate <= end && candidates.length < 100) {
     candidates.push(candidate);
     candidate = nextOccurrence(rule, zone, anchor, candidate);
   }
   const due = candidates.slice(missed.kind === 'skip' ? -1 : -missed.limit);
-  return { due, skipped: cursor <= now && !due.includes(cursor) ? cursor : null, next: nextOccurrence(rule, zone, anchor, now) };
+  const next = nextOccurrence(rule, zone, anchor, now);
+  return { due, skipped: cursor <= now && !due.includes(cursor) ? cursor : null, next: next !== null && next <= end ? next : null };
 }

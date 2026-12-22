@@ -165,7 +165,7 @@ export function DotComposer({
     )
       ? previous
       : undefined;
-  const schedule = textReady && !hasFiles && !format && !document && weeklyRequest(text);
+  const schedule = textReady && !hasFiles && !format && weeklyRequest(text);
   function close() {
     show(undefined);
   }
@@ -201,7 +201,7 @@ export function DotComposer({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (locked || !textReady) return;
-    if (document && bypass !== text) {
+    if (document && !schedule && bypass !== text) {
       editDocument(document);
       return;
     }
@@ -250,9 +250,14 @@ export function DotComposer({
         </div>
       )}
       {document && bypass !== text && (
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center gap-2">
+          {schedule && (
+            <Button type="button" size="sm" onClick={() => show('schedule')}>
+              {t('Workflows.schedule')}
+            </Button>
+          )}
           <Button type="button" size="sm" variant="outline" onClick={() => editDocument(document)}>
-            {t('Files.requestDocument')} · {document.toUpperCase()}
+            {t(schedule ? 'Dot.onceFile' : 'Files.requestDocument')} · {document.toUpperCase()}
           </Button>
         </div>
       )}

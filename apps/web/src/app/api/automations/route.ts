@@ -10,9 +10,9 @@ export function GET(request: Request) {
 }
 
 export function POST(request: Request) {
-  return withMutation(request, createAutomationSchema, async (_, ownerId, { requestId, values }) => {
+  return withMutation(request, createAutomationSchema, async (_, ownerId, { requestId, values, expectedFirst }) => {
     const { locale } = await getPreferences();
-    const result = await automationRepository(getDatabase(), ownerId).create(requestId, values, locale, webResearchEnabled());
+    const result = await automationRepository(getDatabase(), ownerId).create(requestId, values, locale, webResearchEnabled(), expectedFirst);
     return typeof result === 'string' ? apiError(result) : json(result, 201);
   });
 }

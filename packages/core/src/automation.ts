@@ -16,7 +16,7 @@ export const automationRuleSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('interval'), minutes: z.int().min(automationLimits.intervalMinutes).max(10_080) }),
 ]);
 export const missedPolicySchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('skip') }),
+  z.strictObject({ kind: z.literal('skip'), until: z.iso.datetime().optional() }),
   z.strictObject({ kind: z.literal('catch_up'), limit: z.int().min(1).max(automationLimits.catchUp) }),
 ]);
 export const automationFieldsSchema = z.strictObject({
@@ -26,7 +26,7 @@ export const automationFieldsSchema = z.strictObject({
   maxRuns: z.int().min(1).max(automationLimits.runs), toolLimit: z.int().min(1).max(executionLimits.toolCalls),
   maxChildren: z.int().min(0).max(executionLimits.children), enabled: z.boolean(),
 });
-export const createAutomationSchema = z.strictObject({ requestId: idSchema, values: automationFieldsSchema });
+export const createAutomationSchema = z.strictObject({ requestId: idSchema, values: automationFieldsSchema, expectedFirst: z.iso.datetime().optional() });
 export const automationSnapshotSchema = automationFieldsSchema.extend({
   id: idSchema, version: z.int().positive(), nextAt: z.iso.datetime().nullable(),
   cancelledAt: z.iso.datetime().nullable(), emitted: z.int().nonnegative(), locale: localeSchema,
@@ -46,7 +46,7 @@ export type AutomationRule = z.infer<typeof automationRuleSchema>;
 export type MissedPolicy = z.infer<typeof missedPolicySchema>;
 export type AutomationFields = z.infer<typeof automationFieldsSchema>;
 export function validResearchAutomation({ researchUrls, project, missed, maxRuns, maxChildren }: AutomationFields) {
-  return !researchUrls || (!project?.includeKnowledge && missed.kind === 'skip' && maxRuns <= automationLimits.researchRuns && maxChildren === 0);
+  return !researchUrls || (!project?.includeKnowledge && missed.kind === 'skip' && !missed.until && maxRuns <= automationLimits.researchRuns && maxChildren === 0);
 }
 
 export type AutomationAction = z.infer<typeof automationActionSchema>;

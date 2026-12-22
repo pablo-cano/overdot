@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "onceFile": "Create once",
+    "weeks": "Number of weeks",
+    "chooseDays": "Choose which days to schedule",
+    "unsupportedWeeks": "This pattern needs another rule. Here you can only schedule fixed days every week. Edit the request or open Automations.",
+    "fixedEnd": "Missed dates are skipped. The schedule does not extend.",
+    "until": "Last date",
+    "changedDates": "The first date changed. Check the new dates and confirm again.",
     "fileType": "Use a short file name starting with a letter or number. Choose a JPG, PNG, PDF, TXT, MD, JSON, CSV, DOCX, XLSX or PPTX file.",
     "noMatches": "No chats match this search.",
     "replace": "Replace file",

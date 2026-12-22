@@ -151,6 +151,7 @@ export function weeklyRequest(input: string) {
   const command = commandText(input);
   if (!recurrence(command) || stopSchedule.test(command)) return false;
   const s = scheduleText(command);
+  if (/\b(?:ejemplo|example|exemple|esempio|beispiel)\b|예시|예제/u.test(s)) return false;
   if (
     /^(?:no|never|don't|do not|ne|non|nicht|que|como|cuando|por que|what|how|when|why|quand|comment|cosa|come|wie|was|wann)\b|하지 마|하지마|인가요|무엇/u.test(
       s,

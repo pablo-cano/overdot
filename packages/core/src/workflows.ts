@@ -2,8 +2,8 @@ import { Temporal } from '@js-temporal/polyfill';
 import type { AutomationRule } from './automation';
 import { z } from 'zod';
 import { suitableLesson } from './learning';
-import { scheduleClock, mentionedWeekdays, scheduleText as plain } from './schedule-text';
-export { mentionedWeekdays, scheduleText, weekCount } from './schedule-text';
+import { alternativeWeekdays, unsupportedWeeklyPattern, scheduleClock, mentionedWeekdays, scheduleText as plain } from './schedule-text';
+export { alternativeWeekdays, unsupportedWeeklyPattern, scheduleClock, mentionedWeekdays, scheduleText, weekCount } from './schedule-text';
 
 const currencyWords: Record<string, string> = {
   '€': 'eur',
@@ -242,6 +242,7 @@ export function inferRule(text: string, zone = 'UTC', now = Date.now()): Automat
   const interval = s.match(
     /\b(?:cada|every|toutes? les|ogni|alle)\s+([a-z]+|\d+)\s+(horas?|hours?|heures?|ore|stunden?|min(?:utes?|utos?|uti|uten)?)\b|(\d+)\s*(시간|분)마다/u,
   );
+  if (unsupportedWeeklyPattern(s) || alternativeWeekdays(s)) return;
   const time = scheduleClock(s);
   const days = mentionedWeekdays(s);
   const weekdays =

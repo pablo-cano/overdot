@@ -83,6 +83,7 @@ export function AutomationForm({
   const rule = values.rule;
   const [anchor] = useState(() => Date.now());
   const locale = useLocale();
+  const until=values.missed.kind==='skip'?values.missed.until:undefined;
   const upcoming: string[] = [];
   if (automationRuleSchema.safeParse(rule).success && rule.kind !== 'event') {
     let cursor = anchor;
@@ -94,7 +95,7 @@ export function AutomationForm({
         JSON.stringify(initial.rule) === JSON.stringify(rule)
           ? Date.parse(initial.nextAt)
           : nextOccurrence(rule, values.timeZone, anchor, cursor);
-      if (next === null) break;
+      if (next === null || (until && next>Date.parse(until))) break;
       upcoming.push(
         new Intl.DateTimeFormat(locale, {
           timeZone: values.timeZone,
@@ -366,6 +367,7 @@ export function AutomationForm({
               {upcoming.length ? t('Flow.preview') + ' · ' + upcoming.join(' · ') : t('Flow.unclear')}
             </p>
             <p className="text-xs text-muted-foreground">{t('Automations.clockHint')}</p>
+            {until && <p>{t('Dot.until')} · {new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short',timeZone:values.timeZone}).format(new Date(until))} · {t('Dot.fixedEnd')}</p>}
             {!research && (
               <div className="grid gap-1.5">
                 <Label htmlFor="automation-missed">{t('Automations.missed')}</Label>

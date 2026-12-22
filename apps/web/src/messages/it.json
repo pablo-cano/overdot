@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "onceFile": "Crea una volta",
+    "weeks": "Numero di settimane",
+    "chooseDays": "Scegli i giorni da programmare",
+    "unsupportedWeeks": "Questa richiesta richiede una regola diversa. Qui puoi scegliere solo giorni fissi ogni settimana. Modifica la richiesta o apri Automazioni.",
+    "fixedEnd": "Le date perse vengono saltate senza prolungare il calendario.",
+    "until": "Ultima data",
+    "changedDates": "La prima data è cambiata. Controlla le nuove date e conferma di nuovo.",
     "fileType": "Usa un nome breve che inizi con una lettera o un numero. Scegli un file JPG, PNG, PDF, TXT, MD, JSON, CSV, DOCX, XLSX o PPTX.",
     "noMatches": "Nessuna chat corrisponde alla ricerca.",
     "replace": "Sostituisci file",

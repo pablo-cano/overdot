@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "onceFile": "한 번만 만들기",
+    "weeks": "주 수",
+    "chooseDays": "예약할 요일을 선택하세요",
+    "unsupportedWeeks": "여기서는 매주 같은 요일에만 예약할 수 있어요. 요청을 바꾸거나 자동화를 여세요.",
+    "fixedEnd": "놓친 일정은 건너뛰며 기간은 늘어나지 않아요.",
+    "until": "마지막 날짜",
+    "changedDates": "첫 날짜가 바뀌었어요. 새 일정을 확인하고 다시 확정하세요.",
     "fileType": "문자나 숫자로 시작하는 짧은 파일 이름을 사용하세요. JPG, PNG, PDF, TXT, MD, JSON, CSV, DOCX, XLSX 또는 PPTX 파일을 선택하세요.",
     "noMatches": "검색과 일치하는 채팅이 없습니다.",
     "replace": "파일 바꾸기",

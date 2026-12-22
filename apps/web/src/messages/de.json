@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "onceFile": "Einmal erstellen",
+    "weeks": "Anzahl der Wochen",
+    "chooseDays": "Gewünschte Tage auswählen",
+    "unsupportedWeeks": "Hier sind nur feste Tage jeder Woche möglich. Ändere die Anfrage oder öffne Automatisierungen für eine andere Regel.",
+    "fixedEnd": "Verpasste Termine entfallen. Der Zeitraum bleibt gleich.",
+    "until": "Letzter Termin",
+    "changedDates": "Der erste Termin hat sich geändert. Prüfe die neuen Termine und bestätige erneut.",
     "fileType": "Verwende einen kurzen Namen, der mit einem Buchstaben oder einer Zahl beginnt. Wähle eine JPG-, PNG-, PDF-, TXT-, MD-, JSON-, CSV-, DOCX-, XLSX- oder PPTX-Datei.",
     "noMatches": "Keine passenden Chats gefunden.",
     "replace": "Datei ersetzen",

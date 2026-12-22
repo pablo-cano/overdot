@@ -100,7 +100,7 @@ export function automationRepository(db: Database, ownerId: string) {
         .where(and(eq(automationOccurrences.ownerId, ownerId), eq(automationOccurrences.automationId, id))).orderBy(desc(automationOccurrences.createdAt), desc(automationOccurrences.id)).limit(40);
       return { automation: snapshot(row), history: history.map(toOccurrence) };
     },
-    async create(requestId: string, values: AutomationFields, locale: Locale, researchEnabled = false) {
+    async create(requestId: string, values: AutomationFields, locale: Locale, researchEnabled = false, expectedFirst?: string) {
       return db.transaction(async (tx) => {
         const input = automationFieldsSchema.parse(values);
         const [workspace] = await tx.select({ id: workspaces.ownerId }).from(workspaces).where(eq(workspaces.ownerId, ownerId)).for('no key update');
@@ -114,6 +114,8 @@ export function automationRepository(db: Database, ownerId: string) {
         if (denied) return denied;
         const anchorAt = await clock(tx);
         const nextAt = plan(input, anchorAt, anchorAt);
+        if (expectedFirst && nextAt?.getTime() !== Date.parse(expectedFirst)) return 'revisionConflict' as const;
+        if(input.missed.kind==='skip' && input.missed.until && (!nextAt || nextAt.getTime()>Date.parse(input.missed.until))) return 'invalid' as const;
         if (!nextAt && input.rule.kind !== 'event') return 'invalid' as const;
         const { project, ...fields } = input;
         const [row] = await tx.insert(automations).values({ ...fields, ...scopeColumns(project ?? undefined), ownerId, requestId, signature, locale, anchorAt, nextAt: input.enabled ? nextAt : null }).returning();
@@ -149,6 +151,7 @@ export function automationRepository(db: Database, ownerId: string) {
         const timingChanged = fields.timeZone !== row.timeZone || JSON.stringify(fields.rule) !== JSON.stringify(automationFieldsSchema.shape.rule.parse(row.rule));
         const anchorAt = timingChanged ? now : row.anchorAt;
         const nextAt = !timingChanged && row.enabled && fields.enabled ? row.nextAt : plan(fields, anchorAt, now);
+        if (fields.missed.kind==='skip' && fields.missed.until && fields.enabled && (!nextAt || nextAt.getTime()>Date.parse(fields.missed.until))) return 'invalid' as const;
         if (fields.maxRuns < row.emitted || (fields.enabled && fields.maxRuns === row.emitted) || (fields.rule.kind !== 'event' && (timingChanged || fields.enabled) && !nextAt)) return 'invalid' as const;
         const { project, name, agentId, objective, researchUrls, timeZone, rule, missed, maxRuns, toolLimit, maxChildren, enabled } = fields;
         const [saved] = await tx.update(automations).set({ ...scopeColumns(project ?? undefined), name, agentId, objective, researchUrls: researchUrls ?? [], timeZone, rule, missed, maxRuns, toolLimit, maxChildren, enabled, version, anchorAt, nextAt: enabled ? nextAt : null })
