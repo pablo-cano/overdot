@@ -50,6 +50,50 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.ok((await monitor(db, other, true, false)).week.every(d => d.peak === 0 && d.done === 0));
   console.log('UTC midnight, equal boundaries, overlapping work and isolated peaks passed');
 
+  const [{ id: independentAgent }] = await rows("insert into agent(owner_id,name) values ($1,'Independent') returning id", [owner]);
+  const chain = randomUUID();
+  const steps = [
+    { prompt: 'Prepare evidence', review: false },
+    { prompt: 'Draft a summary', executor: writer, review: false },
+    { prompt: 'Review the original', executor: independentAgent, source: 1, independent: true, review: true },
+  ];
+  assert.deepEqual(await post({ action: 'chain', id: chain, agent, steps }), { id: chain });
+  const first = await execute();
+  assert.ok(await advanceFlow(db, () => []));
+  const second = await execute();
+  assert.ok(await advanceFlow(db, () => []));
+  const snapshot = async () => (await rows('select revision,current_task as task,status from work_chain where id=$1', [chain]))[0];
+  const waiting = await snapshot();
+  assert.equal(waiting.task, second);
+  assert.equal(waiting.status, 'waiting');
+  assert.equal(await queue.claim(8000), undefined);
+  const allow = { action: 'decision', id: chain, task: second, revision: waiting.revision, approve: true };
+  assert.deepEqual(await post(allow), { id: chain });
+  const interrupted = await queue.claim(8000);
+  assert.equal(interrupted.agentId, independentAgent);
+  await queue.settle(interrupted, 'tool_unavailable');
+  assert.ok(await advanceFlow(db, () => []));
+  const failed = await snapshot();
+  assert.equal(failed.status, 'failed');
+  const retry = { action: 'recover', id: chain, task: failed.task, revision: failed.revision, objective: 'Check the first result' };
+  assert.equal(await post(retry, other), 'revisionConflict');
+  const retries = await Promise.all([post(retry), post(retry)]);
+  assert.equal(retries.filter(r => r.id === chain).length, 1);
+  assert.equal(retries.filter(r => r === 'revisionConflict').length, 1);
+  const restored = await snapshot();
+  const history = await taskRepository(db, owner).find(restored.task);
+  assert.equal(await taskRepository(db, other).find(restored.task), undefined);
+  assert.equal(history.agentName, 'Independent');
+  assert.equal(history.workflow[0].kind, 'recovered');
+  assert.equal(history.workflow[0].source, first);
+  const office = await taskRepository(db, owner).office({}, true);
+  assert.equal(office.rows.find(r => r.id === restored.task).source, first);
+  assert.equal(await execute(), restored.task);
+  assert.ok(await advanceFlow(db, () => []));
+  assert.equal((await snapshot()).status, 'done');
+  assert.equal(await queue.claim(8000), undefined);
+  console.log('Recovered independent review kept its selected input and executed once');
+
   const group = {
     action: 'parallel', id: randomUUID(), objective: 'Review the report', project,
     branches: [{ agent, role: 'Benefits' }, { agent: writer, role: 'Risks' }],

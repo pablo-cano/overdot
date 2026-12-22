@@ -88,7 +88,7 @@ async function recordStep(tx: TaskTransaction, owner: string, id: string, task: 
   await tx.execute(sql`insert into workflow_history(chain_id,revision,owner_id,task_id,step,kind,result,next_task,source_task,reviewer)
     select id,revision,owner_id,${task},position+case when current_task=${task} or ${kind}='recovered' then 1 else 0 end,
       ${kind},${result ?? null},nullif(current_task,${task}::uuid),
-      case when current_task<>${task} and ${kind}<>'recovered'
+      case when current_task<>${task} and position>0
         then (history->>(coalesce((plan->position->>'source')::int,position)-1))::uuid end,
       coalesce((plan->position->>'independent')::boolean,false)
     from work_chain where owner_id=${owner} and id=${id}`);
