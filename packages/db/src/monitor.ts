@@ -9,8 +9,6 @@ type Sample={
 };
 
 export async function monitor(db:Database,owner:string,personal:boolean,operator:boolean) {
-  const pulse=operator && personal ? (await db.execute<{seconds:number}>(sql`select
-    extract(epoch from statement_timestamp()-observed_at)::int seconds from service_observation where service='execution'`)).rows[0]?.seconds : undefined;
   const {rows}=await db.execute<Sample>(sql`
     with sample as materialized (
       select t.id,t.title,t.state,t.created_at,t.scheduled_for,t.finished_at,t.coding_budget,t.available_at,w.revision,w.id chain
@@ -30,9 +28,20 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
         (select jsonb_agg(jsonb_build_object('count',model_requests,'usage',usage)) from task_attempt where task_id=t.id)
         else (select jsonb_agg(jsonb_build_object('count',1,'usage',usage)) from coding_model_request where task_id=t.id) end,'[]') meter
     from sample t`);
-  const [queue]=(await db.execute<{count:number;age:number|null}>(sql`select count(*)::int as count,extract(epoch from statement_timestamp()-min(available_at))::float8 age from task where owner_id=${owner} and (state in ('queued','retry_wait') or (state='scheduled' and scheduled_for is not null and attempt_count=0))
-      and available_at<=statement_timestamp() and (deadline_at is null or deadline_at>statement_timestamp())`)).rows;
-  const {rows:week}=await db.execute<{day:string;done:number;failed:number;median:number|null;peak:number;active:number}>(sql`
+  const [summary]=(await db.execute<{count:number;age:number|null;active:number;pulse:number|null}>(sql`
+    select count(*) filter(where ready)::int as count,
+      extract(epoch from statement_timestamp()-(min(available_at) filter(where ready)))::float8 age,
+      count(*) filter(where state in ('running','cancel_requested') and lease_until>statement_timestamp())::int active,
+      ${operator && personal ? sql`(select extract(epoch from statement_timestamp()-observed_at)::int
+        from service_observation where service='execution')` : sql`null`} pulse
+    from (
+      select state,lease_until,available_at,
+        (state in ('queued','retry_wait') or (state='scheduled' and scheduled_for is not null and attempt_count=0))
+        and available_at<=statement_timestamp() and (deadline_at is null or deadline_at>statement_timestamp()) ready
+      from task where owner_id=${owner} and state in ('queued','retry_wait','scheduled','running','cancel_requested')
+    ) candidates`)).rows;
+  const {active,pulse,...queue}=summary!;
+  const {rows:week}=await db.execute<{day:string;done:number;failed:number;median:number|null;peak:number}>(sql`
     with dates as (
       select (statement_timestamp() at time zone 'UTC')::date-n d from generate_series(0,6) n
     ), bounds as (
@@ -55,10 +64,9 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
       select d,max(slots)::int peak from peaks group by d
     )
     select d::text as "day",coalesce(done,0) done,coalesce(failed,0) failed,median,
-      coalesce(daily.peak,0) peak,
-      (select count(*)::int from task where owner_id=${owner} and state in ('running','cancel_requested') and lease_until>statement_timestamp()) active
+      coalesce(daily.peak,0) peak
     from bounds b left join finishes using(d) left join daily using(d) order by d`);
-  return {pulse,week,queue,rows:rows.map(row=>{
+  return {pulse:pulse ?? undefined,week:week.map(day=>({...day,active})),queue,rows:rows.map(row=>{
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;
     const event=row.events.at(-1);

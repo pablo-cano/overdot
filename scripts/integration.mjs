@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { flowAction, parseAtlas } from '@overdot/core';
-import { advanceFlow, atlasView, budgets, localArtifactStore, monitor, parallelWork, startFlow, workspaceRepository } from '@overdot/db/workspace';
+import { advanceFlow, atlasView, budgets, localArtifactStore, monitor, parallelWork, startFlow, taskRepository, workspaceRepository } from '@overdot/db/workspace';
 import { executeTask } from '../apps/worker/src/task-worker.ts';
 import { documentWorker } from '../apps/worker/src/document-work.ts';
 import { reserveRequest } from '../packages/db/src/budgets.ts';
@@ -58,6 +58,11 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal(await post(group), 'idempotencyConflict');
   assert.equal((await parallelWork(db, other)).groups.length, 0);
   assert.equal(new Set(await Promise.all([execute(), execute()])).size, 2);
+  const cards = await taskRepository(db, owner).board({ project });
+  assert.equal(cards.length, 2);
+  assert.ok(cards.every(card => card.lane === 'completed' && card.total === 2 && card.projectId === project));
+  assert.equal((await taskRepository(db, owner).board({ project, agent }))[0].total, 1);
+  assert.deepEqual(await taskRepository(db, other).board({ project }), []);
   const review = { action: 'closeGroup', id: group.id, review: 'Both reviewed' };
   const closures = await Promise.all([post(review), post(review)]);
   assert.equal(closures.filter(r => r.id === group.id).length, 1);

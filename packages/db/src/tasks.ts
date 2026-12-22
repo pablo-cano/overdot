@@ -188,22 +188,23 @@ export function taskRepository(db: Database, ownerId: string) {
     async board(filters: RunFilters) {
       const lane = sql<BoardLane>`case ${sql.join(boardLanes.map(key =>
         sql`when ${inArray(tasks.state, statesInLane(key))} then ${key}::text`), sql` `)} end`;
-      const ranked = db.select({
-        ...summary, agentId: tasks.agentId, projectId: tasks.projectId, availableAt: tasks.availableAt,
+      const totals = db.select({
         lane: lane.as('lane'),
-        total: sql<number>`count(*) over (partition by ${lane})`.mapWith(Number).as('total'),
-        position: sql<number>`row_number() over (partition by ${lane} order by ${tasks.createdAt} desc, ${tasks.id} desc)`.as('position'),
-      }).from(tasks).where(selectRuns(ownerId, filters)).as('ranked');
+        total: sql<number>`count(*)`.mapWith(Number).as('total'),
+      }).from(tasks).where(selectRuns(ownerId, filters)).groupBy(sql`1`).as('totals');
+      const recent = db.select({ id: tasks.id }).from(tasks)
+        .where(and(selectRuns(ownerId, filters), sql`${lane} = ${totals.lane}`))
+        .orderBy(sql`${tasks.createdAt} desc nulls last, ${tasks.id} desc nulls last`).limit(6).as('recent');
       const cards = await db.select({
         run: {
-          id: ranked.id, state: ranked.state, title: ranked.title, agentName: ranked.agentName, provider: ranked.provider,
-          createdAt: ranked.createdAt, scheduledFor: ranked.scheduledFor, scheduleZone: ranked.scheduleZone,
-          attemptCount: ranked.attemptCount, agentId: ranked.agentId, projectId: ranked.projectId, lane: ranked.lane,
-          total: ranked.total, availableAt: ranked.availableAt,
+          ...summary, agentId: tasks.agentId, projectId: tasks.projectId, availableAt: tasks.availableAt,
+          lane: totals.lane, total: totals.total,
         },
-        children: sql<number>`(select count(*) from task child where child.parent_id = ranked.id and child.owner_id = ${ownerId})`.mapWith(Number),
-        done: sql<number>`(select count(*) from task child where child.parent_id = ranked.id and child.owner_id = ${ownerId} and child.state = 'completed')`.mapWith(Number),
-      }).from(ranked).where(sql`${ranked.position} <= 6`).orderBy(asc(ranked.position));
+        children: sql<number>`(select count(*) from task child where child.parent_id = recent.id and child.owner_id = ${ownerId})`.mapWith(Number),
+        done: sql<number>`(select count(*) from task child where child.parent_id = recent.id and child.owner_id = ${ownerId} and child.state = 'completed')`.mapWith(Number),
+      }).from(totals).innerJoinLateral(recent, sql`true`)
+        .innerJoin(tasks, and(eq(tasks.id, recent.id), eq(tasks.ownerId, ownerId)))
+        .orderBy(desc(tasks.createdAt), desc(tasks.id));
       return cards.map(({run, children, done}) => ({
         ...toSummary(run), agentId: run.agentId, projectId: run.projectId, lane: run.lane,
         total: run.total, children, done, availableAt: run.availableAt.toISOString(),
