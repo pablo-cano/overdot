@@ -67,7 +67,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   events: { path: '/workspace/automations', shots: ['events', 'schedules'] },
   pages: { path: '/workspace/pages', shots: ['page-edit', 'pages'] },
   documents: { path: '/workspace/projects', shots: ['files', 'composer', 'reports'] },
-  voice: { path: '/workspace/conversations', shots: ['voice', 'chat'] },
+  voice: { path: '/workspace/conversations', shots: ['attachment', 'voice', 'chat'] },
   teams: { path: '/workspace/organizations', shots: ['teams', 'project', 'delegate'] },
   store: { path: '/workspace/store', shots: ['store'] },
   github: { path: '/workspace/github', shots: ['github', 'project-git'] },
