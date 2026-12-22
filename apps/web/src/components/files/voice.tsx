@@ -5,13 +5,13 @@ import { Mic, Square, Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { transcribeRecording } from './dictation';
 import { workspaceMutationHeaders } from '@/lib/http-client';
 
 type RecordingTarget = {conversationId:string;onStored:(file:ArtifactMetadata)=>void;onTranscript?:never}
   | {conversationId?:never;onStored?:never;onTranscript:(text:string)=>void};
 export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscript}:RecordingTarget & {disabled:boolean;onBusy?:(busy:boolean)=>void}) {
   const ui=useTranslations('Dot');
-  const attempt=useRef<string>(null);
   const t=useTranslations('Media');
   const live=useRef<{stop:()=>void}>(null);
   const [state,setState]=useState<'idle'|'opening'|'recording'|'review'|'saving'>('idle');
@@ -75,35 +75,16 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscri
     } catch {if(live.current===capture){capture.stop();live.current=null;setError(true);setState('idle');}}
   }
   const finishRef=useRef<()=>void>(null);
-  function discard(){const capture=live.current;live.current=null;attempt.current=null;capture?.stop();finishRef.current=null;setRecording(undefined);setError(false);setState('idle');}
+  function discard(){const capture=live.current;live.current=null;capture?.stop();finishRef.current=null;setRecording(undefined);setError(false);setState('idle');}
   async function save(){
     if(!recording||state!=='review')return;
     const cancel=new AbortController();live.current={stop:()=>cancel.abort()};
     setError(false);setState('saving');
     try {
       if(onTranscript){
-        const path='/api/dot/dictation?id='+(attempt.current??=crypto.randomUUID());
-        const headers=workspaceMutationHeaders();
-        const signal=AbortSignal.any([cancel.signal,AbortSignal.timeout(60000)]);
-        const submitted=await fetch(path,{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream'},body:recording.blob,signal});
-        if(!submitted.ok&&submitted.status!==409)throw Error();
-        try {
-          while(!signal.aborted){
-            await new Promise(resolve=>setTimeout(resolve,750));
-            const response=await fetch(path,{signal,headers,cache:'no-store'});
-            if(!response.ok)throw Error();
-            const result=await response.json();
-            if(result.state==='done'&&typeof result.transcript==='string'){
-              if(!signal.aborted){onTranscript(result.transcript);setRecording(undefined);setState('idle');}
-              return;
-            }
-            if(result.state==='failed')throw Error();
-          }
-          throw Error();
-        } finally {
-          void fetch(path,{method:'DELETE',headers,keepalive:true}).catch(()=>undefined);
-          attempt.current=null;
-        }
+        const transcript=await transcribeRecording(recording.blob,cancel.signal);
+        if(!cancel.signal.aborted){onTranscript(transcript);setRecording(undefined);setState('idle');}
+        return;
       }
       const params=new URLSearchParams({conversationId,filename:`recording-${crypto.randomUUID().slice(0,8)}.wav`});
       const response=await fetch(`/api/files?${params}`,{method:'POST',headers:{'content-type':'application/octet-stream',...workspaceMutationHeaders()},body:recording.blob,signal:cancel.signal});
