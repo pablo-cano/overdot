@@ -29,6 +29,7 @@ import { Label, Textarea } from './ui/fields';
 import { SearchChoice } from './ui/choice';
 import { useDotView } from './dot/view';
 import { DotComposer } from './dot/composer';
+import { MemoryChoice } from './dot/memory';
 import { Personalize } from './dot/personalize';
 import { upload } from './dot/uploads';
 import { useWorkspaceDraft } from './workspace-session';
@@ -71,6 +72,7 @@ export function NewConversation({
   const draftKey = initialAgentId ? `new:agent:${initialAgentId}` : `new:${projectId ?? 'home'}`;
   const [draft, updateDraft] = useWorkspaceDraft(draftKey, {
     prompt: '',
+    withoutMemory:false,
     explicit:false,
     local: undefined as File|undefined,
     attempt: undefined as {key:string;file?:File;id:string}|undefined,
@@ -110,7 +112,7 @@ export function NewConversation({
     sending.current=true;
     setPending(true);
     setError(undefined);
-    const payload={agentId,prompt:text.data,project,searchWeb,attachmentIds,documentFormat};
+    const payload={agentId,prompt:text.data,project,searchWeb,attachmentIds,documentFormat,withoutMemory:draft.withoutMemory};
     const key=JSON.stringify(payload);
     const attempt=draft.attempt?.key===key&&draft.attempt.file===draft.local?draft.attempt:{key,file:draft.local,id:crypto.randomUUID()};
     updateDraft(current=>({...current,attempt}));
@@ -122,7 +124,7 @@ export function NewConversation({
       setError(result.error);
       return;
     }
-    updateDraft((current) => (current.attempt===attempt && current.prompt === prompt ? { ...current, prompt: '',local:undefined,attempt:undefined } : current));
+    updateDraft((current) => (current.attempt===attempt && current.prompt === prompt ? { ...current, prompt: '',local:undefined,attempt:undefined,withoutMemory:false } : current));
     setDocumentFormat(undefined);
     router.push(`/workspace/conversations/${result.data.id}`);
     router.refresh();
@@ -132,7 +134,7 @@ export function NewConversation({
     return <div className="dot-start">
       <Personalize agent={selected}/>
       <h1 className="mt-4 mb-8 text-center text-3xl font-semibold tracking-[-.045em] text-balance sm:text-4xl">{t('Dot.hello')}</h1>
-      <DotComposer models={models} format={documentFormat} changeFormat={setDocumentFormat} agent={selected} scopeKey={draftKey} zone={zone} input={promptRef} text={prompt} write={value=>updateDraft(d=>({...d,agentId,prompt:value}))}
+      <DotComposer withoutMemory={draft.withoutMemory} changeMemory={withoutMemory=>updateDraft(d=>({...d,withoutMemory}))} models={models} format={documentFormat} changeFormat={setDocumentFormat} agent={selected} scopeKey={draftKey} zone={zone} input={promptRef} text={prompt} write={value=>updateDraft(d=>({...d,agentId,prompt:value}))}
         disabled={!permitsModel(selected,models)} locked={pending} pending={pending} error={error} send={submit}
         files={files} attachments={attachmentIds} attach={setAttachments}
         documents={documents&&!searchWeb} dictation={dictation} file={draft.local} choose={attachmentIds.length?undefined:local=>{setError(undefined);updateDraft(d=>({...d,agentId,local,attempt:undefined}));}}/>
@@ -163,6 +165,7 @@ export function NewConversation({
           placeholder={t('Chat.placeholder')}
           className="max-h-52 min-h-20 resize-y border-transparent bg-transparent shadow-none"
         />
+        <MemoryChoice withoutMemory={draft.withoutMemory} disabled={pending} changeMemory={withoutMemory=>updateDraft(d=>({...d,withoutMemory}))}/>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2">
           <div className={initialAgentId ? 'min-w-0 flex-1' : 'grid min-w-0 gap-1 max-sm:w-full'}>
             {!initialAgentId && (

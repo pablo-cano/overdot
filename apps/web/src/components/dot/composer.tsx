@@ -26,6 +26,7 @@ import { ActionDialog } from '../ui/action-dialog';
 import { workspaceDestinations } from '../workspace-nav';
 import type { AgentOption } from '../new-conversation';
 import { useDotView } from './view';
+import { MemoryChoice } from './memory';
 
 import { weeklyRequest, searchTerms, suggestedArea, wantsCreation, requestedFormat } from './intent';
 
@@ -34,6 +35,8 @@ const VoiceCapture = dynamic(() => import('../files/voice').then((module) => mod
 const Actions = dynamic(() => import('./actions'));
 export function DotComposer({
   models,
+  withoutMemory,
+  changeMemory,
   conversation,
   files,
   format,
@@ -61,6 +64,8 @@ export function DotComposer({
   disabled,
 }: {
   models: readonly OpenAIModel[];
+  withoutMemory?: boolean;
+  changeMemory: (value: boolean) => void;
   conversation?: string;
   files?: ArtifactMetadata[];
   format?: DocumentFormat;
@@ -287,8 +292,15 @@ export function DotComposer({
               </Button>
             </div>
           ))}
-          {(file?.name.toLowerCase().endsWith('.pdf')||fileNames.some(f=>f.name.toLowerCase().endsWith('.pdf'))) &&
-            <p className="text-xs text-muted-foreground">{t('Dot.pdfExcerpt')}</p>}
+          {(file?.name.toLowerCase().endsWith('.pdf') ||
+            fileNames.some((f) => f.name.toLowerCase().endsWith('.pdf'))) && (
+            <p className="text-xs text-muted-foreground">{t('Dot.pdfExcerpt')}</p>
+          )}
+          {withoutMemory && (
+            <Button variant="ghost" type="button" disabled={locked} onClick={() => changeMemory(false)}>
+              {t('Dot.withoutMemory')} ×
+            </Button>
+          )}
           {format && (
             <Button
               type="button"
@@ -515,6 +527,22 @@ export function DotComposer({
                 <Mic />
                 {t('Dot.dictate')}
               </Button>
+              <MemoryChoice withoutMemory={withoutMemory} changeMemory={changeMemory} disabled={locked}>
+                {manage && (
+                  <Button type="button" variant="ghost" onClick={() => go('/workspace/practice')}>
+                    {t('Workspace.practice')}
+                  </Button>
+                )}
+                {project && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => go('/workspace/projects/' + project + '#project-knowledge')}
+                  >
+                    {t('Workspace.projects')}
+                  </Button>
+                )}
+              </MemoryChoice>
               {textReady && !hasFiles && manage && (
                 <Button type="button" variant="outline" onClick={() => show('schedule')}>
                   <CalendarClock />

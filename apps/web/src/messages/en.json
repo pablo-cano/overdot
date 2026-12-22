@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "memory": "Dot memory",
+    "withoutMemory": "Skip memory for this message",
+    "memoryScope": "Dot will skip previous messages and project notes. This exchange stays in the chat but is excluded from future chat context and automatic preference learning. Instructions and attachments still apply.",
     "pdfExcerpt": "Dot receives extracts from up to four pages per PDF. Some information may be missing.",
     "extractPages": "Excerpts from pages",
     "noTextPages": "Pages without readable text",

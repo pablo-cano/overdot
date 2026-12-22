@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "memory": "Memoria de Dot",
+    "withoutMemory": "Este mensaje sin memoria",
+    "memoryScope": "Dot ignorará los mensajes anteriores y las notas del proyecto. Este turno se guarda en el chat, pero se excluye del historial enviado en futuras consultas y del aprendizaje automático de preferencias. Las instrucciones y los adjuntos siguen activos.",
     "pdfExcerpt": "Dot recibe extractos de hasta cuatro páginas por PDF. Puede faltar información.",
     "extractPages": "Extractos de las páginas",
     "noTextPages": "Páginas sin texto legible",

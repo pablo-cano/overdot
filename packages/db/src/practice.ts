@@ -84,7 +84,7 @@ async function semanticTopic(tx: TaskTransaction, owner: string, project: string
 export async function captureRule(tx: TaskTransaction, id: string, kind: 'turn' | 'task', correction?: string) {
   const query =
     kind === 'turn'
-      ? sql`select c.owner_id,c.project_id,t.prompt,t.skill_snapshot,t.created_at from conversation_turn t join conversation c on c.id=t.conversation_id where t.id=${id} and t.voice_session_id is null`
+      ? sql`select c.owner_id,c.project_id,t.prompt,t.skill_snapshot,t.created_at from conversation_turn t join conversation c on c.id=t.conversation_id where t.id=${id} and t.voice_session_id is null and not t.without_memory`
       : sql`select owner_id,project_id,objective as prompt,skill_snapshot,created_at from task where id=${id} and not rehearsal and parent_id is null and scheduled_for is null and coding_repository_id is null and navigation is null and lesson_source is null and not exists(select 1 from skill_trial where baseline=task.id or candidate=task.id) and not exists(select 1 from automation_occurrence where task_id=task.id)`;
   const [row] = (
     await tx.execute<{

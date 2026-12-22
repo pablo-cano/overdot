@@ -1,7 +1,9 @@
 'use client';
+import { Recall } from './tasks/lessons';
 import { useDotView } from './dot/view';
 import { DotHistory } from './dot/sidebar';
 import { DotComposer } from './dot/composer';
+import { MemoryChoice } from './dot/memory';
 import { Personalize } from './dot/personalize';
 import { upload } from './dot/uploads';
 import { ProposedSteps } from './proposed-steps';
@@ -70,6 +72,7 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
             </p>
           )}
           {turn.reply && <div className={simple?"text-base":"mt-2.5"}><AssistantText text={turn.reply} />{!simple&&turn.state === 'completed' && <SpeakReply text={turn.reply} />}</div>}
+          {turn.withoutMemory ? <p className="mt-2 text-sm text-muted-foreground">{t('Dot.withoutMemory')}</p> : simple && <Recall items={turn.recall}/>}
           {documents && turn.documentPages?.map(source=>{
             const file=files.find(f=>f.id===source.id);
             return file?<details key={source.id} className="mt-2 text-sm [overflow-wrap:anywhere]">
@@ -109,8 +112,8 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
   );
 }
 
-type ReplyRequest = { id: string; prompt: string; searchWeb: boolean; attachmentIds: string[]; documentFormat?: DocumentFormat };
-type ReplyDraft = { local?:File; uploadId?:string; prompt: string; searchWeb: boolean; attachments: string[]; format?: DocumentFormat; attempted?: ReplyRequest };
+type ReplyRequest = { withoutMemory?:boolean; id: string; prompt: string; searchWeb: boolean; attachmentIds: string[]; documentFormat?: DocumentFormat };
+type ReplyDraft = { withoutMemory?:boolean; local?:File; uploadId?:string; prompt: string; searchWeb: boolean; attachments: string[]; format?: DocumentFormat; attempted?: ReplyRequest };
 const emptyDraft: ReplyDraft = { prompt: '', searchWeb: false, attachments: [] };
 const inspectorId = 'conversation-inspector';
 type Option = 'files' | 'dictation' | 'live' | 'search';
@@ -177,6 +180,8 @@ export function Conversation({ personal,id, title, initial, agent, before, older
   const searchWeb = allowSearch && draft.searchWeb;
   const snapshotInterruption = interruption?.id === activeId ? interruption : undefined;
   const locked = pending || !!activeId || voiceActive || recordingBusy;
+  const previous = draft.withoutMemory || turns.at(-1)?.withoutMemory ? undefined : turns.at(-1);
+  const recentPrompts = previous ? turns.filter(turn=>!turn.withoutMemory).slice(-3).map(turn=>turn.prompt) : [];
 
   function openInspector(next: Inspection, button: HTMLElement) {
     origin.current = button;
@@ -247,9 +252,9 @@ export function Conversation({ personal,id, title, initial, agent, before, older
       selected=[...attachments,uploaded.id];
       updateDraft(current=>({...current,local:undefined,uploadId:undefined,attachments:selected}));
     }
-    const input = { prompt: text.data, searchWeb, attachmentIds: searchWeb ? [] : selected, documentFormat: documents ? draft.format : undefined };
+    const input = { withoutMemory:draft.withoutMemory, prompt: text.data, searchWeb, attachmentIds: searchWeb ? [] : selected, documentFormat: documents ? draft.format : undefined };
     const prior = draft.attempted;
-    const request = prior && prior.prompt === input.prompt && prior.searchWeb === input.searchWeb && prior.documentFormat === input.documentFormat
+    const request = prior && !!prior.withoutMemory===!!input.withoutMemory && prior.prompt === input.prompt && prior.searchWeb === input.searchWeb && prior.documentFormat === input.documentFormat
       && JSON.stringify(prior.attachmentIds) === JSON.stringify(input.attachmentIds) ? prior : { ...input, id: crypto.randomUUID() };
     updateDraft((current) => ({ ...current, attempted: request }));
     setError(undefined);
@@ -351,7 +356,7 @@ export function Conversation({ personal,id, title, initial, agent, before, older
               {turns.map((turn) => <Turn key={turn.id} turn={turn} files={choices} showFiles={button=>openInspector({tab:'files'},button)} agent={agent} model={model} timeZone={configuredTimeZone} documents={documents}
                 inspect={(tab, button) => openInspector({ tab, turnId: turn.id }, button)} />)}
             </ol>
-            {!simple&&personal&&!before&&!composerDisabled&&<ProposedSteps conversationId={id} agent={model.id} prompt={turns.at(-1)?.prompt??''}/>}
+            {!simple&&personal&&!before&&!composerDisabled&&<ProposedSteps conversationId={id} agent={model.id} prompt={previous?.prompt??''}/>}
             {!simple&&!before && <ChatPlan id={id} turns={turns} linked={linked}
               inspect={(turnId,button)=>openInspector({tab:'activity',turnId},button)}/>}
           </div>
@@ -363,20 +368,20 @@ export function Conversation({ personal,id, title, initial, agent, before, older
               <span>{t(snapshotInterruption.manual ? 'Chat.streamLost' : 'StudioChat.reconnecting')}</span>{snapshotInterruption.manual && <Button type="button" size="sm" variant="outline" onClick={() => { setInterruption(undefined); setReconnection((value) => value + 1); }}>{t('Chat.reconnect')}</Button>}
             </div>}
             {!before&&simple&&<>
-              <DotComposer models={models} previous={turns.at(-1)?.prompt} conversation={id} files={choices} format={draft.format} changeFormat={format=>updateDraft(d=>({...d,format}))}
+              <DotComposer withoutMemory={draft.withoutMemory} changeMemory={withoutMemory=>updateDraft(d=>({...d,withoutMemory}))} models={models} previous={previous?.prompt} conversation={id} files={choices} format={draft.format} changeFormat={format=>updateDraft(d=>({...d,format}))}
                 attachments={attachments} attach={attachments=>updateDraft(d=>({...d,attachments}))} agent={model} scopeKey={'reply:'+id} project={project?.id} zone={configuredTimeZone} input={textarea} text={draft.prompt}
                 write={value=>updateDraft(d=>({...d,prompt:value}))} send={send} locked={locked} pending={pending} error={error}
                 stop={manage&&activeId?stop:undefined} disabled={composerDisabled} documents={documents&&!searchWeb} dictation={dictation} file={draft.local}
                 choose={attachments.length>=3?undefined:local=>updateDraft(d=>({...d,local,uploadId:undefined}))}
                 extra={<>
-                  {!composerDisabled&&<ChatDrafts omitSchedule={!!draft.prompt.trim()} messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.reply??''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
+                  {!composerDisabled&&<ChatDrafts omitSchedule={!!draft.prompt.trim()} messages={recentPrompts} reply={previous?.reply??''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
                   {!!realtime.length&&<RealtimeVoice conversationId={id} models={realtime} disabled={pending||!!activeId||recordingBusy} onActive={setVoiceActive} onSaved={savedVoice}/>}
                   {allowSearch&&!draft.local&&!attachments.length&&<ResearchConsent checked={searchWeb} onChange={value=>updateDraft(current=>({...current,searchWeb:value}))} disabled={locked}/>}
                 </>}/>
               {searchWeb&&<Button variant="ghost" onClick={()=>updateDraft(d=>({...d,searchWeb:false}))}>{t('StudioChat.searchSelected')} ×</Button>}
               {draft.format&&<Button variant="ghost" onClick={()=>updateDraft(d=>({...d,format:undefined}))}>{draft.format.toUpperCase()} ×</Button>}
             </>}
-            {!simple&&!before&&!composerDisabled&&<ChatDrafts messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.state==='completed' ? turns.at(-1)?.reply??'':''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
+            {!simple&&!before&&!composerDisabled&&<ChatDrafts messages={recentPrompts} reply={previous?.state==='completed' ? previous.reply:''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
             {!simple&&!before && <form noValidate onSubmit={send} className="min-w-0 composer p-1.5 sm:p-2">
               {composerDisabled ? <p className="px-2 pt-1 text-sm text-danger">{t('Workspace.unavailable')}</p> : <>
                 {draft.local&&<Button variant="ghost" type="button" className="max-w-full" disabled={pending} onClick={()=>updateDraft(d=>({...d,local:undefined}))}><span className="truncate">{draft.local.name}</span> ×</Button>}
@@ -397,6 +402,7 @@ export function Conversation({ personal,id, title, initial, agent, before, older
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t px-0.5 pt-1">
                 <div className="flex min-w-0 flex-wrap items-center">
                   {!composerDisabled && <>
+                    <MemoryChoice withoutMemory={draft.withoutMemory} disabled={locked} changeMemory={withoutMemory=>updateDraft(d=>({...d,withoutMemory}))}/>
                     {documents && option(t('Files.options'), 'files', Paperclip)}
                     {documents && manage && option(t('Media.voice'), 'dictation', Mic)}
                     {realtime.length > 0 && option(t('StudioChat.liveVoice'), 'live', Radio)}

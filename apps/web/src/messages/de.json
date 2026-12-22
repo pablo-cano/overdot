@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "memory": "Dots Gedächtnis",
+    "withoutMemory": "Diese Nachricht ohne Gedächtnis",
+    "memoryScope": "Dot lässt frühere Nachrichten und Projektnotizen aus. Dieser Austausch bleibt im Chat, wird aber für späteren Chatkontext und automatisches Lernen von Vorlieben ausgelassen. Anweisungen und Anhänge bleiben aktiv.",
     "pdfExcerpt": "Dot erhält Auszüge aus bis zu vier Seiten je PDF. Angaben können fehlen.",
     "extractPages": "Auszüge aus den Seiten",
     "noTextPages": "Seiten ohne lesbaren Text",

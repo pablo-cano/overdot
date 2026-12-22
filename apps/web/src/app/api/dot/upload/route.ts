@@ -59,7 +59,7 @@ export function POST(request: Request) {
         await modelPermission(owner),
         undefined,
         false,
-        { initiatorId: access.organizationId ? access.actorId : undefined, documentFormat: data.documentFormat },
+        { withoutMemory:data.withoutMemory, initiatorId: access.organizationId ? access.actorId : undefined, documentFormat: data.documentFormat },
         {
           requestId: data.requestId,
           upload: { store, file: { format, filename, bytes: body, pdf, excerpt: inspected.excerpt } },

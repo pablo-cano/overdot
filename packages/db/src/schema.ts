@@ -241,6 +241,7 @@ export const voiceSessions = pgTable('voice_session', {
 ]);
 
 export const turns = pgTable('conversation_turn', {
+  withoutMemory:boolean('without_memory').notNull().default(false),
   documentPages:jsonb('document_pages').$type<import('@overdot/core').DocumentPages[]>(),
   secondaryProvider:provider('secondary_provider'), originalProvider:provider('original_provider'), secondaryModel:text('secondary_model'), originalModel:text('original_model'),
   id: uuid('id').primaryKey().defaultRandom(),

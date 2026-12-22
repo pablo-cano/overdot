@@ -31,7 +31,7 @@ class UploadFailure extends Error {
   constructor(readonly code:ApiError){super(code);}
 }
 type FirstMessage = { requestId?:string; upload?:{file:UploadedFile; store:ArtifactStore} };
-type TurnWork = { attachmentIds?: string[]; documentFormat?: DocumentFormat; initiatorId?:string };
+type TurnWork = { withoutMemory?:boolean; attachmentIds?: string[]; documentFormat?: DocumentFormat; initiatorId?:string };
 
 const agentModel = { provider: agents.provider, model: agents.model, reasoningEffort: agents.reasoningEffort };
 const agentSummary = { id: agents.id, name: agents.name, instructions: agents.instructions, description: agents.description, appearance: agents.appearance, maxChildren: agents.maxChildren, knowledgeAccess: agents.knowledgeAccess, acceptDelegation: agents.acceptDelegation, ...agentModel };
@@ -40,7 +40,7 @@ const turnConfiguration = ({ provider, model, reasoningEffort, instructions, ski
 });
 const turnColumns = {
   id: turns.id,
-  documentPages:turns.documentPages, prompt: turns.prompt, stopped: turns.stopped, attachmentIds: turns.attachmentIds,
+  withoutMemory:turns.withoutMemory, documentPages:turns.documentPages, prompt: turns.prompt, stopped: turns.stopped, attachmentIds: turns.attachmentIds,
   state: turns.state,
   reply: turns.reply,
   wordCount: turns.wordCount,
@@ -140,7 +140,7 @@ export function workspaceRepository(db: Database, ownerId: string) {
       const actor=work.initiatorId ?? ownerId;
       const {upload,requestId}=start;
       let storedId:string|undefined;
-      const fingerprint=requestId && createHash('sha256').update(JSON.stringify([agentId,prompt,project,searchWeb,work.attachmentIds,work.documentFormat,upload?.file.filename]))
+      const fingerprint=requestId && createHash('sha256').update(JSON.stringify([agentId,prompt,project,searchWeb,work.attachmentIds,work.documentFormat,upload?.file.filename,...(work.withoutMemory?[true]:[])]))
         .update(upload?.file.bytes ?? '').digest('hex');
       return db.transaction(async (tx) => {
         if(!await workspaceActorAllowed(tx,ownerId,work.initiatorId)) return {error:'forbidden'} as const;
@@ -222,7 +222,7 @@ export function workspaceRepository(db: Database, ownerId: string) {
           .leftJoin(webSearches, and(eq(webSearches.turnId, turns.id), eq(webSearches.ownerId, ownerId))).where(and(eq(turns.id, values.id), eq(turns.conversationId, conversationId)));
         if (existing) {
           const { searchWeb, documentFormat, ...prior } = existing;
-          return prior.prompt === values.prompt && searchWeb === !!values.searchWeb && documentFormat === (values.documentFormat ?? null) && JSON.stringify(prior.attachmentIds) === JSON.stringify(values.attachmentIds ?? [])
+          return prior.withoutMemory === !!values.withoutMemory && prior.prompt === values.prompt && searchWeb === !!values.searchWeb && documentFormat === (values.documentFormat ?? null) && JSON.stringify(prior.attachmentIds) === JSON.stringify(values.attachmentIds ?? [])
             ? { turn: snapshot(prior) } : { error: 'busy' } as const;
         }
         if (values.attachmentIds?.length && (values.searchWeb || !mayUseAttachments(thread,await attachedContext(tx, ownerId, { conversationId, projectId: thread.projectId }, values.attachmentIds),values.attachmentIds.length))) return { error: 'invalid' } as const;

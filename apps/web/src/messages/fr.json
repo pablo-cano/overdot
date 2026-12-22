@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "memory": "Mémoire de Dot",
+    "withoutMemory": "Sans mémoire pour ce message",
+    "memoryScope": "Dot ignorera les messages précédents et les notes du projet. Cet échange reste visible, mais il sera exclu du contexte des prochains messages et de l’apprentissage automatique des préférences. Les instructions et pièces jointes restent actives.",
     "pdfExcerpt": "Dot reçoit des extraits de quatre pages au maximum par PDF. Certaines informations peuvent manquer.",
     "extractPages": "Extraits des pages",
     "noTextPages": "Pages sans texte lisible",

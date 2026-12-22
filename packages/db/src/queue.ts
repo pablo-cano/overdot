@@ -26,7 +26,7 @@ export function turnQueue(db: Database) {
           startedAt: sql`statement_timestamp()`,
           leaseUntil: sql`statement_timestamp() + (${leaseMs} * interval '1 millisecond')`,
         }).where(eq(turns.id, candidate)).returning({
-          id: turns.id, initiatorId:turns.initiatorId, conversationId: turns.conversationId, prompt: turns.prompt, locale: turns.locale,
+          id: turns.id, withoutMemory:turns.withoutMemory, initiatorId:turns.initiatorId, conversationId: turns.conversationId, prompt: turns.prompt, locale: turns.locale,
           secondaryProvider:turns.secondaryProvider,secondaryModel:turns.secondaryModel,provider: turns.provider, model: turns.model, reasoningEffort: turns.reasoningEffort, instructions: turns.instructions, skills: turns.skills, searchWeb: turns.searchWeb, attachmentIds: turns.attachmentIds, documentFormat: turns.documentFormat,
         });
         if (!turn) return undefined;
@@ -37,10 +37,10 @@ export function turnQueue(db: Database) {
           await tx.update(turns).set({state:'failed',failure:'interrupted',leaseUntil:null,finishedAt:sql`clock_timestamp()`}).where(eq(turns.id,turn.id));
           return undefined;
         }
-        const history = await tx.select({ prompt: turns.prompt, reply: turns.reply }).from(turns)
-          .where(and(eq(turns.conversationId, turn.conversationId), eq(turns.provider, turn.provider), eq(turns.state, 'completed'),sql`${turns.voiceSessionId} is null and (${turns.model} is null or ${turns.model} not in ('gpt-realtime-2.1-mini','gpt-realtime-2.1'))`))
+        const history = turn.withoutMemory ? [] : await tx.select({ prompt: turns.prompt, reply: turns.reply }).from(turns)
+          .where(and(eq(turns.conversationId, turn.conversationId), eq(turns.provider, turn.provider), eq(turns.state, 'completed'),eq(turns.withoutMemory,false),sql`${turns.voiceSessionId} is null and (${turns.model} is null or ${turns.model} not in ('gpt-realtime-2.1-mini','gpt-realtime-2.1'))`))
           .orderBy(desc(turns.createdAt), desc(turns.id)).limit(6);
-        return { ...turn, ...scope, history: history.reverse() };
+        return { ...turn, ...scope, includeKnowledge: !turn.withoutMemory && scope.includeKnowledge, history: history.reverse() };
       });
     },
     async attachments(turn: { id:string; ownerId: string; projectId: string | null; conversationId: string; attachmentIds: string[]; prompt?:string }) {
@@ -63,10 +63,11 @@ export function turnQueue(db: Database) {
     },
     async reserveModelRequest(claim: { id: string; ownerId: string }, fallback: readonly CatalogModel[], references: import('@overdot/core').KnowledgeReference[]=[]) {
       return db.transaction(async (tx) => {
-        const [turn] = await tx.select({ createdAt:conversations.createdAt,includeKnowledge:conversations.includeKnowledge,agentId:conversations.agentId,provider: turns.provider, model: turns.model, reasoningEffort: turns.reasoningEffort, ownerId: conversations.ownerId, modelRequests:turns.modelRequests,attachmentIds:turns.attachmentIds,conversationId:turns.conversationId,projectId:conversations.projectId }).from(turns)
+        const [turn] = await tx.select({ createdAt:conversations.createdAt,withoutMemory:turns.withoutMemory,includeKnowledge:conversations.includeKnowledge,agentId:conversations.agentId,provider: turns.provider, model: turns.model, reasoningEffort: turns.reasoningEffort, ownerId: conversations.ownerId, modelRequests:turns.modelRequests,attachmentIds:turns.attachmentIds,conversationId:turns.conversationId,projectId:conversations.projectId }).from(turns)
           .innerJoin(conversations, eq(conversations.id, turns.conversationId)).where(and(liveClaim(claim.id),currentActor)).for('update', { of: turns });
         if (!turn || turn.ownerId !== claim.ownerId || turn.provider === 'deterministic' || !permitsModel(turn, await effectiveAccountModels(tx, turn.ownerId, fallback))) return false;
         if(turn.attachmentIds.length&&!mayUseAttachments(turn,await attachedContext(tx,turn.ownerId,turn,turn.attachmentIds),turn.attachmentIds.length)) return false;
+        if(turn.withoutMemory && references.length) return false;
         const recall=await recallReceipt(tx,turn,references);
         if(recall===false)return false;
         if(turn.modelRequests>=executionLimits.requestsPerPhase || !await reserveRequest(tx,turn,`turn:${claim.id}:request:${turn.modelRequests+1}`)) return false;
