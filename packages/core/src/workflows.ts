@@ -2,9 +2,9 @@ import { Temporal } from '@js-temporal/polyfill';
 import type { AutomationRule } from './automation';
 import { z } from 'zod';
 import { suitableLesson } from './learning';
+import { scheduleClock, mentionedWeekdays, scheduleText as plain } from './schedule-text';
+export { mentionedWeekdays, scheduleText, weekCount } from './schedule-text';
 
-const plain = (s: string) =>
-  s.normalize('NFKD').replace(/\p{M}/gu, '').normalize('NFC').toLowerCase().replace(/\s+/gu, ' ').trim();
 const currencyWords: Record<string, string> = {
   '€': 'eur',
   '£': 'gbp',
@@ -242,22 +242,8 @@ export function inferRule(text: string, zone = 'UTC', now = Date.now()): Automat
   const interval = s.match(
     /\b(?:cada|every|toutes? les|ogni|alle)\s+([a-z]+|\d+)\s+(horas?|hours?|heures?|ore|stunden?|min(?:utes?|utos?|uti|uten)?)\b|(\d+)\s*(시간|분)마다/u,
   );
-  const clock = [
-    ...s.matchAll(
-      /(?:^|[^\d])([01]?\d|2[0-3])[:h]([0-5]\d)(?=$|[^\d])|\b(?:a las?|at|um|alle|a)\s*([01]?\d|2[0-3])(?=[ap]m\b|\b)(?![:h]\d)|(?:오전|오후)?\s*([01]?\d|2[0-3])시(?:\s*([0-5]?\d)분)?/gu,
-    ),
-  ];
-  const days = [
-    'monday|lunes|lundi|montag|lunedi|월요일',
-    'tuesday|martes|mardi|dienstag|martedi|화요일',
-    'wednesday|miercoles|mercredi|mittwoch|mercoledi|수요일',
-    'thursday|jueves|jeudi|donnerstag|giovedi|목요일',
-    'friday|viernes|vendredi|freitag|venerdi|금요일',
-    'saturday|sabado|samedi|samstag|sabato|토요일',
-    'sunday|domingo|dimanche|sonntag|domenica|일요일',
-  ].flatMap((a, i) =>
-    a.split('|').some((w) => new RegExp('(?:^|[^a-z])' + w + 's?(?![a-z])', 'u').test(s)) ? [i + 1] : [],
-  );
+  const time = scheduleClock(s);
+  const days = mentionedWeekdays(s);
   const weekdays =
     /weekdays|laborables|lunes a viernes|monday (?:to|through) friday|ouvrables|werktag|feriali|평일/u.test(s);
   const once = s.match(/\b\d{4}-\d\d-\d\d\b/u)?.[0];
@@ -270,7 +256,7 @@ export function inferRule(text: string, zone = 'UTC', now = Date.now()): Automat
     /\b(?:dia |jour |giorno |tag |le |il |am |on the )?(\d{1,2})(?:st|nd|rd|th|\.)?\s+(?:de cada mes|del mes|of (?:every|each|the) month|de chaque mois|di ogni mese|jedes monats)|매월\s*(\d{1,2})일/u,
   );
   if (interval) {
-    if (clock.length || days.length || weekdays || once || monthly || relative !== null) return;
+    if (time !== undefined || days.length || weekdays || once || monthly || relative !== null) return;
     const qty = interval[1] ?? interval[3]!;
     const minutes = (numbers[qty] ?? Number(qty)) * (/^(?:min|분)/u.test(interval[2] ?? interval[4]!) ? 1 : 60);
     return Number.isSafeInteger(minutes) && minutes >= 15 && minutes <= 10080
@@ -278,15 +264,10 @@ export function inferRule(text: string, zone = 'UTC', now = Date.now()): Automat
       : undefined;
   }
   if (
-    clock.length !== 1 ||
+    !time ||
     /\b(?:except|excepto|salvo|sauf|ausser|tranne|until|hasta|quincenal|biweekly)\b|제외/u.test(s)
   )
     return;
-  const m = clock[0]!;
-  let h = Number(m[1] ?? m[3] ?? m[4]);
-  if (/오후|\d\s*pm\b|de la tarde|de la noche|du soir|nachmittags|di sera/u.test(s) && h < 12) h += 12;
-  else if (/오전|\d\s*am\b|de la noche|de la manana/u.test(s) && h === 12) h = 0;
-  const time = String(h).padStart(2, '0') + ':' + (m[2] ?? m[5] ?? '00').padStart(2, '0');
   const daily =
     /\b(?:daily|every day|a diario|cada dia|todos los dias|quotidien|tous les jours|ogni giorno|taglich|jeden tag)\b|매일/u.test(
       s,

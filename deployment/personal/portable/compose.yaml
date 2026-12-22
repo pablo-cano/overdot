@@ -18,7 +18,7 @@ services:
       retries: 20
     networks: [private]
   app:
-    image: overdot-personal-preview:0.8.0
+    image: overdot-personal-preview:0.8.1
     platform: linux/amd64
     pull_policy: never
     init: true

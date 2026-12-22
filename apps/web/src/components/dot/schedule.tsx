@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { automationSnapshotSchema, type AutomationSnapshot } from '@overdot/core/automation';
 import { nextOccurrence } from '@overdot/core/recurrence';
-import { limits, type ApiError } from '@overdot/core';
+import { limits, weekCount, type ApiError } from '@overdot/core';
 import { z } from 'zod';
 import { post, mutate } from '@/lib/http-client';
 import { Button } from '../ui/button';
@@ -44,9 +44,9 @@ export function Schedule({
   const [values, set] = useWorkspaceDraft(
     'schedule:' + scopeKey + ':' + JSON.stringify([agent.id, project, text, previous]),
     {
-      day: initial?.rule.day ?? proposedDay(text, zone) ?? 0,
+      day: initial?.rule.day ?? proposedDay(text) ?? 0,
       time: initial?.rule.time ?? '',
-      runs: String(initial?.runs ?? ''),
+      runs: String(weekCount(text) ?? ''),
       objective: previous ?? text,
       request: undefined as { key: string; id: string } | undefined,
       saved: undefined as AutomationSnapshot | undefined,
@@ -199,7 +199,11 @@ export function Schedule({
             </label>
             <label className="grid grow gap-1">
               {t('Automations.time')}
-              <Input type="time" value={time} onChange={(e) => set((v) => ({ ...v, time: e.target.value }))} />
+              <Input
+                type="time"
+                value={time}
+                onChange={(e) => set((v) => ({ ...v, time: e.target.value }))}
+              />
             </label>
           </div>
           <label>

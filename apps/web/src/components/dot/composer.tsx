@@ -26,14 +26,7 @@ import { workspaceDestinations } from '../workspace-nav';
 import type { AgentOption } from '../new-conversation';
 import { useDotView } from './view';
 
-import {
-  weeklyRequest,
-  searchTerms,
-  suggestedArea,
-  managementRequest,
-  wantsCreation,
-  requestedFormat,
-} from './intent';
+import { weeklyRequest, searchTerms, suggestedArea, wantsCreation, requestedFormat } from './intent';
 
 const Schedule = dynamic(() => import('./schedule').then((module) => module.Schedule));
 const VoiceCapture = dynamic(() => import('../files/voice').then((module) => module.VoiceCapture));
@@ -112,7 +105,7 @@ export function DotComposer({
   const [invalid, report] = useState<string>();
   const [bypass, ask] = useState('');
   const textReady = !!text.trim();
-  const suggested = textReady ? suggestedArea(text) : undefined;
+  const suggested = textReady && !file && !selected && !format ? suggestedArea(text) : undefined;
   const destinations = [
     ...workspaceDestinations(flags).filter((d) => d.label !== 'home'),
     { label: 'approvals' as const, href: '/workspace/approvals' },
@@ -150,7 +143,8 @@ export function DotComposer({
       show('action');
     } else go(label === 'map' && conversation ? href + '?chat=' + conversation : href);
   }
-  const document = documents && !format && textReady ? requestedFormat(text) : undefined;
+  const document =
+    documents && !format && textReady && wantsCreation(text) ? requestedFormat(text) : undefined;
   const repeat =
     previous &&
     /\b(?:esto|lo mismo|this|same thing|la même chose|ceci|questo|lo stesso|dies|dasselbe)\b|이것|이걸/iu.test(
@@ -158,7 +152,7 @@ export function DotComposer({
     )
       ? previous
       : undefined;
-  const schedule = textReady && !file && !selected && weeklyRequest(text);
+  const schedule = textReady && !file && !selected && !format && !document && weeklyRequest(text);
   function close() {
     show(undefined);
   }
@@ -181,7 +175,7 @@ export function DotComposer({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (locked || !textReady) return;
-    if (document && wantsCreation(text) && bypass !== text) {
+    if (document && bypass !== text) {
       changeFormat(document);
       show('document');
       return;
@@ -190,14 +184,7 @@ export function DotComposer({
       show('schedule');
       return;
     }
-    if (
-      !file &&
-      !selected &&
-      bypass !== text &&
-      destination &&
-      (managementRequest(text) ||
-        ['history', 'approvals', 'models', 'about', 'access'].includes(destination.label))
-    ) {
+    if (!file && !selected && bypass !== text && destination) {
       show('intent');
       return;
     }
@@ -222,7 +209,7 @@ export function DotComposer({
               : t('Dot.choose');
   return (
     <div className="w-full min-w-0">
-      {textReady && !filename && bypass !== text && (schedule || destination) && (
+      {textReady && !filename && bypass !== text && !document && (schedule || destination) && (
         <div className="mb-1 flex flex-wrap items-center justify-center gap-1">
           {schedule ? (
             <Button variant="ghost" size="sm" onClick={() => ask(text)}>
@@ -297,7 +284,12 @@ export function DotComposer({
               report(undefined);
             }}
             onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !event.repeat) {
+              if (
+                event.key === 'Enter' &&
+                !event.shiftKey &&
+                !event.nativeEvent.isComposing &&
+                !event.repeat
+              ) {
                 event.preventDefault();
                 event.currentTarget.form?.requestSubmit();
               }
@@ -443,7 +435,9 @@ export function DotComposer({
                 variant="outline"
                 className="min-h-11 whitespace-normal"
                 disabled={locked}
-                onClick={() => (documents && manage && choose ? picker.current?.click() : show('unavailable'))}
+                onClick={() =>
+                  documents && manage && choose ? picker.current?.click() : show('unavailable')
+                }
               >
                 <Paperclip />
                 {t('Dot.attach')}
@@ -523,7 +517,11 @@ export function DotComposer({
             <>
               <p>{t('Dot.unavailable')}</p>
               {manage && (
-                <Button type="button" variant="outline" onClick={() => go('/workspace/settings?section=models')}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => go('/workspace/settings?section=models')}
+                >
                   {t('Settings.providerAccess')}
                 </Button>
               )}
