@@ -40,7 +40,7 @@ const turnConfiguration = ({ provider, model, reasoningEffort, instructions, ski
 });
 const turnColumns = {
   id: turns.id,
-  prompt: turns.prompt, stopped: turns.stopped, attachmentIds: turns.attachmentIds,
+  documentPages:turns.documentPages, prompt: turns.prompt, stopped: turns.stopped, attachmentIds: turns.attachmentIds,
   state: turns.state,
   reply: turns.reply,
   wordCount: turns.wordCount,

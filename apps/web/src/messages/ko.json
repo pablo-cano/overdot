@@ -1,5 +1,9 @@
 {
   "Dot": {
+    "pdfExcerpt": "Dot은 PDF마다 최대 네 페이지의 발췌문을 받아요. 일부 정보가 빠질 수 있어요.",
+    "extractPages": "발췌한 페이지",
+    "noTextPages": "읽을 수 있는 글이 없는 페이지",
+    "omittedPages": "한도에서 제외된 페이지",
     "recoverText": "텍스트 다시 가져오기",
     "newCost": "결과가 없어요. OpenAI에 음성을 다시 보내면 비용이 추가될 수 있어요.",
     "newTranscript": "음성 다시 보내기",

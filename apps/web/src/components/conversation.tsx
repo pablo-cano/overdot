@@ -70,6 +70,17 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
             </p>
           )}
           {turn.reply && <div className={simple?"text-base":"mt-2.5"}><AssistantText text={turn.reply} />{!simple&&turn.state === 'completed' && <SpeakReply text={turn.reply} />}</div>}
+          {documents && turn.documentPages?.map(source=>{
+            const file=files.find(f=>f.id===source.id);
+            return file?<details key={source.id} className="mt-2 text-sm [overflow-wrap:anywhere]">
+              <summary className="cursor-pointer py-2">{file.filename} · {t('Dot.extractPages')} {source.pages.join(', ')}</summary>
+              <p>{t('Dot.pdfExcerpt')}</p>
+              {!!source.unreadable.length&&<p>{t('Dot.noTextPages')} {source.unreadable.join(', ')}</p>}
+              {!!source.omitted.length&&<p>{t('Dot.omittedPages')} {source.omitted.join(', ')}</p>}
+              {!!source.ocrPages.length&&<p>OCR · {source.ocrPages.join(', ')}</p>}
+              <Button type="button" variant="ghost" onClick={e=>showFiles(e.currentTarget)}>{t('Files.deliverables')}</Button>
+            </details>:null;
+          })}
           {!simple&&turn.reply && turn.state==='completed' && !turn.stopped && <AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
           {(!simple||turn.state!=='completed'||turn.stopped)&&<p role="status" className={turn.state === 'failed' && !turn.stopped ? 'mt-2 text-sm text-danger' : 'mt-2 text-xs text-muted-foreground'}>{turn.stopped ? t('Chat.stopped') : turn.failure ? t(`Tasks.failure.${taskFailureKeys[turn.failure]}`) : t(`Chat.${turn.state}`)}</p>}
           {simple&&turn.reply&&turn.state==='completed'&&<details className="mt-2">

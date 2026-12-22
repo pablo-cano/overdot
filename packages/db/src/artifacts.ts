@@ -225,14 +225,31 @@ export async function attachedContext(db: Pick<Database, 'select'>, ownerId: str
       scope.conversationId || scope.projectId ? undefined : sql`false`,
     ));
   const eligible = rows.filter(({format})=>format==='pdf').map(({id})=>id);
-  const terms = (prompt.match(/[\p{L}\p{N}]{2,40}/gu) ?? []).slice(0,8).join(' OR ');
+  const keywords = (prompt.match(/[\p{L}\p{N}]{2,40}/gu) ?? []).slice(0,16).filter(word=>word.length>2);
+  const terms=keywords.join(' OR ');
   const rank = terms ? sql`ts_rank(to_tsvector('simple'::regconfig,${artifactPdfPages.text}),websearch_to_tsquery('simple'::regconfig,${terms})) desc` : undefined;
-  const found = eligible.length ? await db.select({id:artifactPdfPages.artifactId,number:artifactPdfPages.number,ocrLanguage:artifactPdfPages.ocrLanguage,text:sql<string>`left(${artifactPdfPages.text},${artifactLimits.promptExcerpt})`}).from(artifactPdfPages)
-    .where(and(inArray(artifactPdfPages.artifactId,eligible),sql`${artifactPdfPages.text} <> ''`)).orderBy(...(rank?[rank]:[]),asc(artifactPdfPages.number)) : [];
+  const found = eligible.length ? await db.select({id:artifactPdfPages.artifactId,number:artifactPdfPages.number,ocrLanguage:artifactPdfPages.ocrLanguage,text:artifactPdfPages.text}).from(artifactPdfPages)
+    .where(inArray(artifactPdfPages.artifactId,eligible)).orderBy(...(rank?[rank]:[]),asc(artifactPdfPages.number)) : [];
   return ids.flatMap((id)=>rows.filter((row)=>row.id===id).flatMap(({filename,excerpt,format,sha256})=>{
     if(isStillImage(format)) return [{id,filename,image:format,excerpt:'',sha256}];
     if (format!=='pdf') return excerpt ? [{id,filename,excerpt:excerpt.slice(0,artifactLimits.promptExcerpt),...(format==='wav'?{sha256}: {})}] : [];
-    const page=found.find((value)=>value.id===id);
-    return page ? [{id,filename,excerpt:page.text,pages:[page.number],sha256,...(page.ocrLanguage?{ocrLanguage:page.ocrLanguage}:{})}] : [];
+    const all=found.filter(page=>page.id===id);
+    const readable=all.filter(page=>page.text.trim());
+    const selected=readable.slice(0,4).sort((a,b)=>a.number-b.number);
+    if(!selected.length)return [];
+    const pages=selected.map(page=>page.number);
+    const unreadable=all.filter(page=>!page.text.trim()).map(page=>page.number);
+    const omitted=readable.slice(4).map(page=>page.number).sort((a,b)=>a-b);
+    const ocrPages=selected.filter(page=>page.ocrLanguage).map(page=>page.number);
+    const budget=Math.floor(artifactLimits.promptExcerpt/selected.length)-12;
+    const parts=selected.map(page=>{
+      const text=page.text.trim();
+      const lower=text.toLowerCase();
+      const matches=keywords.map(word=>lower.indexOf(word.toLowerCase())).filter(index=>index>=0);
+      const start=matches.length?Math.max(0,Math.min(text.length-budget,Math.min(...matches)-Math.floor(budget/3))):0;
+      return '[p. '+page.number+'] '+text.slice(start,start+budget);
+    });
+    return [{id,filename,excerpt:parts.join('\n'),pages,unreadable,omitted,ocrPages,sha256,
+      ...(selected.length===1 && selected[0]?.ocrLanguage?{ocrLanguage:selected[0].ocrLanguage}:{})}];
   }));
 }

@@ -4,7 +4,7 @@ import { atlasDefinition, atlasInput } from './atlas';
 import { isTimeZone } from './locales';
 export * from './portal';
 import { z } from 'zod';
-import { attachmentIds, documentFormatSchema } from './artifacts';
+import { attachmentIds, documentFormatSchema, documentPagesSchema } from './artifacts';
 import { codingActivity, codingEvidenceSchema, codingReferenceSchema, codingRepositorySchema, codingRequestMeter, codingResultSchema, gatewayLimits } from './coding';
 export { receipt, metered, usageSummary } from './receipts';
 import { codingOutcomeSchema, executionLimits, usageSchema } from './collaboration';
@@ -74,6 +74,7 @@ export const recallSchema=z.array(z.object({
   title:z.string().optional(),excerpt:z.string().optional(),latest:z.int().optional(),now:z.string().nullish()
 })).nullish();
 export const turnSnapshotSchema = z.object({
+  documentPages:z.array(documentPagesSchema).max(3).nullish(),
   recall: recallSchema,
   id: idSchema,
   prompt: z.string(),

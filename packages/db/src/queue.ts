@@ -43,7 +43,15 @@ export function turnQueue(db: Database) {
         return { ...turn, ...scope, history: history.reverse() };
       });
     },
-    attachments: async (turn: { ownerId: string; projectId: string | null; conversationId: string; attachmentIds: string[]; prompt?:string }) => attachedContext(db, turn.ownerId, turn, turn.attachmentIds,turn.prompt),
+    async attachments(turn: { id:string; ownerId: string; projectId: string | null; conversationId: string; attachmentIds: string[]; prompt?:string }) {
+      const files=await attachedContext(db, turn.ownerId, turn, turn.attachmentIds,turn.prompt);
+      const documentPages=files.flatMap(({id,pages,omitted,unreadable,ocrPages})=>pages?[{
+        id,pages,omitted:omitted??[],unreadable:unreadable??[],ocrPages:ocrPages??[],
+      }]:[]);
+      if(documentPages.length) await db.update(turns).set({documentPages})
+        .where(and(liveClaim(turn.id),currentActor,eq(turns.conversationId,turn.conversationId)));
+      return files;
+    },
     async isRunning(id: string) {
       const [row] = await db.select({ id: turns.id }).from(turns).where(and(liveClaim(id),currentActor));
       return !!row;

@@ -19,6 +19,7 @@ export async function upload(
   if (!first) {
     params.set('conversationId', request.conversationId);
     params.set('requestId', request.requestId);
+    params.set('forChat', '1');
   }
   const payload = first ? new Blob([JSON.stringify(request.first), '\n', file]) : file;
   try {

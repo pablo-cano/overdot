@@ -287,6 +287,8 @@ export function DotComposer({
               </Button>
             </div>
           ))}
+          {(file?.name.toLowerCase().endsWith('.pdf')||fileNames.some(f=>f.name.toLowerCase().endsWith('.pdf'))) &&
+            <p className="text-xs text-muted-foreground">{t('Dot.pdfExcerpt')}</p>}
           {format && (
             <Button
               type="button"

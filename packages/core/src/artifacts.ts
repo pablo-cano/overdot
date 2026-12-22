@@ -75,7 +75,14 @@ export const artifactMetadataSchema = z.strictObject({ id: z.uuid(), filename: f
 export const artifactListSchema = z.array(artifactMetadataSchema).max(artifactLimits.count);
 export const artifactPreviewSchema = z.strictObject({ content: z.string().max(pdfLimits.pageText).nullable(), page:pdfPageSchema.optional(), pages:pdfPageSchema.optional(), imageOnly:z.boolean().optional(), ocrLanguage:mediaLanguage.nullable().optional() });
 export type ArtifactMetadata = z.infer<typeof artifactMetadataSchema>;
-export type ArtifactContext = { id: string; filename: string; excerpt: string; pages?: number[]; sha256?: string; image?:StillImageFormat; ocrLanguage?:Locale };
+export const documentPagesSchema = z.object({
+  id:z.uuid(), pages:z.array(pdfPageSchema).min(1).max(4),
+  unreadable:z.array(pdfPageSchema).max(pdfLimits.pages),
+  omitted:z.array(pdfPageSchema).max(pdfLimits.pages),
+  ocrPages:z.array(pdfPageSchema).max(4),
+});
+export type DocumentPages = z.infer<typeof documentPagesSchema>;
+export type ArtifactContext = { id: string; filename: string; excerpt: string; pages?: number[]; unreadable?:number[]; omitted?:number[]; ocrPages?:number[]; sha256?: string; image?:StillImageFormat; ocrLanguage?:Locale };
 export const documentReceiptSchema = z.strictObject({ artifactId: z.uuid(), filename: filenameSchema, format: documentFormatSchema });
 export type DocumentReceipt = z.infer<typeof documentReceiptSchema>;
 

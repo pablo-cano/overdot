@@ -1,5 +1,9 @@
 {
   "Dot": {
+    "pdfExcerpt": "Dot recibe extractos de hasta cuatro páginas por PDF. Puede faltar información.",
+    "extractPages": "Extractos de las páginas",
+    "noTextPages": "Páginas sin texto legible",
+    "omittedPages": "Páginas fuera del límite",
     "recoverText": "Recuperar texto",
     "newCost": "No hay un resultado disponible. Volver a enviar el audio a OpenAI puede tener otro coste.",
     "newTranscript": "Enviar audio de nuevo",
