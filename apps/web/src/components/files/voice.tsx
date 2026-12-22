@@ -5,7 +5,7 @@ import { Mic, Square, Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { transcribeRecording } from './dictation';
+import { discardDictation, transcribeRecording } from './dictation';
 import { workspaceMutationHeaders } from '@/lib/http-client';
 
 type RecordingTarget = {conversationId:string;onStored:(file:ArtifactMetadata)=>void;onTranscript?:never}
@@ -15,7 +15,9 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscri
   const t=useTranslations('Media');
   const live=useRef<{stop:()=>void}>(null);
   const [state,setState]=useState<'idle'|'opening'|'recording'|'review'|'saving'>('idle');
-  const [recording,setRecording]=useState<{blob:Blob;url:string}>();
+  const [recording,setRecording]=useState<{blob:Blob;url:string;id:string}>();
+  const [recover,setRecover]=useState(false);
+  const [canRestart,setCanRestart]=useState(false);
   const [error,setError]=useState(false);
   useEffect(()=>{onBusy?.(state!=='idle');},[state,onBusy]);
   useEffect(()=>()=>{live.current?.stop();live.current=null;},[]);
@@ -57,7 +59,7 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscri
         try {
           const bytes=pcmWave(pcm.subarray(0,count),sampleRate);
           const blob=new Blob([Uint8Array.from(bytes)],{type:'audio/wav'});
-          setRecording({blob,url:URL.createObjectURL(blob)});setState('review');
+          setRecording({blob,url:URL.createObjectURL(blob),id:crypto.randomUUID()});setState('review');
         } catch {setError(true);setState('idle');}
       };
       worklet.port.onmessage=(event:MessageEvent<unknown>)=>{
@@ -75,18 +77,27 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscri
     } catch {if(live.current===capture){capture.stop();live.current=null;setError(true);setState('idle');}}
   }
   const finishRef=useRef<()=>void>(null);
-  function discard(){const capture=live.current;live.current=null;capture?.stop();finishRef.current=null;setRecording(undefined);setError(false);setState('idle');}
-  async function save(){
+  function discard(){if(recording&&recover)discardDictation(recording.id);setRecover(false);setCanRestart(false);const capture=live.current;live.current=null;capture?.stop();finishRef.current=null;setRecording(undefined);setError(false);setState('idle');}
+  async function save(restart=false){
     if(!recording||state!=='review')return;
     const cancel=new AbortController();live.current={stop:()=>cancel.abort()};
     setError(false);setState('saving');
     try {
       if(onTranscript){
-        const transcript=await transcribeRecording(recording.blob,cancel.signal);
+        const id=restart?crypto.randomUUID():recording.id;
+        if(restart)setRecording({...recording,id});
+        setCanRestart(false);
+        setRecover(true);
+        const transcript=await transcribeRecording(id, recover&&!restart?undefined:recording.blob,cancel.signal);
+        if(!transcript){
+          if(!cancel.signal.aborted){setCanRestart(true);setError(true);setState('review');}
+          return;
+        }
+        setRecover(false);
         if(!cancel.signal.aborted){onTranscript(transcript);setRecording(undefined);setState('idle');}
         return;
       }
-      const params=new URLSearchParams({conversationId,filename:`recording-${crypto.randomUUID().slice(0,8)}.wav`});
+      const params=new URLSearchParams({conversationId,requestId:recording.id,filename:`recording-${recording.id.slice(0,8)}.wav`});
       const response=await fetch(`/api/files?${params}`,{method:'POST',headers:{'content-type':'application/octet-stream',...workspaceMutationHeaders()},body:recording.blob,signal:cancel.signal});
       if(!response.ok) throw new Error('Recording could not be stored.');
       const file=artifactMetadataSchema.parse(await response.json());
@@ -100,8 +111,12 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscri
       {state==='idle'&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={()=>void start()}><Mic aria-hidden="true"/>{t('record')}</Button>}
       {state==='recording'&&<Button type="button" size="sm" onClick={()=>finishRef.current?.()}><Square aria-hidden="true"/>{t('stopRecording')}</Button>}
       {(state==='opening'||state==='recording'||state==='review')&&<Button type="button" size="sm" variant="ghost" onClick={discard}>{t('discard')}</Button>}
-      {state==='review'&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={()=>void save()}>{onTranscript?ui('transcribe'):t('saveRecording')}</Button>}
+      {state==='review'&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={()=>void save()}>{onTranscript?ui(recover?'recoverText':'transcribe'):t('saveRecording')}</Button>}
     </div>
+    {state==='review'&&canRestart&&<div className="grid gap-2">
+      <p className="text-sm">{ui('newCost')}</p>
+      <Button type="button" variant="outline" disabled={disabled} onClick={()=>void save(true)}>{ui('newTranscript')}</Button>
+    </div>}
     {recording&&<audio controls preload="none" className="w-full max-w-sm" src={recording.url} aria-label={t('reviewRecording')}/>}
     {state!=='idle'&&<p role="status" className="text-xs text-muted-foreground">{t(state)}</p>}
     {error&&<p role="alert" className="text-sm text-danger">{onTranscript&&recording?ui('voiceError'):t('recordError')}</p>}

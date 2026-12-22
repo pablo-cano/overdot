@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "recoverText": "Text abrufen",
+    "newCost": "Kein Ergebnis verfügbar. Erneutes Senden an OpenAI kann weitere Kosten verursachen.",
+    "newTranscript": "Audio erneut senden",
     "onceFile": "Einmal erstellen",
     "weeks": "Anzahl der Wochen",
     "chooseDays": "Gewünschte Tage auswählen",

@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "recoverText": "Recupera testo",
+    "newCost": "Nessun risultato disponibile. Inviare di nuovo l’audio a OpenAI può avere un costo aggiuntivo.",
+    "newTranscript": "Invia di nuovo l’audio",
     "onceFile": "Crea una volta",
     "weeks": "Numero di settimane",
     "chooseDays": "Scegli i giorni da programmare",

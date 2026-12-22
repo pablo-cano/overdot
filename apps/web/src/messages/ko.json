@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "recoverText": "텍스트 다시 가져오기",
+    "newCost": "결과가 없어요. OpenAI에 음성을 다시 보내면 비용이 추가될 수 있어요.",
+    "newTranscript": "음성 다시 보내기",
     "onceFile": "한 번만 만들기",
     "weeks": "주 수",
     "chooseDays": "예약할 요일을 선택하세요",

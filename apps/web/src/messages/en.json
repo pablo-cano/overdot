@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "recoverText": "Retrieve text",
+    "newCost": "No result is available. Sending audio to OpenAI again may cost extra.",
+    "newTranscript": "Send audio again",
     "onceFile": "Create once",
     "weeks": "Number of weeks",
     "chooseDays": "Choose which days to schedule",

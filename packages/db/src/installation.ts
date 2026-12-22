@@ -37,7 +37,7 @@ async function inspect(client: Client) {
   if (!db.operators || !db.journal) throw new SetupFailure('incompatible');
   const history = await client.query('SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY id');
   const entries = migrations();
-  const previous = entries.length === 56 && history.rows.length === 55;
+  const previous = history.rows.length >= 55 && history.rows.length < entries.length && entries.length <= 59;
   if ((!previous && history.rows.length !== entries.length) || entries.slice(0,history.rows.length).some((entry,i) =>
     entry.hash !== history.rows[i].hash || entry.folderMillis !== Number(history.rows[i].created_at)))
     throw new SetupFailure('revision');
@@ -54,7 +54,7 @@ async function inspect(client: Client) {
   if (!access.writable || access.exposed) throw new SetupFailure('permissions');
   const identity = db.identified ? (await client.query('SELECT installation, creator_digest FROM overdot_personal.identity_v1 WHERE singleton')).rows[0] : undefined;
   if (db.identified && !identity) throw new SetupFailure('incompatible');
-  return { kind: 'existing' as const, previous, claimed: owner.length === 1,
+  return { kind: 'existing' as const, previous, applied: history.rows.length, claimed: owner.length === 1,
     id: identity?.installation ?? (owner.length ? digest('legacy:' + owner[0].account_id) : undefined),
     creator: identity?.creator_digest };
 }
@@ -116,7 +116,7 @@ export async function setupDatabase(config: ClientConfig, request: Request) {
       if (state.previous) {
         if (request.mode === 'connect' || state.creator !== digest(request.code)) throw new SetupFailure('revision');
         if (!request.check) {
-          await applyMigrations(client, 55);
+          await applyMigrations(client, state.applied);
           await protectTables(client,true);
           await inspect(client);
         }

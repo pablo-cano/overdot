@@ -703,6 +703,7 @@ export const webSearches = pgTable('web_search', {
 ]);
 
 export const artifacts = pgTable('artifact', {
+  uploadRequestId: uuid('upload_request_id'),
   id: uuid('id').primaryKey().defaultRandom(),
   uploaderId:text('uploader_id').references(()=>user.id,{onDelete:'set null'}),
   ownerId: text('owner_id').notNull().references(() => workspaces.ownerId, { onDelete: 'cascade' }),
@@ -723,6 +724,7 @@ export const artifacts = pgTable('artifact', {
   foreignKey({ columns: [table.ownerId, table.projectId], foreignColumns: [projects.ownerId, projects.id], name: 'artifact_owned_project_fk' }).onDelete('cascade'),
   foreignKey({ columns: [table.ownerId, table.conversationId], foreignColumns: [conversations.ownerId, conversations.id], name: 'artifact_owned_conversation_fk' }).onDelete('cascade'),
   foreignKey({ columns: [table.ownerId, table.taskId], foreignColumns: [tasks.ownerId, tasks.id], name: 'artifact_owned_task_fk' }).onDelete('cascade'),
+  uniqueIndex('artifact_upload_request_idx').on(table.ownerId,table.uploadRequestId).where(sql`${table.uploadRequestId} is not null`),
   index('artifact_owner_idx').on(table.ownerId, table.createdAt.desc()),
   index('artifact_cleanup_idx').on(table.createdAt).where(sql`${table.purgedAt} is null`),
   uniqueIndex('artifact_task_output_idx').on(table.taskId, table.format).where(sql`${table.taskId} is not null and ${table.state} <> 'removed'`),

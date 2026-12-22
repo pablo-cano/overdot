@@ -1,5 +1,8 @@
 {
   "Dot": {
+    "recoverText": "Récupérer le texte",
+    "newCost": "Aucun résultat disponible. Renvoyer le son à OpenAI peut entraîner des frais supplémentaires.",
+    "newTranscript": "Renvoyer le son",
     "onceFile": "Créer une fois",
     "weeks": "Nombre de semaines",
     "chooseDays": "Choisissez les jours à programmer",

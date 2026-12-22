@@ -40,6 +40,7 @@ export function FileShelf({ scope, files, change, manage, allowUpload = false, t
   const common = useTranslations('Common');
   const router = useRouter();
   const key = useId();
+  const operation = useRef<{file:File;id:string}>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -83,12 +84,15 @@ export function FileShelf({ scope, files, change, manage, allowUpload = false, t
     if (!file || !file.size || file.size > artifactLimits.bytes || !artifactUploadFormatSchema.safeParse(artifactFormatFromName(file.name)).success) { setError(true); return; }
     const params = new URLSearchParams(fileQuery(scope));
     params.set('filename', file.name);
+    if(operation.current?.file!==file) operation.current={file,id:crypto.randomUUID()};
+    params.set('requestId',operation.current.id);
     setError(false); setStatus(undefined); setPending(true);
     try {
       const response = await fetch(`/api/files?${params}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream',...workspaceMutationHeaders() }, body: file });
       if (!response.ok) throw new Error('Artifact upload unavailable.');
       const stored = artifactMetadataSchema.parse(await response.json());
       change([stored, ...files.filter(({ id }) => id !== stored.id)]);
+      operation.current=null;
       if (inputRef.current) inputRef.current.value = '';
       uploadDialog(false);filterFiles('');setStatus('stored'); router.refresh();
     } catch { setError(true); }

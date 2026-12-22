@@ -11,7 +11,7 @@ export type DocumentSubject = { lane: 'task' | 'turn'; id: string; number?: numb
 export type DocumentContext = { taskId: string | null; turnId: string | null; conversationId: string | null; projectId: string | null; title: string; reply: string; locale: Locale; sources: DocumentCitation[] };
 type Scope = { projectId?: string; conversationId?: string };
 export type UploadedFile = { filename: string; format: ArtifactFormat; bytes: Uint8Array; excerpt: string | null; provenance?: DocumentCitation[]; pdf?: PdfExtraction };
-type Purpose = { origin: 'upload'; uploaderId?:string } & Scope | { origin: 'generated'; subject: DocumentSubject; running: boolean };
+type Purpose = { origin: 'upload'; uploaderId?:string; requestId?:string } & Scope | { origin: 'generated'; subject: DocumentSubject; running: boolean };
 class ArtifactAdmissionDenied extends Error {}
 
 const checksum = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
@@ -102,7 +102,7 @@ export function artifactRepository(db: Database | TaskTransaction, ownerId: stri
       return [...found,...images];
     },
     context: (subject: DocumentSubject, running: boolean, format: ArtifactFormat) => db.transaction((tx) => contextFor(tx, ownerId, subject, running, format)),
-    async create(purpose: Purpose, file: UploadedFile): Promise<ArtifactMetadata | 'notFound' | 'invalid' | 'busy' | 'unexpected' | 'forbidden'> {
+    async create(purpose: Purpose, file: UploadedFile): Promise<ArtifactMetadata | 'idempotencyConflict' | 'notFound' | 'invalid' | 'busy' | 'unexpected' | 'forbidden'> {
       if ((purpose.origin==='upload' && file.format==='pdf') !== !!file.pdf || (file.pdf && !pdfExtractionSchema.safeParse(file.pdf).success)) return 'invalid';
       if (!store || artifactFormatFromName(file.filename) !== file.format || (purpose.origin === 'upload' && !artifactUploadFormatSchema.safeParse(file.format).success) || !file.bytes.byteLength || file.bytes.byteLength > artifactLimits.bytes) return 'invalid';
       const reserved = await db.transaction(async (tx) => {
@@ -110,6 +110,21 @@ export function artifactRepository(db: Database | TaskTransaction, ownerId: stri
         if (!owner) return 'notFound' as const;
         const scope = await scopeFor(tx, ownerId, purpose, file.format);
         if (!scope) return 'notFound' as const;
+        if (purpose.origin === 'upload' && purpose.requestId) {
+          const [prior] = await tx.select({ ...item, state:artifacts.state, actor:artifacts.uploaderId }).from(artifacts)
+            .leftJoin(artifactExtracts,eq(artifactExtracts.artifactId,artifacts.id))
+            .leftJoin(artifactPdf,eq(artifactPdf.artifactId,artifacts.id))
+            .leftJoin(artifactExtraction,eq(artifactExtraction.artifactId,artifacts.id))
+            .where(and(owned,eq(artifacts.uploadRequestId,purpose.requestId)));
+          if (prior) {
+            const {state,actor,...metadata}=prior;
+            if (actor !== (purpose.uploaderId ?? null) || prior.conversationId !== scope.conversationId ||
+                prior.projectId !== scope.projectId || prior.filename !== file.filename || prior.format !== file.format ||
+                prior.sha256 !== checksum(file.bytes)) return 'idempotencyConflict' as const;
+            if(state==='removed') return 'notFound' as const;
+            return state==='ready' ? {existing:toMetadata(metadata)} : 'busy' as const;
+          }
+        }
         const provenance = file.provenance ?? [];
         if (provenance.some((source) => !scope.sources.some((current) => current.citation === source.citation && current.url === source.url && current.sha256 === source.sha256 && current.title === source.title))) return 'invalid' as const;
         if (purpose.origin === 'generated') {
@@ -120,7 +135,7 @@ export function artifactRepository(db: Database | TaskTransaction, ownerId: stri
         const { rows } = await tx.execute<{ count: number; bytes: number }>(sql`select count(*)::int as count, coalesce(sum(bytes),0)::int as bytes from artifact where ${owned} and state <> 'removed'`);
         if (!rows[0] || rows[0].count >= artifactLimits.count || rows[0].bytes + file.bytes.byteLength > artifactLimits.ownerBytes) return 'busy' as const;
         const [row] = await tx.insert(artifacts).values({ ownerId, taskId: scope.taskId, conversationId: scope.conversationId, turnId: scope.turnId, projectId: scope.projectId, provenance,
-          origin: purpose.origin, uploaderId:purpose.origin==='upload'?purpose.uploaderId:undefined, filename: file.filename, format: file.format, bytes: file.bytes.byteLength, sha256: checksum(file.bytes), createdAt: wallTime,
+          origin: purpose.origin, uploadRequestId:purpose.origin==='upload'?purpose.requestId:undefined, uploaderId:purpose.origin==='upload'?purpose.uploaderId:undefined, filename: file.filename, format: file.format, bytes: file.bytes.byteLength, sha256: checksum(file.bytes), createdAt: wallTime,
         }).returning({ id: artifacts.id });
         return row ?? 'unexpected' as const;
       });

@@ -99,7 +99,7 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
 }
 
 type ReplyRequest = { id: string; prompt: string; searchWeb: boolean; attachmentIds: string[]; documentFormat?: DocumentFormat };
-type ReplyDraft = { local?:File; prompt: string; searchWeb: boolean; attachments: string[]; format?: DocumentFormat; attempted?: ReplyRequest };
+type ReplyDraft = { local?:File; uploadId?:string; prompt: string; searchWeb: boolean; attachments: string[]; format?: DocumentFormat; attempted?: ReplyRequest };
 const emptyDraft: ReplyDraft = { prompt: '', searchWeb: false, attachments: [] };
 const inspectorId = 'conversation-inspector';
 type Option = 'files' | 'dictation' | 'live' | 'search';
@@ -226,13 +226,15 @@ export function Conversation({ personal,id, title, initial, agent, before, older
     if(draft.local){
       if(searchWeb||!documents||!manage){setError('forbidden');return;}
       mutation.current=true;setPending(true);setError(undefined);
-      const stored=await upload(draft.local,{conversationId:id});
+      const requestId=draft.uploadId ?? crypto.randomUUID();
+      updateDraft(current=>({...current,uploadId:requestId}));
+      const stored=await upload(draft.local,{conversationId:id,requestId});
       mutation.current=false;
       if(!stored.data||!('filename' in stored.data)){setPending(false);setError(stored.error??'unexpected');return;}
       const uploaded=stored.data;
-      setFiles(previous=>[uploaded,...previous]);
+      setFiles(previous=>[uploaded,...previous.filter(f=>f.id!==uploaded.id)]);
       selected=[...attachments,uploaded.id];
-      updateDraft(current=>({...current,local:undefined,attachments:selected}));
+      updateDraft(current=>({...current,local:undefined,uploadId:undefined,attachments:selected}));
     }
     const input = { prompt: text.data, searchWeb, attachmentIds: searchWeb ? [] : selected, documentFormat: documents ? draft.format : undefined };
     const prior = draft.attempted;
@@ -354,7 +356,7 @@ export function Conversation({ personal,id, title, initial, agent, before, older
                 attachments={attachments} attach={attachments=>updateDraft(d=>({...d,attachments}))} agent={model} scopeKey={'reply:'+id} project={project?.id} zone={configuredTimeZone} input={textarea} text={draft.prompt}
                 write={value=>updateDraft(d=>({...d,prompt:value}))} send={send} locked={locked} pending={pending} error={error}
                 stop={manage&&activeId?stop:undefined} disabled={composerDisabled} documents={documents&&!searchWeb} dictation={dictation} file={draft.local}
-                choose={attachments.length>=3?undefined:local=>updateDraft(d=>({...d,local}))}
+                choose={attachments.length>=3?undefined:local=>updateDraft(d=>({...d,local,uploadId:undefined}))}
                 extra={<>
                   {!composerDisabled&&<ChatDrafts omitSchedule={!!draft.prompt.trim()} messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.reply??''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
                   {!!realtime.length&&<RealtimeVoice conversationId={id} models={realtime} disabled={pending||!!activeId||recordingBusy} onActive={setVoiceActive} onSaved={savedVoice}/>}
