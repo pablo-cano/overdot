@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "fileType": "Utilisez un nom court commençant par une lettre ou un chiffre. Choisissez un fichier JPG, PNG, PDF, TXT, MD, JSON, CSV, DOCX, XLSX ou PPTX.",
+    "noMatches": "Aucune conversation ne correspond à cette recherche.",
+    "replace": "Remplacer le fichier",
+    "fileLimit": "Choisissez une photo ou un document de 4 Mio maximum.",
+    "pasteLimit": "Retirez le fichier actuel avant d’en coller un autre.",
+    "closeNavigation": "Fermer le menu",
+    "emptyFile": "Ce fichier est vide. Choisissez-en un autre.",
     "privateProject": "Vous seul pouvez voir ce projet dans votre espace personnel.",
     "sharedProject": "Les membres de {workspace} peuvent voir ce projet et ses fichiers.",
     "create": "Créer un Dot",

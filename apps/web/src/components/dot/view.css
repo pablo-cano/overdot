@@ -163,3 +163,20 @@
     font-size: 1rem;
   }
 }
+.dot-workspace .dot-person:focus-visible,
+.dot-workspace .dot-rail summary:focus-visible {
+  outline: 2px solid var(--theme-ring);
+  outline-offset: -2px;
+}
+.dot-workspace .dot-rail {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dot-workspace .dot-content,
+.dot-workspace .dot-start,
+.dot-workspace .composer {
+  min-width: 0;
+}
+.dot-workspace .dot-start {
+  width: 100%;
+}

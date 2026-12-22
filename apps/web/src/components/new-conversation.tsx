@@ -134,7 +134,8 @@ export function NewConversation({
       <h1 className="mt-4 mb-8 text-center text-3xl font-semibold tracking-[-.045em] text-balance sm:text-4xl">{t('Dot.hello')}</h1>
       <DotComposer models={models} format={documentFormat} changeFormat={setDocumentFormat} agent={selected} scopeKey={draftKey} zone={zone} input={promptRef} text={prompt} write={value=>updateDraft(d=>({...d,agentId,prompt:value}))}
         disabled={!permitsModel(selected,models)} locked={pending} pending={pending} error={error} send={submit}
-        documents={documents&&!searchWeb} dictation={dictation} file={draft.local} choose={local=>{setError(undefined);updateDraft(d=>({...d,agentId,local,attempt:undefined}));}}/>
+        files={files} attachments={attachmentIds} attach={setAttachments}
+        documents={documents&&!searchWeb} dictation={dictation} file={draft.local} choose={attachmentIds.length?undefined:local=>{setError(undefined);updateDraft(d=>({...d,agentId,local,attempt:undefined}));}}/>
       {selected.provider==='deterministic'&&<div className="mt-4 max-w-md text-center text-sm text-muted-foreground"><p>{t('Workspace.demoHint')}</p>{setup}</div>}
       {searchWeb&&<ResearchConsent checked onChange={setSearchWeb} disabled={pending}/>}
       {documentFormat&&<Button variant="ghost" type="button" onClick={()=>setDocumentFormat(undefined)}>{documentFormat.toUpperCase()} ×</Button>}

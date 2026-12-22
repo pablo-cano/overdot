@@ -1,5 +1,12 @@
 {
   "Dot": {
+    "fileType": "Verwende einen kurzen Namen, der mit einem Buchstaben oder einer Zahl beginnt. Wähle eine JPG-, PNG-, PDF-, TXT-, MD-, JSON-, CSV-, DOCX-, XLSX- oder PPTX-Datei.",
+    "noMatches": "Keine passenden Chats gefunden.",
+    "replace": "Datei ersetzen",
+    "fileLimit": "Wähle ein Foto oder ein Dokument mit höchstens 4 MiB.",
+    "pasteLimit": "Entferne die aktuelle Datei, bevor du eine andere einfügst.",
+    "closeNavigation": "Navigation schließen",
+    "emptyFile": "Diese Datei ist leer. Wähle eine andere.",
     "privateProject": "Nur du kannst dieses Projekt in deinem persönlichen Bereich sehen.",
     "sharedProject": "Mitglieder von {workspace} können dieses Projekt und seine Dateien sehen.",
     "create": "Dot erstellen",

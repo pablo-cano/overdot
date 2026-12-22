@@ -10,6 +10,7 @@ import {
   acceptsImages,
   artifactFormatFromName,
   artifactLimits,
+  mediaLimits,
   isStillImage,
   limits,
   type ApiError,
@@ -53,8 +54,6 @@ export function DotComposer({
   dictation,
   file,
   choose,
-  selected,
-  remove,
   extra,
   scopeKey,
   previous,
@@ -82,8 +81,6 @@ export function DotComposer({
   dictation: boolean;
   file?: File;
   choose?: (file?: File) => void;
-  selected?: string;
-  remove?: () => void;
   extra?: ReactNode;
   scopeKey: string;
   previous?: string;
@@ -98,6 +95,22 @@ export function DotComposer({
   }, [agent.id, setCurrent]);
   const picker = useRef<HTMLInputElement>(null);
   const [saving, wait] = useState(false);
+  const [draftFormat, setDraftFormat] = useState<DocumentFormat>();
+  const [draftFiles, setDraftFiles] = useState<string[]>([]);
+  const selected = attachments?.length;
+  const hasFiles = !!(file || selected);
+  const fileNames = (attachments ?? []).map((id) => ({
+    id,
+    name: files?.find((row) => row.id === id)?.filename ?? t('Files.unknown'),
+  }));
+  function editDocument(next?: DocumentFormat) {
+    setDraftFormat(next);
+    setDraftFiles(attachments ?? []);
+    show('document');
+  }
+  function focusInput() {
+    requestAnimationFrame(() => input.current?.focus());
+  }
   const [dialog, show] = useState<
     'tools' | 'voice' | 'schedule' | 'areas' | 'unavailable' | 'intent' | 'action' | 'document'
   >();
@@ -105,7 +118,7 @@ export function DotComposer({
   const [invalid, report] = useState<string>();
   const [bypass, ask] = useState('');
   const textReady = !!text.trim();
-  const suggested = textReady && !file && !selected && !format ? suggestedArea(text) : undefined;
+  const suggested = textReady && !hasFiles && !format ? suggestedArea(text) : undefined;
   const destinations = [
     ...workspaceDestinations(flags).filter((d) => d.label !== 'home'),
     { label: 'approvals' as const, href: '/workspace/approvals' },
@@ -152,14 +165,19 @@ export function DotComposer({
     )
       ? previous
       : undefined;
-  const schedule = textReady && !file && !selected && !format && !document && weeklyRequest(text);
+  const schedule = textReady && !hasFiles && !format && !document && weeklyRequest(text);
   function close() {
     show(undefined);
   }
   function chooseFile(value: File) {
+    if (!documents || !choose || !manage || locked) return;
     const type = artifactFormatFromName(value.name);
-    if (!type || !value.size || value.size > artifactLimits.bytes || type === 'wav') {
-      report(t('Files.uploadHint'));
+    if (!type || type === 'wav') {
+      report(t('Dot.fileType'));
+      return;
+    }
+    if (!value.size || value.size > artifactLimits.bytes) {
+      report(t(value.size ? 'Dot.fileLimit' : 'Dot.emptyFile'));
       return;
     }
     if (isStillImage(type) && !acceptsImages(agent)) {
@@ -167,24 +185,31 @@ export function DotComposer({
       show('unavailable');
       return;
     }
+    if (
+      isStillImage(type) &&
+      (files?.filter((f) => attachments?.includes(f.id) && isStillImage(f.format)).length ?? 0) >=
+        mediaLimits.visualCount
+    ) {
+      report(t('Files.tooManyImages'));
+      return;
+    }
     report(undefined);
-    choose?.(value);
+    choose(value);
     close();
-    input.current?.focus();
+    focusInput();
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (locked || !textReady) return;
     if (document && bypass !== text) {
-      changeFormat(document);
-      show('document');
+      editDocument(document);
       return;
     }
     if (schedule && bypass !== text) {
       show('schedule');
       return;
     }
-    if (!file && !selected && bypass !== text && destination) {
+    if (!hasFiles && bypass !== text && destination) {
       show('intent');
       return;
     }
@@ -194,7 +219,6 @@ export function DotComposer({
     close();
     open(path);
   }
-  const filename = file?.name ?? selected;
   const heading =
     dialog === 'action'
       ? t(`Workspace.${area}`)
@@ -209,7 +233,7 @@ export function DotComposer({
               : t('Dot.choose');
   return (
     <div className="w-full min-w-0">
-      {textReady && !filename && bypass !== text && !document && (schedule || destination) && (
+      {textReady && !hasFiles && bypass !== text && !document && (schedule || destination) && (
         <div className="mb-1 flex flex-wrap items-center justify-center gap-1">
           {schedule ? (
             <Button variant="ghost" size="sm" onClick={() => ask(text)}>
@@ -225,35 +249,56 @@ export function DotComposer({
           )}
         </div>
       )}
-      {document && (
+      {document && bypass !== text && (
         <div className="flex justify-center">
-          <Button type="button" size="sm" variant="outline" onClick={() => changeFormat(document)}>
+          <Button type="button" size="sm" variant="outline" onClick={() => editDocument(document)}>
             {t('Files.requestDocument')} · {document.toUpperCase()}
           </Button>
         </div>
       )}
       <form className="composer min-w-0 p-2" onSubmit={submit}>
-        {filename && (
-          <div className="flex items-center gap-2 px-2 py-1 text-sm">
-            <Paperclip aria-hidden="true" className="size-4 shrink-0" />
-            <span className="min-w-0 flex-1 truncate" dir="auto">
-              {filename}
-            </span>
+        <div aria-live="polite" aria-atomic="true">
+          {[...fileNames, ...(file ? [{ id: 'local', name: file.name }] : [])].map((item) => (
+            <div key={item.id} className="flex items-center gap-2 px-2 text-sm">
+              <Paperclip aria-hidden="true" className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 truncate" dir="auto" title={item.name}>
+                {item.name}
+              </span>
+              <Button
+                type="button"
+                className="size-11 shrink-0"
+                aria-label={t('Files.detach', { file: item.name })}
+                disabled={pending}
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  if (item.id === 'local') choose?.();
+                  else attach?.((attachments ?? []).filter((id) => id !== item.id));
+                  report(undefined);
+                  focusInput();
+                }}
+              >
+                <X />
+              </Button>
+            </div>
+          ))}
+          {format && (
             <Button
               type="button"
-              aria-label={t('Files.detach', { file: filename })}
-              disabled={pending}
-              size="icon"
               variant="ghost"
+              disabled={pending}
+              className="min-h-11"
+              aria-label={t('Files.noDocument') + ' · ' + format.toUpperCase()}
               onClick={() => {
-                if (file) choose?.();
-                else remove?.();
+                changeFormat();
+                ask(text);
+                focusInput();
               }}
             >
-              <X />
+              {format.toUpperCase()} <X />
             </Button>
-          </div>
-        )}
+          )}
+        </div>
         <div className="dot-input">
           <Button
             type="button"
@@ -278,6 +323,15 @@ export function DotComposer({
             placeholder={t('Dot.message')}
             aria-label={t('Chat.prompt')}
             maxLength={limits.prompt}
+            onPaste={(event) => {
+              const list = event.clipboardData.files;
+              if (!list.length || locked) return;
+              event.preventDefault();
+              if (!manage || !documents || !choose) show('unavailable');
+              else if (file) report(t('Dot.pasteLimit'));
+              else if (list.length !== 1) report(t('Dot.fileLimit'));
+              else chooseFile(list[0]!);
+            }}
             onChange={(event) => {
               write(event.target.value);
               ask('');
@@ -330,7 +384,7 @@ export function DotComposer({
           )}
         </div>
       </form>
-      {filename && agent.provider !== 'deterministic' && (
+      {hasFiles && agent.provider !== 'deterministic' && (
         <p className="mt-2 text-center text-sm text-muted-foreground">
           {t('Dot.share', { provider: t(`Agents.${agent.provider}`) })}
         </p>
@@ -403,8 +457,8 @@ export function DotComposer({
           {dialog === 'document' && (
             <>
               <DocumentChoice
-                value={format}
-                change={changeFormat}
+                value={draftFormat}
+                change={setDraftFormat}
                 disabled={locked}
                 demo={agent.provider === 'deterministic'}
               />
@@ -412,16 +466,19 @@ export function DotComposer({
                 <AttachmentPicker
                   files={files}
                   images={acceptsImages(agent)}
-                  selected={attachments}
-                  change={attach}
+                  selected={draftFiles}
+                  change={setDraftFiles}
                   disabled={locked}
                 />
               )}
               <Button
                 type="button"
                 onClick={() => {
+                  changeFormat(draftFormat);
+                  if (!file) attach?.(draftFiles);
                   ask(text);
                   close();
+                  focusInput();
                 }}
               >
                 {t('Focus.apply')}
@@ -440,7 +497,7 @@ export function DotComposer({
                 }
               >
                 <Paperclip />
-                {t('Dot.attach')}
+                {t(file ? 'Dot.replace' : 'Dot.attach')}
               </Button>
               <Button
                 type="button"
@@ -451,14 +508,14 @@ export function DotComposer({
                 <Mic />
                 {t('Dot.dictate')}
               </Button>
-              {textReady && !filename && manage && (
+              {textReady && !hasFiles && manage && (
                 <Button type="button" variant="outline" onClick={() => show('schedule')}>
                   <CalendarClock />
                   {t('Workflows.schedule')}
                 </Button>
               )}
               {documents && (
-                <Button type="button" variant="outline" onClick={() => show('document')}>
+                <Button type="button" variant="outline" onClick={() => editDocument(format)}>
                   {t('Files.options')}
                 </Button>
               )}
@@ -508,7 +565,7 @@ export function DotComposer({
                   }
                   write(value);
                   close();
-                  input.current?.focus();
+                  focusInput();
                 }}
               />
             </>

@@ -3,7 +3,7 @@
 import { dotAppearance } from './appearance';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Bell, History, Menu, Plus, Search, X } from 'lucide-react';
 import { z } from 'zod';
@@ -14,6 +14,14 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet';
 import type { AgentLink } from '../workspace-nav';
 import { ChangeView, useDotView } from './view';
 
+const wideScreen = '(min-width: 860px)';
+function watchWidth(changed: () => void) {
+  const media = matchMedia(wideScreen);
+  media.addEventListener('change', changed);
+  return () => media.removeEventListener('change', changed);
+}
+const isWide = () => matchMedia(wideScreen).matches;
+
 export const decisionSchema = z.object({
   kind: z.enum(['approval', 'publication', 'flow']),
   id: z.uuid(),
@@ -23,7 +31,12 @@ export const decisionSchema = z.object({
 type Decision = z.infer<typeof decisionSchema>;
 export function decisionPath(item: Decision) {
   return (
-    '/workspace/approvals' + (item.kind === 'flow' ? '' : '?decision=' + item.id) + '#' + item.kind + '-' + item.id
+    '/workspace/approvals' +
+    (item.kind === 'flow' ? '' : '?decision=' + item.id) +
+    '#' +
+    item.kind +
+    '-' +
+    item.id
   );
 }
 const results = z.object({
@@ -58,7 +71,8 @@ function Threads({
   const [cursor, page] = useState<string>();
   const [data, show] = useState<z.infer<typeof results>>();
   const [failed, fail] = useState(false);
-  const [loading, wait] = useState(false);
+  const [loading, wait] = useState(true);
+  const [attempt, retry] = useState(0);
   const key = query.trim();
   const grouped = !key && !history;
   const { workspace, open, current: activeAgent, revision } = useDotView();
@@ -100,7 +114,7 @@ function Threads({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [history, key, cursor, workspace, path, revision]);
+  }, [history, key, cursor, workspace, path, revision, attempt]);
   const rows = data?.items ?? [];
   const byId = new Map(agents.map((a) => [a.id, a]));
   const current =
@@ -110,7 +124,7 @@ function Threads({
     params.get('agent') ??
     agents[0]?.id;
   function row(agent: AgentLink, thread?: Thread) {
-    const active = thread ? path.endsWith(thread.id) : params.get('agent') === agent.id;
+    const active = grouped ? current === agent.id : !!thread && path.endsWith(thread.id);
     const name = agent.name ?? 'Dot';
     const decisions = grouped ? data?.decisions.filter((item) => item.agentId === agent.id) : undefined;
     return (
@@ -178,7 +192,13 @@ function Threads({
     <>
       <div className="flex min-h-14 items-center gap-1">
         {history ? (
-          <Button variant="ghost" size="icon" aria-label={t('Workspace.agents')} onClick={() => select()}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11"
+            aria-label={t('Workspace.agents')}
+            onClick={() => select()}
+          >
             <ArrowLeft />
           </Button>
         ) : null}
@@ -215,23 +235,34 @@ function Threads({
             if (event.target.value.trim() !== key) {
               page(undefined);
               show(undefined);
+              wait(true);
+              fail(false);
             }
             search(event.target.value);
           }}
         />
       </label>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={loading}>
         {rows.map((item) => {
           const agent = byId.get(item.agentId);
           return agent ? row(agent, item) : null;
         })}
         {grouped && agents.filter((a) => !rows.some((r) => r.agentId === a.id)).map((a) => row(a))}
-        {!grouped && !rows.length && data && (
-          <p className="p-3 text-sm text-muted-foreground">{t('Workspace.noConversations')}</p>
+        {!grouped && !rows.length && data && !loading && !failed && (
+          <p role="status" className="p-3 text-sm text-muted-foreground">
+            {t(key ? 'Dot.noMatches' : 'Workspace.noConversations')}
+          </p>
         )}
-        {failed && <p role="alert">{t('Errors.unexpected')}</p>}
-        {data?.next && (
-          <Button variant="ghost" disabled={loading} onClick={() => page(data.next!)}>
+        {failed && (
+          <div className="p-2">
+            <p role="alert">{t('Errors.unexpected')}</p>
+            <Button variant="outline" className="min-h-11" onClick={() => retry((i) => i + 1)}>
+              {t('Common.retry')}
+            </Button>
+          </div>
+        )}
+        {data?.next && !failed && (
+          <Button variant="ghost" className="min-h-11" disabled={loading} onClick={() => page(data.next!)}>
             {t('Dot.more')}
           </Button>
         )}
@@ -255,33 +286,47 @@ export function DotNavigation({
   const t = useTranslations();
   const [history, select] = useState<string>();
   const [initialQuery, seed] = useState<string>();
-  const [drawer, set] = useState(false);
+  const wide = useSyncExternalStore(watchWidth, isWide, () => false);
   const { back, history: request } = useDotView();
   const trigger = useRef<HTMLButtonElement>(null);
   const chat = path.startsWith('/workspace/conversations/');
   const home = path === '/workspace';
-  const [dock, dockSet] = useState(chat);
+  const [opened, set] = useState<boolean>();
+  const [startInChat] = useState(chat);
+  const visible = opened ?? (startInChat && wide);
+  const drawer = visible && !wide;
+  const dock = visible && wide;
+  const rail = useRef<HTMLElement>(null);
+  const focusSearch = useRef(false);
+  const [navigation, reset] = useState(0);
   function close() {
     set(false);
-    if (matchMedia('(min-width: 860px)').matches) dockSet(false);
+    if (wide) trigger.current?.focus();
   }
   function open(id?: string, query?: string) {
     seed(query);
     select(id);
-    if (matchMedia('(min-width: 860px)').matches) dockSet(true);
-    else set(true);
+    focusSearch.current = true;
+    reset((n) => n + 1);
+    set(true);
   }
   useEffect(() => {
     if (request) open(request.id, request.query);
   }, [request]);
+  useEffect(() => {
+    if (!dock || !focusSearch.current) return;
+    focusSearch.current = false;
+    const frame = requestAnimationFrame(() => rail.current?.querySelector('input')?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [dock, navigation]);
   const list = (mobile: boolean) => (
     <>
       <Threads
-        key={history ?? initialQuery ?? 'all'}
+        key={navigation}
         initialQuery={initialQuery}
         agents={agents}
         history={history}
-        select={select}
+        select={open}
         close={() => {
           if (mobile) set(false);
         }}
@@ -300,7 +345,22 @@ export function DotNavigation({
   return (
     <>
       {dock && (
-        <aside aria-label={t('Workspace.navigation')} className="dot-rail">
+        <aside
+          ref={rail}
+          aria-label={t('Workspace.navigation')}
+          className="dot-rail"
+          onKeyDown={(event) => {
+            if (
+              event.key !== 'Escape' ||
+              event.defaultPrevented ||
+              !event.currentTarget.contains(event.target as Node)
+            )
+              return;
+            if (event.target instanceof HTMLInputElement && event.target.value) return;
+            event.preventDefault();
+            close();
+          }}
+        >
           {list(false)}
         </aside>
       )}
@@ -311,7 +371,10 @@ export function DotNavigation({
           closeLabel={t('Common.close')}
           aria-describedby={undefined}
           className="flex h-dvh w-[min(94vw,340px)] flex-col gap-0 bg-sidebar px-3"
-          onCloseAutoFocus={() => trigger.current?.focus()}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (!isWide()) trigger.current?.focus();
+          }}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>{t('Workspace.navigation')}</SheetTitle>
@@ -324,9 +387,10 @@ export function DotNavigation({
           ref={trigger}
           type="button"
           variant="ghost"
-          aria-label={t('Workspace.openNavigation')}
+          aria-label={t(visible ? 'Dot.closeNavigation' : 'Workspace.openNavigation')}
+          aria-expanded={visible}
           className="h-11 px-3"
-          onClick={() => (dock && matchMedia('(min-width: 860px)').matches ? close() : open())}
+          onClick={() => (visible ? close() : open())}
         >
           <Menu />
           {home && <span className="text-xl font-bold tracking-tighter">overdot</span>}

@@ -355,7 +355,6 @@ export function Conversation({ personal,id, title, initial, agent, before, older
                 write={value=>updateDraft(d=>({...d,prompt:value}))} send={send} locked={locked} pending={pending} error={error}
                 stop={manage&&activeId?stop:undefined} disabled={composerDisabled} documents={documents&&!searchWeb} dictation={dictation} file={draft.local}
                 choose={attachments.length>=3?undefined:local=>updateDraft(d=>({...d,local}))}
-                selected={attachments.length?t('StudioChat.selectedFiles',{count:attachments.length}):undefined} remove={()=>updateDraft(d=>({...d,attachments:[]}))}
                 extra={<>
                   {!composerDisabled&&<ChatDrafts omitSchedule={!!draft.prompt.trim()} messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.reply??''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
                   {!!realtime.length&&<RealtimeVoice conversationId={id} models={realtime} disabled={pending||!!activeId||recordingBusy} onActive={setVoiceActive} onSaved={savedVoice}/>}
