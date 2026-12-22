@@ -42,7 +42,7 @@ const network: ResearchTransport = {
   }),
 };
 
-const normalized = (text: string, limit: number) => text.replace(/\s+/gu, ' ').replace(/\p{C}/gu, '').trim().slice(0, limit).trim();
+const normalized = (text: string, limit: number) => text.replace(/\s+/gu, ' ').replace(/\p{C}/gu, '').trim().slice(0, limit).replace(/[\uD800-\uDBFF]$/u, '').trim();
 const omitted = new Set(['script', 'style', 'head', 'link', 'meta', 'template', 'noscript', 'iframe', 'object', 'embed', 'svg', 'math', 'form', 'input', 'textarea', 'button', 'nav', 'footer']);
 const boundaries = new Set(['p', 'div', 'section', 'article', 'main', 'li', 'br', 'tr', 'td', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
 

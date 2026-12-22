@@ -8,9 +8,11 @@ import { reserveRequest } from '../packages/db/src/budgets.ts';
 import { organizationAccess, organizationRepository } from '../packages/db/src/organizations.ts';
 import { toolWorkRepository } from '../packages/db/src/tool-work.ts';
 import { taskQueue } from '../packages/db/src/task-queue.ts';
+import { checkResearch } from './research.mjs';
 import { coordination } from './coordination.mjs';
 import { withTestDatabase } from './test-database.mjs';
 
+await checkResearch();
 await withTestDatabase(async ({ db, root, rows }) => {
   const owner = randomUUID();
   const other = randomUUID();
