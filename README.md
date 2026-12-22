@@ -2,7 +2,7 @@
 
 <p align="center">
   The official self-hosted edition of <strong><a href="https://overdot.dev">overdot.dev</a></strong>.<br>
-  Give each agent a role, share project memory and trace the work behind every file.
+  Start with a question. Bring in more tools when you need them.
 </p>
 
 <p align="center">
@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.7.5/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.8.0/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.7.5"><strong>Downloads · 0.7.5 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.8.0"><strong>Downloads · 0.8.0 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -22,20 +22,27 @@
   <a href="LICENSE">MIT license</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overdot-dark.png">
-  <img src="docs/images/overdot-light.png" width="100%" alt="Overdot.dev homepage with the orbiting Overdot mark and colorful Dots around the invitation to build your own team of AI agents.">
-</picture>
+## One conversation, two views
 
-Overdot brings conversations, tasks, files and agents into one private workspace. Start a conversation, turn a decision into a recurring task and follow the result back to its sources. You choose the model providers, tools and permissions for each agent.
+**“What can I make for dinner with eggs and potatoes?”** Ask Dot the way you would ask someone at home. If the answer sounds good, try “There are two of us. How much do I need?”
 
-The screenshots show the **overdot.dev** portal. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
+Open the sidebar and choose **Simple view**. With a connected Dot, type your first question, attach a photo or document with **+**, or dictate a message and check the text before sending. If you see the demo, choose **Set up AI** or ask the person who manages your workspace.
+
+![Simple view with a large Dot and a single message box for typing, dictation and attachments](apps/web/public/guide/en/simple.jpg)
+
+Want a little more help? Ask for three dinner ideas every Monday for four weeks. Check the dates and time. You can cancel the proposal and keep the recipe. Pick up where you left off by selecting your Dot and opening **History**.
+
+Choose **Advanced view** in the sidebar at any time to personalize your Dots, organize projects or follow a task back to its sources. Switching keeps your conversation and draft, and sends nothing. Save important work before reloading. Upgrading keeps your previous view. Simple view is optional in this preview.
+
+[Read the story](https://overdot.dev/news/simple) · [First conversation](https://overdot.dev/docs/simple) · [Voice and photos](https://overdot.dev/docs/voice) · [Weekly tasks](https://overdot.dev/docs/automations)
+
+You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
 ## Try Atlas without a key
 
 Choose **Try Atlas without a key** to start a private example with simulated agents. Follow **Data**, **Review** and **Report**. When the comparison is ready, **Go to decision** moves keyboard focus to the choices and leaves the decision open. Compare two small samples, inspect Leo’s review and decide whether to create a PDF. Change B from 15 to 22 out of 24 and run it again. The lead changes from A to B. The previous report stays available and the new result needs its own review. You can reuse this comparison with a small table of your own or remove the example.
 
-[New in 0.7.5](https://overdot.dev/news/atlas) · [Walkthrough](https://overdot.dev/#atlas) · [Atlas guide](https://overdot.dev/docs/atlas) · [Repeat a comparison](https://overdot.dev/docs/reuse)
+[The Atlas story](https://overdot.dev/news/atlas) · [Walkthrough](https://overdot.dev/#atlas) · [Atlas guide](https://overdot.dev/docs/atlas) · [Repeat a comparison](https://overdot.dev/docs/reuse)
 
 ## See why the result changed
 
@@ -59,7 +66,7 @@ Chat and tasks share the project’s request limit. When only one request remain
 
 If an independent review needs another attempt, open the recovered task in **Office**. Follow its source to the result chosen for that step. The task board counts all matches and loads the six most recent cards per column.
 
-**Upgrading to 0.7.5?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately.
+**Upgrading to 0.8.0?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately.
 
 [Tasks](https://overdot.dev/docs/tasks) · [Protected actions](https://overdot.dev/docs/approvals) · [System monitor](https://overdot.dev/docs/monitor) · [Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
 
@@ -95,13 +102,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.7.5/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.8.0/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.7.5) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. There are no new database migrations since 0.6.11. Older installations may still need migrations. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.8.0) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Version 0.8.0 applies migration `0055_dot_view`. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.7.5/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.7.5/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.8.0/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.8.0/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
@@ -118,6 +125,7 @@ Use a Linux account with UID 1000, Node.js 22.13 or later in the 22.x series, Do
 ```sh
 git clone https://github.com/pablo-cano/overdot.git overdot-community
 cd overdot-community
+git checkout --detach 54db39a6504aaa8dc57b5d76f60a1acae77250c7
 node deployment/community/install.mjs install "$HOME/.overdot-community" overdot_local 3230
 ```
 
