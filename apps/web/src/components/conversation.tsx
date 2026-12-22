@@ -1,4 +1,5 @@
 'use client';
+import { TurnCost } from './dot/consumption';
 import { Recall } from './tasks/lessons';
 import { useDotView } from './dot/view';
 import { DotHistory } from './dot/sidebar';
@@ -45,7 +46,7 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
   turn: TurnSnapshot; agent: string; model: AgentOption; timeZone?: string; documents: boolean; inspect: (tab: InspectorTab, button: HTMLButtonElement) => void;
 }) {
   const t = useTranslations();
-  const {simple}=useDotView();
+  const {simple,manage,community,open}=useDotView();
   return (
     <li id={`turn-${turn.id}`} tabIndex={-1} aria-label={t('StudioChat.turn')} className="space-y-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring" data-turn-state={turn.state}>
       <div className="ml-auto max-w-[94%] rounded-xl rounded-tr-sm bg-primary px-3 py-2.5 text-primary-foreground sm:max-w-[85%] sm:px-4">
@@ -86,8 +87,18 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
           })}
           {!simple&&turn.reply && turn.state==='completed' && !turn.stopped && <AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
           {(!simple||turn.state!=='completed'||turn.stopped)&&<p role="status" className={turn.state === 'failed' && !turn.stopped ? 'mt-2 text-sm text-danger' : 'mt-2 text-xs text-muted-foreground'}>{turn.stopped ? t('Chat.stopped') : turn.failure ? t(`Tasks.failure.${taskFailureKeys[turn.failure]}`) : t(`Chat.${turn.state}`)}</p>}
+          {turn.failure&&!turn.stopped&&turn.state==='failed'&&<div className="mt-2 text-sm">
+            {turn.failure==='execution_budget'&&<>
+              <p>{t('Dot.checkBudget')}</p>
+              {manage&&community&&<Button type="button" variant="outline" className="mt-2" onClick={()=>open('/workspace/settings/consumption?agent='+model.id)}>{t('Consumption.title')}</Button>}
+            </>}
+            {['interrupted','deadline','provider_unavailable','execution_error','provider_error'].includes(turn.failure)&&<p>{t('Dot.checkResult')}</p>}
+            {['output_limit','empty_output'].includes(turn.failure)&&<p>{t('Dot.shorten')}</p>}
+          </div>}
+          {(!simple||turn.state==='failed'||!turn.reply)&&!isActive(turn.state)&&<TurnCost turn={turn}/>}
           {simple&&turn.reply&&turn.state==='completed'&&<details className="mt-2">
             <summary className="w-fit cursor-pointer py-2 text-sm text-muted-foreground">{t('Dot.actions')}</summary>
+            <TurnCost turn={turn}/>
             <SpeakReply text={turn.reply}/>
             {!turn.stopped&&<AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
             {documents&&<Button type="button" variant="ghost" onClick={e=>inspect('files',e.currentTarget)}><Paperclip/>{t('Files.deliverables')}</Button>}

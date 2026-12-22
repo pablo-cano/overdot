@@ -18,6 +18,7 @@ import {
   type ArtifactMetadata,
   type DocumentFormat,
 } from '@overdot/core';
+import { ChatLimits } from './consumption';
 import { DesktopMenu } from '../welcome/desktop-menu';
 
 import { Button } from '../ui/button';
@@ -527,6 +528,7 @@ export function DotComposer({
                 <Mic />
                 {t('Dot.dictate')}
               </Button>
+              {manage && community && <ChatLimits agentId={agent.id} projectId={project} go={go} />}
               <MemoryChoice withoutMemory={withoutMemory} changeMemory={changeMemory} disabled={locked}>
                 {manage && (
                   <Button type="button" variant="ghost" onClick={() => go('/workspace/practice')}>

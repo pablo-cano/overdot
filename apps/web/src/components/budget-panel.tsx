@@ -1,5 +1,6 @@
 'use client';
 
+import { remaining } from './dot/cost';
 import {useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {useTranslations} from 'next-intl';
@@ -25,7 +26,7 @@ function Editor({row,tell}:{row:BudgetRow;tell:(message:string)=>void}){
   return <form className="flex flex-wrap items-center gap-2 py-3" onSubmit={e=>{e.preventDefault();void save(false);}}>
     <div className="min-w-0 flex-1 basis-36 [overflow-wrap:anywhere]">
       <strong>{name}</strong>
-      <p className="text-xs text-muted-foreground">{row.limit===null?t('Budgets.none'):t('Budgets.count',{used:row.used,total:row.limit})}</p>
+      <p className="text-xs text-muted-foreground">{row.limit===null?t('Budgets.none'):t('Budgets.count',{used:row.used,total:row.limit})+' · '+t('Dot.remaining',{count:remaining([row])??0})}</p>
     </div>
     <input className="h-9 w-28 rounded-lg border bg-background px-2" aria-label={t('Budgets.cap',{name})} placeholder={t('Budgets.none')}
       inputMode="numeric" pattern="[0-9]{1,7}" maxLength={7} value={cap} onChange={e=>set(e.target.value)}/>

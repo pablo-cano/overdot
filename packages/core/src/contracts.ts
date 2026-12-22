@@ -74,6 +74,7 @@ export const recallSchema=z.array(z.object({
   title:z.string().optional(),excerpt:z.string().optional(),latest:z.int().optional(),now:z.string().nullish()
 })).nullish();
 export const turnSnapshotSchema = z.object({
+  requestModel:z.string().nullish(),
   withoutMemory:z.boolean().optional(),
   documentPages:z.array(documentPagesSchema).max(3).nullish(),
   recall: recallSchema,
@@ -281,6 +282,7 @@ export const requestBudget=z.strictObject({
   id:idSchema,scope:z.enum(['agent','project']),revision:z.int().nonnegative(),
   limit:z.int().min(0).max(1000000).nullable(),used:z.int().nonnegative(),reset:z.boolean(),
 });
+export const budgetStatus=z.strictObject({agentId:idSchema,projectId:idSchema.optional()});
 export const budgetRow=requestBudget.omit({reset:true}).extend({name:z.string().nullable()});
 export type RequestBudget=z.infer<typeof requestBudget>;
 export type BudgetRow=z.infer<typeof budgetRow>;

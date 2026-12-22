@@ -46,6 +46,7 @@ const turnColumns = {
   wordCount: turns.wordCount,
   failure: turns.failure, recall:receiptView(turns.recall,'chat'), modelRequests: turns.modelRequests, usage: turns.usage,
   createdAt: turns.createdAt, finishedAt: turns.finishedAt,
+  requestModel:sql<string|null>`case when ${turns.originalModel} is null and ${turns.modelRequests}>0 then ${turns.model} end`,
   voiceModel:sql<RealtimeModel|null>`${turns.model}`,
 };
 

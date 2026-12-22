@@ -50,7 +50,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   tasks: { path: '/workspace/tasks', shots: ['board', 'sequence', 'task-form', 'agent-filter', 'runs'] },
   activity: { path: '/workspace/activity', shots: ['tasks', 'search', 'notifications'] },
   settings: { path: '/workspace/settings', shots: ['settings', 'avatar'] },
-  memory: { path: '/workspace/practice', shots: ['index', 'knowledge'] },
+  memory: { path: '/workspace/practice', shots: ['index', 'knowledge', 'skipmemory'] },
   import: { path: '/workspace/practice', shots: ['import', 'knowledge'] },
   consolidation: { path: '/workspace/practice', shots: ['consolidation'] },
   corrections: { path: '/workspace/practice', shots: ['chat', 'corrections'] },
