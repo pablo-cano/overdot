@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
-const { mkdtemp, mkdir, writeFile, readFile, readdir, symlink, rename, rm } = require('node:fs/promises');
+const { cp, mkdtemp, mkdir, writeFile, readFile, readdir, symlink, rename, rm } = require('node:fs/promises');
 const { join } = require('node:path');
 const { tmpdir } = require('node:os');
 const { backup, restore, verify, recoverRestore } = require('./archive.cjs');
@@ -14,6 +14,9 @@ test('An interrupted, corrupted or incorrect backup leaves the original store in
   const copy = join(temp, 'workspace.overdot');
   const pass = randomBytes(22).toString('hex');
   const manifest = { version: 1, system: '123', id: randomBytes(32).toString('hex') };
+  if (process.platform !== 'linux') Object.assign(manifest, {
+    platform: process.platform, password: randomBytes(32).toString('hex'), secret: randomBytes(32).toString('hex'),
+  });
   await mkdir(join(root, 'postgres/global'), { recursive: true });
   await mkdir(join(root, 'objects'));
   await writeFile(join(root, 'profile.json'), JSON.stringify(manifest));
@@ -23,10 +26,32 @@ test('An interrupted, corrupted or incorrect backup leaves the original store in
   await writeFile(join(root, 'postgres/postmaster.pid'), 'fixture');
   await assert.rejects(backup(profile, copy, pass, '0.5.24'));
   await rm(join(root, 'postgres/postmaster.pid'));
-  await symlink(temp, join(root, 'objects/external'));
+  await symlink(temp, join(root, 'objects/external'), process.platform === 'win32' ? 'junction' : 'dir');
   await assert.rejects(backup(profile, copy, pass, '0.5.24'));
   await rm(join(root, 'objects/external'));
+  const config = ['pg_ident.conf', 'pg_hba.conf', 'postgresql.conf', 'postgresql.auto.conf'];
+  for (const file of config) await writeFile(join(root, 'postgres', file), 'original');
+  const foreign = process.platform === 'win32' ? 'darwin' : 'win32';
+  await writeFile(join(root, 'profile.json'), JSON.stringify({ ...manifest, platform: foreign }));
+  await assert.rejects(backup(profile, copy, pass, '0.5.24'));
+  if (process.platform !== 'linux') {
+    await writeFile(join(root, 'profile.json'), JSON.stringify({ ...manifest, secret: '' }));
+    await assert.rejects(backup(profile, copy, pass, '0.5.24'));
+  }
+  await writeFile(join(root, 'profile.json'), JSON.stringify(manifest));
+  const content = randomBytes(131081);
+  await writeFile(join(root,'objects/report'), content);
   await backup(profile, copy, pass, '0.5.24');
+  const fresh = join(temp, 'fresh');
+  const destination = join(fresh, 'store');
+  await cp(root, destination, { recursive: true });
+  await rm(join(destination, 'objects/report'));
+  for (const file of config) await writeFile(join(destination, 'postgres', file), 'new');
+  await restore(fresh, copy, pass, '0.5.24');
+  assert.deepEqual(await readFile(join(destination, 'objects/report')), content);
+  for (const file of config) assert.equal(await readFile(join(destination, 'postgres', file), 'utf8'), 'new');
+  assert.deepEqual(await readdir(fresh), ['store']);
+  assert.equal(await readFile(join(destination, '.restored'), 'utf8'), '');
   await assert.rejects(backup(profile, copy, pass, '0.5.24'));
   await assert.rejects(restore(profile, copy, pass + 'x', '0.5.24'));
   await assert.rejects(restore(profile, copy, pass, '0.5.25'));

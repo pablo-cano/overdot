@@ -26,10 +26,19 @@ function pathFor(root, path) {
 }
 
 async function validate(root) {
-  const get = path => readFile(join(root, path), 'utf8');
+  for (const dir of [root, join(root, 'postgres'), join(root, 'postgres/global'), join(root, 'objects')]) {
+    if (!(await lstat(dir)).isDirectory()) invalid();
+  }
+  const get = async path => {
+    const file = join(root, path);
+    if (!(await lstat(file)).isFile()) invalid();
+    return readFile(file, 'utf8');
+  };
   const profile = JSON.parse(await get('profile.json'));
+  const validToken = value => typeof value === 'string' && /^[a-f0-9]{64}$/u.test(value);
+  if (process.platform !== 'linux' && ![profile.secret, profile.password].every(validToken)) invalid();
   if ((profile.platform ?? 'linux') !== process.platform || existsSync(join(root, 'postgres/postmaster.pid')) || profile.version !== 1 || !/^[0-9]+$/u.test(profile.system) ||
-      !/^[a-f0-9]{64}$/u.test(profile.id) || await get('objects/.desktop-profile') !== profile.id ||
+      !validToken(profile.id) || await get('objects/.desktop-profile') !== profile.id ||
       (await get('postgres/PG_VERSION')).trim() !== '18' || !(await lstat(join(root, 'postgres/global/pg_control'))).isFile()) invalid();
 }
 
