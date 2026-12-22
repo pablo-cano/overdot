@@ -1,4 +1,9 @@
 'use client';
+import { useDotView } from './dot/view';
+import { DotHistory } from './dot/sidebar';
+import { DotComposer } from './dot/composer';
+import { Personalize } from './dot/personalize';
+import { upload } from './dot/uploads';
 import { ProposedSteps } from './proposed-steps';
 import { ChatPlan } from './chat-plan';
 import {ChatDrafts} from './from-chat';
@@ -33,37 +38,51 @@ import { submitWithShortcut } from './composer-shortcut';
 import { Label, Textarea } from './ui/fields';
 import { useWorkspaceDraft, useWorkspaceSession } from './workspace-session';
 
-function Turn({ turn, agent, model, timeZone, documents, inspect }: {
+function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles }: {
+  files:ArtifactMetadata[];showFiles:(button:HTMLButtonElement)=>void;
   turn: TurnSnapshot; agent: string; model: AgentOption; timeZone?: string; documents: boolean; inspect: (tab: InspectorTab, button: HTMLButtonElement) => void;
 }) {
   const t = useTranslations();
+  const {simple}=useDotView();
   return (
     <li id={`turn-${turn.id}`} tabIndex={-1} aria-label={t('StudioChat.turn')} className="space-y-4 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring" data-turn-state={turn.state}>
       <div className="ml-auto max-w-[94%] rounded-xl rounded-tr-sm bg-primary px-3 py-2.5 text-primary-foreground sm:max-w-[85%] sm:px-4">
-        <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-primary-foreground/75">
+        {!simple&&<p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-primary-foreground/75">
           <span className="font-semibold text-primary-foreground">{t('Chat.you')}</span>
           <LocalTimestamp value={turn.createdAt} configuredTimeZone={timeZone} />
-        </p>
+        </p>}
+        {simple&&documents&&turn.attachmentIds?.map(id=>{
+          const file=files.find(item=>item.id===id);
+          return file?<button key={id} type="button" className="flex min-h-11 max-w-full items-center gap-2 text-sm underline underline-offset-4" onClick={event=>showFiles(event.currentTarget)}>
+            <Paperclip aria-hidden="true" className="size-4 shrink-0"/><span className="min-w-0 truncate" dir="auto">{file.filename}</span>
+          </button>:null;
+        })}
         <p dir="auto" className="mt-1.5 text-sm leading-6 whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.prompt}</p>
       </div>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 sm:gap-3.5">
-        <AgentAvatar agentId={model.id} appearance={model.appearance} className="size-8 sm:size-9" />
+      <div className={simple?"w-fit max-w-[94%] rounded-2xl rounded-tl-sm bg-sidebar px-4 py-2 sm:max-w-[85%]":"grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 sm:gap-3.5"}>
+        {!simple&&<AgentAvatar agentId={model.id} appearance={model.appearance} className="size-8 sm:size-9" />}
         <div className="min-w-0 pt-1">
-          <p dir="auto" className="text-sm font-semibold [overflow-wrap:anywhere]">{agent}</p>
+          <p dir="auto" className={simple?"sr-only":"text-sm font-semibold [overflow-wrap:anywhere]"}>{simple?model.name??'Dot':agent}</p>
           {turn.voiceModel && <p className="mt-1 text-xs text-muted-foreground">{t('Chat.transcriptSource', { model: turn.voiceModel })}</p>}
-          {turn.wordCount !== null && (
+          {!simple&&turn.wordCount !== null && (
             <p className="mt-2 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground">
               <Hash className="size-3.5 text-brand-accent" aria-hidden="true" /><span className="font-semibold text-foreground">{t('Chat.tool')}</span><ChevronRight className="size-3" aria-hidden="true" />{t('Chat.words', { count: turn.wordCount })}
             </p>
           )}
-          {turn.reply && <div className="mt-2.5"><AssistantText text={turn.reply} />{turn.state === 'completed' && <SpeakReply text={turn.reply} />}</div>}
-          {turn.reply && turn.state==='completed' && !turn.stopped && <AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
-          <p role="status" className={turn.state === 'failed' && !turn.stopped ? 'mt-2 text-sm text-danger' : 'mt-2 text-xs text-muted-foreground'}>{turn.stopped ? t('Chat.stopped') : turn.failure ? t(`Tasks.failure.${taskFailureKeys[turn.failure]}`) : t(`Chat.${turn.state}`)}</p>
+          {turn.reply && <div className={simple?"text-base":"mt-2.5"}><AssistantText text={turn.reply} />{!simple&&turn.state === 'completed' && <SpeakReply text={turn.reply} />}</div>}
+          {!simple&&turn.reply && turn.state==='completed' && !turn.stopped && <AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
+          {(!simple||turn.state!=='completed'||turn.stopped)&&<p role="status" className={turn.state === 'failed' && !turn.stopped ? 'mt-2 text-sm text-danger' : 'mt-2 text-xs text-muted-foreground'}>{turn.stopped ? t('Chat.stopped') : turn.failure ? t(`Tasks.failure.${taskFailureKeys[turn.failure]}`) : t(`Chat.${turn.state}`)}</p>}
+          {simple&&turn.reply&&turn.state==='completed'&&<details className="mt-2">
+            <summary className="w-fit cursor-pointer py-2 text-sm text-muted-foreground">{t('Dot.actions')}</summary>
+            <SpeakReply text={turn.reply}/>
+            {!turn.stopped&&<AnswerStory id={turn.id} prompt={turn.prompt} reply={turn.reply}/>}
+            {documents&&<Button type="button" variant="ghost" onClick={e=>inspect('files',e.currentTarget)}><Paperclip/>{t('Files.deliverables')}</Button>}
+          </details>}
           <div className="mt-1 flex flex-wrap gap-1">
-            {documents && !isActive(turn.state) && <Button type="button" size="sm" variant="ghost" onClick={(event) => inspect('files', event.currentTarget)}><Paperclip aria-hidden="true" />{t('Files.deliverables')}</Button>}
+            {!simple&&documents && !isActive(turn.state) && <Button type="button" size="sm" variant="ghost" onClick={(event) => inspect('files', event.currentTarget)}><Paperclip aria-hidden="true" />{t('Files.deliverables')}</Button>}
             {turn.search && <Button type="button" size="sm" variant="ghost" onClick={(event) => inspect('sources', event.currentTarget)}><Globe aria-hidden="true" />{t('StudioChat.tabs.sources')}</Button>}
           </div>
-          {!isActive(turn.state) && (
+          {!simple&&!isActive(turn.state) && (
             <footer className="mt-2 grid justify-items-end gap-1 text-right text-xs leading-5 text-muted-foreground tabular-nums">
               {turn.finishedAt && <LocalTimestamp value={turn.finishedAt} configuredTimeZone={timeZone} />}
               <p className="flex w-full flex-wrap items-baseline justify-end gap-x-3">
@@ -80,12 +99,12 @@ function Turn({ turn, agent, model, timeZone, documents, inspect }: {
 }
 
 type ReplyRequest = { id: string; prompt: string; searchWeb: boolean; attachmentIds: string[]; documentFormat?: DocumentFormat };
-type ReplyDraft = { prompt: string; searchWeb: boolean; attachments: string[]; format?: DocumentFormat; attempted?: ReplyRequest };
+type ReplyDraft = { local?:File; prompt: string; searchWeb: boolean; attachments: string[]; format?: DocumentFormat; attempted?: ReplyRequest };
 const emptyDraft: ReplyDraft = { prompt: '', searchWeb: false, attachments: [] };
 const inspectorId = 'conversation-inspector';
 type Option = 'files' | 'dictation' | 'live' | 'search';
 
-export function Conversation({ personal,id, title, initial, agent, before, olderThan, composerDisabled, manage, configuredTimeZone, allowSearch, memberships,project, documents, initialFiles, projectFiles, models, model, transcription, realtime, linked }: {
+export function Conversation({ personal,id, title, initial, agent, before, olderThan, composerDisabled, manage, configuredTimeZone, allowSearch, memberships,project, documents, initialFiles, projectFiles, models, model, transcription, dictation, realtime, linked }: {
   id: string;
   title: string;
   initial: TurnSnapshot[];
@@ -105,11 +124,13 @@ export function Conversation({ personal,id, title, initial, agent, before, older
   models: readonly OpenAIModel[];
   model: AgentOption;
   transcription: boolean;
+  dictation:boolean;
   realtime: readonly RealtimeModel[];
   linked: TaskSummary[];
 }) {
   const t = useTranslations();
   const router = useRouter();
+  const {simple,refreshThreads}=useDotView();
   const desktopInspector = useInlineInspector();
   const { pins, togglePin } = useWorkspaceSession();
   const pinned = pins.some((pin) => pin.id === id);
@@ -132,6 +153,11 @@ export function Conversation({ personal,id, title, initial, agent, before, older
   const [interruption, setInterruption] = useState<{ id: string; manual: boolean }>();
   const [reconnection, setReconnection] = useState(0);
   const activeId = before ? undefined : turns.find((turn) => isActive(turn.state))?.id;
+  const wasActive=useRef(false);
+  useEffect(()=>{
+    if(wasActive.current&&!activeId)refreshThreads();
+    wasActive.current=!!activeId;
+  },[activeId,refreshThreads]);
   useThreadActivity(id, model.id, !!activeId || voiceActive, !!before);
   const href = `/workspace/conversations/${id}`;
   const path = `/api/conversations/${id}/turns`;
@@ -195,7 +221,20 @@ export function Conversation({ personal,id, title, initial, agent, before, older
     if (mutation.current || activeId || composerDisabled || voiceActive || recordingBusy) return;
     const text = promptSchema.safeParse(draft.prompt);
     if (!text.success) { setError('invalid'); return; }
-    const input = { prompt: text.data, searchWeb, attachmentIds: searchWeb ? [] : attachments, documentFormat: documents ? draft.format : undefined };
+    if(!searchWeb&&attachments.length!==draft.attachments.length){setError('notFound');return;}
+    let selected=attachments;
+    if(draft.local){
+      if(searchWeb||!documents||!manage){setError('forbidden');return;}
+      mutation.current=true;setPending(true);setError(undefined);
+      const stored=await upload(draft.local,{conversationId:id});
+      mutation.current=false;
+      if(!stored.data||!('filename' in stored.data)){setPending(false);setError(stored.error??'unexpected');return;}
+      const uploaded=stored.data;
+      setFiles(previous=>[uploaded,...previous]);
+      selected=[...attachments,uploaded.id];
+      updateDraft(current=>({...current,local:undefined,attachments:selected}));
+    }
+    const input = { prompt: text.data, searchWeb, attachmentIds: searchWeb ? [] : selected, documentFormat: documents ? draft.format : undefined };
     const prior = draft.attempted;
     const request = prior && prior.prompt === input.prompt && prior.searchWeb === input.searchWeb && prior.documentFormat === input.documentFormat
       && JSON.stringify(prior.attachmentIds) === JSON.stringify(input.attachmentIds) ? prior : { ...input, id: crypto.randomUUID() };
@@ -254,6 +293,16 @@ export function Conversation({ personal,id, title, initial, agent, before, older
     <div className={cn('studio-chat grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]', inspectorOpen && desktopInspector && 'grid-cols-[minmax(0,1fr)_clamp(19rem,27vw,25rem)]')}>
       <div className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto]">
         <header className="flex min-w-0 items-center gap-1.5 border-b bg-background px-2.5 py-2 sm:gap-2.5 sm:px-5">
+          {simple?<>
+            <Personalize agent={model} small/>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-base font-semibold" dir="auto">{model.name??'Dot'}</h1>
+              {project&&<p className="truncate text-sm text-muted-foreground">{project.name}</p>}
+            </div>
+            <DotHistory id={model.id}/>
+            <Button type="button" size="icon" variant="ghost" ref={trigger} aria-label={t('StudioChat.inspector')}
+              onClick={e=>inspectorOpen?closeInspector():openInspector(selection,e.currentTarget)}><PanelRight/></Button>
+          </>:<>
           <ActivityAvatar agentId={model.id} appearance={model.appearance} className="size-9 sm:size-10" />
           <div className="min-w-0 flex-1">
             <h1 title={title} dir="auto" className="line-clamp-2 text-base leading-tight font-semibold [overflow-wrap:anywhere] sm:text-lg">{title}</h1>
@@ -277,6 +326,7 @@ export function Conversation({ personal,id, title, initial, agent, before, older
               aria-expanded={inspectorOpen} aria-controls={inspectorOpen ? inspectorId : undefined} aria-haspopup={desktopInspector ? undefined : 'dialog'}
               onClick={(event) => inspectorOpen ? closeInspector() : openInspector(selection, event.currentTarget)}><PanelRight aria-hidden="true" /></Button>
           </div>
+          </>}
         </header>
         <div ref={viewport} onScroll={record} role="region" aria-label={t('Chat.transcript')} tabIndex={0} className="min-h-0 min-w-0 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
           <div className="mx-auto max-w-187 px-3.5 py-5 sm:px-7 sm:py-7">
@@ -285,11 +335,11 @@ export function Conversation({ personal,id, title, initial, agent, before, older
               {before && <Button asChild size="sm" variant="outline"><Link href={href}><ArrowLeft aria-hidden="true" />{t('Chat.latest')}</Link></Button>}
             </div>}
             <ol ref={content} className="grid gap-8 pb-1">
-              {turns.map((turn) => <Turn key={turn.id} turn={turn} agent={agent} model={model} timeZone={configuredTimeZone} documents={documents}
+              {turns.map((turn) => <Turn key={turn.id} turn={turn} files={choices} showFiles={button=>openInspector({tab:'files'},button)} agent={agent} model={model} timeZone={configuredTimeZone} documents={documents}
                 inspect={(tab, button) => openInspector({ tab, turnId: turn.id }, button)} />)}
             </ol>
-            {personal&&!before&&!composerDisabled&&<ProposedSteps conversationId={id} agent={model.id} prompt={turns.at(-1)?.prompt??''}/>}
-            {!before && <ChatPlan id={id} turns={turns} linked={linked}
+            {!simple&&personal&&!before&&!composerDisabled&&<ProposedSteps conversationId={id} agent={model.id} prompt={turns.at(-1)?.prompt??''}/>}
+            {!simple&&!before && <ChatPlan id={id} turns={turns} linked={linked}
               inspect={(turnId,button)=>openInspector({tab:'activity',turnId},button)}/>}
           </div>
         </div>
@@ -299,9 +349,25 @@ export function Conversation({ personal,id, title, initial, agent, before, older
             {snapshotInterruption && <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>{t(snapshotInterruption.manual ? 'Chat.streamLost' : 'StudioChat.reconnecting')}</span>{snapshotInterruption.manual && <Button type="button" size="sm" variant="outline" onClick={() => { setInterruption(undefined); setReconnection((value) => value + 1); }}>{t('Chat.reconnect')}</Button>}
             </div>}
-            {!before&&!composerDisabled&&<ChatDrafts messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.state==='completed' ? turns.at(-1)?.reply??'':''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
-            {!before && <form noValidate onSubmit={send} className="min-w-0 composer p-1.5 sm:p-2">
+            {!before&&simple&&<>
+              <DotComposer models={models} previous={turns.at(-1)?.prompt} conversation={id} files={choices} format={draft.format} changeFormat={format=>updateDraft(d=>({...d,format}))}
+                attachments={attachments} attach={attachments=>updateDraft(d=>({...d,attachments}))} agent={model} scopeKey={'reply:'+id} project={project?.id} zone={configuredTimeZone} input={textarea} text={draft.prompt}
+                write={value=>updateDraft(d=>({...d,prompt:value}))} send={send} locked={locked} pending={pending} error={error}
+                stop={manage&&activeId?stop:undefined} disabled={composerDisabled} documents={documents&&!searchWeb} dictation={dictation} file={draft.local}
+                choose={attachments.length>=3?undefined:local=>updateDraft(d=>({...d,local}))}
+                selected={attachments.length?t('StudioChat.selectedFiles',{count:attachments.length}):undefined} remove={()=>updateDraft(d=>({...d,attachments:[]}))}
+                extra={<>
+                  {!composerDisabled&&<ChatDrafts omitSchedule={!!draft.prompt.trim()} messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.reply??''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
+                  {!!realtime.length&&<RealtimeVoice conversationId={id} models={realtime} disabled={pending||!!activeId||recordingBusy} onActive={setVoiceActive} onSaved={savedVoice}/>}
+                  {allowSearch&&!draft.local&&!attachments.length&&<ResearchConsent checked={searchWeb} onChange={value=>updateDraft(current=>({...current,searchWeb:value}))} disabled={locked}/>}
+                </>}/>
+              {searchWeb&&<Button variant="ghost" onClick={()=>updateDraft(d=>({...d,searchWeb:false}))}>{t('StudioChat.searchSelected')} ×</Button>}
+              {draft.format&&<Button variant="ghost" onClick={()=>updateDraft(d=>({...d,format:undefined}))}>{draft.format.toUpperCase()} ×</Button>}
+            </>}
+            {!simple&&!before&&!composerDisabled&&<ChatDrafts messages={turns.map(turn=>turn.prompt)} reply={turns.at(-1)?.state==='completed' ? turns.at(-1)?.reply??'':''} ask={addTranscript} draft={draft.prompt} model={model} models={models} zone={configuredTimeZone}/>}
+            {!simple&&!before && <form noValidate onSubmit={send} className="min-w-0 composer p-1.5 sm:p-2">
               {composerDisabled ? <p className="px-2 pt-1 text-sm text-danger">{t('Workspace.unavailable')}</p> : <>
+                {draft.local&&<Button variant="ghost" type="button" className="max-w-full" disabled={pending} onClick={()=>updateDraft(d=>({...d,local:undefined}))}><span className="truncate">{draft.local.name}</span> ×</Button>}
                 <Label htmlFor="reply-prompt" className="sr-only">{t('Chat.prompt')}</Label>
                 <Textarea id="reply-prompt" ref={textarea} value={draft.prompt} readOnly={pending} onChange={(event) => updateDraft((current) => ({ ...current, prompt: event.target.value }))}
                   required onKeyDown={submitWithShortcut} aria-keyshortcuts="Control+Enter Meta+Enter" maxLength={limits.prompt} placeholder={t('Chat.placeholder')} className="max-h-28 min-h-13 resize-y border-transparent bg-transparent shadow-none sm:min-h-16" />
@@ -322,7 +388,7 @@ export function Conversation({ personal,id, title, initial, agent, before, older
                     {documents && option(t('Files.options'), 'files', Paperclip)}
                     {documents && manage && option(t('Media.voice'), 'dictation', Mic)}
                     {realtime.length > 0 && option(t('StudioChat.liveVoice'), 'live', Radio)}
-                    {allowSearch && option(t('StudioChat.searchOption'), 'search', Globe)}
+                    {!draft.local&&allowSearch && option(t('StudioChat.searchOption'), 'search', Globe)}
                   </>}
                 </div>
                 {manage && activeId ? <Button type="button" variant="outline" size="sm" className="ml-auto min-h-11 sm:min-h-9" disabled={pending} onClick={(event) => void stop(event.currentTarget)}><Square aria-hidden="true" />{t('Chat.stop')}</Button>

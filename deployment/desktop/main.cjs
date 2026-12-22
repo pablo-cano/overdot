@@ -360,7 +360,19 @@ function protect(view, ses, origin) {
     if (!local(url)) e.preventDefault();
   });
   view.on('will-attach-webview', event => event.preventDefault());
-  ses.setPermissionRequestHandler((_contents, _permission, answer) => answer(false));
+  function microphone(contents, permission, url) {
+    if (quitting || stage !== 'ready' || contents !== view || view.isDestroyed() || permission !== 'media') return false;
+    try {
+      return local(url) && local(view.getURL()) && /^\/workspace(?:\/|$)/u.test(new URL(view.getURL()).pathname);
+    } catch { return false; }
+  }
+  ses.setPermissionRequestHandler((contents, permission, answer, details) => {
+    const frame = view.mainFrame;
+    const current = () => microphone(contents, permission, details.requestingUrl) && frame === view.mainFrame;
+    if (!current() || !details.isMainFrame || details.mediaTypes?.length !== 1 || details.mediaTypes[0] !== 'audio') return answer(false);
+    dialog.showMessageBox(window, { type: 'question', message: t.microphone,
+      buttons: [t.cancel, t.continue], defaultId: 0, cancelId: 0 }).then(({ response }) => answer(response === 1 && current()), () => answer(false));
+  });
   ses.setPermissionCheckHandler(() => false);
   ses.webRequest.onBeforeRequest((details, answer) => {
     const url = new URL(details.url);

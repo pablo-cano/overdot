@@ -386,6 +386,13 @@
       "when": 1797696420000,
       "tag": "0054_skill_decisions",
       "breakpoints": false
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797940800000,
+      "tag": "0055_dot_view",
+      "breakpoints": false
     }
   ]
 }

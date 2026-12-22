@@ -37,7 +37,7 @@ async function inspect(client: Client) {
   if (!db.operators || !db.journal) throw new SetupFailure('incompatible');
   const history = await client.query('SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY id');
   const entries = migrations();
-  const previous = entries.length === 41 && history.rows.length === 40;
+  const previous = entries.length === 56 && history.rows.length === 55;
   if ((!previous && history.rows.length !== entries.length) || entries.slice(0,history.rows.length).some((entry,i) =>
     entry.hash !== history.rows[i].hash || entry.folderMillis !== Number(history.rows[i].created_at)))
     throw new SetupFailure('revision');
@@ -66,12 +66,20 @@ async function provision(client: Client, code: string) {
   await client.query('INSERT INTO overdot_personal.identity_v1(installation,creator_digest) VALUES($1,$2)', [id, digest(code)]);
   await client.query('CREATE SCHEMA drizzle; CREATE TABLE drizzle.__drizzle_migrations(id serial PRIMARY KEY, hash text NOT NULL, created_at bigint)');
   await applyMigrations(client, 0);
+  await protectTables(client);
+  return id;
+}
+
+async function protectTables(client:Client, upgrade=false) {
   const roles = (await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')")).rows;
   const recipients = ['PUBLIC', ...roles.map(row => row.rolname)].join(',');
+  if(upgrade){
+    await client.query('REVOKE ALL ON TABLE public.account_view, public.conversation_start, public.dot_dictation, public.dot_transcription_service FROM '+recipients);
+    return;
+  }
   for (const type of ['TABLES', 'SEQUENCES', 'FUNCTIONS'])
     await client.query('REVOKE ALL ON ALL ' + type + ' IN SCHEMA public,drizzle,overdot_personal FROM ' + recipients);
   await client.query('REVOKE ALL ON SCHEMA drizzle,overdot_personal FROM ' + recipients);
-  return id;
 }
 
 async function applyMigrations(client: Client, offset: number) {
@@ -108,7 +116,8 @@ export async function setupDatabase(config: ClientConfig, request: Request) {
       if (state.previous) {
         if (request.mode === 'connect' || state.creator !== digest(request.code)) throw new SetupFailure('revision');
         if (!request.check) {
-          await applyMigrations(client, 40);
+          await applyMigrations(client, 55);
+          await protectTables(client,true);
           await inspect(client);
         }
       }

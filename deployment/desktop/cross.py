@@ -138,6 +138,12 @@ def darwin():
     settings.update(CFBundleName='Overdot Community', CFBundleDisplayName='Overdot Community',
                     CFBundleIdentifier='app.overdot.community', CFBundleShortVersionString=version,
                     CFBundleVersion=version, CFBundleIconFile='overdot.icns')
+    messages = json.loads((linux / 'resources/app/messages.json').read_text())
+    settings['NSMicrophoneUsageDescription'] = messages['en']['microphone']
+    for language, labels in messages.items():
+        localized = app / 'Contents/Resources' / (language + '.lproj')
+        localized.mkdir(exist_ok=True)
+        (localized / 'InfoPlist.strings').write_text('"NSMicrophoneUsageDescription" = ' + json.dumps(labels['microphone'], ensure_ascii=False) + ';', encoding='utf-16')
     info.write_bytes(plistlib.dumps(settings))
     resources = app / 'Contents/Resources'
     png = (linux / 'resources/app/icon.png').read_bytes()

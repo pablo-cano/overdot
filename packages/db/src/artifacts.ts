@@ -10,7 +10,7 @@ import { wallTime, type TaskTransaction } from './task-storage';
 export type DocumentSubject = { lane: 'task' | 'turn'; id: string; number?: number };
 export type DocumentContext = { taskId: string | null; turnId: string | null; conversationId: string | null; projectId: string | null; title: string; reply: string; locale: Locale; sources: DocumentCitation[] };
 type Scope = { projectId?: string; conversationId?: string };
-type File = { filename: string; format: ArtifactFormat; bytes: Uint8Array; excerpt: string | null; provenance?: DocumentCitation[]; pdf?: PdfExtraction };
+export type UploadedFile = { filename: string; format: ArtifactFormat; bytes: Uint8Array; excerpt: string | null; provenance?: DocumentCitation[]; pdf?: PdfExtraction };
 type Purpose = { origin: 'upload'; uploaderId?:string } & Scope | { origin: 'generated'; subject: DocumentSubject; running: boolean };
 class ArtifactAdmissionDenied extends Error {}
 
@@ -66,7 +66,7 @@ async function scopeFor(tx: TaskTransaction, ownerId: string, purpose: Purpose, 
 export const visibleArtifact = and(eq(artifacts.state, 'ready'), or(eq(artifacts.origin, 'upload'), sql`exists (select 1 from task where id = ${artifacts.taskId} and owner_id = ${artifacts.ownerId} and state = 'completed')`,
     sql`exists (select 1 from conversation_turn where id = ${artifacts.turnId} and state = 'completed')`));
 
-export function artifactRepository(db: Database, ownerId: string, store?: ArtifactStore) {
+export function artifactRepository(db: Database | TaskTransaction, ownerId: string, store?: ArtifactStore) {
   const owned = eq(artifacts.ownerId, ownerId);
   const ready = visibleArtifact;
   const query = () => db.select(item).from(artifacts).leftJoin(artifactExtracts, eq(artifactExtracts.artifactId, artifacts.id)).leftJoin(artifactPdf,eq(artifactPdf.artifactId,artifacts.id)).leftJoin(artifactExtraction,eq(artifactExtraction.artifactId,artifacts.id));
@@ -102,7 +102,7 @@ export function artifactRepository(db: Database, ownerId: string, store?: Artifa
       return [...found,...images];
     },
     context: (subject: DocumentSubject, running: boolean, format: ArtifactFormat) => db.transaction((tx) => contextFor(tx, ownerId, subject, running, format)),
-    async create(purpose: Purpose, file: File): Promise<ArtifactMetadata | 'notFound' | 'invalid' | 'busy' | 'unexpected' | 'forbidden'> {
+    async create(purpose: Purpose, file: UploadedFile): Promise<ArtifactMetadata | 'notFound' | 'invalid' | 'busy' | 'unexpected' | 'forbidden'> {
       if ((purpose.origin==='upload' && file.format==='pdf') !== !!file.pdf || (file.pdf && !pdfExtractionSchema.safeParse(file.pdf).success)) return 'invalid';
       if (!store || artifactFormatFromName(file.filename) !== file.format || (purpose.origin === 'upload' && !artifactUploadFormatSchema.safeParse(file.format).success) || !file.bytes.byteLength || file.bytes.byteLength > artifactLimits.bytes) return 'invalid';
       const reserved = await db.transaction(async (tx) => {
@@ -173,7 +173,7 @@ export function artifactRepository(db: Database, ownerId: string, store?: Artifa
   };
 }
 
-async function purgeRemoved(db: Database, store: ArtifactStore, id: string) {
+async function purgeRemoved(db: Database | TaskTransaction, store: ArtifactStore, id: string) {
   const [row] = await db.select({ id: artifacts.id, ownerId:artifacts.ownerId }).from(artifacts).where(and(eq(artifacts.id, id), eq(artifacts.state, 'removed')));
   if (!row) return;
   await store.remove(id,row.ownerId);

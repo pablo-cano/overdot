@@ -1,5 +1,5 @@
 import { TaskTrail } from '@/components/tasks/trail';
-import { mayManage, toolTranslationKeys } from '@overdot/core';
+import { idSchema, mayManage, toolTranslationKeys } from '@overdot/core';
 import { FlowCard } from '@/components/flows';
 import { decisionView, publicationRepository, toolWorkRepository } from '@overdot/db/workspace';
 import Link from 'next/link';
@@ -9,11 +9,12 @@ import { LocalTimestamp } from '@/components/local-timestamp';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getDatabase, requireWorkspace } from '@/server/context';
 
-export default async function ApprovalsPage() {
+export default async function ApprovalsPage({searchParams}:{searchParams:Promise<{decision?:string}>}) {
+  const decision=idSchema.safeParse((await searchParams).decision).data;
   const { ownerId, scope } = await requireWorkspace();
   const manage = mayManage(scope);
-  const inbox = scope.actorId === ownerId ? await decisionView(getDatabase(), ownerId) : null;
-  const [approvals, publications, t] = await Promise.all([toolWorkRepository(getDatabase(), ownerId).list(), publicationRepository(getDatabase(), ownerId).list(), getTranslations()]);
+  const inbox = !decision && scope.actorId === ownerId ? await decisionView(getDatabase(), ownerId) : null;
+  const [approvals, publications, t] = await Promise.all([toolWorkRepository(getDatabase(), ownerId).list(decision), publicationRepository(getDatabase(), ownerId).list(undefined,decision), getTranslations()]);
   return (
     <div className="mx-auto max-w-260 px-5 py-9 sm:px-8 sm:py-14">
       <TaskTrail scope={scope.actorId + '.' + ownerId} />

@@ -1,3 +1,4 @@
+import { HomeSurface,AdvancedOnly } from '@/components/dot/view';
 import { LearningReview } from '@/components/learning-review';
 import { learningSignals } from '@overdot/db/workspace';
 import {Notices,Opportunities} from '@/components/studio-tools';
@@ -11,9 +12,10 @@ import { projectRepository } from '@overdot/db/workspace';
 import { BrandMark } from '@/components/brand';
 import { AgentAvatar } from '@/components/agent-avatar';
 import { FirstModel } from '@/components/welcome/first-model';
-import { artifactStorageEnabled, webSearchEnabled, desktopCommunity, deploymentPolicy } from '@overdot/core/config';
+import { dictationAvailable } from '@overdot/db/workspace';
+import { transcriptionEnabled, artifactStorageEnabled, webSearchEnabled, desktopCommunity, deploymentPolicy } from '@overdot/core/config';
 import { NewConversation } from '@/components/new-conversation';
-import { getDatabase, requireWorkspace } from '@/server/context';
+import { getDatabase, requireWorkspace, presentation } from '@/server/context';
 import { setupAvailable } from '@/server/setup';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/fields';
@@ -22,10 +24,10 @@ import { getPreferences } from '@/i18n/request';
 export default async function WorkspacePage({
   searchParams,
 }: {
-  searchParams: Promise<{ agent?: string; q?: string; day?: string }>;
+  searchParams: Promise<{ agent?: string; q?: string; day?: string; view?:string }>;
 }) {
   const { repository, models, ownerId, scope, operator } = await requireWorkspace();
-  const [{ agent, q, day }, agents, t, setup, prefs] = await Promise.all([
+  const [{ agent, q, day, view }, agents, t, setup, prefs] = await Promise.all([
     searchParams,
     repository.listAgents(),
     getTranslations(),
@@ -47,16 +49,22 @@ export default async function WorkspacePage({
   )
     notFound();
   const filtered = !!(term.data || day);
-  const items = selected
+  const simple=!filtered&&view!=='advanced'&&await presentation();
+  const dictation=transcriptionEnabled()&&await dictationAvailable(getDatabase(),ownerId);
+  const items = selected||simple
     ? []
     : await projectRepository(getDatabase(), ownerId).resume(term.data, day || undefined, prefs.timeZone ?? 'UTC');
   const icons = { projects: Folder, tasks: ListTodo, conversations: MessageCircle };
   const date = new Intl.DateTimeFormat(prefs.locale, { dateStyle: 'medium', timeZone: prefs.timeZone ?? 'UTC' });
   const name = selected?.name ?? t('Agents.defaultName');
+  const guide=!filtered&&!models.length&&!deploymentPolicy().commercial?
+    <FirstModel personal={scope.role==='personal'} key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
+      desktop={desktopCommunity() && process.env.OVERDOT_DESKTOP_TASKS === '1'} />:undefined;
   return (
-    <div
-      className={`mx-auto flex max-w-194 flex-col px-4 sm:px-8 ${selected ? 'min-h-[calc(100dvh-4.25rem)] justify-center pt-10 pb-[12dvh]' : 'pt-[clamp(3rem,12vh,9rem)] pb-12'}`}
+    <HomeSurface
+      advanced={`mx-auto flex max-w-194 flex-col px-4 sm:px-8 ${selected ? 'min-h-[calc(100dvh-4.25rem)] justify-center pt-10 pb-[12dvh]' : 'pt-[clamp(3rem,12vh,9rem)] pb-12'}`}
     >
+      {!simple&&<AdvancedOnly>
       <header className="mb-6 text-center">
         {!selected && <BrandMark className="mx-auto mb-2 size-12" />}
         {selected && (
@@ -82,10 +90,7 @@ export default async function WorkspacePage({
       {!selected && !filtered && scope.role==='personal' && !deploymentPolicy().commercial && <div className="mb-3 text-center">
         <Button asChild variant="outline" className="rounded-full"><Link href="/workspace/atlas">{t('Lab.try')}</Link></Button>
       </div>}
-      {!selected && !filtered && !models.length && !deploymentPolicy().commercial && (
-        <FirstModel personal={scope.role==='personal'} key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
-          desktop={desktopCommunity() && process.env.OVERDOT_DESKTOP_TASKS === '1'} />
-      )}
+
       {!selected && !filtered && scope.role==='personal' && scope.actorId===ownerId &&
         <LearningReview compact data={await learningSignals(getDatabase(),ownerId)} />}
       {setup && !selected && (
@@ -97,7 +102,11 @@ export default async function WorkspacePage({
       )}
       {scope.actorId===ownerId&&<Notices items={await sourceNotices(getDatabase(),ownerId)}/>}
       {scope.actorId===ownerId&&<Opportunities zone={prefs.timeZone} items={await opportunities(getDatabase(),ownerId)}/>}
+      </AdvancedOnly>}
       <NewConversation
+        setup={simple||!selected?guide:undefined}
+        zone={prefs.timeZone}
+        dictation={dictation}
         key={selected?.id ?? 'home'}
         initialAgentId={selected?.id}
         agents={agents.map(({ id, name, provider, model, reasoningEffort, knowledgeAccess, appearance }) => ({
@@ -113,8 +122,8 @@ export default async function WorkspacePage({
         allowSearch={webSearchEnabled()}
         documents={!!artifactStorageEnabled()}
       />
-      {!selected && (!!items.length || filtered) && (
-        <section aria-labelledby="home-resume" className="mt-12 min-w-0">
+      {!simple && !selected && (!!items.length || filtered) && (
+        <AdvancedOnly><section aria-labelledby="home-resume" className="mt-12 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="home-resume" className="font-semibold">
               {t('Workspace.resume')}
@@ -164,8 +173,8 @@ export default async function WorkspacePage({
             })}
           </ul>
           {items.length === 40 && <p className="text-sm text-muted-foreground">{t('Focus.max', { count: 40 })}</p>}
-        </section>
+        </section></AdvancedOnly>
       )}
-    </div>
+    </HomeSurface>
   );
 }

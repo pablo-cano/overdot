@@ -67,7 +67,7 @@ export const flowAction=z.discriminatedUnion('action',[
 ]);
 export type FlowAction=z.infer<typeof flowAction>;
 export const projectScopeSchema = z.strictObject({ projectId: idSchema, includeKnowledge: z.boolean() });
-export const createConversationSchema = z.strictObject({ agentId: idSchema, prompt: promptSchema, project: projectScopeSchema.optional(), searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
+export const createConversationSchema = z.strictObject({ requestId: idSchema.optional(), agentId: idSchema, prompt: promptSchema, project: projectScopeSchema.optional(), searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
 export const createTurnSchema = z.strictObject({ id: idSchema, prompt: promptSchema, searchWeb: z.boolean().optional(), attachmentIds: attachmentIds.optional(), documentFormat: documentFormatSchema.optional() }).refine((value) => !value.searchWeb || !value.attachmentIds?.length);
 export const recallSchema=z.array(z.object({
   status:z.enum(['current','changed','unavailable','rule']),project:z.string().optional(),id:z.string().optional(),version:z.int().positive().optional(),
@@ -90,7 +90,7 @@ export const turnSnapshotSchema = z.object({
   finishedAt: z.iso.datetime().nullable().optional(),
   createdAt: z.iso.datetime(),
 });
-export const apiErrorSchema = z.enum(['unauthenticated', 'forbidden', 'notFound', 'invalid', 'busy', 'idempotencyConflict', 'revisionConflict', 'providerUnavailable', 'unexpected']);
+export const apiErrorSchema = z.enum(['unreadableDocument','unauthenticated', 'forbidden', 'notFound', 'invalid', 'busy', 'idempotencyConflict', 'revisionConflict', 'providerUnavailable', 'unexpected']);
 
 export type TurnSnapshot = z.infer<typeof turnSnapshotSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;

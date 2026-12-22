@@ -51,10 +51,10 @@ async function recheck(tx: TaskTransaction, proposal: Publication) {
 
 export function publicationRepository(db: Database, ownerId: string) {
   return {
-    async list(taskId?: string) {
+    async list(taskId?: string,decision?:string) {
       return db.select({ id: githubPublications.id, taskId: githubPublications.taskId, fingerprint: githubPublications.fingerprint, parameters: githubPublications.parameters,
         state: githubPublications.state, receipt: githubPublications.receipt, expiresAt: githubPublications.expiresAt, decidedAt: githubPublications.decidedAt,
-      }).from(githubPublications).where(and(eq(githubPublications.ownerId, ownerId), taskId ? eq(githubPublications.taskId, taskId) : undefined)).orderBy(desc(githubPublications.createdAt)).limit(30);
+      }).from(githubPublications).where(and(eq(githubPublications.ownerId, ownerId), taskId ? eq(githubPublications.taskId, taskId) : undefined,decision?eq(githubPublications.id,decision):undefined)).orderBy(desc(githubPublications.createdAt)).limit(30);
     },
     async submit(raw: ProposalInput) {
       const input = proposalInput.parse(raw);

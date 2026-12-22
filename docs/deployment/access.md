@@ -17,6 +17,14 @@ If your account has no available AI models, the workspace offers a guided setup.
 
 The operator can verify an OpenRouter key through Worker, then choose whether to enable the free model and open its agent. The guide keeps the demonstration agent intact. It never needs a key in the browser or chat. For server installations, supply the key to Worker and restart that service. See [provider configuration](../operations/community.md#optional-providers-and-research) for other providers and access policies. Users without operator rights need a model grant.
 
+## Switch between workspace views
+
+Open the side menu and select **Simple view** to try the chat layout. **Advanced view** returns to the full workspace. Both views use the same account, workspaces, conversations, approvals and background jobs. Changing the view leaves a draft in memory. A full reload can discard unsent text or a file selected on this device. Use `/workspace?view=advanced` for direct access to the full interface.
+
+In Simple view, select the large Dot to change its name or appearance. Select **+** to add a supported file, choose a document format or open other actions. The microphone records only on request. With transcription enabled and the workspace authorized, the user reviews the recording and chooses whether to send it to OpenAI. The resulting text stays editable until the user sends the message. An image requires a vision-capable model. For scanned PDFs without a text layer, extract text first using the file tools.
+
+Existing accounts start in Advanced view. The optional web setting `OVERDOT_SIMPLE_FROM` accepts a UTC timestamp in the form `YYYY-MM-DDTHH:mm:ssZ`. When set, it assigns Simple view only to accounts created on or after that instant that have no saved view. Leave it unset to keep the current starting view. Unsetting it later leaves saved choices intact.
+
 ## Keep access to your account
 
 Open **Settings → Account recovery**. Confirm your current password and generate one backup code. Save the code in a password manager before hiding it. A code can be used once within 365 days. New codes replace earlier ones. Five incorrect password checks block further generation for the rest of the 15-minute window. A normal password change ends other sessions and invalidates the previous recovery code. Generate a fresh one afterwards.

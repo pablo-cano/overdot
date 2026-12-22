@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { post } from '@/lib/http-client';
 import { ActionDialog } from '../ui/action-dialog';
 import { Button } from '../ui/button';
+import { ChangeView,useDotView } from '../dot/view';
 import { Dots } from './dots';
 
 type Step = 'welcome' | 'key' | 'check' | 'ready';
@@ -24,6 +25,7 @@ export function FirstModel({ personal, account, operator, setup, desktop }: {
   personal?:boolean; account: string; operator: boolean; setup: boolean; desktop: boolean;
 }) {
   const t = useTranslations();
+  const {simple}=useDotView();
   const key = 'overdot.welcome.v1.' + account + (operator ? '.owner' : '.member');
   const [open, toggle] = useState(false);
   const [step, move] = useState<Step>('welcome');
@@ -152,6 +154,7 @@ export function FirstModel({ personal, account, operator, setup, desktop }: {
               <ArrowLeft />{t('SetupGuide.back')}</Button>}
             <Button data-welcome="skip" variant="ghost" disabled={busy && step === 'ready'} onClick={() => change(false)}>
               {t('Welcome.demo')}</Button>
+            {simple&&!busy&&<ChangeView close={()=>change(false)}/>}
           </div>
         </div>
       </ActionDialog>

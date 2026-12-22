@@ -116,3 +116,5 @@ export {profileQueue} from './navigation';
 export {effectQueue} from './mcp-effects';
 export { connectorQueue } from './studio-connectors';
 export type { LiveClaim } from './live';
+
+export { publishDictation, processDictation } from './dictation';

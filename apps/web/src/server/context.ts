@@ -25,6 +25,7 @@ import {
 import { connectDatabase, type Database } from '@overdot/db';
 import { authSchema } from '@overdot/db/schema';
 import {
+  accountView,
   effectiveAccountModels,
   modelControl,
   organizationAccess,
@@ -121,3 +122,8 @@ export async function modelPermission(ownerId: string): Promise<ModelPermission>
   const models = await accountModels(ownerId);
   return (choice) => permitsModel(choice, models);
 }
+
+export const presentation = cache(async () => {
+  const {user}=await requireWorkspace();
+  return accountView(getDatabase(),user.id);
+});

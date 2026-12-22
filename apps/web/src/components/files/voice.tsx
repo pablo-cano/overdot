@@ -7,7 +7,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { workspaceMutationHeaders } from '@/lib/http-client';
 
-export function VoiceCapture({conversationId,onStored,disabled,onBusy}:{conversationId:string;onStored:(file:ArtifactMetadata)=>void;disabled:boolean;onBusy?:(busy:boolean)=>void}) {
+type RecordingTarget = {conversationId:string;onStored:(file:ArtifactMetadata)=>void;onTranscript?:never}
+  | {conversationId?:never;onStored?:never;onTranscript:(text:string)=>void};
+export function VoiceCapture({conversationId,onStored,disabled,onBusy,onTranscript}:RecordingTarget & {disabled:boolean;onBusy?:(busy:boolean)=>void}) {
+  const ui=useTranslations('Dot');
+  const attempt=useRef<string>(null);
   const t=useTranslations('Media');
   const live=useRef<{stop:()=>void}>(null);
   const [state,setState]=useState<'idle'|'opening'|'recording'|'review'|'saving'>('idle');
@@ -71,12 +75,36 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy}:{conversa
     } catch {if(live.current===capture){capture.stop();live.current=null;setError(true);setState('idle');}}
   }
   const finishRef=useRef<()=>void>(null);
-  function discard(){const capture=live.current;live.current=null;capture?.stop();finishRef.current=null;setRecording(undefined);setError(false);setState('idle');}
+  function discard(){const capture=live.current;live.current=null;attempt.current=null;capture?.stop();finishRef.current=null;setRecording(undefined);setError(false);setState('idle');}
   async function save(){
     if(!recording||state!=='review')return;
     const cancel=new AbortController();live.current={stop:()=>cancel.abort()};
     setError(false);setState('saving');
     try {
+      if(onTranscript){
+        const path='/api/dot/dictation?id='+(attempt.current??=crypto.randomUUID());
+        const headers=workspaceMutationHeaders();
+        const signal=AbortSignal.any([cancel.signal,AbortSignal.timeout(60000)]);
+        const submitted=await fetch(path,{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream'},body:recording.blob,signal});
+        if(!submitted.ok&&submitted.status!==409)throw Error();
+        try {
+          while(!signal.aborted){
+            await new Promise(resolve=>setTimeout(resolve,750));
+            const response=await fetch(path,{signal,headers,cache:'no-store'});
+            if(!response.ok)throw Error();
+            const result=await response.json();
+            if(result.state==='done'&&typeof result.transcript==='string'){
+              if(!signal.aborted){onTranscript(result.transcript);setRecording(undefined);setState('idle');}
+              return;
+            }
+            if(result.state==='failed')throw Error();
+          }
+          throw Error();
+        } finally {
+          void fetch(path,{method:'DELETE',headers,keepalive:true}).catch(()=>undefined);
+          attempt.current=null;
+        }
+      }
       const params=new URLSearchParams({conversationId,filename:`recording-${crypto.randomUUID().slice(0,8)}.wav`});
       const response=await fetch(`/api/files?${params}`,{method:'POST',headers:{'content-type':'application/octet-stream',...workspaceMutationHeaders()},body:recording.blob,signal:cancel.signal});
       if(!response.ok) throw new Error('Recording could not be stored.');
@@ -91,11 +119,11 @@ export function VoiceCapture({conversationId,onStored,disabled,onBusy}:{conversa
       {state==='idle'&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={()=>void start()}><Mic aria-hidden="true"/>{t('record')}</Button>}
       {state==='recording'&&<Button type="button" size="sm" onClick={()=>finishRef.current?.()}><Square aria-hidden="true"/>{t('stopRecording')}</Button>}
       {(state==='opening'||state==='recording'||state==='review')&&<Button type="button" size="sm" variant="ghost" onClick={discard}>{t('discard')}</Button>}
-      {state==='review'&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={()=>void save()}>{t('saveRecording')}</Button>}
+      {state==='review'&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={()=>void save()}>{onTranscript?ui('transcribe'):t('saveRecording')}</Button>}
     </div>
     {recording&&<audio controls preload="none" className="w-full max-w-sm" src={recording.url} aria-label={t('reviewRecording')}/>}
     {state!=='idle'&&<p role="status" className="text-xs text-muted-foreground">{t(state)}</p>}
-    {error&&<p role="alert" className="text-sm text-danger">{t('recordError')}</p>}
+    {error&&<p role="alert" className="text-sm text-danger">{onTranscript&&recording?ui('voiceError'):t('recordError')}</p>}
   </div>;
 }
 

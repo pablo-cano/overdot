@@ -27,6 +27,10 @@ import { Button } from './ui/button';
 import { submitWithShortcut } from './composer-shortcut';
 import { Label, Textarea } from './ui/fields';
 import { SearchChoice } from './ui/choice';
+import { useDotView } from './dot/view';
+import { DotComposer } from './dot/composer';
+import { Personalize } from './dot/personalize';
+import { upload } from './dot/uploads';
 import { useWorkspaceDraft } from './workspace-session';
 
 export type AgentOption = {
@@ -45,6 +49,9 @@ export function NewConversation({
   allowSearch = false,
   documents = false,
   files = [],
+  dictation = false,
+  zone,
+  setup,
 }: {
   agents: AgentOption[];
   models: readonly OpenAIModel[];
@@ -53,27 +60,38 @@ export function NewConversation({
   allowSearch?: boolean;
   documents?: boolean;
   files?: ArtifactMetadata[];
+  dictation?: boolean;
+  zone?: string;
+  setup?: React.ReactNode;
 }) {
+  const {simple}=useDotView();
   const t = useTranslations();
   const router = useRouter();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const draftKey = initialAgentId ? `new:agent:${initialAgentId}` : `new:${projectId ?? 'home'}`;
   const [draft, updateDraft] = useWorkspaceDraft(draftKey, {
     prompt: '',
-    agentId: initialAgentId ?? agents.find((agent) => permitsModel(agent, models))?.id ?? '',
+    explicit:false,
+    local: undefined as File|undefined,
+    attempt: undefined as {key:string;file?:File;id:string}|undefined,
+    agentId: initialAgentId ?? (simple&&!projectId ? agents.find(a=>a.provider!=='deterministic'&&permitsModel(a,models))?.id:undefined) ?? agents.find((agent) => permitsModel(agent, models))?.id ?? '',
   });
   const [options, showOptions] = useState(false);
-  const { prompt, agentId } = draft;
+  const { prompt } = draft;
+  const agentId=simple&&!projectId&&!initialAgentId&&!draft.explicit&&!draft.prompt&&!draft.local&&agents.find(a=>a.id===draft.agentId)?.provider==='deterministic'
+    ?agents.find(a=>a.provider!=='deterministic'&&permitsModel(a,models))?.id??draft.agentId:draft.agentId;
   const [error, setError] = useState<ApiError>();
   const [pending, setPending] = useState(false);
+  const sending=useRef(false);
   const [searchWeb, setSearchWeb] = useState(false);
   const [attachmentIds, setAttachments] = useState<string[]>([]);
-  const [documentFormat, setDocumentFormat] = useState<DocumentFormat>();
+  const [documentFormat, chooseFormat]=useWorkspaceDraft<DocumentFormat|undefined>('new-format:'+draftKey,undefined);
+  const setDocumentFormat=(format?:DocumentFormat)=>chooseFormat(()=>format);
   const selected = agents.find((agent) => agent.id === agentId);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending||sending.current) return;
     const text = promptSchema.safeParse(prompt);
     if (!text.success || !selected || !permitsModel(selected, models)) {
       setError('invalid');
@@ -89,26 +107,45 @@ export function NewConversation({
             new FormData(event.currentTarget).has('includeKnowledge'),
         }
       : undefined;
+    sending.current=true;
     setPending(true);
     setError(undefined);
-    const result = await post(
-      '/api/conversations',
-      { agentId, prompt: text.data, project, searchWeb, attachmentIds, documentFormat },
-      resourceIdSchema,
-    );
+    const payload={agentId,prompt:text.data,project,searchWeb,attachmentIds,documentFormat};
+    const key=JSON.stringify(payload);
+    const attempt=draft.attempt?.key===key&&draft.attempt.file===draft.local?draft.attempt:{key,file:draft.local,id:crypto.randomUUID()};
+    updateDraft(current=>({...current,attempt}));
+    const body={...payload,requestId:attempt.id};
+    const result=draft.local?await upload(draft.local,{first:body}):await post('/api/conversations',body,resourceIdSchema);
     if ('error' in result) {
+      sending.current=false;
       setPending(false);
       setError(result.error);
       return;
     }
-    updateDraft((current) => (current.prompt === prompt ? { ...current, prompt: '' } : current));
+    updateDraft((current) => (current.attempt===attempt && current.prompt === prompt ? { ...current, prompt: '',local:undefined,attempt:undefined } : current));
+    setDocumentFormat(undefined);
     router.push(`/workspace/conversations/${result.data.id}`);
     router.refresh();
   }
 
+  if(simple&&!projectId&&selected){
+    return <div className="dot-start">
+      <Personalize agent={selected}/>
+      <h1 className="mt-4 mb-8 text-center text-3xl font-semibold tracking-[-.045em] text-balance sm:text-4xl">{t('Dot.hello')}</h1>
+      <DotComposer models={models} format={documentFormat} changeFormat={setDocumentFormat} agent={selected} scopeKey={draftKey} zone={zone} input={promptRef} text={prompt} write={value=>updateDraft(d=>({...d,agentId,prompt:value}))}
+        disabled={!permitsModel(selected,models)} locked={pending} pending={pending} error={error} send={submit}
+        documents={documents&&!searchWeb} dictation={dictation} file={draft.local} choose={local=>{setError(undefined);updateDraft(d=>({...d,agentId,local,attempt:undefined}));}}/>
+      {selected.provider==='deterministic'&&<div className="mt-4 max-w-md text-center text-sm text-muted-foreground"><p>{t('Workspace.demoHint')}</p>{setup}</div>}
+      {searchWeb&&<ResearchConsent checked onChange={setSearchWeb} disabled={pending}/>}
+      {documentFormat&&<Button variant="ghost" type="button" onClick={()=>setDocumentFormat(undefined)}>{documentFormat.toUpperCase()} ×</Button>}
+    </div>;
+  }
   return (
     <>
+      {setup}
       <form noValidate onSubmit={submit} className="composer p-2.5 sm:p-3">
+        {draft.local&&<div className="flex items-center justify-between gap-2 p-2 text-sm"><span className="break-all">{draft.local.name}{selected&&selected.provider!=='deterministic'&&' · '+t('Dot.share',{provider:t(`Agents.${selected.provider}`)})}</span>
+          <Button type="button" variant="ghost" disabled={pending} onClick={()=>{setError(undefined);updateDraft(d=>({...d,local:undefined,attempt:undefined}));}} aria-label={t('Files.detach',{file:draft.local.name})}>×</Button></div>}
         <Label className="sr-only" htmlFor="new-prompt">
           {t('Chat.prompt')}
         </Label>
@@ -138,7 +175,7 @@ export function NewConversation({
                     id="selected-agent"
                     value={agentId}
                     onChange={(id) => {
-                      updateDraft((current) => ({ ...current, agentId: id }));
+                      updateDraft((current) => ({ ...current, explicit:true,agentId: id }));
                       setAttachments([]);
                     }}
                     disabled={pending}
@@ -211,7 +248,7 @@ export function NewConversation({
             <ArrowUp aria-hidden="true" />
           </Button>
         </div>
-        {allowSearch && (
+        {allowSearch && !draft.local && (
           <div className="px-1 pt-3">
             <ResearchConsent
               checked={searchWeb}

@@ -3,9 +3,9 @@ import { configuredStore } from '@overdot/db';
 import { artifactRepository } from '@overdot/db/workspace';
 import { getDatabase } from './context';
 
-export async function readUpload(request: Request) {
+export async function readUpload(request: Request, maximum:number=artifactLimits.bytes) {
   const length = request.headers.get('content-length');
-  if ((length && (!/^\d{1,8}$/u.test(length) || Number(length) > artifactLimits.bytes)) || request.headers.get('content-type')?.split(';')[0] !== 'application/octet-stream') return undefined;
+  if ((length && (!/^\d{1,8}$/u.test(length) || Number(length) > maximum)) || request.headers.get('content-type')?.split(';')[0] !== 'application/octet-stream') return undefined;
   const stream = request.body?.getReader();
   if (!stream) return undefined;
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(15_000)]);
@@ -19,7 +19,7 @@ export async function readUpload(request: Request) {
       const part = await stream.read();
       if (part.done) break;
       bytes += part.value.byteLength;
-      if (bytes > artifactLimits.bytes) { await stream.cancel(); return undefined; }
+      if (bytes > maximum) { await stream.cancel(); return undefined; }
       chunks.push(Buffer.from(part.value));
     }
     return signal.aborted || !bytes || (length && bytes !== Number(length)) ? undefined : Buffer.concat(chunks, bytes);

@@ -1,6 +1,6 @@
 import { idSchema, mayManage, permitsModel } from '@overdot/core';
 import { artifactStorageEnabled, realtimeConfig, transcriptionEnabled, webSearchEnabled } from '@overdot/core/config';
-import { projectRepository, taskRepository } from '@overdot/db/workspace';
+import { dictationAvailable, projectRepository, taskRepository } from '@overdot/db/workspace';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Conversation } from '@/components/conversation';
@@ -38,5 +38,5 @@ export default async function ConversationPage({ params, searchParams }: {
     agent={name ?? t('defaultName')} before={before} olderThan={olderThan} composerDisabled={!permitsModel(thread.agent, models)} manage={mayManage(scope)}
     configuredTimeZone={preferences.timeZone} allowSearch={webSearchEnabled()} project={project && thread.project ? { id: project.id, name: project.name, includeKnowledge: thread.project.includeKnowledge } : undefined}
     documents={documents} initialFiles={files} projectFiles={projectFiles} model={{ id, name, model, provider, reasoningEffort, maxChildren, knowledgeAccess, appearance }} models={models}
-    transcription={transcriptionEnabled()} realtime={realtime} linked={linked} />;
+    dictation={transcriptionEnabled()&&await dictationAvailable(getDatabase(),ownerId)} transcription={transcriptionEnabled()} realtime={realtime} linked={linked} />;
 }

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input, Label, Textarea } from '@/components/ui/fields';
 import { mutate } from '@/lib/http-client';
 
-export function ProjectEditor({ project }: { project?: ProjectFields & { id: string } }) {
+export function ProjectEditor({ project,initialName,onCreated }: { initialName?:string; onCreated?:(id:string,name:string)=>void; project?: ProjectFields & { id: string } }) {
   const t = useTranslations();
   const dismiss=useDismissAction(); const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -26,6 +26,7 @@ export function ProjectEditor({ project }: { project?: ProjectFields & { id: str
     if ('error' in result) setStatus(result.error);
     else {
       if (project) dismiss();
+      else if(onCreated)onCreated(result.data.id,values.data.name);
       else router.push(`/workspace/projects/${result.data.id}`);
       router.refresh();
     }
@@ -36,7 +37,7 @@ export function ProjectEditor({ project }: { project?: ProjectFields & { id: str
     <form onSubmit={submit} className="grid min-w-0 content-start gap-4">
       <div className="grid gap-2">
         <Label htmlFor="project-name">{t('Projects.name')}</Label>
-        <Input id="project-name" name="name" maxLength={projectLimits.name} defaultValue={project?.name} required />
+        <Input id="project-name" name="name" maxLength={projectLimits.name} defaultValue={project?.name??initialName} required />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="project-objective">{t('Projects.objective')}</Label>

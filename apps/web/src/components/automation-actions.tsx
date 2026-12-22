@@ -12,7 +12,7 @@ import { Button } from './ui/button';
 
 const response = z.union([z.object({ automation: automationSnapshotSchema }), z.object({ occurrence: occurrenceSchema })]);
 
-export function AutomationActions({ item, researchUnavailable }: { item: AutomationSnapshot; researchUnavailable: boolean }) {
+export function AutomationActions({ item, researchUnavailable, onChanged }: { onChanged?:()=>void; item: AutomationSnapshot; researchUnavailable: boolean }) {
   const t = useTranslations();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -32,6 +32,7 @@ export function AutomationActions({ item, researchUnavailable }: { item: Automat
     else {
       if ('occurrence' in result.data) { request.current = null; setOutcome(result.data.occurrence.outcome); }
       if (action.action === 'remove') setOpen(false);
+      onChanged?.();
       router.refresh();
     }
   }

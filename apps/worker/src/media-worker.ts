@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { artifactLimits, mediaLimits, wavSamples, type ArtifactStore, type Locale } from '@overdot/core';
 import { transcriptionEnabled } from '@overdot/core/config';
 import type { Database } from '@overdot/db';
-import { artifactRepository, mediaQueue, type MediaJob } from '@overdot/db/queue';
+import { artifactRepository, mediaQueue, publishDictation, processDictation, type MediaJob } from '@overdot/db/queue';
 import { cleanExtract, recognizePages } from '@overdot/documents';
 import { generationCredential } from './provider-credentials';
 
@@ -37,10 +37,10 @@ export function openAITranscription(key:string,transport:typeof fetch=fetch):Tra
 export const configuredTranscription=()=>{
   const key=transcriptionEnabled()?generationCredential('openai'):undefined;
   const owners=new Set((process.env.OVERDOT_TRANSCRIPTION_WORKSPACES??'').split(',').map((id)=>id.trim()).filter(Boolean));
-  return key&&owners.size?{run:openAITranscription(key),permits:(ownerId:string)=>owners.has(ownerId)}:undefined;
+  return key&&owners.size?{owners:[...owners],run:openAITranscription(key),permits:(ownerId:string)=>owners.has(ownerId)}:undefined;
 };
 
-type TranscriptionService={run:Transcribe;permits:(ownerId:string)=>boolean};
+type TranscriptionService={owners?:string[];run:Transcribe;permits:(ownerId:string)=>boolean};
 
 export async function executeMedia(db:Database,store:ArtifactStore,job:MediaJob,shutdown:AbortSignal,transcription?:TranscriptionService){
   const queue=mediaQueue(db), done=new AbortController(), interrupted=new AbortController();
@@ -74,11 +74,28 @@ export async function executeMedia(db:Database,store:ArtifactStore,job:MediaJob,
   finally {done.abort();await watch;}
 }
 
+async function runDictation(db:Database,signal:AbortSignal,transcription?:TranscriptionService){
+  let published=0;
+  while(!signal.aborted){
+    try {
+      if(Date.now()-published>15000){
+        await publishDictation(db,transcription?.owners??[]);
+        published=Date.now();
+      }
+      if(transcription)await processDictation(db,transcription,signal);
+    } catch {console.warn(JSON.stringify({event:'dictation_queue_unavailable'}));}
+    await delay(transcription?500:15000,undefined,{signal}).catch(()=>undefined);
+  }
+}
+
 export async function runMedia(db:Database,store:ArtifactStore,signal:AbortSignal,transcription?:TranscriptionService){
   const queue=mediaQueue(db);
+  const dictation=runDictation(db,signal,transcription);
   while(!signal.aborted){
-    try {const job=await queue.claim();if(job) await executeMedia(db,store,job,signal,transcription);}
+    try {
+      const job=await queue.claim();if(job) await executeMedia(db,store,job,signal,transcription);}
     catch {console.warn(JSON.stringify({event:'media_queue_unavailable'}));}
     await delay(350,undefined,{signal}).catch(()=>undefined);
   }
+  await dictation;
 }

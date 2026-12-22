@@ -10,7 +10,12 @@ import {receiptView} from './knowledge';
 import { type AgentModel, type DocumentFormat, type ModelPermission, type Locale, type ProjectScope, type Provider, type TurnSnapshot } from '@overdot/core';
 import type { AgentAppearance } from '@overdot/core/appearance';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import { attachedContext } from './artifacts';
+import { artifactRepository, attachedContext, type UploadedFile } from './artifacts';
+import { createHash } from 'node:crypto';
+import { acceptsImages, isStillImage, type ArtifactStore, type ApiError } from '@overdot/core';
+import { lockWorkspaceManager } from './workspace-authority';
+export { accountView, dotDecisions, dotThreads, personalizeDot } from './dot';
+
 import { mayUseAttachments, realtimeModelSchema, type RealtimeModel } from '@overdot/core';
 import type { Database } from './database';
 import { observedSearch } from './discovery';
@@ -22,6 +27,10 @@ import { workspaceActorAllowed } from './workspace-authority';
 
 const activeStates = ['queued', 'running'] as const;
 const threadPageSize = 40;
+class UploadFailure extends Error {
+  constructor(readonly code:ApiError){super(code);}
+}
+type FirstMessage = { requestId?:string; upload?:{file:UploadedFile; store:ArtifactStore} };
 type TurnWork = { attachmentIds?: string[]; documentFormat?: DocumentFormat; initiatorId?:string };
 
 const agentModel = { provider: agents.provider, model: agents.model, reasoningEffort: agents.reasoningEffort };
@@ -94,7 +103,7 @@ export function workspaceRepository(db: Database, ownerId: string) {
         .from(agents).where(and(eq(agents.ownerId, ownerId), eq(agents.id, id)));
       return agent;
     },
-    async createAgent(values: { name: string; instructions: string; description?: string } & AgentModel) {
+    async createAgent(values: { name: string; instructions: string; description?: string; appearance?: AgentAppearance } & AgentModel) {
       const [agent] = await db.insert(agents).values({ ownerId, ...values }).returning(agentSummary);
       if (!agent) throw new Error('Agent insertion did not return a row.');
       return agent;
@@ -127,9 +136,24 @@ export function workspaceRepository(db: Database, ownerId: string) {
         .where(and(eq(conversations.id, conversationId), eq(conversations.ownerId, ownerId)));
       return row && { id: row.id, title: row.title, agent: row.agent, project: readProjectScope(row) };
     },
-    async createConversation(agentId: string, prompt: string, locale: Locale, permits: ModelPermission, project?: ProjectScope, searchWeb = false, work: TurnWork = {}) {
+    async createConversation(agentId: string, prompt: string, locale: Locale, permits: ModelPermission, project?: ProjectScope, searchWeb = false, work: TurnWork = {}, start: FirstMessage = {}): Promise<{id:string}|{error:ApiError}> {
+      const actor=work.initiatorId ?? ownerId;
+      const {upload,requestId}=start;
+      let storedId:string|undefined;
+      const fingerprint=requestId && createHash('sha256').update(JSON.stringify([agentId,prompt,project,searchWeb,work.attachmentIds,work.documentFormat,upload?.file.filename]))
+        .update(upload?.file.bytes ?? '').digest('hex');
       return db.transaction(async (tx) => {
         if(!await workspaceActorAllowed(tx,ownerId,work.initiatorId)) return {error:'forbidden'} as const;
+        if(upload && (!requestId || project || searchWeb || work.attachmentIds?.length || !await lockWorkspaceManager(tx,ownerId,actor))) return {error:'forbidden'} as const;
+        if(requestId){
+          await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${requestId}, 5))`);
+          const {rows:[prior]}=await tx.execute<{id:string;fingerprint:string}>(sql`select conversation_id as id,fingerprint from conversation_start
+            where owner_id=${ownerId} and actor_id=${actor} and request_id=${requestId}`);
+          if(prior){
+            if(prior.fingerprint!==fingerprint)return {error:'idempotencyConflict'} as const;
+            return {id:prior.id};
+          }
+        }
         const [agent] = await tx.select({ ...agentSummary, ...admittedAgentInstructions }).from(agents).where(and(eq(agents.id, agentId), eq(agents.ownerId, ownerId)));
         if (!agent || (project && !await projectExists(tx, ownerId, project.projectId))) return { error: 'notFound' } as const;
         if (!permits(agent)) return { error: 'providerUnavailable' } as const;
@@ -137,8 +161,27 @@ export function workspaceRepository(db: Database, ownerId: string) {
         if (work.attachmentIds?.length && (searchWeb || !mayUseAttachments(agent,await attachedContext(tx, ownerId, project ?? {}, work.attachmentIds),work.attachmentIds.length))) return { error: 'invalid' } as const;
         const [row] = await tx.insert(conversations).values({ ownerId, agentId, title: titleFrom(prompt), ...scopeColumns(project) }).returning({ id: conversations.id });
         if (!row) throw new Error('Conversation insertion did not return a row.');
-        await tx.insert(turns).values({ conversationId: row.id, prompt, locale, searchWeb, ...work, ...turnConfiguration(agent) });
+        let attachmentIds=work.attachmentIds;
+        if(upload){
+          if(isStillImage(upload.file.format) && !acceptsImages(agent)) throw new UploadFailure('providerUnavailable');
+          const file=await artifactRepository(tx,ownerId,upload.store).create({origin:'upload',uploaderId:actor,conversationId:row.id},upload.file);
+          if(typeof file==='string') throw new UploadFailure(file);
+          storedId=file.id;
+          attachmentIds=[file.id];
+        }
+        await tx.insert(turns).values({ conversationId: row.id, prompt, locale, searchWeb, ...work, attachmentIds, ...turnConfiguration(agent) });
+        if(requestId) await tx.execute(sql`insert into conversation_start(owner_id,actor_id,request_id,fingerprint,conversation_id)
+          values(${ownerId},${actor},${requestId},${fingerprint},${row.id})`);
         return row;
+      }).catch(async(error:unknown)=>{
+        if(storedId&&upload){
+          const id=storedId;
+          await db.execute(sql`select id from artifact where owner_id=${ownerId} and id=${id}`).then(async result=>{
+            if(result.rowCount===0)await upload.store.remove(id,ownerId);
+          }).catch(()=>undefined);
+        }
+        if(error instanceof UploadFailure) return {error:error.code} as const;
+        throw error;
       });
     },
     async history(conversationId: string, before?: string) {
@@ -259,3 +302,5 @@ export async function parallelWork(db:Database,owner:string,after?:string){
     group by g.id,g.objective,g.review,g.incomplete,g.created_at,g.tasks having count(*)=cardinality(g.tasks) order by g.created_at desc,g.id desc`);
   return {groups:groups.slice(0,20),more:groups.length>20};
 }
+
+export { dictationAvailable, queueDictation, readDictation } from './dictation';

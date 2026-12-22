@@ -18,7 +18,7 @@ export function captionKey<S extends Screenshot>(shot: S) {
 }
 
 export const chapters = {
-  start: ['capabilities', 'atlas', 'visuals', 'reuse', 'agents', 'projects', 'map', 'tasks', 'office', 'monitor', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
+  start: ['simple', 'capabilities', 'atlas', 'visuals', 'reuse', 'agents', 'projects', 'map', 'tasks', 'office', 'monitor', 'plan', 'supervision', 'activity', 'replay', 'settings', 'consumption'],
   learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials', 'evaluations', 'signals'],
   web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
   routines: ['automations', 'events', 'pages'],
@@ -31,6 +31,7 @@ export const sections = Object.keys(chapters) as Chapter[];
 export const topics: Topic[] = sections.flatMap((id): readonly Topic[] => chapters[id]);
 
 export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
+  simple: { path: '/workspace', shots: ['simple', 'dots', 'weekly'] },
   capabilities: { path: '/workspace', shots: ['workspace', 'home', 'activity'] },
   agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
   map: { path: '/workspace/map', shots: [] },
@@ -112,7 +113,8 @@ export function illustrations(topic: Topic, step: Placement) {
 }
 
 export const related: Partial<Record<Topic, Topic[]>> = {
-  capabilities: ['agents', 'projects', 'tasks'],
+  simple: ['voice', 'providers', 'automations', 'settings'],
+  capabilities: ['simple', 'agents', 'projects', 'tasks'],
   map: ['projects', 'memory', 'skills', 'documents'],
   projects: ['map', 'memory', 'pages', 'teams', 'documents'],
   agents: ['plan', 'evaluations', 'skills', 'providers', 'teams'],

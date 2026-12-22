@@ -105,9 +105,9 @@ export function toolWorkRepository(db: Database, ownerId: string) {
         return row;
       });
     },
-    async list() {
+    async list(taskId?:string) {
       const rows = await db.select({ work: toolWork, task: { id: tasks.id, taskState: tasks.state, agentName: tasks.agentName, objective: tasks.objective } }).from(toolWork)
-        .innerJoin(tasks, eq(tasks.id, toolWork.taskId)).where(and(eq(toolWork.ownerId, ownerId), eq(toolWork.tool, 'stage_review')))
+        .innerJoin(tasks, eq(tasks.id, toolWork.taskId)).where(and(eq(toolWork.ownerId, ownerId), eq(toolWork.tool, 'stage_review'),taskId?eq(toolWork.taskId,taskId):undefined))
         .orderBy(sql`(${toolWork.state} = 'pending') desc`, desc(toolWork.createdAt), desc(toolWork.taskId)).limit(30);
       return rows.map(({ work, task }) => ({ ...toolWorkSnapshot(work), ...task }));
     },

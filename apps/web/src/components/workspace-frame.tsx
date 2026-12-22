@@ -13,6 +13,10 @@ import { Button } from './ui/button';
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription } from './ui/sheet';
 import { RailSection, RecentConversations, WorkspaceFooter, WorkspaceNav, workspaceDestinationActive, workspaceDestinations, type AgentLink, type ConversationLink, type NavigationFlags, type ProjectLink } from './workspace-nav';
 import { useWorkspaceSession } from './workspace-session';
+import { ChangeView,useDotView } from './dot/view';
+import { useRecoveryNavigation } from './dot/recovery';
+import { DotNavigation } from './dot/sidebar';
+import './dot/view.css';
 import './workspace-rail.css';
 
 const settingsDestinations = ['/workspace/settings', '/workspace/admin', '/workspace/integrations', '/workspace/github', '/workspace/organizations'];
@@ -30,7 +34,7 @@ function NavigationThreads({ pinned, recent, agents, agentName, onNavigate }: {
   </div>;
 }
 
-export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conversations, agents, projects, memberships, manage, initials, children, workspace, workspaceLabel, switcher }: {
+export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conversations: serverConversations, agents, projects: serverProjects, memberships: serverMemberships, manage, initials, children, workspace, workspaceLabel, switcher }: {
   brand: ReactNode; mark: ReactNode; preferences: ReactNode; identity: ReactNode; flags: NavigationFlags; conversations: ConversationLink[];
   agents: AgentLink[]; projects: ProjectLink[]; memberships: Membership[]; manage: boolean; initials: string; children: ReactNode; workspace: string; workspaceLabel: string; switcher: ReactNode;
 }) {
@@ -45,6 +49,11 @@ export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conv
   const searchAfterDrawer = useRef(false);
   const searchInput = useRef<HTMLInputElement>(null);
   const { pins } = useWorkspaceSession();
+  const {simple,failed,recoverNavigation}=useDotView();
+  const recovered=useRecoveryNavigation(recoverNavigation,pathname);
+  const conversations:ConversationLink[]=recovered?.conversations??serverConversations;
+  const projects:ProjectLink[]=recovered?.projects??serverProjects;
+  const memberships:Membership[]=recovered?.memberships??serverMemberships;
   const pinned = pins.map((pin) => ({ ...pin, agentId: conversations.find(({ id }) => id === pin.id)?.agentId }));
   const pinnedIds = new Set(pinned.map(({ id }) => id));
   const recent = conversations.filter(({ id }) => !pinnedIds.has(id));
@@ -112,6 +121,7 @@ export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conv
     <NavigationThreads pinned={pinned} recent={visibleRecent} agents={agents} agentName={selectedAgentName} onNavigate={onNavigate} />
   </WorkspaceNav>;
   const footer = (onNavigate?: () => void) => <WorkspaceFooter onNavigate={onNavigate}>
+    <ChangeView close={onNavigate}/>
     <div className="archive-rail-account">
       <Link href="/workspace/settings" prefetch={false} onNavigate={onNavigate} className="archive-rail-profile" title={accountLabel}>
         <span className="archive-account-avatar">{initials}</span>
@@ -124,7 +134,8 @@ export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conv
   </WorkspaceFooter>;
 
   return (
-    <div className="studio-workspace archive-workspace" data-rail-collapsed={collapsed || undefined}>
+    <div className={simple?'dot-workspace':'studio-workspace archive-workspace'} data-chat={simple&&conversation||undefined} data-rail-collapsed={collapsed || undefined}>
+      {simple?<DotNavigation agents={agents} account={account} switcher={switcher} workspaceLabel={workspaceLabel}/>:<>
       <header className="studio-mobile-bar archive-mobile-bar">
         {navigationButton('size-11')}
         <p dir="auto" title={conversation ? workspaceLabel : title} className="archive-bar-title">{conversation ? workspaceLabel : title}</p>
@@ -163,6 +174,7 @@ export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conv
           {footer(closeDrawer)}
         </SheetContent>
       </Sheet>
+      </>}
       <Sheet open={search} onOpenChange={setSearch}>
         <SheetContent side="top" closeLabel={t('Common.close')} onCloseAutoFocus={(event) => restoreFocus(event, searchOrigin.current)}
           onOpenAutoFocus={(event) => { if (searchInput.current) { event.preventDefault(); searchInput.current.focus(); } }}
@@ -174,8 +186,9 @@ export function WorkspaceFrame({ brand, mark, preferences, identity, flags, conv
           </div>
         </SheetContent>
       </Sheet>
-      <div className="min-w-0">
-        {!conversation && <header className="archive-desktop-bar">
+      <div className={simple?'dot-content':'min-w-0'}>
+        {failed&&<p role="alert" className="border-b bg-card p-3 text-sm">{t('Dot.unsaved')}</p>}
+        {!simple&&!conversation && <header className="archive-desktop-bar">
           {routeAvatar}<p dir="auto" title={title} className="archive-bar-title">{title}</p>{membership}
           <Link href="/docs" prefetch={false} aria-label={t('ProductDocs.index')} title={t('ProductDocs.index')} className="archive-bar-help"><CircleHelp aria-hidden="true" /></Link>
           {preferences}

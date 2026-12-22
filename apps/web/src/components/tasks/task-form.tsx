@@ -31,10 +31,10 @@ function localInstant(value: string) {
 
 type CodingOption = { id: string; name: string; revision: string; agentId: string; parentAgentId: string };
 
-export function TaskForm({ connections=[],agents, models, projectId, conversationId, codingOptions = [], allowNavigation=false,allowResearch = false, allowSearch = false, documents = false, files = [], voiceDrafts=[] }:  { connections?:{agentId:string|null;revision:number;id:string;name:string}[];agents: AgentOption[]; models: readonly OpenAIModel[]; projectId?: string; conversationId?: string; codingOptions?: CodingOption[]; allowNavigation?:boolean;allowResearch?: boolean; allowSearch?: boolean; documents?: boolean; files?: ArtifactMetadata[];voiceDrafts?:{id:string;text:string}[] }) {
+export function TaskForm({ seed,connections=[],agents, models, projectId, conversationId, codingOptions = [], allowNavigation=false,allowResearch = false, allowSearch = false, documents = false, files = [], voiceDrafts=[] }:  { seed?:string;connections?:{agentId:string|null;revision:number;id:string;name:string}[];agents: AgentOption[]; models: readonly OpenAIModel[]; projectId?: string; conversationId?: string; codingOptions?: CodingOption[]; allowNavigation?:boolean;allowResearch?: boolean; allowSearch?: boolean; documents?: boolean; files?: ArtifactMetadata[];voiceDrafts?:{id:string;text:string}[] }) {
   const t = useTranslations();
   const router = useRouter();
-  const [objectiveText, setObjectiveText] = useWorkspaceDraft(`objective:${conversationId ?? projectId ?? 'workspace'}`, '');
+  const [objectiveText, setObjectiveText] = useWorkspaceDraft(`objective:${conversationId ?? projectId ?? 'workspace'}`, seed??'');
   const [voiceDraft,setVoiceDraft]=useState('');
   const [agentId, setAgentId] = useState(agents.find((option) => permitsModel(option, models))?.id ?? '');
   const [error, setError] = useState<ApiError>();

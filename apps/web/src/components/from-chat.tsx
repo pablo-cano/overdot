@@ -48,6 +48,7 @@ export function ScheduleDraft({
   );
 }
 export function ChatDrafts({
+  omitSchedule,
   messages,
   reply,
   ask,
@@ -56,6 +57,7 @@ export function ChatDrafts({
   models,
   zone,
 }: {
+  omitSchedule?:boolean;
   messages: string[];
   reply: string;
   ask: (request: string) => void;
@@ -116,7 +118,7 @@ export function ChatDrafts({
       >
         {t('Advance.new')}
       </Button>
-      <ScheduleDraft message={text} agent={model} zone={zone} disabled={!permitsModel(model, models)} />
+      {!omitSchedule&&<ScheduleDraft message={text} agent={model} zone={zone} disabled={!permitsModel(model, models)} />}
     </div>
   );
 }
