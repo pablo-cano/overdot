@@ -10,7 +10,7 @@ const published = z.object({
   draft: z.literal(false),
   published_at: z.iso.datetime(),
   prerelease: z.boolean(),
-  assets: z.array(z.object({ name: z.string(), state: z.string(), size: z.number() })),
+  assets: z.array(z.object({ name: z.string(), state: z.string(), size: z.number(), digest: z.string().nullish() })),
 });
 
 export function latestRelease(data: unknown, includePreviews: boolean) {
@@ -21,8 +21,15 @@ export function latestRelease(data: unknown, includePreviews: boolean) {
     if (!parsed.success) continue;
     const { tag_name: tag, prerelease, assets } = parsed.data;
     if ((!includePreviews && prerelease) || (latest && !newer(tag, latest.version))) continue;
-    const files = new Set(assets.filter(asset => asset.state === 'uploaded' && asset.size > 0).map(asset => asset.name));
-    const downloads = (Object.keys(packages) as DesktopPackage[]).filter(key => files.has(packageName(tag, key)));
+    const available = (name: string) => {
+      const matches = assets.filter(asset => asset.name === name);
+      const file = matches[0];
+      return matches.length === 1 && file?.state === 'uploaded' && Number.isSafeInteger(file.size) &&
+        file.size > 0 && /^sha256:[a-f0-9]{64}$/u.test(file.digest ?? '');
+    };
+    const downloads = available('SHA256SUMS')
+      ? (Object.keys(packages) as DesktopPackage[]).filter(key => available(packageName(tag, key)))
+      : [];
     latest = { version: tag, preview: prerelease, downloads };
   }
   if (!latest) throw Error('No matching release');
