@@ -933,6 +933,7 @@
     "preview": "Prochaines exécutions"
   },
   "Workflows": {
+    "missingEvidence": "Preuve manquante",
     "prepare": "Préparer une demande de conception pour le modèle",
     "requestAgent": "Conçois un agent à partir de cette conversation. Renvoie uniquement un objet JSON avec trois textes dans ma langue. Utilise name pour le nom en 60 caractères maximum, description pour son rôle en 300 et instructions pour ses consignes en 3000. Écarte les liens et les données privées.",
     "generated": "Proposition de la dernière réponse. Vérifiez les consignes avant de les enregistrer. Choisissez le modèle et les droits séparément.",

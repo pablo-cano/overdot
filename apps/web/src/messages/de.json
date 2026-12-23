@@ -933,6 +933,7 @@
     "preview": "Nächste Läufe"
   },
   "Workflows": {
+    "missingEvidence": "Kein Nachweis",
     "prepare": "Anfrage zur Agentenerstellung vorbereiten",
     "requestAgent": "Entwirf einen Agenten aus diesem Gespräch. Gib nur ein JSON-Objekt mit drei Texten in meiner Sprache zurück. Verwende name für den Namen mit höchstens 60 Zeichen, description für den Zweck mit 300 und instructions für die Anweisungen mit 3000. Lass Links und private Daten weg.",
     "generated": "Vorschlag aus der letzten Antwort. Prüfe die Anweisungen vor dem Speichern. Wähle Modell und Rechte separat.",

@@ -421,6 +421,13 @@
       "when": 1797941040000,
       "tag": "0059_read_progress",
       "breakpoints": false
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797941100000,
+      "tag": "0060_trial_calls",
+      "breakpoints": false
     }
   ]
 }

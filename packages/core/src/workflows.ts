@@ -1,3 +1,4 @@
+import { trialChecks } from './trial';
 import { Temporal } from '@js-temporal/polyfill';
 import type { AutomationRule } from './automation';
 import { z } from 'zod';
@@ -74,13 +75,13 @@ function mention(text: string, term: string) {
   }
   return { yes, no };
 }
-export function assessReply(reply: string, required: string, forbidden = '') {
+export function assessReply(reply: string, required: string, forbidden = '', trace?: readonly string[] | null) {
   const terms = (s: string) =>
     s
       .split('\n')
       .map((v) => v.trim())
       .filter(Boolean);
-  const checks = terms(required).map((line) => {
+  const checks = required.startsWith('@trial ') ? trialChecks(reply, required, trace) : terms(required).map((line) => {
     const matches = line
       .split('|')
       .filter((a) => a.trim())
@@ -89,6 +90,7 @@ export function assessReply(reply: string, required: string, forbidden = '') {
   });
   const forbiddenHits = terms(forbidden).filter((v) => mention(reply, v).yes).length;
   return {
+    unknown: checks.includes(null) && !checks.includes(false) && !forbiddenHits,
     pass: checks.length > 0 && checks.every(Boolean) && !forbiddenHits,
     met: checks.filter(Boolean).length,
     total: checks.length,

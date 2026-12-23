@@ -50,14 +50,16 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
       signal.throwIfAborted();
       const output = await invokeControlledTool(action.tool, action.parameters, signal);
       signal.throwIfAborted();
-      const result = { reply: JSON.stringify(output), wordCount: null };
+      const result = { reply: JSON.stringify(output), wordCount: null, trialCalls: [action.tool + ":" + action.parameters.code] };
       if (!await queue.checkpoint(task, result, { fingerprint: action.fingerprint, result: output })) throw new ExecutionFailure('tool_unavailable');
     } else {
       const runtime = task.secondaryModel?resilientRuntime(task,resolve,model=>queue.switchModel(task,model)):await resolve(task);
       if (task.catalogConnection && !await queue.allowsModelTool(task, 'read_catalog')) throw new ExecutionFailure('tool_unavailable');
+      const trialCalls: string[] = [];
       const readCatalog = task.catalogConnection ? async (parameters: ToolArguments) => {
         const admission = await queue.admitTool(task, 'read_catalog');
         if (admission) throw new ProviderFailure(admission);
+        trialCalls.push('read_catalog:' + parameters.code);
         return invokeControlledTool('read_catalog', parameters, signal);
       } : undefined;
       if (task.reviewConnection && !await queue.allowsModelTool(task, 'stage_review')) throw new ExecutionFailure('tool_unavailable');
@@ -146,7 +148,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
         },
         reserveRequest: () => queue.reserveModelRequest(task, allowedOpenAIModels(task.ownerId),prepared.references), observeUsage: (usage) => queue.observeUsage(task, usage),
       }, signal, (progress) => queue.progress(task, progress));
-      if (!await queue.waitForChildren(task) && !await queue.checkpoint(task, suggestion?{...result,suggestion}:result)) throw new ExecutionFailure('interrupted');
+      if (!await queue.waitForChildren(task) && !await queue.checkpoint(task, {...result, trialCalls, ...(suggestion ? {suggestion} : {})})) throw new ExecutionFailure('interrupted');
     }
   } catch (error) {
     failure = deadline.aborted ? 'deadline' : signal.aborted ? 'interrupted' : failureCode(error);

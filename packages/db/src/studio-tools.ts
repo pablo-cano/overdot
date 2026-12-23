@@ -275,6 +275,7 @@ export async function toolView(db: Database, owner: string) {
       task: string;
       revision: number;
       state: string;
+      trace: string[] | null;
       reply: string | null;
       forbidden: string;
       similarity: number | null;
@@ -283,7 +284,7 @@ export async function toolView(db: Database, owner: string) {
       tokens: number | null;
     }>(sql`with recent as (select * from skill_trial where owner_id=${owner} order by created_at desc limit 10)
  select r.id,r.skill_id skill,t.agent_id agent,t.model,t.skill_snapshot->0->>'name' as name,r.expected,t.objective as prompt,t.id as task,(t.skill_snapshot->0->>'revision')::int as revision,t.state,
- a.reply,r.forbidden,r.suite,r.semantic_scores[case when t.id=r.baseline then 1 else 2 end] as similarity,
+ a.reply,a.trial_calls as trace,r.forbidden,r.suite,r.semantic_scores[case when t.id=r.baseline then 1 else 2 end] as similarity,
  round(extract(epoch from (a.finished_at-a.started_at)))::int as seconds,
  (a.usage->>'inputTokens')::int+(a.usage->>'outputTokens')::int as tokens
  from recent r join task t on t.owner_id=r.owner_id and t.id in(r.baseline,r.candidate)
@@ -329,11 +330,12 @@ export async function toolView(db: Database, owner: string) {
     feeds,
     maintenance,
     pages,
-    trials: trials.map(({ reply, ...row }) => {
-      const verdict = assessReply(reply ?? '', row.expected, row.forbidden);
+    trials: trials.map(({ reply, trace, ...row }) => {
+      const verdict = assessReply(reply ?? '', row.expected, row.forbidden, trace);
       return {
         ...row,
         ...verdict,
+        observed: row.expected.startsWith('@trial ') ? [reply?.slice(0,300),trace?.join(', ')].filter(Boolean).join(' · ') : '',
         pass:
           row.state === 'completed' ? verdict.pass : ['failed', 'cancelled'].includes(row.state) ? false : null,
       };
@@ -469,7 +471,7 @@ export async function evaluateTrial(db: Database) {
  join task n on n.id=r.candidate and n.owner_id=r.owner_id and n.state='completed'
  join task_attempt a on a.task_id=r.baseline and a.number=t.attempt_count
  join task_attempt b on b.task_id=r.candidate and b.number=n.attempt_count
- where r.semantic_scores is null and r.suite is not null and length(a.reply)>0 and length(b.reply)>0
+ where r.expected not like '@trial %' and r.semantic_scores is null and r.suite is not null and length(a.reply)>0 and length(b.reply)>0
  order by r.created_at limit 1`)
   ).rows;
   if (!row) return false;

@@ -25,7 +25,7 @@ import { admitService } from './service-policy';
 import { attemptIdentity, cancelTree, changeTask, consumeTool, recordTaskEvent, wallTime, type TaskRow, type TaskTransaction } from './task-storage';
 
 export type TaskClaim = { id: string; number: number };
-type Progress = { suggestion?:import('@overdot/core').Suggestion;reply: string; wordCount: number | null; catalogResult?: ToolOutput; codingActivity?: CodingActivity[]; codingResult?: CodingResult; codingEvidence?: CodingEvidence; codingChanges?: { path: string; text: string | null }[] };
+type Progress = { trialCalls?: string[]; suggestion?:import('@overdot/core').Suggestion;reply: string; wordCount: number | null; catalogResult?: ToolOutput; codingActivity?: CodingActivity[]; codingResult?: CodingResult; codingEvidence?: CodingEvidence; codingChanges?: { path: string; text: string | null }[] };
 type ToolCheckpoint = { fingerprint: string; result: ToolOutput };
 const inFlight = ['running', 'cancel_requested'] as const;
 const future = (milliseconds: number) => sql`${wallTime} + (${milliseconds} * interval '1 millisecond')`;

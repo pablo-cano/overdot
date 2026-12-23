@@ -933,6 +933,7 @@
     "preview": "Prossime esecuzioni"
   },
   "Workflows": {
+    "missingEvidence": "Nessuna prova",
     "prepare": "Prepara una richiesta al modello per creare l’agente",
     "requestAgent": "Progetta un agente da questa conversazione. Restituisci solo un oggetto JSON con tre testi nella mia lingua. Usa name per il nome di massimo 60 caratteri, description per lo scopo in 300 e instructions per le istruzioni in 3000. Escludi link e dati privati.",
     "generated": "Proposta dell’ultima risposta. Verifica le istruzioni prima di salvare. Scegli modello e permessi a parte.",

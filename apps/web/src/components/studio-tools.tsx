@@ -539,7 +539,7 @@ export function Trials({
               >
                 <span className="underline">
                   {row.revision} ·{' '}
-                  {t(row.pass === null ? 'Learn.running' : row.pass ? 'Practice.pass' : 'Practice.fail')}
+                  {t(row.pass === null ? 'Learn.running' : row.unknown ? 'Workflows.missingEvidence' : row.pass ? 'Practice.pass' : 'Practice.fail')}
                 </span>
                 <span>
                   {row.pass !== null && (
@@ -552,6 +552,7 @@ export function Trials({
                       {row.met}/{row.total} · {t('Workflows.forbidden')} {row.forbiddenHits} ·{' '}
                     </>
                   )}
+                  {row.observed && <span className="block break-words">{row.observed}</span>}
                   {row.seconds ?? '—'} s · {row.tokens ?? '—'} {t('Advance.tokens')}
                 </span>
               </Link>
