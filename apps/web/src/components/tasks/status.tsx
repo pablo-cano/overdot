@@ -20,7 +20,7 @@ export const taskFailureKeys = {
   deadline: 'deadline', output_limit: 'outputLimit', empty_output: 'emptyOutput',
   provider_authentication: 'providerAuthentication', provider_billing: 'providerBilling', provider_rate_limit: 'providerRateLimit',
   provider_unavailable: 'providerUnavailable', provider_rejected: 'providerRejected', provider_error: 'providerError', tool_unavailable: 'toolUnavailable',
-  delegation_denied: 'delegationDenied', execution_budget: 'executionBudget',
+  delegation_denied: 'delegationDenied', execution_budget: 'executionBudget', no_progress: 'noProgress',
 } as const satisfies Record<NonNullable<TaskSnapshot['attempts'][number]['failure']>, string>;
 
 export function TaskStatus({ state, live }: { state: DisplayState; live?: boolean }) {

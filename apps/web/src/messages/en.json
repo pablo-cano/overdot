@@ -2095,6 +2095,7 @@
       "providerRejected": "The provider rejected this request. Ask the administrator to check the model configuration.",
       "providerError": "The provider did not complete the request.",
       "toolUnavailable": "The integration, tool permission or approval is no longer available.",
+      "noProgress": "A repeated tool call returned the same result. Check the input before retrying.",
       "delegationDenied": "The delegated assignment is no longer authorized or was not accepted.",
       "executionBudget": "This execution reached its request or tool limit."
     }

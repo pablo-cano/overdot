@@ -2967,6 +2967,7 @@
       "providerRejected": "Le fournisseur a refusé cette requête. Demandez à l’administrateur de vérifier la configuration du modèle.",
       "providerError": "Le fournisseur n’a pas pu terminer la requête.",
       "toolUnavailable": "L’intégration, l’autorisation d’outil ou l’approbation n’est plus disponible.",
+      "noProgress": "Un nouvel appel a donné le même résultat. Vérifiez les données avant de réessayer.",
       "delegationDenied": "L’attribution déléguée n’est plus autorisée ou n’a pas été acceptée.",
       "executionBudget": "Cette exécution a atteint sa limite de requêtes ou d’outils."
     }

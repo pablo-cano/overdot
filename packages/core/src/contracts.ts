@@ -29,7 +29,7 @@ export * from './project-access';
 export * from './locales';
 export * from './runtime-text';
 export const turnStates = ['queued', 'running', 'completed', 'failed'] as const;
-export const taskFailures = ['interrupted', 'execution_error', 'model_unavailable', 'deadline', 'output_limit', 'empty_output', 'provider_authentication', 'provider_billing', 'provider_rate_limit', 'provider_unavailable', 'provider_rejected', 'provider_error', 'tool_unavailable', 'delegation_denied', 'execution_budget'] as const;
+export const taskFailures = ['interrupted', 'execution_error', 'model_unavailable', 'deadline', 'output_limit', 'empty_output', 'provider_authentication', 'provider_billing', 'provider_rate_limit', 'provider_unavailable', 'provider_rejected', 'provider_error', 'tool_unavailable', 'delegation_denied', 'execution_budget', 'no_progress'] as const;
 const failure = z.enum(taskFailures).nullable();
 const modelId = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,119}$/u);
 export const limits = { name: 60, instructions: 3000, prompt: 4000, reply: 12000 } as const;

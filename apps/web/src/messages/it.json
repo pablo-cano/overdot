@@ -2967,6 +2967,7 @@
       "providerRejected": "Il fornitore ha rifiutato questa richiesta. Chiedi all’amministratore di controllare la configurazione del modello.",
       "providerError": "Il fornitore non ha completato la richiesta.",
       "toolUnavailable": "L’integrazione, l’autorizzazione dello strumento o l’approvazione non è più disponibile.",
+      "noProgress": "Una chiamata ripetuta ha dato lo stesso risultato. Verifica i dati prima di riprovare.",
       "delegationDenied": "L’assegnazione delegata non è più autorizzata oppure non è stata accettata.",
       "executionBudget": "Questa esecuzione ha raggiunto il limite di richieste o di strumenti."
     }

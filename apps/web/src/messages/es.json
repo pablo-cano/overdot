@@ -2095,6 +2095,7 @@
       "providerRejected": "El proveedor rechazó la solicitud. Pide al administrador que revise la configuración del modelo.",
       "providerError": "El proveedor no completó la solicitud.",
       "toolUnavailable": "La integración, el permiso de la herramienta o la aprobación ya no está disponible.",
+      "noProgress": "Una llamada repetida devolvió el mismo resultado. Revisa los datos antes de reintentar.",
       "delegationDenied": "La tarea delegada ya no está autorizada o no fue aceptada.",
       "executionBudget": "La ejecución alcanzó su límite de solicitudes o llamadas a herramientas."
     }

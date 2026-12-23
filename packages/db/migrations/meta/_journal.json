@@ -414,6 +414,13 @@
       "when": 1797940980000,
       "tag": "0058_turn_memory_choice",
       "breakpoints": false
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797941040000,
+      "tag": "0059_read_progress",
+      "breakpoints": false
     }
   ]
 }

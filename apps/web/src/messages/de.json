@@ -2967,6 +2967,7 @@
       "providerRejected": "Der Anbieter hat diese Anfrage abgelehnt. Bitte die Administratorin oder den Administrator bitten, die Modellkonfiguration zu prüfen.",
       "providerError": "Der Anbieter konnte die Anfrage nicht abschließen.",
       "toolUnavailable": "Die Integration, die Berechtigung für das Tool oder die Freigabe ist nicht mehr verfügbar.",
+      "noProgress": "Ein erneuter Werkzeugaufruf lieferte dasselbe Ergebnis. Prüfe vor dem nächsten Versuch die Eingabe.",
       "delegationDenied": "Der delegierte Auftrag ist nicht mehr autorisiert oder wurde nicht angenommen.",
       "executionBudget": "Diese Ausführung hat ihr Anfrage- oder Tool-Limit erreicht."
     }
