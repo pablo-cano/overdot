@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.8.8/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.8.12/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.8.8"><strong>Downloads · 0.8.8 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.8.12"><strong>Downloads · 0.8.12 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -38,37 +38,29 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
-## What’s new in 0.8.8
+## What’s new in 0.8.12
 
-**“Give me three dinner ideas every Monday and Thursday at 5:30 pm for four weeks.”** Dot shows eight dates. If you say “Monday or Thursday”, you pick the day. If the first date passes while you are deciding, Dot asks you to review the new dates before saving.
+**“Both answers say A closed 21 of 24 tickets and B closed 22. Did they pick the same winner?”** In Learning, compare the replies with the expected result and open each task to check the evidence before choosing a revision.
 
-[Community 0.8.8](https://github.com/pablo-cano/overdot/releases/tag/v0.8.8) brings five improvements together in one download.
+[Community 0.8.12](https://github.com/pablo-cano/overdot/releases/tag/v0.8.12) combines four milestones in one unsigned preview.
 
 | Milestone | What you can do |
 | --- | --- |
-| 0.8.4 · [Weekly plans](https://overdot.dev/docs/automations) | Check the first and last dates. A missed run does not extend a fixed weekly plan. Choose between a PDF now and scheduled work. |
-| 0.8.5 · [Interrupted messages](https://overdot.dev/docs/voice) | Retry with the same attachment after a lost response. Choose **Retrieve text** to check an existing dictation before sending audio again. |
-| 0.8.6 · [Read a PDF](https://overdot.dev/docs/documents) | Ask where a number came from. Check which pages supplied excerpts, which were omitted and which had no readable text. Dot uses up to 1,500 characters across at most four pages per PDF. |
-| 0.8.7 · [One message without memory](https://overdot.dev/docs/memory) | Leave previous messages and project notes out of a question. The exchange stays in the chat and is excluded from future history sent to the model and automatic preference learning. Instructions and attachments still apply. |
-| 0.8.8 · [Usage and estimates](https://overdot.dev/docs/consumption) | Managers can check remaining requests. Enter your own rates to estimate token costs for a single completed request with known counts. Check your provider’s bill for actual charges. |
+| 0.8.9 · [PDF excerpts](https://overdot.dev/docs/documents) | Ask about a figure at the end of a page. Dot looks for nearby search terms and labels the excerpt with its page number. Check the original to verify the figure. |
+| 0.8.10 · [Repeated reads](https://overdot.dev/docs/tasks) | See why a repeated catalog lookup or word count stopped. Check the input and last result before retrying. |
+| 0.8.11 · [Compare revisions](https://overdot.dev/docs/trials) | Check an expected winner, amount, unit, page marker or controlled call. Missing evidence stays unknown. |
+| 0.8.12 · [Upgrade](https://overdot.dev/docs/installation) | Keep your existing view and compare signed amounts with locale-specific decimal and thousands separators. |
 
 <details>
-<summary>See all eight dates before you confirm</summary>
+<summary>Compare two answers in Learning</summary>
 
-![Review of four weeks of Monday and Thursday dinners with an explicit last date](apps/web/public/guide/en/weekly.jpg)
+![A sample comparison with two agents and the expected number of closed tickets](apps/web/public/guide/en/evaluations.jpg)
+
+[Follow the example](https://overdot.dev/docs/evaluations)
 
 </details>
 
-<details>
-<summary>Ask a question without using earlier messages</summary>
-
-In Simple view, select **+** beside the message, then **Dot memory**. In Advanced view, open **Dot memory** near the message box. Choose **Skip memory for this message** before sending.
-
-![What the memory option skips and what stays in the chat](apps/web/public/guide/en/skipmemory.jpg)
-
-</details>
-
-[See the roadmap](https://overdot.dev/roadmap#history) · [Read the release notes](https://github.com/pablo-cano/overdot/releases/tag/v0.8.8)
+[See the roadmap](https://overdot.dev/roadmap#history) · [Read the release notes](https://github.com/pablo-cano/overdot/releases/tag/v0.8.12)
 
 ## Try Atlas without a key
 
@@ -98,7 +90,7 @@ Chat and tasks share the project’s request limit. When only one request remain
 
 If an independent review needs another attempt, open the recovered task in **Office**. Follow its source to the result chosen for that step. The task board counts all matches and loads the six most recent cards per column.
 
-**Upgrading to 0.8.8?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately.
+**Upgrading to 0.8.12?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately.
 
 [Tasks](https://overdot.dev/docs/tasks) · [Protected actions](https://overdot.dev/docs/approvals) · [System monitor](https://overdot.dev/docs/monitor) · [Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
 
@@ -134,13 +126,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.8.8/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.8.12/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.8.8) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Upgrading from 0.8.3 applies three migrations for attachment retries, PDF page references and the memory choice for each message. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.8.12) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Upgrading from 0.8.8 applies two migrations for the new stop reason and optional tool evidence in Learning. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.8.8/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.8.8/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.8.12/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.8.12/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
