@@ -4,6 +4,7 @@ packages:
 autoInstallPeers: false
 strictPeerDependencies: true
 overrides:
+  hono: 4.13.26
   '@esbuild-kit/core-utils>esbuild': 0.25.12
   'pptxgenjs>image-size': 2.0.3
 onlyBuiltDependencies:

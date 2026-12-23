@@ -23,11 +23,20 @@ export function trialChecks(reply:string, expected:string, trace?:readonly strin
     const pages=Array.from(reply.matchAll(/\[p\. (\d+)\]/gu),m=>Number(m[1]));
     checks.push(pages.length?pages.every(n=>n===page):null);
   }
-  if(quantity){
-    const {unit,value,tolerance,decimal}=quantity;
-    const values=Array.from(reply.matchAll(/(?<![\d.,+-])([+-]?\d+(?:[.,]\d+)*)\s*([\p{L}%€$]+)/gu)).filter(m=>m[2]===unit);
-    const format=decimal===','?/^[+-]?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/u:/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/u;
-    checks.push(values.length?values.every(m=>format.test(m[1]!) && Math.abs(Number(m[1]!.replaceAll(decimal===','?'.':',','').replace(',','.'))-value)<=tolerance):null);
+  if (quantity) {
+    const { unit, value, tolerance, decimal } = quantity;
+    const text = reply.normalize('NFKC').replaceAll('−', '-').replace(/[ \t]+/gu, ' ');
+    const values = Array.from(text.matchAll(/(?<![\p{L}\p{N}.,+\-])((?:[+\-] ?)?\d+(?:[., ]\d+)*)\s*([\p{L}%€$]+)/gu))
+      .filter(match => match[2] === unit.normalize('NFKC'));
+    const format = decimal === ','
+      ? /^[+-]?(?:\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?: \d{3})+)(?:,\d+)?$/u
+      : /^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.\d+)?$/u;
+    checks.push(values.length ? values.every(match => {
+      const raw = match[1]!.trim().replace(/^([+-]) +/u, '$1');
+      if (!format.test(raw)) return false;
+      const amount = raw.replaceAll(' ', '').replaceAll(decimal === ',' ? '.' : ',', '').replace(',', '.');
+      return Math.abs(Number(amount) - value) <= tolerance;
+    }) : null);
   }
   if(calls){
     const normalize=(items:readonly string[])=>JSON.stringify(ordered?items:[...items].sort());

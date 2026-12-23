@@ -25,3 +25,24 @@ test('localized numbers with explicit tolerance and unit',()=>{
   assert.ok(!assessReply('1.234,52 kg',rule).pass);
   assert.ok(!assessReply('1.234,50 g',rule).pass);
 });
+
+test('compare the entire signed quantity and never a trailing group', () => {
+  const check = (text: string, value: number, decimal = ',') =>
+    assessReply(text, '@trial ' + JSON.stringify({quantity:{value, unit:'kg', tolerance:0, decimal}})).pass;
+  for (const sign of ['−', '-', '－']) {
+    assert.equal(check(sign + '100 kg', 100), false);
+    assert.ok(check(sign + '100 kg', -100));
+    assert.ok(check(sign + ' 100 kg', -100));
+  }
+  for (const space of [' ', '\u00a0', '\u202f', '\u2009']) {
+    const text = 'Total 1' + space + '234,50 kg';
+    assert.ok(check(text, 1234.5));
+    assert.equal(check(text, 234.5), false);
+  }
+  assert.ok(check('1,234.50 kg', 1234.5, '.'));
+  assert.ok(check('−1.234,50 kg', -1234.5));
+  for (const text of ['1 23,50 kg', '1.23,50 kg', '1e23,50 kg', '−−23,50 kg', '1 234.023,50 kg']) {
+    assert.equal(check(text, 23.5), false, text);
+  }
+  assert.equal(check('100 kg\n−100 kg', 100), false);
+});
