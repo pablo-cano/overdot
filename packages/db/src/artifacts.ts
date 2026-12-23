@@ -216,6 +216,28 @@ export async function collectArtifacts(db: Database, store: ArtifactStore, days:
   }
 }
 
+function evidenceWindow(text: string, terms: Set<string>, budget: number) {
+  if (!terms.size || text.length <= budget) return text.slice(0, budget);
+  const hits: { index: number; word: string }[] = [];
+  let best = 0;
+  let center = 0;
+  for (const token of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    const word = token[0].toLowerCase();
+    if (!terms.has(word)) continue;
+    const index = token.index;
+    hits.push({ index, word });
+    while (hits[0] && index - hits[0].index > Math.min(160, budget / 2)) hits.shift();
+    const first = hits[0]!.index;
+    const score = new Set(hits.map(hit => hit.word)).size * 200 - (index - first);
+    if (score > best) {
+      best = score;
+      center = Math.floor((first + index) / 2);
+    }
+  }
+  const start = Math.max(0, Math.min(text.length - budget, center - Math.floor(budget / 3)));
+  return text.slice(start, start + budget);
+}
+
 export async function attachedContext(db: Pick<Database, 'select'>, ownerId: string, scope: { conversationId?: string | null; projectId?: string | null }, ids: string[], prompt = ''): Promise<ArtifactContext[]> {
   if (!ids.length) return [];
   const rows = await db.select({ id: artifacts.id, filename: artifacts.filename, excerpt: artifactExtracts.excerpt, format:artifacts.format, sha256:artifacts.sha256 }).from(artifacts)
@@ -242,13 +264,8 @@ export async function attachedContext(db: Pick<Database, 'select'>, ownerId: str
     const omitted=readable.slice(4).map(page=>page.number).sort((a,b)=>a-b);
     const ocrPages=selected.filter(page=>page.ocrLanguage).map(page=>page.number);
     const budget=Math.floor(artifactLimits.promptExcerpt/selected.length)-12;
-    const parts=selected.map(page=>{
-      const text=page.text.trim();
-      const lower=text.toLowerCase();
-      const matches=keywords.map(word=>lower.indexOf(word.toLowerCase())).filter(index=>index>=0);
-      const start=matches.length?Math.max(0,Math.min(text.length-budget,Math.min(...matches)-Math.floor(budget/3))):0;
-      return '[p. '+page.number+'] '+text.slice(start,start+budget);
-    });
+    const words = new Set(keywords.map(word => word.toLowerCase()));
+    const parts = selected.map(page => '[p. ' + page.number + '] ' + evidenceWindow(page.text.trim(), words, budget));
     return [{id,filename,excerpt:parts.join('\n'),pages,unreadable,omitted,ocrPages,sha256,
       ...(selected.length===1 && selected[0]?.ocrLanguage?{ocrLanguage:selected[0].ocrLanguage}:{})}];
   }));
