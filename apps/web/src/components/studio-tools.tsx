@@ -1,6 +1,7 @@
 'use client';
 import { useWorkspaceDraft } from './workspace-session';
 import { ScheduleDraft } from './from-chat';
+import { regression, trialLabel } from './trial-label';
 import { permitsModel } from '@overdot/core';
 import { type ApiError, importedMemories, widgets, type PracticeAction, type StudioTool } from '@overdot/core';
 import type { practiceView, toolView } from '@overdot/db/workspace';
@@ -349,7 +350,7 @@ export function Trials({
   const [extra, add] = useState(0);
   const cases = Array.from({ length: extra }, (_, i) => i);
   const options = skills.filter((s) => s.revision >= 2);
-  useUpdates(trials.some((s) => s.pass === null) ? 4000 : 0);
+  useUpdates(trials.some((s) => trialLabel(s) === 'Learn.running') ? 4000 : 0);
   return (
     <section className={box}>
       <details>
@@ -499,7 +500,7 @@ export function Trials({
                 {a.name} · {a.model ?? t('Agents.defaultName')}
               </strong>{' '}
               · {a.prompt}
-              {a.pass === true && trials[i * 2 + 1]?.pass === false && (
+              {regression(a, trials[i * 2 + 1]) && (
                 <strong className="block text-danger">{t('Flow.regression')}</strong>
               )}
             </p>
@@ -539,7 +540,7 @@ export function Trials({
               >
                 <span className="underline">
                   {row.revision} ·{' '}
-                  {t(row.pass === null ? 'Learn.running' : row.unknown ? 'Workflows.missingEvidence' : row.pass ? 'Practice.pass' : 'Practice.fail')}
+                  {t(trialLabel(row))}
                 </span>
                 <span>
                   {row.pass !== null && (

@@ -336,8 +336,7 @@ export async function toolView(db: Database, owner: string) {
         ...row,
         ...verdict,
         observed: row.expected.startsWith('@trial ') ? [reply?.slice(0,300),trace?.join(', ')].filter(Boolean).join(' · ') : '',
-        pass:
-          row.state === 'completed' ? verdict.pass : ['failed', 'cancelled'].includes(row.state) ? false : null,
+        pass: row.state === 'completed' && !verdict.unknown ? verdict.pass : null,
       };
     }),
     triggers,
