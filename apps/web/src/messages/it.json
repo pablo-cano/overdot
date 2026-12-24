@@ -14,6 +14,8 @@
     "memory": "Memoria di Dot",
     "withoutMemory": "Senza memoria per questo messaggio",
     "memoryScope": "Dot ignorerà i messaggi precedenti e le note del progetto. Lo scambio resta nella chat, ma viene escluso dal contesto futuro e dall’apprendimento automatico delle preferenze. Istruzioni e allegati restano attivi.",
+    "fragments": "Mostra estratti",
+    "evidenceUnavailable": "Estratto originale non disponibile. Verifica l’accesso e la versione del file.",
     "pdfExcerpt": "Dot riceve estratti di un massimo di quattro pagine per PDF. Alcune informazioni potrebbero mancare.",
     "extractPages": "Estratti dalle pagine",
     "noTextPages": "Pagine senza testo leggibile",
@@ -992,6 +994,8 @@
     "channels": "Esempi per flussi Slack o Teams che inoltrano JSON con le intestazioni richieste. Usa punti per i campi nidificati."
   },
   "Learn": {
+    "reconcile": "Ho verificato l’esito dell’azione presso il servizio di destinazione",
+    "reconciled": "Esito verificato presso il servizio",
     "heading": "Impara da questa attività",
     "open": "Rivedi memoria e competenze",
     "auto": "Proponi un ricordo se la richiesta contiene una regola permanente",

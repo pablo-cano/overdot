@@ -1,7 +1,7 @@
 import { captureRule } from './practice';
 import { executionLimits, permitsModel, usageSchema, type CatalogModel, type ModelUsage, type TaskFailure } from '@overdot/core';
 import { and, desc, eq, sql } from 'drizzle-orm';
-import { attachedContext } from './artifacts';
+import { attachedContext, documentReceipts } from './artifacts';
 import { mayUseAttachments } from '@overdot/core';
 import { agentAllowsKnowledge } from './agent-collaboration';
 import type { Database } from './database';
@@ -45,9 +45,7 @@ export function turnQueue(db: Database) {
     },
     async attachments(turn: { id:string; ownerId: string; projectId: string | null; conversationId: string; attachmentIds: string[]; prompt?:string }) {
       const files=await attachedContext(db, turn.ownerId, turn, turn.attachmentIds,turn.prompt);
-      const documentPages=files.flatMap(({id,pages,omitted,unreadable,ocrPages})=>pages?[{
-        id,pages,omitted:omitted??[],unreadable:unreadable??[],ocrPages:ocrPages??[],
-      }]:[]);
+      const documentPages = documentReceipts(files);
       if(documentPages.length) await db.update(turns).set({documentPages})
         .where(and(liveClaim(turn.id),currentActor,eq(turns.conversationId,turn.conversationId)));
       return files;

@@ -134,6 +134,7 @@ const attemptSnapshotSchema = z.object({
   finishedAt: date.nullable(),
   dispatchedAt: date.nullable(),
   checkpointAt: date.nullable(),
+  documentPages: z.array(documentPagesSchema).max(3).nullish(),
   catalogResult: toolOutputSchema.nullable(),
   recall: recallSchema,
   modelRequests: z.number().int().min(0).max(executionLimits.requestsPerPhase),
@@ -266,6 +267,7 @@ export * from './practice';
 export * from './studio-tools';
 export * from './live';
 export * from './workflows';
+export { parseTrial } from './trial';
 export * from './api-builder';
 
 export const orderAction=z.discriminatedUnion('action',[

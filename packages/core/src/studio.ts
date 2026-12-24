@@ -210,7 +210,7 @@ export const effectAction = z.discriminatedUnion('action', [
     tool: toolName,
     parameters: mcpParameters,
   }),
-  z.strictObject({ action: z.enum(['approve', 'dismiss', 'view']), id: z.uuid() }),
+  z.strictObject({ action: z.enum(['approve', 'dismiss', 'view', 'reconcile']), id: z.uuid() }),
   z.strictObject({ action: z.literal('latest'), connector: z.uuid() }),
 ]);
 export type EffectAction = z.infer<typeof effectAction>;
@@ -221,6 +221,7 @@ export const effectSnapshot = z
     revision: z.int(),
     tool: z.string(),
     parameters: z.string(),
+    reconciled: z.boolean().optional(),
     state: z.enum(['review', 'approved', 'running', 'done', 'uncertain', 'cancelled']),
     reading: z.string().nullable(),
   })

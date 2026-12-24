@@ -75,8 +75,22 @@ export function resilientRuntime(
   return async function* (input, signal) {
     let started = false,
       requests = 0;
+    function track<T extends unknown[], R>(call?: (...args: T) => R) {
+      return call && ((...args: T) => {
+        started = true;
+        return call(...args);
+      });
+    }
     const tracked = {
       ...input,
+      readCatalog: track(input.readCatalog),
+      proposeReview: track(input.proposeReview),
+      readConnection: track(input.readConnection),
+      searchWeb: track(input.searchWeb),
+      suggestLesson: track(input.suggestLesson),
+      admitWordCount: track(input.admitWordCount),
+      document: input.document && { ...input.document, create: track(input.document.create)! },
+      collaboration: input.collaboration && { ...input.collaboration, delegate: track(input.collaboration.delegate)!, wait: track(input.collaboration.wait)! },
       reserveRequest: async () => {
         requests++;
         return input.reserveRequest ? input.reserveRequest() : true;

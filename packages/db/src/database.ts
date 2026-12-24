@@ -29,6 +29,8 @@ export async function assertDatabaseReady(db: Database) {
     from project,agent, conversation_turn, task, agent_skill, skill_revision, workspace_skill limit 0`);
   await db.execute(sql`select workspace.preferred_provider, task.project_id, conversation.project_id, agent.model, task.reasoning_effort, conversation_turn.failure, task.parent_id, task.scheduled_for, agent_collaborator.agent_id, automation.next_at, coding_repository.verification_policy, github_connection.generation, github_job.state, github_publication.fingerprint, web_search.evidence, task.attachment_ids, artifact.sha256, artifact_deletion.id, artifact_pdf.page_count, artifact_pdf_page.number, organization.id, task.initiator_id, workspace_capability.allowance, workspace_usage.metric
     from workspace, task, conversation, agent, conversation_turn, project, knowledge_entry, knowledge_revision, model_provider, local_operator, mcp_connection, tool_work, agent_collaborator, automation, automation_occurrence, coding_repository, github_connection, github_job, github_publication, web_search, artifact, artifact_deletion, artifact_pdf, artifact_pdf_page, organization, workspace_capability, workspace_usage limit 0`);
+  await db.execute(sql`select task_attempt.document_pages, skill_trial.simulation, mcp_effect.reconciled_at
+    from task_attempt, skill_trial, mcp_effect limit 0`);
   await db.execute(sql`select account_view.simple, conversation_start.request_id, dot_dictation.state, dot_transcription_service.available_until
     from account_view, conversation_start, dot_dictation, dot_transcription_service limit 0`);
 }

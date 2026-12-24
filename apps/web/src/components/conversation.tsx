@@ -27,6 +27,7 @@ import { AssistantText } from './assistant-text';
 import { ConversationInspection, type Inspection, InspectorSurface, type InspectorTab } from './conversation-inspector';
 import { useInlineInspector, useTranscriptViewport } from './conversation-viewport';
 import { AttachmentPicker, DocumentChoice } from './files/file-controls';
+import { Evidence } from './files/evidence';
 import { FileShelf } from './files/file-shelf';
 import { RealtimeVoice } from './files/realtime-voice';
 import { SpeakReply, VoiceCapture } from './files/voice';
@@ -79,6 +80,7 @@ function Turn({ turn, agent, model, timeZone, documents, inspect,files,showFiles
             return file?<details key={source.id} className="mt-2 text-sm [overflow-wrap:anywhere]">
               <summary className="cursor-pointer py-2">{file.filename} · {t('Dot.extractPages')} {source.pages.join(', ')}</summary>
               <p>{t('Dot.pdfExcerpt')}</p>
+              <Evidence source={source} subject={turn.id}/>
               {!!source.unreadable.length&&<p>{t('Dot.noTextPages')} {source.unreadable.join(', ')}</p>}
               {!!source.omitted.length&&<p>{t('Dot.omittedPages')} {source.omitted.join(', ')}</p>}
               {!!source.ocrPages.length&&<p>OCR · {source.ocrPages.join(', ')}</p>}

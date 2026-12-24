@@ -46,7 +46,11 @@ export function McpEffect({ connection }: { connection: Connector }) {
       <code className="break-all">{connection.manual?.url}</code>
       {item && (
         <div className="rounded-xl border p-3">
-          <strong>{t(item.state)}</strong>
+          <strong>{t(item.reconciled ? 'reconciled' : item.state)}</strong>
+          {item.state === 'uncertain' && !item.reconciled &&
+            <Button className="h-auto min-h-10 max-w-full py-2 whitespace-normal" variant="outline" disabled={pending} onClick={() => {
+              if (window.confirm(t('reconcile'))) void act({ action: 'reconcile', id: item.id });
+            }}>{t('reconcile')}</Button>}
           <pre className="my-2 whitespace-pre-wrap [overflow-wrap:anywhere]" dir="ltr">
             {item.tool + '\n' + item.parameters}
           </pre>
@@ -67,7 +71,7 @@ export function McpEffect({ connection }: { connection: Connector }) {
           )}
         </div>
       )}
-      {!open && item?.state !== 'uncertain' && (item?.state !== 'review' || item.revision !== connection.revision) && (
+      {!open && (item?.state !== 'uncertain' || item.reconciled) && (item?.state !== 'review' || item.revision !== connection.revision) && (
         <>
           <Label htmlFor={id}>{t('write')}</Label>
           <Choice

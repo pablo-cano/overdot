@@ -625,6 +625,7 @@ export const taskAttempts = pgTable('task_attempt', {
   finishedAt: time('finished_at'),
   dispatchedAt: time('dispatched_at'),
   checkpointAt: time('checkpoint_at'),
+  documentPages: jsonb('document_pages').$type<import('@overdot/core').DocumentPages[]>(),
   trialCalls: jsonb('trial_calls').$type<string[]>(),
   catalogResult: jsonb('catalog_result').$type<ToolOutput>(),
   codingActivity: jsonb('coding_activity').$type<CodingActivity[]>().notNull().default([]),

@@ -14,6 +14,8 @@
     "memory": "Dot memory",
     "withoutMemory": "Skip memory for this message",
     "memoryScope": "Dot will skip previous messages and project notes. This exchange stays in the chat but is excluded from future chat context and automatic preference learning. Instructions and attachments still apply.",
+    "fragments": "View excerpts",
+    "evidenceUnavailable": "The original excerpt is unavailable. Check access and the file version.",
     "pdfExcerpt": "Dot receives extracts from up to four pages per PDF. Some information may be missing.",
     "extractPages": "Excerpts from pages",
     "noTextPages": "Pages without readable text",
@@ -992,6 +994,8 @@
     "channels": "Examples for a Slack or Teams workflow forwarding JSON with the required webhook headers. Use dots for nested fields."
   },
   "Learn": {
+    "reconcile": "I checked the destination and resolved the uncertain outcome",
+    "reconciled": "Checked at destination",
     "heading": "Learn from this task",
     "open": "Review memory and skills",
     "auto": "Suggest a project memory if the request contains a lasting rule",

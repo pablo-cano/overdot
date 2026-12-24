@@ -6,7 +6,7 @@ import { and, eq, inArray, sql } from 'drizzle-orm';
 import {profileQueue} from './navigation';
 import { suggestCompleted } from './learning';
 import { agentAllowsKnowledge, availableCollaborators, childScope } from './agent-collaboration';
-import { attachedContext } from './artifacts';
+import { attachedContext, documentReceipts } from './artifacts';
 import { mayUseAttachments } from '@overdot/core';
 import { pinnedCodingAllowed } from './coding';
 import { canUseCodingGateway, reserveCoding, settleCodingRequest } from './coding-dispatch';
@@ -134,7 +134,11 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
         const authorized = await authorizedTool(tx, task);
         if (!authorized || authorized.fingerprint !== outcome.fingerprint || authorized.parameters.code !== outcome.result.code || !toolOutputSchema.safeParse(outcome.result).success) return false;
       }
-      const [row] = await tx.update(taskAttempts).set({ ...progress, ...(checkpoint ? { checkpointAt: wallTime } : {}) })
+      const [row] = await tx.update(taskAttempts).set({
+        ...progress,
+        ...(progress.trialCalls?.length === 0 && { trialCalls: sql`coalesce(trial_calls,'[]'::jsonb)` }),
+        ...(checkpoint ? { checkpointAt: wallTime } : {}),
+      })
         .where(and(attemptIdentity(claim.id, claim.number), sql`${taskAttempts.dispatchedAt} is not null and ${taskAttempts.checkpointAt} is null`))
         .returning({ number: taskAttempts.number });
       if (!row) return false;
@@ -183,6 +187,8 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
         const references = shareKnowledge ? await referencesForRun(tx, { ...task, prompt: task.objective }, !!scope) : [];
         const attachments = await attachedContext(tx, task.ownerId, task, task.attachmentIds,task.objective);
         if(!mayUseAttachments(task,attachments,task.attachmentIds.length)) return null;
+        const documentPages = documentReceipts(attachments);
+        if (documentPages.length) await tx.update(taskAttempts).set({ documentPages }).where(attemptIdentity(task.id,claim.number));
         return {
           eventData:task.eventData, references, attachments, shareKnowledge, collaborators: claim.number < maxTaskAttempts ? await availableCollaborators(tx, task) : [],
           results: task.joining ? await delegatedResults(tx, task) : undefined, priorWork: task.joining ? await priorWork(tx, task) : undefined,
@@ -234,7 +240,7 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
     async switchModel(claim:TaskClaim,model:string){
       return db.transaction(async tx=>{
         const task=await authorizedLease(tx,claim);
-        if(task?.state!=='running'||task.secondaryModel!==model||task.codingRepositoryId||task.joining||task.attemptCount!==1)return false;
+        if(task?.state!=='running'||task.secondaryModel!==model||task.codingRepositoryId||task.joining||task.toolUses>0||task.attemptCount!==1)return false;
         const changed=await tx.update(tasks).set({model,originalProvider:sql`provider`,provider:sql`coalesce(secondary_provider,provider)`,secondaryProvider:null,reasoningEffort:sql`case when secondary_provider is null then reasoning_effort end`,originalModel:sql`model`,secondaryModel:null}).where(and(eq(tasks.id,claim.id),sql`exists(select from agent_fallback f where f.owner_id=${task.ownerId} and f.agent_id=${task.agentId} and f.primary_model=${task.model} and f.secondary=${model} and f.secondary_provider is not distinct from ${tasks.secondaryProvider})`)).returning({id:tasks.id});
         return !!changed.length;
       });

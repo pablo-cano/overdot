@@ -241,7 +241,7 @@ export function taskRepository(db: Database, ownerId: string) {
         }).from(tasks).where(and(eq(tasks.ownerId, ownerId), eq(tasks.id, taskId)));
         if (!row) return undefined;
         const attempts = await tx.select({
-          recall:receiptView(taskAttempts.recall,'task'),number: taskAttempts.number, state: taskAttempts.state, reply: taskAttempts.reply, wordCount: taskAttempts.wordCount, failure: taskAttempts.failure,
+          documentPages:taskAttempts.documentPages, recall:receiptView(taskAttempts.recall,'task'),number: taskAttempts.number, state: taskAttempts.state, reply: taskAttempts.reply, wordCount: taskAttempts.wordCount, failure: taskAttempts.failure,
           startedAt: taskAttempts.startedAt, finishedAt: taskAttempts.finishedAt, dispatchedAt: taskAttempts.dispatchedAt, checkpointAt: taskAttempts.checkpointAt, catalogResult: taskAttempts.catalogResult,
           modelRequests: taskAttempts.modelRequests, usage: taskAttempts.usage, codingActivity: taskAttempts.codingActivity, codingResult: taskAttempts.codingResult, codingEvidence: taskAttempts.codingEvidence,
         }).from(taskAttempts).where(eq(taskAttempts.taskId, taskId)).orderBy(asc(taskAttempts.number));

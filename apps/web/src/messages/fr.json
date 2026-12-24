@@ -14,6 +14,8 @@
     "memory": "Mémoire de Dot",
     "withoutMemory": "Sans mémoire pour ce message",
     "memoryScope": "Dot ignorera les messages précédents et les notes du projet. Cet échange reste visible, mais il sera exclu du contexte des prochains messages et de l’apprentissage automatique des préférences. Les instructions et pièces jointes restent actives.",
+    "fragments": "Voir les extraits",
+    "evidenceUnavailable": "Extrait original indisponible. Vérifiez les droits et la version du fichier.",
     "pdfExcerpt": "Dot reçoit des extraits de quatre pages au maximum par PDF. Certaines informations peuvent manquer.",
     "extractPages": "Extraits des pages",
     "noTextPages": "Pages sans texte lisible",
@@ -992,6 +994,8 @@
     "channels": "Exemples pour un flux Slack ou Teams transmettant le JSON avec les en-têtes requis. Utilisez des points pour les champs imbriqués."
   },
   "Learn": {
+    "reconcile": "J’ai vérifié le résultat de l’action auprès du service distant",
+    "reconciled": "Résultat vérifié auprès du service",
     "heading": "Apprendre de cette tâche",
     "open": "Vérifier la mémoire et les compétences",
     "auto": "Proposer un souvenir si la demande contient une règle durable",

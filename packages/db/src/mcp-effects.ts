@@ -18,9 +18,15 @@ export async function reviewEffect(db: Database, owner: string, actor: string, r
       const added =
         await tx.execute(sql`insert into mcp_effect(id,owner_id,connector,revision,actor,tool,fingerprint,parameters,state)
    select ${action.id},${owner},${action.connector},${action.revision},${actor},${action.tool},${candidate.fingerprint},${action.parameters},'review'
-   where not exists(select 1 from mcp_effect where owner_id=${owner} and connector=${action.connector} and revision=${action.revision} and state in ('review','approved','running','uncertain') and created_at>now()-interval '10 minutes')
+   where not exists(select 1 from mcp_effect where owner_id=${owner} and connector=${action.connector} and
+     (state='running' or (state='uncertain' and reconciled_at is null) or
+      (state in ('review','approved') and created_at>now()-interval '10 minutes')))
    on conflict do nothing`);
       if (!added.rowCount) return false;
+    } else if (action.action === 'reconcile') {
+      const updated = await tx.execute(sql`update mcp_effect set reconciled_at=now(),updated_at=now()
+        where id=${action.id} and owner_id=${owner} and actor=${actor} and state='uncertain' and reconciled_at is null`);
+      if (!updated.rowCount) return false;
     } else if (action.action === 'approve' || action.action === 'dismiss') {
       const updated =
         await tx.execute(sql`update mcp_effect e set state=${action.action === 'approve' ? 'approved' : 'cancelled'},updated_at=now() from studio_connector s
@@ -31,7 +37,7 @@ export async function reviewEffect(db: Database, owner: string, actor: string, r
     const filter = action.action === 'latest' ? sql`connector=${action.connector}` : sql`id=${action.id}`;
     const item = (
       await tx.execute(
-        sql`select id,connector,revision,tool,parameters,state,reading from mcp_effect where owner_id=${owner} and actor=${actor} and ${filter} order by created_at desc limit 1`,
+        sql`select id,connector,revision,tool,parameters,state,reading,reconciled_at is not null as reconciled from mcp_effect where owner_id=${owner} and actor=${actor} and ${filter} order by (state='uncertain' and reconciled_at is null) desc,created_at desc limit 1`,
       )
     ).rows[0];
     return effectSnapshot.parse(item ?? null);

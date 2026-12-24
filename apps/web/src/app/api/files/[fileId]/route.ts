@@ -1,4 +1,4 @@
-import { artifactMedia, idSchema, isStillImage, pdfPageSchema, wavSamples } from '@overdot/core';
+import { maxTaskAttempts, artifactMedia, idSchema, isStillImage, pdfPageSchema, wavSamples } from '@overdot/core';
 import { webConfig } from '@overdot/core/config';
 import { normalizeImage } from '@overdot/documents';
 import { filesFor } from '@/server/files';
@@ -19,6 +19,14 @@ export function GET(request: Request, { params }: Params) {
     if (!id.success) return apiError('notFound');
     const files=filesFor(ownerId);
     const query=new URL(request.url).searchParams;
+    if (query.has('evidence')) {
+      const subject = idSchema.safeParse(query.get('evidence'));
+      const number = Number(query.get('attempt'));
+      if (!subject.success || (query.has('attempt') && (!Number.isInteger(number) || number < 1 || number > maxTaskAttempts)))
+        return apiError('invalid');
+      const result = await files.evidence(id.data, { lane: number ? 'task' : 'turn', id: subject.data, number });
+      return result ? json(result) : apiError('notFound');
+    }
     const raw=query.get('page');
     if (query.get('preview')==='1' && raw!==null) {
       const number=pdfPageSchema.safeParse(/^\d{1,2}$/u.test(raw)?Number(raw):0);

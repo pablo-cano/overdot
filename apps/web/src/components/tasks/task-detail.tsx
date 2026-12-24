@@ -1,5 +1,6 @@
 'use client';
 
+import { Evidence } from '../files/evidence';
 import { Ban, Hash } from 'lucide-react';
 import Link from 'next/link';
 import { type ApiError, type ReportMetadata, isTaskActive, isTaskCancellable, maxTaskAttempts, type TaskSnapshot, taskSnapshotSchema, toolTranslationKeys } from '@overdot/core';
@@ -151,6 +152,7 @@ export function TaskDetail({ initial, reports = [], configuredTimeZone, document
                   <p className="mt-1.5 text-xs text-muted-foreground"><LocalTimestamp value={attempt.startedAt} configuredTimeZone={configuredTimeZone} />{attempt.finishedAt ? ` · ${duration(attempt.startedAt, attempt.finishedAt)}` : ''}</p>
                   {attempt.modelRequests > 0 && <p className="mt-2 text-xs text-muted-foreground">{t('Collaboration.modelRequests', { count: attempt.modelRequests })}{attempt.usage?.inputTokens != null && attempt.usage.outputTokens != null
                     ? ` · ${t('Collaboration.tokens', { input: attempt.usage.inputTokens, output: attempt.usage.outputTokens })}` : ` · ${t('Collaboration.usageUnavailable')}`}</p>}
+                  {attempt.documentPages?.map(source => <Evidence key={source.id} source={source} subject={id} attempt={attempt.number}/>)}
                   {attempt.failure && <p className="mt-2 text-sm text-danger">{t(`Tasks.failure.${taskFailureKeys[attempt.failure]}`)}</p>}
                   {attempt.wordCount !== null && <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Hash className="size-3.5 text-brand-accent" aria-hidden="true" /> {t('Chat.tool')} · {t('Chat.words', { count: attempt.wordCount })}</p>}
                   {attempt.catalogResult?.reference != null && <p className="mt-2 text-sm text-brand-accent">{t('Tools.referenceResult', { code: attempt.catalogResult.code, value: attempt.catalogResult.reference })}</p>}

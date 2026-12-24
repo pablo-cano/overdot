@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { artifactFormatFromName, artifactUploadFormatSchema, artifactLimits, artifactMetadataSchema, isStillImage, pdfExtractionSchema, pdfLimits, type MediaStatus, type PdfExtraction, type PdfInfo, type PdfSearchResult, type ArtifactContext, type ArtifactFormat, type ArtifactMetadata, type ArtifactStore, type DocumentCitation, type DocumentFormat, type Locale } from '@overdot/core';
+import { artifactFormatFromName, artifactUploadFormatSchema, artifactLimits, artifactMetadataSchema, isStillImage, pdfExtractionSchema, pdfLimits, type MediaStatus, type PdfExtraction, type PdfInfo, type PdfSearchResult, type DocumentPages, type ArtifactContext, type ArtifactFormat, type ArtifactMetadata, type ArtifactStore, type DocumentCitation, type DocumentFormat, type Locale } from '@overdot/core';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import type { Database } from './database';
 import { researchSnapshots } from './research';
@@ -77,6 +77,29 @@ export function artifactRepository(db: Database | TaskTransaction, ownerId: stri
       return (await query().where(filter).orderBy(desc(artifacts.createdAt), artifacts.id).limit(artifactLimits.count)).map(toMetadata);
     },
     canUpload: (scope: Scope) => db.transaction(async (tx)=>Boolean(await scopeFor(tx,ownerId,{origin:'upload',...scope},'text'))),
+    async evidence(id: string, subject: DocumentSubject) {
+      const [scope] = subject.lane === 'task'
+        ? await db.select({ receipts: taskAttempts.documentPages, projectId: tasks.projectId, conversationId: tasks.conversationId, ids: tasks.attachmentIds })
+          .from(tasks).innerJoin(taskAttempts, eq(tasks.id, taskAttempts.taskId))
+          .where(and(eq(tasks.ownerId,ownerId),eq(tasks.id,subject.id),eq(taskAttempts.number,subject.number ?? 0)))
+        : await db.select({ receipts: turns.documentPages, projectId: conversations.projectId, conversationId: conversations.id, ids: turns.attachmentIds })
+          .from(turns).innerJoin(conversations,eq(turns.conversationId,conversations.id))
+          .where(and(eq(conversations.ownerId,ownerId),eq(turns.id,subject.id)));
+      const receipt = scope?.receipts?.find(source => source.id === id);
+      if (!scope?.ids.includes(id) || !receipt?.sha256 || !receipt.fragments?.length) return;
+      const pages = await db.select({ filename: artifacts.filename, page: artifactPdfPages.number, text: artifactPdfPages.text })
+        .from(artifacts).innerJoin(artifactPdfPages,eq(artifactPdfPages.artifactId,artifacts.id))
+        .where(and(owned,ready,eq(artifacts.id,id),eq(artifacts.sha256,receipt.sha256),eq(artifacts.origin,'upload'),
+          inArray(artifactPdfPages.number,receipt.pages), attachmentScope(scope)));
+      if (!pages[0]) return;
+      const excerpts = [];
+      for (const { page, start, end, digest } of receipt.fragments) {
+        const text = pages.find(row => row.page === page)?.text.slice(start,end);
+        if (!text || createHash('sha256').update(text).digest('hex') !== digest) return;
+        excerpts.push({ page, start, end, text });
+      }
+      return { filename: pages[0].filename, excerpts };
+    },
     async pdfPage(id:string, number:number) {
       const [row]=await db.select({ id:artifacts.id, filename:artifacts.filename, sha256:artifacts.sha256, projectId:artifacts.projectId, number:artifactPdfPages.number, text:artifactPdfPages.text, imageOnly:artifactPdfPages.imageOnly, pages:artifactPdf.pageCount,ocrLanguage:artifactPdfPages.ocrLanguage }).from(artifacts)
         .innerJoin(artifactPdf,eq(artifactPdf.artifactId,artifacts.id)).innerJoin(artifactPdfPages,eq(artifactPdfPages.artifactId,artifacts.id)).where(and(owned,ready,eq(artifacts.id,id),eq(artifactPdfPages.number,number)));
@@ -216,8 +239,21 @@ export async function collectArtifacts(db: Database, store: ArtifactStore, days:
   }
 }
 
-function evidenceWindow(text: string, terms: Set<string>, budget: number) {
-  if (!terms.size || text.length <= budget) return text.slice(0, budget);
+export function documentReceipts(files: ArtifactContext[]): DocumentPages[] {
+  return files.flatMap(({ id, pages, omitted, unreadable, ocrPages, sha256, fragments }) => pages ? [{
+    id, pages, sha256, fragments, omitted: omitted ?? [], unreadable: unreadable ?? [], ocrPages: ocrPages ?? [],
+  }] : []);
+}
+
+function evidenceWindows(text: string, terms: Set<string>, budget: number) {
+  const range = (at: number, size: number) => {
+    let start = Math.max(0, Math.min(text.length - size, at - Math.floor(size / 3)));
+    let end = Math.min(text.length, start + size);
+    if (/[\uDC00-\uDFFF]/u.test(text.charAt(start))) start++;
+    if (/[\uD800-\uDBFF]/u.test(text.charAt(end - 1))) end--;
+    return { start, end };
+  };
+  if (!terms.size || text.length <= budget) return [range(0,budget)];
   const hits: { index: number; word: string }[] = [];
   let best = 0;
   let center = 0;
@@ -234,8 +270,30 @@ function evidenceWindow(text: string, terms: Set<string>, budget: number) {
       center = Math.floor((first + index) / 2);
     }
   }
-  const start = Math.max(0, Math.min(text.length - budget, center - Math.floor(budget / 3)));
-  return text.slice(start, start + budget);
+  const primary = range(center, budget);
+  let complement: { at: number; score: number } | undefined;
+  for (const line of text.matchAll(/[^\r\n]+/gu)) {
+    const words = line[0].toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+    const score = new Set(words.filter(word => terms.has(word))).size;
+    if (!score || score < (complement?.score ?? 0)) continue;
+    for (const amount of line[0].matchAll(/(?:[€$£₩]\s*\d[\d.,]*|\d[\d.,]*[ \t]*(?:[€$£₩%]|\p{L}+))/gu)) {
+      const at = line.index + amount.index;
+      if (at >= primary.start && at + amount[0].length <= primary.end) continue;
+      complement = { at, score };
+    }
+  }
+  if (!complement) return [primary];
+  const width = Math.min(440, Math.floor(budget * 0.4));
+  const extra = range(complement.at, width);
+  const main = range(center, budget - width - 16);
+  return [main, extra].sort((a,b) => a.start - b.start);
+}
+
+function attachmentScope(scope: { conversationId?: string | null; projectId?: string | null }) {
+  return or(
+    scope.conversationId ? eq(artifacts.conversationId, scope.conversationId) : undefined,
+    scope.projectId ? and(eq(artifacts.projectId, scope.projectId), isNull(artifacts.conversationId)) : undefined,
+  ) ?? sql`false`;
 }
 
 export async function attachedContext(db: Pick<Database, 'select'>, ownerId: string, scope: { conversationId?: string | null; projectId?: string | null }, ids: string[], prompt = ''): Promise<ArtifactContext[]> {
@@ -243,11 +301,10 @@ export async function attachedContext(db: Pick<Database, 'select'>, ownerId: str
   const rows = await db.select({ id: artifacts.id, filename: artifacts.filename, excerpt: artifactExtracts.excerpt, format:artifacts.format, sha256:artifacts.sha256 }).from(artifacts)
     .leftJoin(artifactExtracts, eq(artifactExtracts.artifactId, artifacts.id))
     .where(and(eq(artifacts.ownerId, ownerId), eq(artifacts.state, 'ready'), eq(artifacts.origin, 'upload'), inArray(artifacts.id, ids),
-      or(scope.conversationId ? eq(artifacts.conversationId, scope.conversationId) : undefined, scope.projectId ? and(eq(artifacts.projectId, scope.projectId), isNull(artifacts.conversationId)) : undefined),
-      scope.conversationId || scope.projectId ? undefined : sql`false`,
+      attachmentScope(scope),
     ));
   const eligible = rows.filter(({format})=>format==='pdf').map(({id})=>id);
-  const keywords = (prompt.match(/[\p{L}\p{N}]{2,40}/gu) ?? []).slice(0,16).filter(word=>word.length>2);
+  const keywords = (prompt.match(/[\p{L}\p{N}]{2,40}/gu) ?? []).slice(0,16).filter(word=>word.length>2 || /\p{Script=Hangul}/u.test(word));
   const terms=keywords.join(' OR ');
   const rank = terms ? sql`ts_rank(to_tsvector('simple'::regconfig,${artifactPdfPages.text}),websearch_to_tsquery('simple'::regconfig,${terms})) desc` : undefined;
   const found = eligible.length ? await db.select({id:artifactPdfPages.artifactId,number:artifactPdfPages.number,ocrLanguage:artifactPdfPages.ocrLanguage,text:artifactPdfPages.text}).from(artifactPdfPages)
@@ -265,8 +322,16 @@ export async function attachedContext(db: Pick<Database, 'select'>, ownerId: str
     const ocrPages=selected.filter(page=>page.ocrLanguage).map(page=>page.number);
     const budget=Math.floor(artifactLimits.promptExcerpt/selected.length)-12;
     const words = new Set(keywords.map(word => word.toLowerCase()));
-    const parts = selected.map(page => '[p. ' + page.number + '] ' + evidenceWindow(page.text.trim(), words, budget));
-    return [{id,filename,excerpt:parts.join('\n'),pages,unreadable,omitted,ocrPages,sha256,
+    const fragments: NonNullable<DocumentPages['fragments']> = [];
+    const parts = selected.map(page => {
+      const marker = '[p. ' + page.number + '] ';
+      return evidenceWindows(page.text, words, budget).map(({ start, end }) => {
+        const content = page.text.slice(start, end);
+        fragments.push({ page: page.number, start, end, digest: createHash('sha256').update(content).digest('hex') });
+        return marker + content;
+      }).join('\n[…]\n');
+    });
+    return [{id,filename,excerpt:parts.join('\n'),fragments,pages,unreadable,omitted,ocrPages,sha256,
       ...(selected.length===1 && selected[0]?.ocrLanguage?{ocrLanguage:selected[0].ocrLanguage}:{})}];
   }));
 }

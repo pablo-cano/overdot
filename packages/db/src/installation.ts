@@ -37,7 +37,7 @@ async function inspect(client: Client) {
   if (!db.operators || !db.journal) throw new SetupFailure('incompatible');
   const history = await client.query('SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY id');
   const entries = migrations();
-  const previous = history.rows.length >= 55 && history.rows.length < entries.length && entries.length <= 61;
+  const previous = history.rows.length >= 55 && history.rows.length < entries.length && entries.length <= 62;
   if ((!previous && history.rows.length !== entries.length) || entries.slice(0,history.rows.length).some((entry,i) =>
     entry.hash !== history.rows[i].hash || entry.folderMillis !== Number(history.rows[i].created_at)))
     throw new SetupFailure('revision');

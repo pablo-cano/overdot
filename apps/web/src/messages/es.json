@@ -14,6 +14,8 @@
     "memory": "Memoria de Dot",
     "withoutMemory": "Este mensaje sin memoria",
     "memoryScope": "Dot ignorará los mensajes anteriores y las notas del proyecto. Este turno se guarda en el chat, pero se excluye del historial enviado en futuras consultas y del aprendizaje automático de preferencias. Las instrucciones y los adjuntos siguen activos.",
+    "fragments": "Ver fragmentos",
+    "evidenceUnavailable": "El fragmento original no está disponible. Comprueba el acceso y la versión del archivo.",
     "pdfExcerpt": "Dot recibe extractos de hasta cuatro páginas por PDF. Puede faltar información.",
     "extractPages": "Extractos de las páginas",
     "noTextPages": "Páginas sin texto legible",
@@ -992,6 +994,8 @@
     "channels": "Ejemplos para un flujo de Slack o Teams que reenvíe JSON al webhook con las cabeceras requeridas. Usa puntos para acceder a campos anidados."
   },
   "Learn": {
+    "reconcile": "He comprobado el destino y aclarado el resultado de la acción",
+    "reconciled": "Comprobado en el destino",
     "heading": "Aprender de esta tarea",
     "open": "Revisar memoria y habilidades",
     "auto": "Proponer un recuerdo si la petición contiene una regla duradera",
