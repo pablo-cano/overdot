@@ -9,6 +9,7 @@ const statusByError: Record<ApiError, number> = {
   forbidden: 403,
   invalid: 400,
   unreadableDocument: 422,
+  trialUnavailable: 422,
   notFound: 404,
   busy: 409,
   idempotencyConflict: 409,

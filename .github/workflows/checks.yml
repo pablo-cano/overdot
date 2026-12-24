@@ -84,6 +84,8 @@ jobs:
         run: corepack pnpm install --frozen-lockfile
       - name: Test migrations, Worker and concurrent decisions with PostgreSQL
         run: node --import tsx scripts/integration.mjs
+      - name: Check trial isolation, evidence and external effect recovery
+        run: node --import tsx scripts/reliability.mjs
       - name: Rehearse a populated upgrade and a failed migration
         run: node --import tsx scripts/upgrade.mjs
 

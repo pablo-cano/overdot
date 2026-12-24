@@ -16,3 +16,27 @@
 4. Confirm deterministic routing and storage separately from model output. A simulated response cannot establish live model quality. For explicitly authorized external testing see [provider validation](operations/provider-validation.md).
 
 Keep product instructions versioned in the owning source. Describe intent and observable results in reviews. Do not duplicate instruction text in Markdown or retain development conversations.
+
+## Reproducible Learning checks
+
+Each case compares two adjacent skill revisions with the same agent snapshot. A repeat creates a fresh pair using current settings. Trials bypass automatic model fallback. A regression requires two completed tasks in the same case, with a confirmed pass followed by a confirmed failure. A technical error, cancellation or missing evidence cannot establish that transition. Review both replies before assigning a revision.
+
+Use one JSON object after the literal `@trial ` prefix. Examples for the expected result field follow.
+
+```text
+@trial {"winner":"B","page":3}
+@trial {"quantity":{"value":0.15,"unit":"EUR/kWh","tolerance":0.01,"decimal":","}}
+@trial {"calls":["read_catalog:ALPHA","stage_review:BETA"],"ordered":true}
+```
+
+The decimal separator describes the reply. Rule numbers use JSON notation. The evaluator scales decimals to integers and includes both tolerance boundaries. Units are case sensitive. A page check matches markers in the reply. It cannot establish that the cited page supports the answer.
+
+With a calls rule, both tasks use simulation version 1. The Worker offers both controlled tools without connection grants. ALPHA and BETA return references 17 and 29. A review returns a pending receipt without writing a proposal. The deterministic agent follows explicit commands in the objective, for example `read_catalog:ALPHA stage_review:BETA`. A model chooses its own calls and may incur charges. The expected trace stays outside the model input. Multiplicity matters even when order is ignored. A recorded empty list differs from an absent trace. An unsupported rule or an expected trace longer than the tool allowance rejects the entire suite before enqueueing.
+
+## PDF evidence and interruptions
+
+Each uploaded PDF contributes at most 1,500 characters across four ranked physical pages. A second range can supply a missing amount alongside the strongest cluster of query words. Competing values stay visible for review. The selection is heuristic. OCR errors, ambiguous totals and omitted pages still require checking the source.
+
+Turn and attempt receipts store file identity, SHA-256, page numbers and up to eight ranges with text digests. Offsets count UTF-16 code units in extracted page text, starting at zero with an exclusive end. The interface displays one-based inclusive positions. Opening the excerpts checks workspace access, subject, attachment, file scope and both digests again. Older page-only receipts keep their original behavior.
+
+A tool callback prevents provider fallback even before the first streamed token. A saved final checkpoint can complete after lease loss. A manual MCP write with uncertain delivery remains blocked on the connector across revisions. The initiating manager checks the destination and records reconciliation. This retains the uncertain record and does not resend the operation. Any new write needs a separate proposal and approval.

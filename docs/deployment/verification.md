@@ -33,3 +33,16 @@ node deployment/community/buttons.mjs vercel "$PUBLIC_GITHUB_REPOSITORY" --verif
 ```
 
 The helper emits official Markdown for manual review and does not edit the README. For Render and Vercel it compares the public default branch with Git HEAD and checks relevant files. Railway requires an existing public template URL. Test the final link in a logged-out browser and a disposable provider project before adding it. Label Vercel as Web only. A public source revision alone does not verify provider accounts, costs, remote builds, automatic domains or template publication. Keep verification evidence outside Git.
+
+## Learning and document evidence
+
+Run the following checks with Node 22. The integration commands use disposable PostgreSQL instances and synthetic inputs.
+
+```sh
+node --import tsx --test packages/core/src/trial.test.ts packages/db/src/artifacts.test.ts apps/web/src/components/trial-label.test.ts
+node --import tsx scripts/reliability.mjs
+node --import tsx scripts/integration.mjs
+node --import tsx scripts/upgrade.mjs
+```
+
+The upgrade rehearsal covers populated 0.5.16 and 0.8.12 installations, transactional failure, migration history, file hashes and a queued task. Migration 0061 adds nullable attempt receipts, trial simulation version and reconciliation time. Apply it before starting the new Web and Worker. Follow [backup and recovery](backups.md) for restoring an earlier build with its matching backup.

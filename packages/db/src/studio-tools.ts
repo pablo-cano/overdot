@@ -5,7 +5,7 @@ import { sql } from 'drizzle-orm';
 import type { Database } from './database';
 import { lockWorkspaceManager } from './workspace-authority';
 import { enqueueTask } from './tasks';
-import { eventConfig, eventData, assessReply, type EventConfig } from '@overdot/core';
+import { eventConfig, eventData, assessReply, parseTrial, executionLimits, type EventConfig } from '@overdot/core';
 const hash = (key: string) => createHash('sha256').update(key).digest('hex');
 
 export async function acceptHook(db: Database, key: string, id: string, input: unknown = {}) {
@@ -134,17 +134,24 @@ export async function studioTools(
       if (form.action === 'trial') {
         if ((await tx.execute(sql`select 1 from skill_trial where id=${form.id}`)).rowCount)
           return 'idempotencyConflict' as const;
-        const agent = await tx.execute(
-          sql`select 1 from agent where owner_id=${owner} and id=${form.agent} for share`,
-        );
-        if (!agent.rowCount) return 'notFound' as const;
+        const [agent] = (await tx.execute<{ limit: number }>(
+          sql`select tool_limit as "limit" from agent where owner_id=${owner} and id=${form.agent} for share`,
+        )).rows;
+        if (!agent) return 'notFound' as const;
+        const samples = [form, ...(form.more ?? [])].map(sample => ({ sample, rule: parseTrial(sample.expected) }));
+        const toolLimit = Math.min(agent.limit, executionLimits.toolCalls);
+        for (const { sample, rule } of samples) {
+          if (!sample.expected.startsWith('@trial ')) continue;
+          if (!rule || (rule.calls && rule.calls.length > toolLimit)) return 'trialUnavailable' as const;
+        }
         const revisions = (
           await tx.execute<SkillRevision>(
             sql`select skill_id as "skillId",revision,name,instructions from skill_revision where owner_id=${owner} and skill_id=${form.skill} and revision between ${form.revision - 1} and ${form.revision} order by revision`,
           )
         ).rows;
         if (revisions.length !== 2) return 'notFound' as const;
-        for (const [number, sample] of [form, ...(form.more ?? [])].entries()) {
+        for (const [number, { sample, rule }] of samples.entries()) {
+          const simulation = rule?.calls ? 1 : null;
           const ids: string[] = [];
           for (const trial of revisions) {
             const task = await enqueueTask(
@@ -158,13 +165,13 @@ export async function studioTools(
                 initiatorId: owner === actor ? undefined : actor,
               },
               permit,
-              { trial, toolLimit: 1, maxChildren: 0 },
+              { trial, toolLimit: simulation ? toolLimit : 1, maxChildren: 0 },
             );
             if ('error' in task) throw new TrialError(task.error);
             ids.push(task.id);
           }
           await tx.execute(
-            sql`insert into skill_trial(id,owner_id,skill_id,revision,expected,baseline,candidate,forbidden,suite) values(${number ? randomUUID() : form.id},${owner},${form.skill},${form.revision},${sample.expected},${ids[0]},${ids[1]},${sample.forbidden ?? ''},${form.id})`,
+            sql`insert into skill_trial(id,owner_id,skill_id,revision,expected,baseline,candidate,forbidden,suite,simulation) values(${number ? randomUUID() : form.id},${owner},${form.skill},${form.revision},${sample.expected},${ids[0]},${ids[1]},${sample.forbidden ?? ''},${form.id},${simulation})`,
           );
         }
         return {};
@@ -275,6 +282,7 @@ export async function toolView(db: Database, owner: string) {
       task: string;
       revision: number;
       state: string;
+      simulation: number | null;
       trace: string[] | null;
       reply: string | null;
       forbidden: string;
@@ -284,7 +292,7 @@ export async function toolView(db: Database, owner: string) {
       tokens: number | null;
     }>(sql`with recent as (select * from skill_trial where owner_id=${owner} order by created_at desc limit 10)
  select r.id,r.skill_id skill,t.agent_id agent,t.model,t.skill_snapshot->0->>'name' as name,r.expected,t.objective as prompt,t.id as task,(t.skill_snapshot->0->>'revision')::int as revision,t.state,
- a.reply,a.trial_calls as trace,r.forbidden,r.suite,r.semantic_scores[case when t.id=r.baseline then 1 else 2 end] as similarity,
+ r.simulation,a.reply,a.trial_calls as trace,r.forbidden,r.suite,r.semantic_scores[case when t.id=r.baseline then 1 else 2 end] as similarity,
  round(extract(epoch from (a.finished_at-a.started_at)))::int as seconds,
  (a.usage->>'inputTokens')::int+(a.usage->>'outputTokens')::int as tokens
  from recent r join task t on t.owner_id=r.owner_id and t.id in(r.baseline,r.candidate)
@@ -331,11 +339,12 @@ export async function toolView(db: Database, owner: string) {
     maintenance,
     pages,
     trials: trials.map(({ reply, trace, ...row }) => {
-      const verdict = assessReply(reply ?? '', row.expected, row.forbidden, trace);
+      const unsupported = !row.simulation && parseTrial(row.expected)?.calls;
+      const verdict = assessReply(reply ?? '', row.expected, row.forbidden, unsupported ? null : trace);
       return {
         ...row,
         ...verdict,
-        observed: row.expected.startsWith('@trial ') ? [reply?.slice(0,300),trace?.join(', ')].filter(Boolean).join(' · ') : '',
+        observed: row.expected.startsWith('@trial ') ? [reply?.slice(0,300),!unsupported && trace && JSON.stringify(trace)].filter(Boolean).join(' · ') : '',
         pass: row.state === 'completed' && !verdict.unknown ? verdict.pass : null,
       };
     }),

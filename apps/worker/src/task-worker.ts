@@ -3,7 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import {groundedSuggestion,type Suggestion,defaultTaskCapacity, type Delegation, type ResearchSource, type TaskFailure, type ToolArguments } from '@overdot/core';
 import { allowedOpenAIModels } from '@overdot/core/config';
 import { ProviderFailure, deterministicRuntime } from '@overdot/agents';
-import { invokeControlledTool } from '@overdot/agents/controlled-mcp';
+import { invokeControlledTool, referenceValues } from '@overdot/agents/controlled-mcp';
 import type { ClaimedTask, TaskQueue } from '@overdot/db/queue';
 import type { DocumentForRun } from './document-work';
 import type { ResearchFetch } from './research';
@@ -53,17 +53,27 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
       const result = { reply: JSON.stringify(output), wordCount: null, trialCalls: [action.tool + ":" + action.parameters.code] };
       if (!await queue.checkpoint(task, result, { fingerprint: action.fingerprint, result: output })) throw new ExecutionFailure('tool_unavailable');
     } else {
-      const runtime = task.secondaryModel?resilientRuntime(task,resolve,model=>queue.switchModel(task,model)):await resolve(task);
+      const runtime = task.secondaryModel && !prepared.trial ?resilientRuntime(task,resolve,model=>queue.switchModel(task,model)):await resolve(task);
       if (task.catalogConnection && !await queue.allowsModelTool(task, 'read_catalog')) throw new ExecutionFailure('tool_unavailable');
       const trialCalls: string[] = [];
-      const readCatalog = task.catalogConnection ? async (parameters: ToolArguments) => {
+      const simulate = async (tool: 'read_catalog' | 'stage_review', parameters: ToolArguments) => {
+        signal.throwIfAborted();
+        if (!await queue.recordSimulation(task,tool,parameters)) throw new ProviderFailure('execution_budget');
+      };
+      const readCatalog = prepared.simulateTools ? async (parameters: ToolArguments) => {
+        await simulate('read_catalog',parameters);
+        return { code: parameters.code, reference: referenceValues[parameters.code] };
+      } : task.catalogConnection ? async (parameters: ToolArguments) => {
         const admission = await queue.admitTool(task, 'read_catalog');
         if (admission) throw new ProviderFailure(admission);
         trialCalls.push('read_catalog:' + parameters.code);
         return invokeControlledTool('read_catalog', parameters, signal);
       } : undefined;
       if (task.reviewConnection && !await queue.allowsModelTool(task, 'stage_review')) throw new ExecutionFailure('tool_unavailable');
-      const proposeReview = task.reviewConnection ? async (parameters: ToolArguments) => {
+      const proposeReview = prepared.simulateTools ? async (parameters: ToolArguments) => {
+        await simulate('stage_review',parameters);
+        return { pending: true } as const;
+      } : task.reviewConnection ? async (parameters: ToolArguments) => {
         if (!await queue.propose(task, parameters)) throw new ProviderFailure('tool_unavailable');
         suspension.abort();
         return { pending: true } as const;
@@ -141,7 +151,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
       const result = await collectAgentResult(selectedRuntime, {
         suggestLesson,
         readConnection,dynamicRange:task.connectorPin?.dynamic,
-        ...task,eventData:prepared.eventData, references: prepared.references, attachments: prepared.attachments, visuals, research, searchWeb, document, readCatalog, proposeReview, collaboration,
+        ...task,simulateTools:prepared.simulateTools,eventData:prepared.eventData, references: prepared.references, attachments: prepared.attachments, visuals, research, searchWeb, document, readCatalog, proposeReview, collaboration,
         admitWordCount: async () => {
           const admission = await queue.admitTool(task);
           if (admission) throw new ProviderFailure(admission);

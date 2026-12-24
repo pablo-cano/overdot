@@ -183,6 +183,9 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
         if (task?.state !== 'running') return null;
         const scope = await childScope(tx, task);
         if (scope === null) return null;
+        const [trial] = task.skills.length === 1 ? (await tx.execute<{ simulation: number | null }>(
+          sql`select simulation from skill_trial where owner_id=${task.ownerId} and (baseline=${task.id} or candidate=${task.id})`,
+        )).rows : [];
         const shareKnowledge = task.includeKnowledge && (scope?.knowledgeAccess ?? await agentAllowsKnowledge(tx, task.ownerId, task.agentId));
         const references = shareKnowledge ? await referencesForRun(tx, { ...task, prompt: task.objective }, !!scope) : [];
         const attachments = await attachedContext(tx, task.ownerId, task, task.attachmentIds,task.objective);
@@ -190,6 +193,7 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
         const documentPages = documentReceipts(attachments);
         if (documentPages.length) await tx.update(taskAttempts).set({ documentPages }).where(attemptIdentity(task.id,claim.number));
         return {
+          trial: !!trial, simulateTools: trial?.simulation === 1,
           eventData:task.eventData, references, attachments, shareKnowledge, collaborators: claim.number < maxTaskAttempts ? await availableCollaborators(tx, task) : [],
           results: task.joining ? await delegatedResults(tx, task) : undefined, priorWork: task.joining ? await priorWork(tx, task) : undefined,
         };
@@ -280,6 +284,19 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
           if (!connection || !await allowsScopedTool(tx, task, connection, tool)) return 'tool_unavailable' as const;
         } else if (await childScope(tx, task) === null) return 'delegation_denied' as const;
         return await consumeTool(tx, task) ? undefined : 'execution_budget' as const;
+      });
+    },
+    async recordSimulation(claim: TaskClaim, tool: ControlledTool, parameters: ToolArguments) {
+      return db.transaction(async tx => {
+        const task = await authorizedLease(tx, claim);
+        if (task?.state !== 'running' || task.catalogConnection || task.reviewConnection) return false;
+        const call = tool + ':' + toolArgumentsSchema.parse(parameters).code;
+        const [row] = await tx.update(taskAttempts).set({
+          trialCalls: sql`coalesce(trial_calls,'[]'::jsonb) || jsonb_build_array(${call}::text)`,
+        }).where(and(attemptIdentity(task.id,claim.number), sql`dispatched_at is not null and checkpoint_at is null
+          and exists(select from skill_trial where owner_id=${task.ownerId} and simulation=1 and (baseline=${task.id} or candidate=${task.id}))`))
+          .returning({ number: taskAttempts.number });
+        return !!row && await consumeTool(tx,task);
       });
     },
     async allowsModelTool(claim: TaskClaim, tool: ControlledTool) {

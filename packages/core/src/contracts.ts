@@ -93,7 +93,7 @@ export const turnSnapshotSchema = z.object({
   finishedAt: z.iso.datetime().nullable().optional(),
   createdAt: z.iso.datetime(),
 });
-export const apiErrorSchema = z.enum(['unreadableDocument','unauthenticated', 'forbidden', 'notFound', 'invalid', 'busy', 'idempotencyConflict', 'revisionConflict', 'providerUnavailable', 'unexpected']);
+export const apiErrorSchema = z.enum(['trialUnavailable','unreadableDocument','unauthenticated', 'forbidden', 'notFound', 'invalid', 'busy', 'idempotencyConflict', 'revisionConflict', 'providerUnavailable', 'unexpected']);
 
 export type TurnSnapshot = z.infer<typeof turnSnapshotSchema>;
 export type ApiError = z.infer<typeof apiErrorSchema>;

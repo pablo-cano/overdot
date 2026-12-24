@@ -3,7 +3,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { controlledToolSchema, controlledTools, toolArgumentsSchema, toolOutputSchema, type ControlledTool, type ToolArguments, type ToolOutput } from '@overdot/core';
 
-const referenceValues = { ALPHA: 17, BETA: 29 };
+export const referenceValues = { ALPHA: 17, BETA: 29 } as const;
 const serverIdentity = { name: 'overdot-reference', version: '1.0.0' };
 
 async function throughMcp<T>(signal: AbortSignal, authorized: ControlledTool | undefined, request: (client: Client, timeout: { signal: AbortSignal; timeout: number }) => Promise<T>) {

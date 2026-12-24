@@ -384,6 +384,7 @@ export function Trials({
       <h2 className={heading}>{t('Advance.trial')}</h2>
       <p>
         {t('Workflows.rubric')} {t('Workspace.demoHint')}
+        <span className="block">{t('Workflows.simulation')}</span>
       </p>
       {options.length && agents.length ? (
         <form
@@ -494,52 +495,44 @@ export function Trials({
       {trials
         .filter((_, i) => i % 2 === 0)
         .map((a, i) => (
-          <div className="grid gap-2 rounded-xl border p-3" key={a.id}>
+          <div className="grid min-w-0 gap-2 rounded-xl border p-3 [overflow-wrap:anywhere]" key={a.id}>
             <p className="break-words">
               <strong>
                 {a.name} · {a.model ?? t('Agents.defaultName')}
               </strong>{' '}
               · {a.prompt}
+              {a.simulation && <span className="block">{t('Workflows.simulated')} · v{a.simulation}</span>}
               {regression(a, trials[i * 2 + 1]) && (
                 <strong className="block text-danger">{t('Flow.regression')}</strong>
               )}
             </p>
-            {options.some((s) => s.skillId === a.skill) && (
-              <Button
-                disabled={busy}
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  const revision = options.find((s) => s.skillId === a.skill)!.revision;
-                  if (window.confirm(t('Flow.repeat')))
-                    send({
-                      action: 'trial',
-                      skill: a.skill,
-                      id: crypto.randomUUID(),
-                      revision,
-                      agent: a.agent,
-                      prompt: a.prompt,
-                      expected: a.expected,
-                      forbidden: a.forbidden,
-                      confirm: true,
+            {options.filter(s => s.skillId === a.skill).map(skill => {
+              const original = a.revision + 1;
+              const versions = original < skill.revision ? [original, skill.revision] : [skill.revision];
+              return <div key={skill.skillId} className="flex flex-wrap gap-2">
+                {versions.map(revision => {
+                  const label = t(revision === skill.revision ? 'Flow.repeat' : 'Workflows.repeatPair');
+                  return <Button key={revision} className="h-auto min-h-9 max-w-full py-2 whitespace-normal" disabled={busy} size="sm" variant="outline" onClick={() => {
+                    if (window.confirm(label)) send({
+                      action: 'trial', skill: a.skill, id: crypto.randomUUID(), revision, agent: a.agent,
+                      prompt: a.prompt, expected: a.expected, forbidden: a.forbidden, confirm: true,
                     });
-                }}
-              >
-                {t('Flow.repeat')}
-              </Button>
-            )}
+                  }}>{label} · {revision - 1} / {revision}</Button>;
+                })}
+              </div>;
+            })}
             <p className="break-words text-muted-foreground">
               {t('Advance.expected')} · {a.expected}{' '}
               {a.forbidden && ' · ' + t('Workflows.forbidden') + ' · ' + a.forbidden}
             </p>
             {trials.slice(i * 2, i * 2 + 2).map((row) => (
               <Link
-                className="flex flex-wrap justify-between gap-2 rounded-lg bg-muted p-2"
+                className="flex min-w-0 flex-wrap justify-between gap-2 rounded-lg bg-muted p-2"
                 href={'/workspace/tasks/' + row.task}
                 key={row.task}
               >
                 <span className="underline">
-                  {row.revision} ·{' '}
+                  {row.revision} · {row.model ?? t('Agents.defaultName')} ·{' '}
                   {t(trialLabel(row))}
                 </span>
                 <span>
