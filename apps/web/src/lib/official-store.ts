@@ -21,9 +21,10 @@ export function catalogRows(data: z.infer<typeof catalogSchema>): Release[] {
   return data.items.map(item => ({ ...item, created: null, installed: 0 }));
 }
 
-export async function fetchOfficialCatalog(locale: Locale) {
-  const response = await fetch(officialStore + '/catalog/v2/' + localeSchema.parse(locale), {
-    credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: AbortSignal.timeout(10000),
+async function fetchPage(locale: Locale, page: number, signal: AbortSignal) {
+  const path = page === 1 ? '/catalog/v2/' : '/catalog/v2/' + page + '/';
+  const response = await fetch(officialStore + path + localeSchema.parse(locale), {
+    credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal,
   });
   const reader = response.body?.getReader();
   if (!reader || !response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/json') {
@@ -44,5 +45,19 @@ export async function fetchOfficialCatalog(locale: Locale) {
   }
   const catalog = catalogSchema.parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, length))));
   if (catalog.locale !== locale) throw Error('Unexpected catalog locale');
-  return catalogRows(catalog);
+  return { rows: catalogRows(catalog), pages: response.headers.get('X-Overdot-Catalog-V2-Pages') };
+}
+
+export async function fetchOfficialCatalog(locale: Locale) {
+  const signal = AbortSignal.timeout(10000);
+  const first = await fetchPage(locale, 1, signal);
+  const count = first.pages ?? '1';
+  if (!/^[1-3]$/u.test(count)) throw Error('Invalid catalog page count');
+  const rows = first.rows;
+  for (let page = 2; page <= Number(count); page++) {
+    const next = await fetchPage(locale, page, signal);
+    rows.push(...next.rows);
+  }
+  if (new Set(rows.map(row => row.series)).size !== rows.length) throw Error('Duplicate catalog series');
+  return rows;
 }
