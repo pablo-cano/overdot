@@ -20,7 +20,7 @@ type Data = Awaited<ReturnType<typeof toolView>>;
 type Memory = Awaited<ReturnType<typeof practiceView>>;
 const box = 'grid min-w-0 gap-4 rounded-2xl border bg-card p-4 text-sm sm:p-6';
 const heading = 'cursor-pointer text-lg font-semibold';
-function useTool() {
+export function useTool() {
   const t = useTranslations();
   const router = useRouter();
   const [busy, start] = useTransition();

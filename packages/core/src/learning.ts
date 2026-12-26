@@ -126,3 +126,9 @@ export function draftLesson(input: {
     .replace(/\p{Cs}/gu, '');
   return { title: titleOf(parts[0]!), body };
 }
+
+export function caseChange(previous:boolean|null, current:boolean|null):'pass'|'fail'|'improved'|'regressed'|'unknown'{
+  if(current===null)return 'unknown';
+  if(previous===null||current===previous)return current?'pass':'fail';
+  return current?'improved':'regressed';
+}

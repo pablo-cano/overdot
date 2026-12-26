@@ -10,7 +10,14 @@ const text = (max: number) =>
     .refine((v) => !v.includes('\0'));
 const revision = z.int32().positive();
 export const widgets = ['tasks', 'memory', 'outcomes', 'connections'] as const;
+export const caseSample=testCase.extend({
+  category:text(60).refine(suitableLesson),evidence:text(480).refine(suitableLesson),
+  skill:z.uuid().optional(),source:z.strictObject({id:z.uuid(),lane:z.enum(['task','turn'])}).optional(),
+}).refine(value=>!value.expected.startsWith('@trial '));
+export type CaseSample=z.infer<typeof caseSample>;
 export const studioTool = z.discriminatedUnion('action', [
+  z.strictObject({action:z.literal('saveCase'),id:z.uuid(),revision:z.int().min(0),agent:z.uuid(),project:z.uuid().optional(),sample:caseSample}),
+  z.strictObject({action:z.literal('runCases'),id:z.uuid(),agent:z.uuid(),confirm:z.literal(true),cases:z.array(z.strictObject({id:z.uuid(),revision})).min(1).max(4).refine(rows=>new Set(rows.map(r=>r.id)).size===rows.length)}),
   z.strictObject({
     action: z.literal('observe'),
     id: z.uuid(),

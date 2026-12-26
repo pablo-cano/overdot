@@ -1,4 +1,27 @@
 {
+  "CaseBook": {
+    "title": "Biblioteca de evaluaciones",
+    "from": "Tarea o conversación finalizada",
+    "preview": "Elimina los datos sensibles antes de guardar una revisión.",
+    "category": "Categoría",
+    "project": "Proyecto",
+    "agent": "Agente",
+    "prompt": "Entrada",
+    "expected": "Términos esperados, uno por línea",
+    "forbidden": "Términos prohibidos",
+    "evidence": "Evidencia y corrección",
+    "edit": "Editar una nueva revisión",
+    "new": "Nuevo caso",
+    "run": "Ejecutar casos seleccionados",
+    "confirm": "Usar los ajustes y skills actuales del agente. Las solicitudes al modelo pueden tener coste.",
+    "history": "Comparaciones recientes",
+    "unknown": "Sin conclusión",
+    "improved": "Mejora",
+    "regressed": "Regresión",
+    "pass": "Superado",
+    "fail": "Fallido",
+    "advice": "Revisa las instrucciones según estos términos y repite la prueba."
+  },
   "Fields": {
     "title": "Revisar campos",
     "label": "Etiqueta del campo",

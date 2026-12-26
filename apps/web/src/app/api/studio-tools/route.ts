@@ -12,7 +12,7 @@ export function POST(request: Request) {
       scope.actorId,
       form,
       (await getPreferences()).locale,
-      form.action === 'fallback' || form.action === 'trial' ? await modelPermission(owner) : () => false,
+      form.action === 'runCases' || form.action === 'fallback' || form.action === 'trial' ? await modelPermission(owner) : () => false,
     );
     return typeof result === 'string' ? apiError(result) : json(result);
   });

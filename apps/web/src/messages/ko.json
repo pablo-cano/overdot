@@ -1,4 +1,27 @@
 {
+  "CaseBook": {
+    "title": "평가 라이브러리",
+    "from": "완료한 작업 또는 대화",
+    "preview": "저장 전에 민감한 정보를 지우세요.",
+    "category": "분류",
+    "project": "프로젝트",
+    "agent": "에이전트",
+    "prompt": "입력",
+    "expected": "필수 용어, 한 줄에 하나",
+    "forbidden": "금지 용어",
+    "evidence": "근거 및 수정",
+    "edit": "새 버전 편집",
+    "new": "새 사례",
+    "run": "선택한 사례 실행",
+    "confirm": "현재 에이전트 설정과 스킬을 사용합니다. 모델 요청에 요금이 발생할 수 있습니다.",
+    "history": "최근 비교",
+    "unknown": "판단 보류",
+    "improved": "개선",
+    "regressed": "성능 저하",
+    "pass": "통과",
+    "fail": "실패",
+    "advice": "다음 용어에 맞게 지침을 검토한 뒤 다시 테스트하세요."
+  },
   "Fields": {
     "title": "필드 검토",
     "label": "필드 이름",

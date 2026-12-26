@@ -1,4 +1,27 @@
 {
+  "CaseBook": {
+    "title": "Evaluierungsbibliothek",
+    "from": "Abgeschlossene Aufgabe oder Chat",
+    "preview": "Vertrauliche Angaben vor dem Speichern entfernen.",
+    "category": "Kategorie",
+    "project": "Projekt",
+    "agent": "Agent",
+    "prompt": "Eingabe",
+    "expected": "Erwartete Begriffe, einer pro Zeile",
+    "forbidden": "Unzulässige Begriffe",
+    "evidence": "Beleg und Korrektur",
+    "edit": "Neue Version bearbeiten",
+    "new": "Neuer Fall",
+    "run": "Auswahl ausführen",
+    "confirm": "Aktuelle Einstellungen und Skills verwenden. Modellanfragen können kostenpflichtig sein.",
+    "history": "Letzte Vergleiche",
+    "unknown": "Unklar",
+    "improved": "Verbessert",
+    "regressed": "Rückschritt",
+    "pass": "Bestanden",
+    "fail": "Fehlgeschlagen",
+    "advice": "Anweisungen anhand dieser Begriffe prüfen und erneut testen."
+  },
   "Fields": {
     "title": "Felder prüfen",
     "label": "Feldbezeichnung",

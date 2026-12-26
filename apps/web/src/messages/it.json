@@ -1,4 +1,27 @@
 {
+  "CaseBook": {
+    "title": "Libreria delle valutazioni",
+    "from": "Attività o chat conclusa",
+    "preview": "Rimuovi i dati sensibili prima di salvare.",
+    "category": "Categoria",
+    "project": "Progetto",
+    "agent": "Agente",
+    "prompt": "Input",
+    "expected": "Termini attesi, uno per riga",
+    "forbidden": "Termini vietati",
+    "evidence": "Prova e correzione",
+    "edit": "Modifica una nuova versione",
+    "new": "Nuovo caso",
+    "run": "Esegui i casi selezionati",
+    "confirm": "Usa impostazioni e skill attuali. Le richieste al modello possono avere un costo.",
+    "history": "Confronti recenti",
+    "unknown": "Inconcludente",
+    "improved": "Miglioramento",
+    "regressed": "Regressione",
+    "pass": "Superato",
+    "fail": "Non superato",
+    "advice": "Rivedi le istruzioni in base ai termini e riprova."
+  },
   "Fields": {
     "title": "Rivedi campi",
     "label": "Etichetta del campo",

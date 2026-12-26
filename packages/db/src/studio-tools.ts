@@ -1,3 +1,4 @@
+import {saveCase,runCases} from './cases';
 import { embed } from './semantic';
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
 import type { ApiError, Locale, ModelPermission, SkillRevision, StudioTool, widgets } from '@overdot/core';
@@ -56,6 +57,13 @@ export async function studioTools(
     return await db.transaction(async (tx) => {
       if (!(await lockWorkspaceManager(tx, owner, actor))) return 'forbidden' as const;
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
+      if(form.action==='saveCase'||form.action==='runCases'){
+        if(actor!==owner)return 'forbidden' as const;
+        if(form.action==='saveCase')return saveCase(tx,owner,form);
+        const reason=await runCases(tx,owner,form,locale,permit);
+        if(reason)throw new TrialError(reason);
+        return {};
+      }
       if (form.action === 'observe' || form.action === 'acknowledge') {
         if (actor !== owner) return 'forbidden' as const;
         const changed = await tx.execute(

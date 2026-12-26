@@ -1,3 +1,6 @@
+import { studioTools, caseLibrary, advanceFlow } from '@overdot/db/workspace';
+import { executeTask } from '../apps/worker/src/task-worker.ts';
+import { taskQueue } from '../packages/db/src/task-queue.ts';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { workspaceRepository, saveReview, fieldReviews, startFlow } from '@overdot/db/workspace';
@@ -56,4 +59,59 @@ await withTestDatabase(async ({ db, root, rows }) => {
   const [first] = await rows('select id,event_data from task where request_id=$1', [id]);
   assert.equal(first.event_data.fields[0].value, '1090');
   console.log('Isolated field review and explicit handoff passed');
+  const queue = taskQueue(db);
+  async function execute() {
+    const claim = await queue.claim(8000);
+    assert.ok(claim);
+    assert.equal(claim.reviewConnection, null);
+    await executeTask(queue, claim, new AbortController().signal, 8000);
+    return claim.id;
+  }
+  assert.equal(await execute(), first.id);
+  assert.ok(await advanceFlow(db, () => []));
+  const snapshot = async (key) =>
+    (await rows('select revision,current_task task,status from work_chain where id=$1', [key]))[0];
+  const waiting = await snapshot(id);
+  assert.equal(waiting.status, 'waiting');
+  const decision = { action: 'decision', id, task: waiting.task, revision: waiting.revision, approve: true };
+  assert.deepEqual(await startFlow(db, owner, decision, 'en', permit), { id });
+  const checked = await execute();
+  await advanceFlow(db, () => []);
+  assert.equal((await snapshot(id)).status, 'done');
+  const library = () => caseLibrary(db, owner);
+  const source = (await library()).originals.find((o) => o.id === checked);
+  const saved = {
+    action: 'saveCase',
+    id: randomUUID(),
+    revision: 0,
+    agent,
+    project,
+    sample: {
+      category: 'Invoice',
+      source: { lane: 'task', id: checked },
+      prompt: source.prompt,
+      expected: '1090 EUR',
+      evidence: 'Invoice total corrected to 1090 EUR',
+    },
+  };
+  const send = (form, actor = owner) => studioTools(db, actor, actor, form, 'en', permit);
+  assert.equal(await send(saved, other), 'notFound');
+  assert.deepEqual(await send(saved), {});
+  assert.equal(await send(saved), 'revisionConflict');
+  const run = {
+    action: 'runCases',
+    id: randomUUID(),
+    agent,
+    cases: [{ id: saved.id, revision: 1 }],
+    confirm: true,
+  };
+  assert.deepEqual(await send(run), {});
+  assert.equal(await send(run), 'idempotencyConflict');
+  assert.equal((await library()).history[0].pass, null);
+  await execute();
+  assert.equal((await library()).history[0].pass, false);
+  assert.deepEqual(await send({ ...saved, revision: 1 }), {});
+  assert.equal(await send({ ...run, id: randomUUID() }), 'revisionConflict');
+  assert.equal((await library()).records.length, 2);
+  console.log('Human approval, corrected case, revision and isolated suite passed');
 });

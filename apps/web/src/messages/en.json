@@ -1,4 +1,27 @@
 {
+  "CaseBook": {
+    "title": "Evaluation library",
+    "from": "Completed task or chat",
+    "preview": "Remove sensitive details before saving a revision.",
+    "category": "Category",
+    "project": "Project",
+    "agent": "Agent",
+    "prompt": "Input",
+    "expected": "Expected terms, one per line",
+    "forbidden": "Forbidden terms",
+    "evidence": "Evidence and correction",
+    "edit": "Edit a new revision",
+    "new": "New case",
+    "run": "Run selected cases",
+    "confirm": "Use this agent’s current settings and skills. Model requests may cost money.",
+    "history": "Recent comparisons",
+    "unknown": "Inconclusive",
+    "improved": "Improved",
+    "regressed": "Regression",
+    "pass": "Passed",
+    "fail": "Failed",
+    "advice": "Review the instructions against these terms and test again."
+  },
   "Fields": {
     "title": "Review fields",
     "label": "Field label",

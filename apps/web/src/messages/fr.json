@@ -1,4 +1,27 @@
 {
+  "CaseBook": {
+    "title": "Bibliothèque d’évaluation",
+    "from": "Tâche ou discussion terminée",
+    "preview": "Retirez les données sensibles avant d’enregistrer.",
+    "category": "Catégorie",
+    "project": "Projet",
+    "agent": "Agent",
+    "prompt": "Entrée",
+    "expected": "Termes attendus, un par ligne",
+    "forbidden": "Termes interdits",
+    "evidence": "Preuve et correction",
+    "edit": "Modifier une nouvelle version",
+    "new": "Nouveau cas",
+    "run": "Exécuter les cas sélectionnés",
+    "confirm": "Utiliser les réglages et compétences actuels. Les requêtes au modèle peuvent être payantes.",
+    "history": "Comparaisons récentes",
+    "unknown": "Non concluant",
+    "improved": "Amélioration",
+    "regressed": "Régression",
+    "pass": "Réussi",
+    "fail": "Échec",
+    "advice": "Vérifiez les instructions selon ces termes et refaites le test."
+  },
   "Fields": {
     "title": "Vérifier les champs",
     "label": "Libellé du champ",

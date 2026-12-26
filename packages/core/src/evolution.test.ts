@@ -37,3 +37,13 @@ test('Field evidence, OCR corrections, repeated rows and cross-field checks', ()
   );
   assert.equal(reviewCsv([['=SUM(A1)', '"']]), `"'=SUM(A1)",""""`);
 });
+
+import { caseChange } from './learning';
+import { assessReply } from './workflows';
+test('Classify corrected answers without calling missing observations failures', () => {
+  const first = assessReply('Total 100 EUR', '1090 EUR').pass;
+  const second = assessReply('Total 1090 EUR', '1090 EUR').pass;
+  assert.equal(caseChange(first, second), 'improved');
+  assert.equal(caseChange(second, first), 'regressed');
+  assert.equal(caseChange(second, null), 'unknown');
+});
