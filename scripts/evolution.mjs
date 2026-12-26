@@ -315,6 +315,24 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal(results.length,5);
   assert.equal(results.filter(r=>r.pass).length,4);
   console.log('Five pinned evaluation cases respected a single slot');
+  const repairId=randomUUID();
+  assert.deepEqual(await launch(owner,{action:'chain',agent,id:repairId,steps:[
+    {prompt:'Read invoice',review:false},{prompt:'Report amount',expect:'@exact 17',review:false}
+  ]}),{id:repairId});
+  const kept=await execute();
+  await advanceFlow(db,()=>[]);
+  await execute();
+  await advanceFlow(db,()=>[]);
+  const broken=await snapshot(repairId);
+  assert.equal(broken.status,'failed');
+  const repair={action:'recover',id:repairId,task:broken.task,revision:broken.revision,objective:'Return just the number'};
+  assert.deepEqual(await launch(owner,repair),{id:repairId});
+  assert.equal(await launch(owner,repair),'revisionConflict');
+  assert.deepEqual((await rows('select history from work_chain where id=$1',[repairId]))[0].history,[kept]);
+  await execute(async()=>async function*(){yield {type:'text',delta:'17'}});
+  await advanceFlow(db,()=>[]);
+  assert.equal((await snapshot(repairId)).status,'done');
+  console.log('Manual repair after a local count preserved the first step');
   const {routeText}=await import('../packages/db/src/routing.ts');
   const {policies}=await import('@overdot/db/workspace');
   const primary='gpt-5.4-mini',candidate='gpt-5.4-nano';

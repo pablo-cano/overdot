@@ -179,7 +179,14 @@ async function recoveryAllowed(tx:TaskTransaction,failed:typeof tasks.$inferSele
     const [pinned]=(await tx.execute<{definition:import('@overdot/core').Blueprint}>(sql`select definition from workflow_blueprint where owner_id=${run.owner} and id=${run.blueprint} and revision=${run.blueprintRevision}`)).rows;
     if(!pinned||!await matchesSkill(tx,run.owner,failed.agentId,pinned.definition.steps[run.position]?.skill))return false;
   }
-  return !failed.toolUses && !failed.codingRepositoryId && !failed.researchUrls.length && !failed.connectorPin;
+  if(failed.codingRepositoryId || failed.researchUrls.length || failed.connectorPin || failed.searchWeb ||
+    failed.catalogConnection || failed.reviewConnection || failed.maxChildren)return false;
+  if(!failed.toolUses)return true;
+  if(!failed.rehearsal || failed.provider!=='deterministic' || failed.state!=='completed' ||
+    failed.toolUses!==1 || failed.attemptCount!==1)return false;
+  const count=await tx.execute(sql`select from task_attempt where task_id=${failed.id} and number=1
+    and state='completed' and checkpoint_at is not null and word_count is not null and model_requests=0`);
+  return count.rowCount===1;
 }
 async function recoverAlternative(tx:TaskTransaction,run:Chain,objective:string,permit:ModelPermission){
   const [failed]=await tx.select().from(tasks).where(eq(tasks.id,run.task));
