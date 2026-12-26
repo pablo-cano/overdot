@@ -20,9 +20,9 @@ Open the map from a chat or task. Check the prepared selections, page coverage, 
 
 In Learning, select a completed task or reply. Remove private data, edit the standalone prompt, record the correction and name the category. Include the facts the agent will need. A case stores the prompt and grading criteria independently of the original session. Runs do not reopen attachments, call external tools or import project memory.
 
-Choose up to four current cases, check the selected agent and confirm. Use separate lines for required phrases and a vertical bar for alternatives. A regression requires a previous pass and a new miss on the same case version. Review the evidence yourself before editing an agent or skill. A missing answer is inconclusive.
+The default batch holds four cases. Choose up to twelve current cases, set the shared request allowance and parallelism, check the selected agent and confirm. See [the batch example](platform.md#0923--compare-saved-cases) for import and grading rules. Use separate lines for required phrases and a vertical bar for alternatives. A regression requires a previous pass and a new miss on the same case version. Review the evidence yourself before editing an agent or skill. A missing answer is inconclusive.
 
-In Learning or System Monitor, compare equivalent observations for one agent, case revision, language and configuration. Separate local simulations from provider runs. Cost needs both rates in USD per million tokens and complete usage for single requests. A tie, missing data or a lack of comparable models can leave the recommendation blank. Model selection remains manual.
+In Learning or System Monitor, compare equivalent observations for one agent, case revision, language and configuration. Separate local simulations from provider runs. Cost needs both rates in USD per million tokens and complete usage for single requests. A tie, missing data or a lack of comparable models can leave the recommendation blank. The comparison itself never changes the model. An administrator can separately opt into [model routing](platform.md#0922--optional-model-routing) for eligible text tasks.
 
 ## Resume or reuse a process
 

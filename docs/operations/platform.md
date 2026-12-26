@@ -121,7 +121,7 @@ Studio remembers the selected template revision in the URL. Inputs stay in memor
 
 ## 0.9.15 · Observe concurrent work
 
-Use `client.tasks.waitAll(ids, {timeoutMs: 120000, signal})` for concurrent results. Waiting for a workflow returns at a decision or terminal state. To continue observing across decisions, iterate `client.workflows.watch(id)`. The CLI accepts `workflow ID`, `usage` and `wait-all ID ID`. Keep each write UUID and repeat the original request to recover a lost resource ID.
+Use `client.tasks.waitAll(ids, {timeoutMs: 120000, signal})` for concurrent results. Both `tasks:read` and `results:read` are needed. A key with only `tasks:read` can observe status with `client.tasks.watch(id)` but cannot retrieve the final answer. Waiting for a workflow returns at a decision or terminal state. To continue observing across decisions, iterate `client.workflows.watch(id)`. The CLI accepts `workflow ID`, `usage` and `wait-all ID ID`. Keep each write UUID and repeat the original request to recover a lost resource ID.
 
 Request task or workflow status with `Accept: text/event-stream`. Status events carry the current snapshot. Workflow snapshots include step, hold, escalation and current vote count. Pass the last opaque ID as Last-Event-ID to suppress an unchanged snapshot. Intermediate changes may coalesce. Read the separate numbered task event log to replay task history. A heartbeat or change arrives about every 2.5 seconds. Each connection ends within about 25 seconds, with a limit of six connections per credential per Web process. Each refresh checks the current grants and releases the database connection.
 
