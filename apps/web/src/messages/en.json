@@ -643,6 +643,7 @@
     "help": "Steps run in order. Each uses up to 4,000 characters from the selected result. Conditions test the previous step. Reviewers must not have worked on earlier steps. Each task counts toward usage."
   },
   "Reliability": {
+    "alternative": "Optional fallback before dispatch · once per personal run",
     "limit": "Model request limit per flow",
     "expect": "Expected text in the result (optional)",
     "used": "Model requests · {used} / {cap}",

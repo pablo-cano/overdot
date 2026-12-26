@@ -142,3 +142,7 @@ Daily p50, p95 and p99 include the time between creation and completion. They us
 ## 0.9.18 · Progress warnings
 
 Office, task details and Monitor flag two minutes without a new running event or five minutes waiting for dependencies. A quiet task can still be working. Review the Worker and child tasks before intervening. A second consecutive execution error stops automatic retry. Interrupted leases keep their own recovery rules. Repeated identical controlled reads, incomplete output and exhausted budgets have separate guidance. The indicators use task events and failure codes only.
+
+## 0.9.19 · Alternative step
+
+In a personal blueprint define an optional backup instruction and check the rendered values before starting. The Worker can use it once per run after a tool, provider or interruption failure before dispatch. It reuses the saved input and checks prior references, the agent configuration, required skills, remaining flow requests and deadline. It cannot change the model or the agent. External application runs, shared review, device checks, a task-specific restriction or any possible dispatch exclude automatic replacement. Review the failed task and the new objective in the flow. Uncertain actions require separate reconciliation.

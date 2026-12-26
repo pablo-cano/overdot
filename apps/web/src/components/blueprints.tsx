@@ -435,6 +435,9 @@ export function Blueprints({
                 {all('CaseBook.expected')}
                 <Input value={s.expect} maxLength={120} onChange={(e) => patch(i, { expect: e.target.value })} />
               </label>
+              {!team&&<label>{all('Reliability.alternative')}
+                <Textarea maxLength={1200} value={s.alternative??''} onChange={e=>patch(i,{alternative:e.target.value||undefined})}/>
+              </label>}
               {!!i && (
                 <>
                   <label>
@@ -589,6 +592,7 @@ export function Blueprints({
             {(preview ?? draft.steps).map((s, i) => (
               <label key={i} className="break-all">
                 {i + 1} · {s.prompt}
+                {s.alternative&&<span className="block">{all('Reliability.alternative')} · {s.alternative}</span>}
                 <select
                   className={select}
                   value={mapped[i]}

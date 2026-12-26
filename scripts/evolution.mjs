@@ -208,6 +208,7 @@ await withTestDatabase(async ({ db, root, rows }) => {
     steps: original.plan.map((s, i) => ({
       role: 'Analyst',
       prompt: s.prompt + ' $input',
+      alternative:i?'Review original $input without the unavailable tool':undefined,
       independent: false,
       manual: false,
       review: i > 0,
@@ -244,6 +245,14 @@ await withTestDatabase(async ({ db, root, rows }) => {
     approve: true,
   };
   assert.deepEqual(await launch(owner, approval), { id: nextRun.id });
+  const blocked=await queue.claim(8000);
+  assert.equal(await queue.settle(blocked,'tool_unavailable'),'failed');
+  assert.ok(await advanceFlow(db,()=>[]));
+  const resumed=await snapshot(nextRun.id);
+  assert.equal(resumed.status,'running');
+  const [reused]=await rows('select a.event_data=b.event_data same,b.objective from task a,task b where a.id=$1 and b.id=$2',[blocked.id,resumed.task]);
+  assert.ok(reused.same);
+  assert.match(reused.objective,/original December/);
   await execute();
   await advanceFlow(db, () => []);
   assert.equal((await snapshot(nextRun.id)).status, 'done');

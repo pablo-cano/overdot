@@ -56,7 +56,7 @@ export async function templateChain(
     !steps ||
     steps.some(
       (s) =>
-        s.prompt.length > 4000 || (s.otherwise !== undefined && (!s.otherwise.trim() || s.otherwise.length > 4000)),
+        s.prompt.length > 4000 || (s.alternative!==undefined&&(!s.alternative.trim()||s.alternative.length>4000)) || (s.otherwise !== undefined && (!s.otherwise.trim() || s.otherwise.length > 4000)),
     )
   )
     return;

@@ -161,7 +161,54 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
   const kind = blocked ? 'blocked' : approval === false ? 'rejected' : status === 'waiting' ? 'review'
     : status === 'running' ? (approval ? 'approved' : 'handoff') : status;
   await recordStep(tx, run.owner, run.id, run.task, kind, receipt.result);
+  if(status==='failed' && run.blueprint && !run.coordinator && !run.conversationId && !run.recoveries && run.requests<run.requestCap){
+    const alternative=run.plan[run.position]?.alternative;
+    if(alternative && alternative!==run.objective)await recoverAlternative(tx,run,alternative,permit);
+  }
   if (status==='done') await freezeRecipe(tx,run.owner,run.id);
+}
+async function recoveryAllowed(tx:TaskTransaction,failed:typeof tasks.$inferSelect,run:Chain){
+  const limits=await taskLimits(tx,failed);
+  if(run.recoveries>=limits.recoveries||limits.rows.some(rule=>rule.scope==='task'&&Object.keys(rule.limits).length))return false;
+  if(failed.deadlineAt&&failed.deadlineAt.getTime()<=Date.now())return false;
+  if(run.blueprint){
+    const [pinned]=(await tx.execute<{definition:import('@overdot/core').Blueprint}>(sql`select definition from workflow_blueprint where owner_id=${run.owner} and id=${run.blueprint} and revision=${run.blueprintRevision}`)).rows;
+    if(!pinned||!await matchesSkill(tx,run.owner,failed.agentId,pinned.definition.steps[run.position]?.skill))return false;
+  }
+  return !failed.toolUses && !failed.codingRepositoryId && !failed.researchUrls.length && !failed.connectorPin;
+}
+async function recoverAlternative(tx:TaskTransaction,run:Chain,objective:string,permit:ModelPermission){
+  const [failed]=await tx.select().from(tasks).where(eq(tasks.id,run.task));
+  if(!failed || failed.ownerId!==run.owner || failed.state!=='failed'||!failed.rehearsal||failed.toolUses ||
+    !await recoveryAllowed(tx,failed,run))return;
+  const eligible=await tx.execute(sql`select from task_attempt a where a.task_id=${failed.id}
+    and a.number=${failed.attemptCount} and a.failure in ('tool_unavailable','provider_unavailable','interrupted')
+    and not exists(select from task_attempt prior where prior.task_id=${failed.id} and prior.dispatched_at is not null)
+    and not exists(select from external_action where resource=${run.id})
+    and not exists(select from device_review where chain_id=${run.id})`);
+  if(!eligible.rowCount||!await freshPrefix(tx,run.owner,run.id))return;
+  try{
+    await tx.transaction(async nested=>{
+      const retry=await enqueueTask(nested,run.owner,{...chatLink(run),agentId:failed.agentId,requestId:randomUUID(),
+        locale:run.locale,objective,eventData:failed.eventData??undefined},permit,isolated);
+      if('error' in retry)throw new Denied(retry.error);
+      if(failed.deadlineAt)await nested.update(tasks).set({deadlineAt:failed.deadlineAt}).where(eq(tasks.id,retry.id));
+      const same=await nested.execute(sql`select from task a join task b on b.owner_id=a.owner_id
+        where a.id=${failed.id} and b.id=${retry.id} and
+        (a.provider,a.model,a.reasoning_effort,a.instructions,a.skill_snapshot) is not distinct from
+        (b.provider,b.model,b.reasoning_effort,b.instructions,b.skill_snapshot)`);
+      if(!same.rowCount)throw new Denied('revisionConflict');
+      await nested.execute(sql`update work_chain set status='running',current_task=${retry.id},
+        revision=revision+1,recoveries=recoveries+1 where id=${run.id} and owner_id=${run.owner}`);
+      await recordStep(nested,run.owner,run.id,run.task,'recovered');
+    });
+  }catch(error){if(!(error instanceof Denied))throw error}
+}
+async function freshPrefix(tx:TaskTransaction,owner:string,id:string){
+  const [chain]=(await tx.execute<{history:string[]}>(sql`select history from work_chain where owner_id=${owner} and id=${id}`)).rows;
+  if(!chain)return false;
+  for(const task of chain.history)if(!await freshSources(tx,owner,task))return false;
+  return true;
 }
 export async function advanceFlow(db: Database, available: (owner: string) => readonly CatalogModel[]) {
   return db.transaction(async (tx) => {
@@ -285,12 +332,14 @@ export async function startFlow(
           ) q join task t on t.id=q.task and t.owner_id=q.owner and t.rehearsal`)).rows;
         if (!run || run.receipts.at(-1)?.task!==action.task) return 'revisionConflict' as const;
         const [failed]=await tx.select().from(tasks).where(eq(tasks.id,action.task));
-        if(!failed||failed.ownerId!==owner||run.recoveries>=(await taskLimits(tx,failed)).recoveries)return 'forbidden' as const;
+        if(!failed||failed.ownerId!==owner||!await recoveryAllowed(tx,failed,run))return 'forbidden' as const;
+        if(!await freshPrefix(tx,owner,id))return 'revisionConflict' as const;
         const retry = await enqueueTask(tx, owner, {
           ...chatLink(run),agentId: run.executor, requestId: randomUUID(), locale:run.locale, objective: action.objective,
           eventData: run.input ?? undefined,
         }, permit, isolated);
         if ('error' in retry) return retry.error;
+        if(failed.deadlineAt)await tx.update(tasks).set({deadlineAt:failed.deadlineAt}).where(eq(tasks.id,retry.id));
         await tx.execute(sql`update work_chain set status='running',current_task=${retry.id},
           revision=revision+1,recoveries=recoveries+1 where id=${id}`);
         await recordStep(tx, owner, id, action.task, 'recovered');
@@ -484,7 +533,7 @@ export async function startFlow(
         return { id };
       }
       if (action.action === 'chain') {
-        if(action.conversationId && action.steps.some((step,i)=>step.executor||step.source||step.independent||step.when||step.otherwise||step.expect||step.review!==(i>0)))return 'invalid' as const;
+        if(action.conversationId && action.steps.some((step,i)=>step.alternative||step.executor||step.source||step.independent||step.when||step.otherwise||step.expect||step.review!==(i>0)))return 'invalid' as const;
         const used = new Set<string>();
         for (const [index, step] of action.steps.entries()) {
           const executor = step.executor ?? action.agent;

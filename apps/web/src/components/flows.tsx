@@ -367,6 +367,10 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
           {index+1} · {c.names[index] ?? t('Agents.defaultName')}
           {index>0 && ' · '+t('Handoff.from',{n:item.source ?? index})}
           {item.independent && ' · '+t('Handoff.reviewer')}
+          {item.alternative&&<details><summary>{t('Reliability.alternative')}</summary>
+           <p>{t('ReplayStep.before')} · {item.prompt}</p>
+           <p>{t('ReplayStep.again')} · {item.alternative}</p>
+          </details>}
         </li>)}
       </ol>
       <div className="flex flex-wrap gap-3">
@@ -375,6 +379,7 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">{t('Reliability.used', { used:c.requests, cap:c.requestCap })}</p>
+      {c.recoveries>0 && <p>v{c.revision} · {t('Tasks.objective')} · {c.objective}</p>}
       {!!c.receipts.length && <ul className="flex flex-wrap gap-2">
         {c.receipts.map(r => <li key={r.task}>
           <Link className="inline-flex rounded-lg bg-sidebar px-3 py-1 hover:underline" href={'/workspace/tasks/' + r.task}>

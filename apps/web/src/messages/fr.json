@@ -643,6 +643,7 @@
     "help": "Les étapes se suivent. Chacune reçoit jusqu’à 4 000 caractères du résultat choisi. La condition porte sur l’étape précédente. Le relecteur doit être un nouvel intervenant. Chaque tâche compte dans la consommation."
   },
   "Reliability": {
+    "alternative": "Solution de repli avant envoi · une fois par exécution personnelle",
     "limit": "Limite de requêtes au modèle par flux",
     "expect": "Texte attendu dans le résultat (facultatif)",
     "used": "Requêtes au modèle · {used} / {cap}",

@@ -643,6 +643,7 @@
     "help": "I passaggi sono sequenziali. Ognuno riceve fino a 4000 caratteri del risultato scelto. La condizione riguarda il passaggio precedente. Il revisore non deve aver già partecipato. Ogni attività incide sui consumi."
   },
   "Reliability": {
+    "alternative": "Alternativa prima dell’invio · una volta per esecuzione personale",
     "limit": "Limite di richieste al modello per flusso",
     "expect": "Testo atteso nel risultato (facoltativo)",
     "used": "Richieste al modello · {used} / {cap}",
