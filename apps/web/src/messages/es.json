@@ -480,6 +480,12 @@
     "inspect": "Revisar sugerencia"
   },
   "Monitor": {
+    "quiet": "No hay eventos recientes. Comprueba el Worker antes de intervenir.",
+    "dependency": "Siguen pendientes las dependencias. Revisa las subtareas.",
+    "stopped": "Una lectura sin cambios detuvo el intento. Prueba otra fuente.",
+    "repeat": "Se repitió el error. Revisa los datos antes de reintentar.",
+    "budget": "Un límite detuvo la ejecución. Revisa el consumo.",
+    "incomplete": "El resultado está incompleto. Revisa la salida solicitada.",
     "process": "CPU web desde el inicio · Memoria web · Base de datos · Conexiones libres estimadas",
     "title": "Monitor del sistema",
     "why": "¿En qué se fue el tiempo?",

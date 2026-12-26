@@ -138,3 +138,7 @@ Shared requests are cumulative across ordinary task model reservations for each 
 ## 0.9.17 · Monitor
 
 Daily p50, p95 and p99 include the time between creation and completion. They use completed tasks only and UTC finish dates. A small sample may make all three values similar. Personal installation operators also see cumulative Web process CPU time, resident memory, database size and an estimate of free PostgreSQL connections. The estimate subtracts current client backends from max_connections. Reserved slots and pooling can reduce availability. These process numbers exclude the separate Worker.
+
+## 0.9.18 · Progress warnings
+
+Office, task details and Monitor flag two minutes without a new running event or five minutes waiting for dependencies. A quiet task can still be working. Review the Worker and child tasks before intervening. A second consecutive execution error stops automatic retry. Interrupted leases keep their own recovery rules. Repeated identical controlled reads, incomplete output and exhausted budgets have separate guidance. The indicators use task events and failure codes only.

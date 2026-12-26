@@ -480,6 +480,12 @@
     "inspect": "Examiner la suggestion"
   },
   "Monitor": {
+    "quiet": "Aucun événement récent. Vérifiez le Worker avant d’intervenir.",
+    "dependency": "Dépendances en attente. Vérifiez les sous-tâches.",
+    "stopped": "Une lecture inchangée a arrêté la tentative. Essayez une autre source.",
+    "repeat": "Même erreur. Vérifiez les données avant de réessayer.",
+    "budget": "Une limite a arrêté l’exécution. Vérifiez la consommation.",
+    "incomplete": "Résultat incomplet. Vérifiez la sortie demandée.",
     "process": "CPU web depuis le démarrage · Mémoire web · Base de données · Connexions libres estimées",
     "title": "Moniteur système",
     "why": "Où est passé le temps ?",

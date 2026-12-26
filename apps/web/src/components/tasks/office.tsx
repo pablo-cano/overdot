@@ -1,4 +1,5 @@
 'use client';
+import { ProgressWarning } from './progress-warning';
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -50,6 +51,7 @@ function Inspector({row, at, manage, next, pulse}:{row:Row;at:string;manage:bool
       <span className="block">{t('Playback.evidence')}</span>
     </Link>}
     {task === null ? <p>{t('Playback.missing')}</p> : task && <>
+      <ProgressWarning task={task}/>
       <p>{t('Office.elapsed')} · {elapsed==null?'—':t('Playback.seconds',{n:elapsed/1000})}</p>
       <p>{t('Collaboration.toolUsage',{used:task.toolUses,limit:task.toolLimit})}</p>
       <p>{t('Playback.requests')} · {totals?.requests} / {t('Playback.tokens')} · {totals?.tokens ?? '—'}</p>

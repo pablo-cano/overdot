@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { receipt, usageSummary, type TaskSnapshot, type TaskState, type ModelUsage } from '@overdot/core';
+import { progressSignal,receipt, usageSummary, type TaskSnapshot, type TaskState, type ModelUsage } from '@overdot/core';
 import type { Database } from './database';
 
 type Sample={
@@ -23,7 +23,7 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
       t.scheduled_for::text "scheduledFor",statement_timestamp()::text as now,
       case when t.state='queued' then t.available_at::text end ready,t.revision,
       (select max(recorded_at)::text from workflow_history where owner_id=${owner} and chain_id=t.chain and kind='review') "reviewAt",
-      coalesce((select jsonb_agg(jsonb_build_object('id',id,'kind',kind,'attemptNumber',attempt_number,'createdAt',created_at) order by id)
+      coalesce((select jsonb_agg(jsonb_build_object('id',id,'kind',kind,'failure',failure,'attemptNumber',attempt_number,'createdAt',created_at) order by id)
         from task_event where task_id=t.id),'[]') events,
       coalesce(case when t.coding_budget is null then
         (select jsonb_agg(jsonb_build_object('count',model_requests,'usage',usage)) from task_attempt where task_id=t.id)
@@ -77,7 +77,7 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;
     const event=row.events.at(-1);
-    return {admission:row.admission,id:row.id,title:row.title,state:row.state,review:age(row.reviewAt),ready:age(row.ready),time,
+    return {signal:progressSignal(row,Date.parse(row.now)),admission:row.admission,id:row.id,title:row.title,state:row.state,review:age(row.reviewAt),ready:age(row.ready),time,
       event:row.revision!==null?'w'+row.revision:event?'e'+event.id:undefined,usage:usageSummary(row.meter)};
   })};
 }

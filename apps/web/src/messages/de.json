@@ -480,6 +480,12 @@
     "inspect": "Vorschlag prüfen"
   },
   "Monitor": {
+    "quiet": "Kein neues Ereignis. Prüfe zuerst den Worker.",
+    "dependency": "Abhängigkeiten sind noch offen. Prüfe die Unteraufgaben.",
+    "stopped": "Ein unveränderter Abruf stoppte den Versuch. Probiere eine andere Quelle.",
+    "repeat": "Derselbe Fehler trat erneut auf. Prüfe die Eingabe.",
+    "budget": "Ein Limit stoppte den Lauf. Prüfe den Verbrauch.",
+    "incomplete": "Das Ergebnis ist unvollständig. Prüfe die angeforderte Ausgabe.",
     "process": "Web-CPU seit Start · Web-Speicher · Datenbank · Geschätzte freie Verbindungen",
     "title": "Systemmonitor",
     "why": "Wo ist die Zeit geblieben?",

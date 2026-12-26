@@ -1,3 +1,4 @@
+import { repeatedFailure } from '@overdot/core';
 import { taskLimits,taskRequestAllowed } from './governance';
 import { candidateFingerprint, fingerprint, sha256 } from '@overdot/core/digest';
 import { protectedPath } from '@overdot/core/trust';
@@ -82,7 +83,9 @@ async function settleLocked(tx: TaskTransaction, task: TaskRow, failure: TaskFai
   await tx.update(taskAttempts).set({
     state: failure === 'interrupted' ? 'interrupted' : 'failed', finishedAt: wallTime, failure,
   }).where(identity);
-  const retryable = permitsRetry(task, Boolean(attempt.dispatched), failure) && number <= (await taskLimits(tx,task)).retries;
+  const previous = number>1 && failure==='execution_error' ? (await tx.select({failure:taskAttempts.failure})
+    .from(taskAttempts).where(attemptIdentity(task.id,number-1)))[0]?.failure : null;
+  const retryable = !repeatedFailure([previous??null],failure) && permitsRetry(task, Boolean(attempt.dispatched), failure) && number <= (await taskLimits(tx,task)).retries;
   const toolSent = retryable && attempt.dispatched && (await tx.select({ id: toolWork.taskId })
     .from(toolWork).where(eq(toolWork.taskId, task.id)).limit(1)).length > 0;
   if (retryable && !toolSent && await workspaceActorAllowed(tx,task.ownerId,task.initiatorId)) {

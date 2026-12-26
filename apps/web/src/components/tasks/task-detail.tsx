@@ -1,4 +1,5 @@
 'use client';
+import { ProgressWarning } from './progress-warning';
 
 import { Evidence } from '../files/evidence';
 import { Ban, Hash } from 'lucide-react';
@@ -103,6 +104,7 @@ export function TaskDetail({ initial, reports = [], configuredTimeZone, document
         {error && <p role="alert" className="mt-3 text-sm text-danger">{t(`Errors.${error}`)}</p>}
         <div className="mt-4 grid gap-2 border-t border-border pt-4 text-sm">
           <p className="font-semibold">{t('Tasks.objective')}</p>
+      <ProgressWarning task={task}/>
           <p dir="auto" className="whitespace-pre-wrap [overflow-wrap:anywhere]">{task.objective}</p>
           <p className="text-xs text-muted-foreground">{t('Tasks.created')} · <LocalTimestamp value={task.createdAt} configuredTimeZone={configuredTimeZone} /></p>
           {task.codingMode === 'gateway' && <p className="text-xs text-muted-foreground">{t('Workspace.agent')} · {title}</p>}

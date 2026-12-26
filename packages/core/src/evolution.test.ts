@@ -151,3 +151,17 @@ test('Typed blueprint inputs reject missing fields, invalid dates and nested exp
  assert.equal(result![1]!.otherwise,'Check date 2028-02-29');
  assert.doesNotMatch(JSON.stringify(portableBlueprint(template)),/Check|total|2028/);
 });
+
+import {progressSignal,repeatedFailure} from './progress-signal';
+import type {TaskSnapshot} from './contracts';
+test('progress warnings distinguish human review, retries, silence and confirmed loops',()=>{
+  const event:TaskSnapshot['events'][number]={id:1,kind:'started',attemptNumber:1,createdAt:new Date(0).toISOString(),failure:null};
+  const events=[event];
+  assert.equal(progressSignal({events,state:'running'},119999),undefined);
+  assert.equal(progressSignal({events,state:'running'},120000),'quiet');
+  assert.equal(progressSignal({events,state:'waiting_dependencies'},300000),'dependency');
+  assert.equal(progressSignal({events,state:'awaiting_approval'},360000),undefined);
+  assert.equal(progressSignal({events:[{...event,kind:'failed',failure:'no_progress'}],state:'failed'},100),'stopped');
+  assert.equal(repeatedFailure(['execution_error'],'execution_error'),true);
+  assert.equal(repeatedFailure(['interrupted'],'interrupted'),false);
+});

@@ -480,6 +480,12 @@
     "inspect": "Esamina suggerimento"
   },
   "Monitor": {
+    "quiet": "Nessun evento recente. Controlla il Worker prima di intervenire.",
+    "dependency": "Dipendenze in attesa. Controlla le attività secondarie.",
+    "stopped": "Una lettura invariata ha interrotto il tentativo. Prova un’altra fonte.",
+    "repeat": "Errore ripetuto. Controlla i dati prima di riprovare.",
+    "budget": "Un limite ha fermato l’esecuzione. Controlla il consumo.",
+    "incomplete": "Risultato incompleto. Controlla l’output richiesto.",
     "process": "CPU web dall’avvio · Memoria web · Database · Stima delle connessioni libere",
     "title": "Monitor di sistema",
     "why": "Come è stato impiegato il tempo?",
