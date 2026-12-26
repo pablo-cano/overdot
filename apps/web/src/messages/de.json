@@ -1793,6 +1793,8 @@
     "connections": "Bereite Verbindungen im Arbeitsbereich"
   },
   "Practice": {
+    "restoreRule": "Diese Version erneut vorschlagen",
+    "revisions": "Freigegebene Versionen",
     "catalog": "Konnektoren",
     "permissions": "Server und Rechte prüfen. Jede externe Änderung erfordert eine Freigabe.",
     "memory": "Gedächtnis und Korrekturen",

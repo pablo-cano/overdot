@@ -1793,6 +1793,8 @@
     "connections": "Connessioni pronte nello spazio"
   },
   "Practice": {
+    "restoreRule": "Riproponi questa versione",
+    "revisions": "Versioni approvate",
     "catalog": "Catalogo connettori",
     "permissions": "Verifica server e autorizzazioni. Ogni modifica esterna richiede approvazione.",
     "memory": "Memoria e correzioni",

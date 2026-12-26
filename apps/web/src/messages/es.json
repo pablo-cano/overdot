@@ -1601,6 +1601,8 @@
     "connections": "Conexiones listas del espacio"
   },
   "Practice": {
+    "restoreRule": "Volver a proponer esta versión",
+    "revisions": "Versiones aprobadas",
     "catalog": "Catálogo de conectores",
     "permissions": "Revisa el servidor y los permisos antes de conectar. Cada cambio externo requiere aprobación.",
     "memory": "Memoria y correcciones",

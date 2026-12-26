@@ -1793,6 +1793,8 @@
     "connections": "Connexions disponibles de l’espace"
   },
   "Practice": {
+    "restoreRule": "Proposer à nouveau cette version",
+    "revisions": "Versions approuvées",
     "catalog": "Catalogue de connecteurs",
     "permissions": "Vérifiez le serveur et les autorisations. Chaque modification externe doit être approuvée.",
     "memory": "Mémoire et corrections",

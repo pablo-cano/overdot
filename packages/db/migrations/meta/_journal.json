@@ -505,6 +505,13 @@
       "when": 1797941760000,
       "tag": "0071_policy_admission",
       "breakpoints": false
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797941820000,
+      "tag": "0072_rule_history",
+      "breakpoints": false
     }
   ]
 }

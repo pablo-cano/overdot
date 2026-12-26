@@ -1601,6 +1601,8 @@
     "connections": "Ready workspace connections"
   },
   "Practice": {
+    "restoreRule": "Propose this version again",
+    "revisions": "Approved versions",
     "catalog": "Connector catalog",
     "permissions": "Check the server and permissions before connecting. External changes require separate approval.",
     "memory": "Memory and corrections",

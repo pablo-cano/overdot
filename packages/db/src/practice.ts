@@ -20,11 +20,12 @@ type Rule = {
   agent: string | null;
   project: string | null;
   skill: string | null;
+  version:number;
   hits: number;
 };
-const fields = sql`id,title,body,pending,alternative,other_hits as "otherHits",stamp,agent_id as agent,project_id as project,skill_id as skill,hits`;
+const fields = sql`id,title,version,body,pending,alternative,other_hits as "otherHits",stamp,agent_id as agent,project_id as project,skill_id as skill,hits`;
 
-async function consolidate(tx: TaskTransaction, owner: string, form: Proposal): Promise<ApiError | null> {
+async function consolidate(tx: TaskTransaction, owner: string, form: Proposal, source?:string): Promise<ApiError | null> {
   const { agent, project, skill, title, value } = form;
   const topic = memoryTopic(title);
   if (!topic || !normalizeRule(value) || (agent && project)) return 'invalid';
@@ -40,13 +41,19 @@ async function consolidate(tx: TaskTransaction, owner: string, form: Proposal): 
   ).rows.filter((r) => memoryTopic(r.title) === topic);
   if (!old) {
     const result =
-      await tx.execute(sql`insert into memory_rule(owner_id,agent_id,project_id,topic,title,pending,skill_id)
+      await tx.execute<{id:string}>(sql`insert into memory_rule(owner_id,agent_id,project_id,topic,title,pending,skill_id)
  select ${owner},${agent ?? null},${project ?? null},${topic},${title},${value},${skill ?? null}
- where (select count(*) from memory_rule where owner_id=${owner})<200`);
+ where (select count(*) from memory_rule where owner_id=${owner})<200 returning id`);
+    if(source&&result.rows[0])await tx.execute(sql`insert into rule_origin(rule_id,task_id) values(${result.rows[0].id},${source})`);
     return result.rowCount ? null : 'busy';
   }
   const same = normalizeRule(old.pending ?? '') === normalizeRule(value);
   if (old.body && normalizeRule(old.body) === normalizeRule(value)) return null;
+  if(source){
+    if(old.pending&&!same&&old.alternative&&normalizeRule(old.alternative)!==normalizeRule(value))return 'revisionConflict';
+    const inserted=await tx.execute(sql`insert into rule_origin(rule_id,task_id) values(${old.id},${source}) on conflict do nothing`);
+    if(!inserted.rowCount)return null;
+  }
   if (old.pending && !same) {
     if (old.alternative && normalizeRule(old.alternative) !== normalizeRule(value)) return 'revisionConflict';
     await tx.execute(
@@ -105,7 +112,7 @@ export async function captureRule(tx: TaskTransaction, id: string, kind: 'turn' 
       title: await semanticTopic(tx, row.owner_id, row.project_id, rule.title),
       project: row.project_id ?? undefined,
       skill: row.skill ?? undefined,
-    });
+    },correction&&kind==='task'?id:undefined);
 }
 
 export async function practiceView(db: Database, owner: string) {
@@ -113,7 +120,10 @@ export async function practiceView(db: Database, owner: string) {
     await db.execute<{ enabled: boolean }>(sql`select enabled from practice_setting where owner_id=${owner}`)
   ).rows;
   const rules = (
-    await db.execute<Rule>(sql`select ${fields} from memory_rule where owner_id=${owner} order by changed_at desc`)
+    await db.execute<Rule & {history:{version:number;body:string;at:string}[];origins:string[]}>(sql`select ${fields},
+     array(select task_id from rule_origin o join task t on t.id=o.task_id and t.owner_id=r.owner_id where o.rule_id=r.id order by o.recorded_at desc limit 12) origins,
+     coalesce((select jsonb_agg(v) from (select h.version,h.body,h.recorded_at::text at from rule_history h where h.rule_id=r.id and h.version<>r.version order by h.version desc limit 8)v),'[]') history
+     from memory_rule r where owner_id=${owner} order by changed_at desc`)
   ).rows;
   const results = (
     await db.execute<{
@@ -225,6 +235,12 @@ export async function practice(
       )
     ).rows;
     if (!row) return 'revisionConflict';
+    if(form.action==='restoreRule'){
+      if(row.pending||!row.body||form.version===row.version)return 'revisionConflict';
+      const restored=await tx.execute(sql`update memory_rule r set pending=h.body,hits=1,stamp=stamp+1,changed_at=now()
+       from rule_history h where h.rule_id=r.id and r.id=${row.id} and h.version=${form.version}`);
+      return restored.rowCount?null:'notFound';
+    }
     if (
       form.action === 'resolve' &&
       (form.decision === 'forget' || (form.decision === 'dismiss' && !row.body && !row.alternative))
@@ -250,6 +266,7 @@ export async function practice(
       }
     }
     const accept = form.action === 'resolve' && form.decision === 'accept';
+    if(accept)await tx.execute(sql`insert into rule_history(rule_id,version,body) values(${row.id},${row.version+1},${row.pending})`);
     await tx.execute(sql`update memory_rule set body=case when ${accept} then pending else body end,version=version+${accept ? 1 : 0},
  stamp=stamp+1,pending=alternative,hits=other_hits,alternative=null,other_hits=0,skill_id=null,changed_at=now() where id=${row.id}`);
     return null;

@@ -6,6 +6,7 @@ const clean = (length: number) => z.string().trim().min(1).max(length).refine(su
 const rule = { title: clean(60), value: clean(600) };
 const current = { id: z.uuid(), stamp: z.int().positive() };
 export const practiceAction = z.discriminatedUnion('action', [
+  z.strictObject({ action:z.literal('restoreRule'),...current,version:z.int().nonnegative() }),
   z.strictObject({ action: z.literal('undo'), batch: z.uuid(), project: z.uuid() }),
   z.strictObject({
     action: z.literal('summarize'),

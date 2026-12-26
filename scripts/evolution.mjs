@@ -21,6 +21,31 @@ await withTestDatabase(async ({ db, root, rows }) => {
     await workspaceRepository(db, id).ensure();
   }
   const [{ id: agent }] = await workspaceRepository(db, owner).listAgents();
+  const {practiceView,practice}=await import('@overdot/db/workspace');
+  const change=form=>practice(db,owner,owner,form);
+  const preference=async()=> (await practiceView(db,owner)).rules[0];
+  const decide=async (decision='accept')=>{
+    const {id,stamp}=await preference();
+    assert.equal(await change({action:'resolve',decision,id,stamp}),null);
+  };
+  for (const value of ['Use ISO dates','Use full month names']){
+    assert.equal(await change({action:'propose',title:'Date format',value,agent}),null);
+    await decide();
+  }
+  const rule=await preference();
+  assert.equal(rule.history[0].body,'Use ISO dates');
+  const restore={action:'restoreRule',version:1,id:rule.id,stamp:rule.stamp};
+  assert.equal(await practice(db,owner,other,restore),'forbidden');
+  assert.equal(await practice(db,other,other,restore),'revisionConflict');
+  assert.equal(await change(restore),null);
+  assert.equal(await change(restore),'revisionConflict');
+  assert.equal((await preference()).body,'Use full month names');
+  await decide();
+  assert.equal((await preference()).body,'Use ISO dates');
+  assert.equal((await preference()).version,3);
+  await decide('forget');
+  assert.equal((await rows('select * from rule_history where rule_id=$1',[rule.id])).length,0);
+  console.log('Memory review, stale restore, owner isolation, new revision and revocation passed');
   const project = randomUUID(),
     reviewId = randomUUID();
   await rows("insert into project(id,owner_id,name,objective) values ($1,$2,'North','Check')", [project, owner]);

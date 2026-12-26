@@ -40,3 +40,9 @@ Each uploaded PDF contributes at most 1,500 characters across four ranked physic
 Turn and attempt receipts store file identity, SHA-256, page numbers and up to eight ranges with text digests. Offsets count UTF-16 code units in extracted page text, starting at zero with an exclusive end. The interface displays one-based inclusive positions. Opening the excerpts checks workspace access, subject, attachment, file scope and both digests again. Older page-only receipts keep their original behavior.
 
 A tool callback prevents provider fallback even before the first streamed token. A saved final checkpoint can complete after lease loss. A manual MCP write with uncertain delivery remains blocked on the connector across revisions. The initiating manager checks the destination and records reconciliation. If that manager has lost management access, another current manager in the same organization can confirm the check. The original actor and the reviewer remain on the record. This retains the uncertain record and does not resend the operation. Any new write needs a separate proposal and approval.
+
+## 0.9.21 · Memory provenance
+
+In Learning inspect approved rule versions and the task links behind corrections. A repeated correction from the same task cannot add another hit for that rule. Proposing an older version does not replace the active rule. Approve the proposal to create a fresh version or dismiss it. Changing a version invalidates the corresponding memory vector. Forgetting the rule removes its version history and correction links. The original task follows its own retention controls.
+
+Migration 0072 starts with the currently approved text. Earlier versions cannot be reconstructed. The view shows up to eight earlier versions and twelve recent task origins. Project notes, skills and evaluation cases retain their own revision histories.

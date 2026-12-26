@@ -1793,6 +1793,8 @@
     "connections": "작업 공간의 준비된 연결"
   },
   "Practice": {
+    "restoreRule": "이 버전 다시 제안",
+    "revisions": "승인된 버전",
     "catalog": "커넥터 목록",
     "permissions": "서버와 권한을 확인하세요. 외부 변경에는 별도 승인이 필요합니다.",
     "memory": "메모리와 수정 사항",

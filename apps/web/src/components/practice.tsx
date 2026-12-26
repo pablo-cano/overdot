@@ -175,6 +175,15 @@ export function Practice({ data, agents, projects, personal }: Groups & { data: 
                   {t('Learn.approved')} · {rule.body}
                 </p>
               )}
+              {!!rule.origins.length&&<div className="flex flex-wrap gap-2">{rule.origins.map(id=><a key={id} className="underline" href={'/workspace/tasks/'+id}>{t('Approvals.openTask')} · {id.slice(0,8)}</a>)}</div>}
+              {!!rule.history.length&&<details>
+                <summary>{t('Practice.revisions')} · v{rule.version}</summary>
+                {rule.history.map(h=><div key={h.version} className="mt-2 grid gap-2">
+                  <p>v{h.version} · {h.at.slice(0,10)} · {h.body}</p>
+                  <Button size="sm" disabled={busy||!!rule.pending} variant="outline"
+                    onClick={()=>send({action:'restoreRule',id:rule.id,stamp:rule.stamp,version:h.version})}>{t('Practice.restoreRule')}</Button>
+                </div>)}
+              </details>}
               {rule.pending ? (
                 <>
                   <div className="rounded-lg bg-muted p-3">
