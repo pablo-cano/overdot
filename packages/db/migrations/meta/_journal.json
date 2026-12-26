@@ -498,6 +498,13 @@
       "when": 1797941700000,
       "tag": "0070_device_check",
       "breakpoints": false
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797941760000,
+      "tag": "0071_policy_admission",
+      "breakpoints": false
     }
   ]
 }

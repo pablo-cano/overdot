@@ -306,11 +306,16 @@ export const parallelPanel=z.object({more:z.boolean(),groups:z.array(z.object({
 export type ParallelPanel=z.infer<typeof parallelPanel>;
 
 export const taskPolicy = z.strictObject({
-  scope:z.enum(['workspace','agent','project','task']),
+  scope:z.enum(['workspace','agent','project','task','workflow','blueprint','application']),
+  reserved:z.int().nonnegative().optional(),
   target:z.union([z.literal('workspace'),z.uuid()]),
   revision:z.int().nonnegative(),
   limits:z.strictObject({
     quorum:z.union([z.literal(1),z.literal(2)]).optional(),
+    inputTokens:z.int().positive().max(100000000).optional(),
+    outputTokens:z.int().positive().max(100000000).optional(),
+    sharedRequests:z.int().min(0).max(100000000).optional(),
+    recoveries:z.int().min(0).max(2).optional(),
     voteMinutes:z.int().positive().max(43200).optional(),
     requests:z.int().min(0).max(1000).optional(),
     minutes:z.int().min(1).max(1440).optional(),

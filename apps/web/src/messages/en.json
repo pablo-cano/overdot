@@ -38,6 +38,10 @@
     "send": "Flag for managers"
   },
   "Team": {
+    "extra": "Workflow ID · Blueprint ID · Application ID",
+    "extended": "Input tokens · Output tokens · Shared requests · Recoveries",
+    "admission": "Policy check passed",
+    "blocked": "Policy blocked the request",
     "expiry": "Vote validity (minutes)",
     "lead": "Coordinator",
     "votes": "Reviews",

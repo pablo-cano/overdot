@@ -18,6 +18,7 @@ const contents = Buffer.from('Historical report');
 const hash = data => createHash('sha256').update(data).digest('hex');
 
 async function installPrevious(url, root, version) {
+  const current = version === '0.9.13';
   const platform = version === '0.9.6';
   const preview = version !== '0.5.16';
   const previous = version === '0.8.19';
@@ -25,15 +26,15 @@ async function installPrevious(url, root, version) {
   const source = fileURLToPath(new URL('../packages/db/migrations/', import.meta.url));
   const folder = join(root, 'baseline');
   const journal = JSON.parse(await readFile(join(source, 'meta/_journal.json'), 'utf8'));
-  journal.entries = journal.entries.filter(entry => entry.idx <= (platform ? 67 : previous ? 62 : recent ? 61 : preview ? 60 : 47));
-  assert.equal(journal.entries.at(-1).tag, platform ? '0067_blueprint' : previous ? '0062_effect_review' : recent ? '0061_evidence' : preview ? '0060_trial_calls' : '0047_learning_preferences');
+  journal.entries = journal.entries.filter(entry => entry.idx <= (current ? 70 : platform ? 67 : previous ? 62 : recent ? 61 : preview ? 60 : 47));
+  assert.equal(journal.entries.at(-1).tag, current ? '0070_device_check' : platform ? '0067_blueprint' : previous ? '0062_effect_review' : recent ? '0061_evidence' : preview ? '0060_trial_calls' : '0047_learning_preferences');
   await mkdir(join(folder, 'meta'), { recursive: true });
   await writeFile(join(folder, 'meta/_journal.json'), JSON.stringify(journal));
   for (const { tag } of journal.entries) await copyFile(join(source, tag + '.sql'), join(folder, tag + '.sql'));
   const { db, close } = connectDatabase(url);
   try {
     await migrate(db, { migrationsFolder: folder });
-    await assert.rejects(assertDatabaseReady(db), platform ? /task_policy/ : previous ? /field_review/ : preview ? /document_pages|simulation|reconciled_at|reconciled_by/ : /definition|order_revision|parallel_work|evaluation_skill_decision/);
+    await assert.rejects(assertDatabaseReady(db), current ? /admission|reserved/ : platform ? /task_policy/ : previous ? /field_review/ : preview ? /document_pages|simulation|reconciled_at|reconciled_by/ : /definition|order_revision|parallel_work|evaluation_skill_decision/);
     const query = async (text, args) => (await db.$client.query(text, args)).rows;
     await query('insert into "user"(id,name,email) values($1,$2,$3)', [user, 'Owner', 'upgrade@example.test']);
     await query('insert into workspace(owner_id) values($1)', [user]);
@@ -44,6 +45,14 @@ async function installPrevious(url, root, version) {
     await writeFile(join(root, 'prior.txt'), contents);
     await query(`insert into artifact(owner_id,project_id,filename,format,origin,state,sha256,bytes)
       values ($1,$2,'prior.txt','text','upload','ready',$3,$4)`, [user, project, hash(contents), contents.length]);
+    if (current) {
+      await query("insert into task_policy values ($1,'workspace','workspace',1,'{}')",[user]);
+      await query('alter table task add column admission text');
+      await assert.rejects(migrateDatabase(url));
+      assert.equal((await query("select count(*)::int n from information_schema.columns where table_name='task_policy' and column_name='reserved'"))[0].n,0);
+      await query('alter table task drop column admission');
+      return;
+    }
     if (platform) {
       await query('create table task_policy (placeholder text)');
       await assert.rejects(migrateDatabase(url));
@@ -102,7 +111,8 @@ async function installPrevious(url, root, version) {
   }
 }
 
-for (const version of ['0.5.16','0.8.12','0.8.15','0.8.19','0.9.6','0.8.12 personal']) await withTestDatabase(async ({ db, root, rows }) => {
+for (const version of ['0.5.16','0.8.12','0.8.15','0.8.19','0.9.6','0.9.13','0.8.12 personal']) await withTestDatabase(async ({ db, root, rows }) => {
+  if(version==='0.9.13')assert.deepEqual(await rows('select revision,reserved from task_policy'),[{revision:1,reserved:0}]);
   if (version === '0.8.15') {
     assert.deepEqual(await rows(`select actor,reconciled_by,state from mcp_effect order by reconciled_at nulls first`), [
       {actor:user,reconciled_by:null,state:'uncertain'}, {actor:user,reconciled_by:user,state:'uncertain'},

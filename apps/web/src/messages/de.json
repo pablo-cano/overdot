@@ -38,6 +38,10 @@
     "send": "Leitung informieren"
   },
   "Team": {
+    "extra": "Workflow-ID · Vorlagen-ID · Anwendungs-ID",
+    "extended": "Eingabetokens · Ausgabetokens · Gemeinsame Anfragen · Wiederherstellungen",
+    "admission": "Richtlinie erfüllt",
+    "blocked": "Richtlinie blockierte die Anfrage",
     "expiry": "Gültigkeit der Stimme (Minuten)",
     "lead": "Koordination",
     "votes": "Prüfungen",

@@ -414,6 +414,21 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     await assert.rejects(deviceClient(root, 'local.txt', async () => true));
     console.log('Device pairing, one-use code, local counts, cancellation, approval and revocation passed');
     console.log('Typed inputs, two approved runs, fixed revision, Studio status and API result passed');
+    const {taskRequestAllowed}=await import('../packages/db/src/governance.ts');
+    const policy={scope:'application',target:app,revision:0,limits:{sharedRequests:1,inputTokens:10,outputTokens:20}};
+    assert.ok(await policies(db,owner,actor,policy));
+    assert.equal(await policies(db,other,other,policy),undefined);
+    const reserve=id=>db.transaction(async tx=>{
+      const admit=await taskRequestAllowed(tx,{id,ownerId:owner,agentId:agent,projectId:null,attemptCount:1});
+      if(!admit)return false;
+      await admit();
+      return true;
+    });
+    const admitted=await Promise.all([reserve(created.id),reserve(a.id)]);
+    assert.equal(admitted.filter(Boolean).length,1);
+    assert.equal((await policies(db,owner,actor)).find(r=>r.target===app).reserved,1);
+    assert.deepEqual((await rows('select admission from task where id=$1',[admitted[0]?a.id:created.id]))[0].admission.reason,'sharedRequests');
+    console.log('Concurrent application policy reservation and scope isolation passed');
     const { token: rotated } = await apps(db, owner, actor, { action: 'rotate', id: app });
     assert.equal((await http('agents')).status, 401);
     assert.equal((await http('tasks/' + a.id, undefined, rotated)).state, 'completed');

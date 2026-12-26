@@ -38,6 +38,10 @@
     "send": "Alerter les responsables"
   },
   "Team": {
+    "extra": "ID du flux · ID du modèle · ID de l’application",
+    "extended": "Jetons en entrée · Jetons en sortie · Requêtes partagées · Reprises",
+    "admission": "Règle respectée",
+    "blocked": "Requête bloquée par la règle",
     "expiry": "Validité du vote (minutes)",
     "lead": "Coordination",
     "votes": "Validations",

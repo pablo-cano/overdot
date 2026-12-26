@@ -38,6 +38,10 @@
     "send": "Avvisa responsabili"
   },
   "Team": {
+    "extra": "ID flusso · ID modello · ID applicazione",
+    "extended": "Token di input · Token di output · Richieste condivise · Ripristini",
+    "admission": "Criteri soddisfatti",
+    "blocked": "Richiesta bloccata dai criteri",
     "expiry": "Validità del voto (minuti)",
     "lead": "Coordinatore",
     "votes": "Revisioni",

@@ -67,7 +67,7 @@ export default async function MonitorPage() {
     </section>
     <p>{t('Monitor.hint')}</p>
     <p className="text-muted-foreground">{t('Monitor.scope')}</p>
-    {rows.map(({id,title,state,time,usage,review,event})=>
+    {rows.map(({id,title,state,time,usage,review,event,admission})=>
       <article key={id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
       <Link prefetch={false} href={'/workspace/tasks/'+id+'#'+(event??'history')}
         className="grid gap-3 hover:underline">
@@ -79,6 +79,10 @@ export default async function MonitorPage() {
           {review!==null && <span>{t('Monitor.review')} · {seconds(review/1000)}</span>}
         </span>
         <span className="text-xs text-muted-foreground">
+          {admission && mayManage(scope) && <span className="block">
+            {admission.reason ? t('Team.blocked') : t('Team.admission')} · {admission.reason==='unknown'?t('Intervals.unknown'):admission.reason && (t('Team.fields')+' · '+t('Team.extended')).split(' · ')[['requests','minutes','retries','children','tools','slots','tokens','cents','rate','inputTokens','outputTokens','sharedRequests','recoveries'].indexOf(admission.reason)]}
+            {admission.rules.map(rule=>' · '+(t('Team.targets')+' · '+t('Team.extra')).split(' · ')[['workspace','agent','project','task','workflow','blueprint','application'].indexOf(rule.scope)]+' v'+rule.revision)}
+          </span>}
           {t('Playback.requests')} · {usage.requests}　{t('Playback.tokens')} · {usage.tokens??'—'}
           {usage.requests>0 && ' · '+(usage.coverage===null?t('Intervals.unknown'):t('Intervals.complete',{n:usage.complete,total:usage.records}))}
         </span>

@@ -38,6 +38,10 @@
     "send": "Avisar a responsables"
   },
   "Team": {
+    "extra": "ID del flujo · ID de plantilla · ID de aplicación",
+    "extended": "Tokens de entrada · Tokens de salida · Solicitudes compartidas · Recuperaciones",
+    "admission": "Política cumplida",
+    "blocked": "La política bloqueó la solicitud",
     "expiry": "Validez del voto (minutos)",
     "lead": "Coordinador",
     "votes": "Revisiones",

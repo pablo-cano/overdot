@@ -1,4 +1,6 @@
 import {lockWorkspaceManager} from './workspace-authority';
+import {taskLimits} from './governance';
+import {tasks} from './schema';
 import {saveTemplate,templateChain,matchesSkill} from './blueprints';
 import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
@@ -282,6 +284,8 @@ export async function startFlow(
             and w.revision=${action.revision} and w.recoveries<2 and w.requests<w.request_cap for update of w
           ) q join task t on t.id=q.task and t.owner_id=q.owner and t.rehearsal`)).rows;
         if (!run || run.receipts.at(-1)?.task!==action.task) return 'revisionConflict' as const;
+        const [failed]=await tx.select().from(tasks).where(eq(tasks.id,action.task));
+        if(!failed||failed.ownerId!==owner||run.recoveries>=(await taskLimits(tx,failed)).recoveries)return 'forbidden' as const;
         const retry = await enqueueTask(tx, owner, {
           ...chatLink(run),agentId: run.executor, requestId: randomUUID(), locale:run.locale, objective: action.objective,
           eventData: run.input ?? undefined,

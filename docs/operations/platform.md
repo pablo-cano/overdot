@@ -126,3 +126,11 @@ Use `client.tasks.waitAll(ids, {timeoutMs: 120000, signal})` for concurrent resu
 Request task or workflow status with `Accept: text/event-stream`. Status events carry the current snapshot. Workflow snapshots include step, hold, escalation and current vote count. Pass the last opaque ID as Last-Event-ID to suppress an unchanged snapshot. Intermediate changes may coalesce. Read the separate numbered task event log to replay task history. A heartbeat or change arrives about every 2.5 seconds. Each connection ends within about 25 seconds, with a limit of six connections per credential per Web process. Each refresh checks the current grants and releases the database connection.
 
 The SDK reconnects once and then polls with increasing delays. Set `stream: false` for polling only. The client shares admission by origin and credential within one process. Set concurrency from 1 to 16 (default 4). Status reads leave five requests for other operations. Authenticated calls report X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset (Unix seconds). Retry-After uses seconds. Timeouts include queueing and retries. Run `node --import tsx --test scripts/sdk.test.mjs` for controlled transport failures.
+
+## 0.9.16 · Task policy reservations
+
+Apply migration 0071 before starting Web and Worker. With both stopped, keep a paired backup of database and files. To roll back, restore that pair to a separate environment running the original build.
+
+A manager can enter a workflow, blueprint or external application ID in Task limits. These policies apply to the current step and direct application work. Set slots on an agent, project or workspace. Delegation has one level. A recovery limit can reduce the two supervised attempts per flow. Input and output thresholds use reported attempts. A missing prior measurement blocks metered retries.
+
+Shared requests are cumulative across ordinary task model reservations for each selected scope. All matching rows lock in the same order. Only an accepted reservation increments the counters. Clearing a shared limit clears its counter. A failed provider call can consume a reservation. Monitor shows the last task policy decision and revisions. The agent and project request budgets still apply separately. No monetary guarantee applies.
