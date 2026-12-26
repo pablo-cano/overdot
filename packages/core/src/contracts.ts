@@ -310,6 +310,8 @@ export const taskPolicy = z.strictObject({
   target:z.union([z.literal('workspace'),z.uuid()]),
   revision:z.int().nonnegative(),
   limits:z.strictObject({
+    quorum:z.union([z.literal(1),z.literal(2)]).optional(),
+    voteMinutes:z.int().positive().max(43200).optional(),
     requests:z.int().min(0).max(1000).optional(),
     minutes:z.int().min(1).max(1440).optional(),
     retries:z.int().min(0).max(8).optional(),

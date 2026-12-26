@@ -38,6 +38,7 @@
     "send": "Flag for managers"
   },
   "Team": {
+    "expiry": "Vote validity (minutes)",
     "lead": "Coordinator",
     "votes": "Reviews",
     "quorum": "Require two other managers",

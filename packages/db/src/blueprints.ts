@@ -67,6 +67,7 @@ export async function templateChain(
     action: 'chain',
     agent: command.agents[0]!,
     id: command.id,
+    quorum: row.definition.quorum === 2 ? 2 : command.quorum,
     requestCap: row.definition.cap,
     steps,
     reviewId: command.reviewId,
@@ -104,7 +105,7 @@ export async function blueprintView(db: Database, owner: string) {
       task: string;
       state: string;
     }>(
-      sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task where w.owner_id=${owner} and w.blueprint_id is not null order by w.created_at desc limit 32`,
+      sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task where w.owner_id=${owner} and w.blueprint_id is not null order by (w.status in ('running','waiting')) desc,w.created_at desc limit 64`,
     )
   ).rows;
   return { records, sources, reviews, runs };

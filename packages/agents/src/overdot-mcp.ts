@@ -13,6 +13,7 @@ const names = [
   'get_task_result',
   'list_blueprints',
   'run_blueprint',
+  'start_workflow',
   'get_workflow_status',
   'get_document_evidence',
   'get_usage',

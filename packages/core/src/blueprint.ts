@@ -15,7 +15,7 @@ const parameters = z
   .max(4)
   .optional();
 export const parameterValues = z.array(z.string().max(200).refine(suitableLesson)).max(4).optional();
-const basic = z.strictObject({ parameters, topic, format, cap: z.int().min(1).max(48) });
+const basic = z.strictObject({ quorum: z.union([z.literal(1), z.literal(2)]).optional(), parameters, topic, format, cap: z.int().min(1).max(48) });
 const step = shape.extend({
   when: plain(120).optional(),
   otherwise: plain(1200).optional(),
@@ -50,6 +50,7 @@ export function portableBlueprint(data: Blueprint) {
   return blueprintExport.parse({
     version: 1,
     parameters: data.parameters,
+    quorum: data.quorum,
     topic: data.topic,
     format: data.format,
     cap: data.cap,

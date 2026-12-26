@@ -38,6 +38,7 @@
     "send": "Leitung informieren"
   },
   "Team": {
+    "expiry": "Gültigkeit der Stimme (Minuten)",
     "lead": "Koordination",
     "votes": "Prüfungen",
     "quorum": "Zwei weitere Verantwortliche verlangen",

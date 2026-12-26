@@ -74,7 +74,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       </header>
       {(scope.actorId===ownerId||mayManage(scope))&&<TaskOrder/>}
       {scope.actorId===ownerId&&<ParallelWork agents={agents.map(({id,name})=>({id,name}))} projects={projects}/>}
-      {mayManage(scope)&&<PolicyPanel rows={await policies(getDatabase(),ownerId,scope.actorId)??[]} agents={agents.map(({id,name})=>({id,name:name??t('Agents.defaultName')}))} projects={projects}/>}
+      {mayManage(scope)&&<PolicyPanel team={!!scope.organizationId} rows={await policies(getDatabase(),ownerId,scope.actorId)??[]} agents={agents.map(({id,name})=>({id,name:name??t('Agents.defaultName')}))} projects={projects}/>}
       {mayManage(scope) && (
         <FlowPanel team={!!scope.organizationId}
           data={await flowView(getDatabase(), ownerId)}

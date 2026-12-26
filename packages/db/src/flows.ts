@@ -60,9 +60,11 @@ type Chain = Thread & {
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
+const validVote = sql`not exists(select from task_policy p where p.owner_id=w.owner_id and p.scope='workspace'
+  and v.created_at + (p.limits->>'voteMinutes')::int * interval '1 minute' <= statement_timestamp())`;
 const candidate = sql`select w.id,(select result from device_review d where d.chain_id=w.id and d.owner_id=w.owner_id and d.task_id=w.current_task) device,
  exists(select from device_review d where d.chain_id=w.id and d.owner_id=w.owner_id and d.task_id=w.current_task and d.finished is null) "devicePending",w.escalated_by is not null escalated,w.coordinator,w.quorum,(select name from "user" where id=w.coordinator) captain,
- array(select u.name from workflow_vote v join "user" u on u.id=v.reviewer where v.chain_id=w.id and v.revision=w.revision and v.approved) reviewers,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
+ array(select u.name from workflow_vote v join "user" u on u.id=v.reviewer where v.chain_id=w.id and v.revision=w.revision and v.approved and ${validVote} and exists(select from workspace ws join organization org on org.id=ws.organization_id where ws.owner_id=w.owner_id and (org.owner_id=v.reviewer or exists(select from organization_member m where m.organization_id=org.id and m.account_id=v.reviewer and m.role='admin')))) reviewers,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
  exists(select from atlas_run r where r.id=w.id) atlas,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
    left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,
@@ -194,9 +196,11 @@ export async function startFlow(
         ||command.action==='chain'&&(command.conversationId||command.reviewId||command.includeKnowledge)
         ||command.action==='useBlueprint'&&command.reviewId))return 'forbidden' as const;
       if(team&&command.action==='supervise'&&!(await tx.execute(sql`select from work_chain where id=${id} and owner_id=${owner} and coordinator=${actor} for update`)).rowCount)return 'forbidden' as const;
+      if(!team && command.action==='saveBlueprint' && command.definition.quorum===2)return 'forbidden' as const;
       if(command.action==='saveBlueprint')return await saveTemplate(tx,owner,command)?{id}:'revisionConflict' as const;
       const action=command.action==='useBlueprint'?await templateChain(tx,owner,command):command;
       if(!action)return 'revisionConflict' as const;
+      if(!team && action.action==='chain' && action.quorum===2)return 'forbidden' as const;
       if(action.action==='closeGroup'){
         const result=await tx.execute(sql`update parallel_work g set review=${action.review},reviewed_at=statement_timestamp(),
           incomplete=${!!action.incomplete}
@@ -310,10 +314,16 @@ export async function startFlow(
         if(action.approve && !await freshSources(tx,owner,action.task))return 'revisionConflict' as const;
         if(team){
           if(!run.coordinator||action.approve&&run.coordinator===actor)return 'forbidden' as const;
+          const expired=await tx.execute(sql`select 1 from workflow_vote v join work_chain w on w.id=v.chain_id
+            where w.id=${id} and v.revision=w.revision and v.reviewer=${actor} and not (${validVote})`);
+          if(expired.rowCount){
+            await tx.execute(sql`update work_chain set revision=revision+1 where id=${id}`);
+            return 'revisionConflict' as const;
+          }
           const vote=await tx.execute(sql`insert into workflow_vote(chain_id,revision,reviewer,approved) values(${id},${run.revision},${actor},${action.approve}) on conflict do nothing`);
           if(!vote.rowCount)return 'revisionConflict' as const;
           if(action.approve){
-            const votes=(await tx.execute<{reviewer:string}>(sql`select reviewer from workflow_vote where chain_id=${id} and revision=${run.revision} and approved order by reviewer`)).rows;
+            const votes=(await tx.execute<{reviewer:string}>(sql`select v.reviewer from workflow_vote v join work_chain w on w.id=v.chain_id where v.chain_id=${id} and v.revision=${run.revision} and v.approved and ${validVote} order by v.reviewer`)).rows;
             let valid=0;
             for(const vote of votes)if(await lockWorkspaceManager(tx,owner,vote.reviewer))valid++;
             if(valid<run.quorum)return {id};
@@ -510,7 +520,8 @@ export async function startFlow(
         sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap) values(${id},${owner},${action.agent},${JSON.stringify(action.steps)}::jsonb,${first.id},'running',${action.requestCap ?? 16})`,
       );
       if(team){
-        const quorum=command.action==='chain'||command.action==='useBlueprint'?command.quorum??1:1;
+        const [policy]=(await tx.execute<{quorum:number}>(sql`select (limits->>'quorum')::int quorum from task_policy where owner_id=${owner} and scope='workspace'`)).rows;
+        const quorum=Math.max(action.quorum??1,policy?.quorum??1);
         const managers=(await tx.execute<{n:number}>(sql`select 1+count(*)::int n from organization_member m join workspace w on w.organization_id=m.organization_id where w.owner_id=${owner} and m.role='admin'`)).rows;
         if((managers[0]?.n??0)<=quorum)throw new Denied('forbidden');
         const reviewed=action.steps.map((s,i)=>({...s,review:i>0}));

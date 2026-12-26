@@ -38,6 +38,7 @@
     "send": "Alerter les responsables"
   },
   "Team": {
+    "expiry": "Validité du vote (minutes)",
     "lead": "Coordination",
     "votes": "Validations",
     "quorum": "Exiger deux autres responsables",

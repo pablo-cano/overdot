@@ -70,7 +70,17 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
   assert.deepEqual(await run(choice, reviewer), { id });
   assert.equal(await run(choice, reviewer), 'revisionConflict');
   assert.equal((await view()).status, 'waiting');
-  assert.deepEqual(await run(choice, third), { id });
+  assert.ok(await policies(db,owner,actor,{...rule,revision:1,limits:{...rule.limits,quorum:2,voteMinutes:30}}));
+  assert.equal(await run(choice,third),'revisionConflict');
+  choice.revision=(await view()).revision;
+  assert.deepEqual(await run(choice,third),{id});
+  await rows("update workflow_vote set created_at=now()-interval '31 minutes' where chain_id=$1 and revision=$2",[id,choice.revision]);
+  assert.deepEqual(await run(choice,reviewer),{id});
+  assert.equal((await view()).status,'waiting');
+  assert.equal(await run(choice,third),'revisionConflict');
+  choice.revision=(await view()).revision;
+  assert.deepEqual(await Promise.all([run(choice,reviewer),run(choice,third)]),[{id},{id}]);
+  assert.ok(await policies(db,owner,actor,{...rule,revision:2}));
   await execute();
   assert.equal((await view()).status, 'done');
   assert.equal((await flowView(db, other)).chains.length, 0);
@@ -216,6 +226,7 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
       independent: false,
     };
     const definition = {
+      quorum: 2,
       name: 'Invoice',
       description: 'Recheck the amount',
       topic: 'documents',
@@ -232,7 +243,7 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     };
     const save = { action: 'saveBlueprint', definition, id: template, revision: 0 };
     assert.deepEqual(await run(save), { id: template });
-    const use = { id: template, revision: 1, input: 'invoice', agents: [agent, agent] };
+    const use = { quorum: 1, id: template, revision: 1, input: 'invoice', agents: [agent, agent] };
     await assert.rejects(sdk.blueprints.run({ ...use, values: ['12', '2026-02-31'] }));
     await assert.rejects(sdk.blueprints.run({ ...use, values: [] }));
     const { pair, inspectText } = await import('../packages/sdk/src/connect.ts');
@@ -286,6 +297,8 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
         ),
         { id: workflow },
       );
+      assert.equal((await sdk.workflows.get(workflow)).state, 'waiting');
+      assert.deepEqual(await run({action:'decision',id:workflow,approve:true,task:snapshot.taskId,revision:snapshot.revision},third),{id:workflow});
       const second = await execute();
       const [{ event_data }] = await rows('select event_data from task where id=$1', [second.id]);
       assert.equal(event_data.deviceCounts?.words, amount === '10' ? 3 : undefined);

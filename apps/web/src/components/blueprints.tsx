@@ -13,11 +13,13 @@ const select = 'block w-full min-w-0 rounded-lg border bg-background p-2';
 type View = Awaited<ReturnType<typeof blueprintView>>;
 type RecordRow = View['records'][number];
 export function Blueprints({
+  team, initial,
   data,
   agents,
   skills,
   source,
 }: {
+  initial?:string; team:boolean;
   data: View;
   agents: { id: string; name: string }[];
   skills: { id: string; version: number; name: string }[];
@@ -66,8 +68,10 @@ export function Blueprints({
     };
   }
   const [origin, link] = useState(data.sources.find((r) => r.id === source)?.id);
-  const [draft, set] = useState<Blueprint>(() => from(source));
-  const [active, choose] = useState<RecordRow>();
+  const restored = data.records.find(r => initial === r.id + '-' + r.revision);
+  const [active, choose] = useState<RecordRow | undefined>(restored);
+  const [draft, set] = useState<Blueprint>(() => restored?.definition ?? from(source));
+  const [created, finish] = useState('');
   const [invalid, warn] = useState(false);
   const [input, fill] = useState('');
   const [values, setValues] = useState<string[]>([]);
@@ -75,19 +79,25 @@ export function Blueprints({
   const router = useRouter();
   const runs = data.runs.filter((r) => r.blueprint === active?.id && r.revision === active.revision);
   const live = runs.find((r) => r.id === created) ?? runs[0];
-  const running = live?.status === 'running' || live?.status === 'waiting';
+  const running = runs.some(r=>r.status==='running'||r.status==='waiting');
   useEffect(() => {
     if (!running) return;
-    const interval = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(interval);
+    const refresh = () => { if (!document.hidden && document.querySelector('#blueprints[open]')) router.refresh(); };
+    const interval = setInterval(refresh, 5000);
+    document.addEventListener('visibilitychange',refresh);
+    return () => { clearInterval(interval); document.removeEventListener('visibilitychange',refresh); };
   }, [running, router]);
   const [file, review] = useState('');
   const [bindings, assign] = useState<string[]>([]);
   const [launchId, request] = useState('');
-  const [created, finish] = useState('');
   const [consent, allow] = useState(false);
   const mapped = draft.steps.map((_, n) => bindings[n] ?? agents[0]?.id ?? '');
   function load(spec: Blueprint, item?: RecordRow, original?: string) {
+    const url = new URL(location.href);
+    url.searchParams.delete('blueprint');
+    if(item) url.searchParams.set('template',item.id+'-'+item.revision);
+    else url.searchParams.delete('template');
+    history.replaceState(null,'',url);
     link(original);
     setValues([]);
     selectStep(0);
@@ -113,13 +123,13 @@ export function Blueprints({
   return (
     <details
       id="blueprints"
-      open={!!source}
+      open={!!source || !!restored}
       className="mx-auto mt-5 w-full min-w-0 max-w-260 rounded-2xl border bg-card p-5 text-sm"
     >
       <summary className="cursor-pointer text-lg font-semibold">
         {t('title')} · {data.records.length}
       </summary>
-      <div className="mt-4 grid min-w-0 gap-4">
+      <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 gap-4">
         <p className="text-muted-foreground">{t('safety')}</p>
         <div className="grid gap-3 md:grid-cols-3">
           <label>
@@ -192,6 +202,7 @@ export function Blueprints({
                   const base = example(item.topic, item.steps.length);
                   load({
                     ...base,
+                    quorum: item.quorum,
                     parameters: item.parameters,
                     cap: item.cap,
                     format: item.format,
@@ -373,6 +384,9 @@ export function Blueprints({
           )}
         </section>
 
+        {(team || draft.quorum === 2) && <label>
+          <input type="checkbox" checked={draft.quorum===2} onChange={e=>{allow(false);set({...draft,quorum:e.target.checked?2:1});}}/> {all('Team.quorum')}
+        </label>}
         <p>{t('variable')}</p>
         <div className="grid min-w-0 gap-3">
           {draft.steps.map((s, i) => (
@@ -608,7 +622,7 @@ export function Blueprints({
                       action: 'useBlueprint',
                       template: active.id,
                       revision: active.revision,
-                      id: launchId,
+                      id: launchId || crypto.randomUUID(),
                       input,
                       values,
                       agents: mapped,
@@ -625,7 +639,7 @@ export function Blueprints({
           </div>
         )}
         {flow.error}
-      </div>
+      </fieldset>
     </details>
   );
 }

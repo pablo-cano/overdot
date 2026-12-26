@@ -8,10 +8,12 @@ import { Input } from './ui/fields';
 const fields = ['requests', 'minutes', 'retries', 'children', 'tools', 'slots', 'tokens', 'cents', 'rate'] as const;
 type Target = { id: string; name: string };
 export function PolicyPanel({
+  team,
   rows,
   agents,
   projects,
 }: {
+  team:boolean;
   rows: TaskPolicy[];
   agents: Target[];
   projects: Target[];
@@ -88,6 +90,10 @@ export function PolicyPanel({
             />
           </label>
         ))}
+        {team && scope==='workspace' && <>
+          <label>{t('Team.votes')}<Input name="quorum" type="number" min={1} max={2} defaultValue={current?.limits.quorum}/></label>
+          <label>{t('Team.expiry')}<Input name="voteMinutes" type="number" min={1} max={43200} defaultValue={current?.limits.voteMinutes}/></label>
+        </>}
         <Button>{t('Team.save')}</Button>
         <output>{msg}</output>
       </form>

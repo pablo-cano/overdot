@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -23,14 +23,22 @@ export function useFlow() {
   const [error, set] = useState<ApiError>();
   const router = useRouter();
   const t = useTranslations();
-  const run = (action: FlowAction, accepted?: (id: string) => void) =>
+  const submitting = useRef(false);
+  const run = (action: FlowAction, accepted?: (id: string) => void) => {
+    if (submitting.current) return;
+    submitting.current = true;
     start(async () => {
-      set(undefined);
-      const res = await post('/api/flows', action, resourceIdSchema);
-      if ('error' in res) return set(res.error);
-      accepted?.(res.data.id);
-      router.refresh();
+      try {
+        set(undefined);
+        const res = await post('/api/flows', action, resourceIdSchema);
+        if ('error' in res) return set(res.error);
+        accepted?.(res.data.id);
+        router.refresh();
+      } finally {
+        submitting.current = false;
+      }
     });
+  };
   return { pending, run, error: error && <p role="alert">{t(`Errors.${error}`)}</p> };
 }
 export function TestAgent({ base, values, available }: { base: string; values: unknown; available: boolean }) {

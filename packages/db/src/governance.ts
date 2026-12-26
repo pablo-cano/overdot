@@ -8,6 +8,7 @@ export async function policies(db: Database, owner: string, actor: string, chang
   return db.transaction(async (tx) => {
     if (!(await lockWorkspaceManager(tx, owner, actor))) return;
     if (change) {
+      await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const { scope, target, limits, revision } = change;
       if (
         scope === 'workspace'
@@ -20,6 +21,10 @@ export async function policies(db: Database, owner: string, actor: string, chang
             ).rowCount
       )
         return;
+      if ((limits.quorum || limits.voteMinutes) && (actor === owner || scope !== 'workspace')) return;
+      const previous = scope === 'workspace' && actor !== owner ? (await tx.execute<TaskPolicy>(
+        sql`select limits from task_policy where owner_id=${owner} and scope='workspace' for update`
+      )).rows[0]?.limits : undefined;
       const data = JSON.stringify(limits);
       const result =
         revision === 0
@@ -30,6 +35,11 @@ export async function policies(db: Database, owner: string, actor: string, chang
               sql`update task_policy set limits=${data}::jsonb,revision=revision+1 where owner_id=${owner} and scope=${scope} and target=${target.toLowerCase()} and revision=${revision}`,
             );
       if (!result.rowCount) return;
+      if (scope === 'workspace' && actor !== owner &&
+          (previous?.quorum !== limits.quorum || previous?.voteMinutes !== limits.voteMinutes)) {
+        await tx.execute(sql`update work_chain set revision=revision+1,quorum=greatest(quorum,${limits.quorum ?? 1})
+          where owner_id=${owner} and coordinator is not null and status in ('waiting','running')`);
+      }
     }
     return (
       await tx.execute<TaskPolicy>(

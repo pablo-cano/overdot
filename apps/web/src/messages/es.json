@@ -38,6 +38,7 @@
     "send": "Avisar a responsables"
   },
   "Team": {
+    "expiry": "Validez del voto (minutos)",
     "lead": "Coordinador",
     "votes": "Revisiones",
     "quorum": "Exigir dos responsables adicionales",

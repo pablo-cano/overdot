@@ -160,6 +160,7 @@ async function dispatch(tx: TaskTransaction, app: App, name: Operation, input: C
         call.name === 'start_workflow'
           ? {
               action: 'chain',
+              quorum: call.input.quorum,
               agent: call.input.steps[0]!.agentId,
               id: key,
               steps: call.input.steps.map((s, i) => ({ prompt: s.prompt, executor: s.agentId, review: i > 0 })),

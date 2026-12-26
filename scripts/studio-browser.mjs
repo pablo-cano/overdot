@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomUUID as uuid } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { setTimeout as delay } from 'node:timers/promises';
+import { chromium } from 'playwright-core';
+import { startFlow, workspaceRepository, advanceFlow } from '@overdot/db/workspace';
+import { withTestDatabase } from './test-database.mjs';
+import { taskQueue } from '../packages/db/src/task-queue.ts';
+import { executeTask } from '../apps/worker/src/task-worker.ts';
+
+await withTestDatabase(async ({ db, rows }) => {
+  const socket = createServer().listen(0, '127.0.0.1');
+  await once(socket, 'listening');
+  const port = socket.address().port;
+  await new Promise((resolve) => socket.close(resolve));
+  const origin = 'http://127.0.0.1:' + port;
+  const web = spawn(
+    process.execPath,
+    ['apps/web/node_modules/next/dist/bin/next', 'start', 'apps/web', '-H', '127.0.0.1', '-p', String(port)],
+    {
+      env: { ...process.env, OVERDOT_APP_URL: origin },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    },
+  );
+  let browser;
+  try {
+    for (let i = 0; !(await fetch(origin).catch(() => false)); i++) {
+      assert.ok(i < 60 && web.exitCode === null);
+      await delay(250);
+    }
+    browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/google-chrome',
+      chromiumSandbox: true,
+    });
+    const page = await browser.newPage({ locale: 'en-US' });
+    page.setDefaultTimeout(12000);
+    const errors = [];
+    page.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.error(e.message);
+    });
+    page.on('console', (m) => {
+      if (m.type() === 'error') console.error(m.text().slice(0, 200));
+    });
+    const email = uuid() + '@example.test';
+    const signup = await page.request.post(origin + '/api/auth/sign-up/email', {
+      headers: { origin },
+      data: { email, password: uuid(), name: 'Tester' },
+    });
+    assert.ok(signup.ok(), String(signup.status()));
+    const [{ id: owner }] = await rows('select id from "user" where email=$1', [email]);
+    const repo = workspaceRepository(db, owner);
+    await repo.ensure();
+    const [{ id: agent }] = await repo.listAgents();
+    const permit = (m) => m.provider === 'deterministic';
+    const run = (command) => startFlow(db, owner, command, 'en', permit);
+    const template = uuid(),
+      id = uuid();
+    const save = async (revision) =>
+      assert.deepEqual(
+        await run({
+          action: 'saveBlueprint',
+          id: template,
+          revision,
+          definition: {
+            name: 'Invoice',
+            description: 'Total',
+            topic: 'documents',
+            format: 'text',
+            cap: 6,
+            parameters: [{ type: 'number', required: true }],
+            steps: [false, true].map((review) => ({
+              role: 'Analyst',
+              prompt: review ? 'Verify $value1' : 'Check $input $value1',
+              expect: '',
+              review,
+              manual: false,
+              independent: false,
+            })),
+          },
+        }),
+        { id: template },
+      );
+    await save(0);
+    await save(1);
+    assert.deepEqual(
+      await run({
+        action: 'useBlueprint',
+        template,
+        revision: 1,
+        agents: [agent, agent],
+        input: 'Invoice',
+        values: ['31'],
+        confirm: true,
+        id,
+      }),
+      { id },
+    );
+    await page.goto(origin + '/workspace/store');
+    const studio = page.locator('#blueprints');
+    await studio.locator('summary').click();
+    const select = studio.locator('select').nth(2);
+    await select.selectOption(template + '-2');
+    await studio.locator('input[type=number][required]').fill('123');
+    await select.selectOption(template + '-1');
+    await studio
+      .locator('a[href$="' + id + '"]')
+      .first()
+      .waitFor();
+    const queue = taskQueue(db);
+    async function execute() {
+      const claim = await queue.claim(10000);
+      assert.ok(claim);
+      await executeTask(queue, claim, new AbortController().signal, 10000);
+      await advanceFlow(db, () => []);
+    }
+    const office = studio.locator('a[href$="' + id + '"]');
+    await studio.locator('input[type=number][required]').fill('42');
+    await execute();
+    await office.filter({ hasText: 'Approval required' }).waitFor();
+    assert.equal(await studio.locator('input[type=number][required]').inputValue(), '42');
+    const [chain] = await rows('select revision,current_task from work_chain where id=$1', [id]);
+    const decision = {
+      action: 'decision',
+      id,
+      revision: chain.revision,
+      task: chain.current_task,
+      approve: true,
+    };
+    assert.deepEqual(await run(decision), { id });
+    assert.equal(await run(decision), 'revisionConflict');
+    await execute();
+    await office.filter({ hasText: 'Completed' }).waitFor();
+    await page.reload();
+    await office.filter({ hasText: 'Completed' }).waitFor();
+    await office.click();
+    await page.waitForURL('**/workspace/tasks?view=office#flow-' + id);
+    await page.goBack();
+    await select.selectOption(template + '-2');
+    assert.equal(await office.count(), 0);
+    const launch = studio.locator('div.bg-sidebar').last();
+    await launch.locator('textarea').fill('Invoice');
+    await launch.locator('input[required]').fill('42');
+    await launch.locator('input[type=checkbox]').check();
+    let submissions = 0;
+    page.on('request', (req) => {
+      if (req.url() === origin + '/api/flows') submissions++;
+    });
+    await launch.locator('button').evaluate((b) => {
+      b.click();
+      b.click();
+    });
+    await launch.locator('a[href*="#flow-"]').waitFor();
+    const [count] = await rows(
+      'select count(*)::int n from work_chain where blueprint_id=$1 and blueprint_revision=2',
+      [template],
+    );
+    assert.equal(count.n, 1);
+    assert.equal(submissions, 1);
+    await launch.locator('a[href*="#flow-"]').click();
+    await page.waitForURL('**/workspace/tasks#flow-*');
+    assert.deepEqual(errors, []);
+    console.log('Studio revisions, live approval, completion, refresh, navigation and double click passed');
+  } finally {
+    await browser?.close();
+    web.kill();
+  }
+});

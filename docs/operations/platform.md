@@ -110,3 +110,11 @@ Start a blueprint with a human review. At the pause the coordinator chooses the 
 Open Tasks → Monitor to follow external requests, device checks and decisions alongside the work. Use Office to review a waiting step, then save an accepted result in Learning as a case for later comparison. Manage access in Settings → Developer and Settings → Connect. Start a new plan in Store → Blueprints. Check the API guide and the OpenAPI document before granting a client access.
 
 Run `node --import tsx scripts/platform.mjs` against an isolated, migrated test workspace with the test Worker dependencies installed. The fixture submits work twice with a shared request key, exercises MCP and an installed extension, runs a versioned plan, checks a local file through Connect and saves a reviewed outcome in Learning. It uses synthetic data. This check covers the local protocol and workflow. It does not certify external providers or native desktop integrations.
+
+## 0.9.14 · Shared review rules
+
+In an organization, set the review count (1 or 2) and optional vote lifetime in minutes under Tasks → Task limits → Workspace. Studio can require two other managers on a saved revision. API v1 workflow and blueprint submissions accept an optional numeric `quorum`. MCP exposes the same field on explicitly enabled writes, including `start_workflow`. The largest requirement wins. A personal workspace rejects a double approval. Each team handoff still requires human review.
+
+A changed review policy invalidates pending votes and cannot lower the count of an active run. Editing the direction or assigning a device check changes the revision. An expired vote no longer counts. If the original reviewer returns after expiry, reload the new revision and collect fresh votes. Rejection stops the handoff. Escalation leaves it blocked for a manager.
+
+Studio remembers the selected template revision in the URL. Inputs stay in memory during live refresh and clear on a full reload or a change of template. Run `node --import tsx scripts/studio-browser.mjs` after building, with Chrome and Docker available.

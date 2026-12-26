@@ -100,6 +100,7 @@ export const operations = {
     'workflows',
     'workflows:write',
     z.strictObject({
+      quorum: z.union([z.literal(1), z.literal(2)]).optional(),
       steps: z
         .array(z.strictObject({ agentId: id, prompt: plain(4000) }))
         .min(2)
@@ -124,6 +125,7 @@ export const operations = {
     'blueprints/{id}/runs',
     'blueprints:run',
     ref.extend({
+      quorum: z.union([z.literal(1), z.literal(2)]).optional(),
       revision: z.int().positive(),
       agents: z.array(id).min(2).max(8),
       input: plain(1000),
