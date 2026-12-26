@@ -489,10 +489,12 @@ export function Blueprints({
                     <input
                       type="checkbox"
                       checked={s.independent}
-                      onChange={(e) => patch(i, { independent: e.target.checked })}
+                      onChange={(e) => patch(i, { independent: e.target.checked,expect:!e.target.checked&&s.expect==='@review'?'':s.expect })}
                     />{' '}
                     {t('independent')}
                   </label>
+                  {s.independent&&<label><input type="checkbox" checked={s.expect==='@review'}
+                    onChange={e=>patch(i,{expect:e.target.checked?'@review':''})}/> {all('Reliability.verdict')}</label>}
                 </>
               )}
               <label>

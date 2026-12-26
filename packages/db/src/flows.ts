@@ -4,7 +4,7 @@ import {tasks} from './schema';
 import {saveTemplate,templateChain,matchesSkill} from './blueprints';
 import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
-import { suitableLesson } from '@overdot/core';
+import { acceptsResult,validCriterion,suitableLesson } from '@overdot/core';
 import { freshSources } from './knowledge';
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
@@ -76,7 +76,7 @@ const candidate = sql`select w.id,(select result from device_review d where d.ch
 async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['receipts'][number]['result']> {
   if (run.state !== 'completed' || !run.reply?.trim()) return 'failed';
   const expected = run.plan[run.position]?.expect;
-  if (expected && !run.reply.toLowerCase().includes(expected.toLowerCase())) return 'mismatch';
+  if (expected && !acceptsResult(run.reply,expected,run.plan[run.position]?.independent)) return 'mismatch';
   const repeat = await tx.execute(sql`
     select 1 from work_chain w cross join lateral jsonb_array_elements_text(w.history) h
     join task t on t.id=h.value::uuid
@@ -131,6 +131,10 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
     else if (step.review && approval !== true) status = 'waiting';
     else {
       const input = !run.coordinator || await lockWorkspaceManager(tx,run.owner,run.coordinator) ? await handoff(tx, run, step) : undefined;
+      if(input&&step.independent&&step.expect==='@review'){
+        const source=run.plan[(step.source??run.position+1)-1];
+        Object.assign(input.eventData,{verification:{objective:source?.prompt,criterion:source?.expect??null}});
+      }
       const atlas = await atlasHandoff(tx,run);
       const next = input && atlas!==false && await enqueueTask(
         tx,
@@ -537,6 +541,7 @@ export async function startFlow(
         const used = new Set<string>();
         for (const [index, step] of action.steps.entries()) {
           const executor = step.executor ?? action.agent;
+          if(step.expect&&!validCriterion(step.expect,step.independent))return 'invalid' as const;
           if ((step.source && step.source > index) || (!index && executor !== action.agent)) return 'invalid' as const;
           if (step.independent && (index === 0 || used.has(executor))) return 'invalid' as const;
           used.add(executor);

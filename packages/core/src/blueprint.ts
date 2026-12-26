@@ -1,3 +1,4 @@
+import {validCriterion} from './verification';
 import { z } from 'zod';
 import { suitableLesson } from './learning';
 
@@ -36,7 +37,7 @@ export const blueprint = basic
   .refine((d) =>
     d.steps.every(
       (s, i) =>
-        (i > 0 || !s.when) &&
+        validCriterion(s.expect,s.independent) && (i > 0 || !s.when) &&
         (!s.otherwise || s.when) &&
         [...(s.prompt + ' ' + (s.otherwise ?? '') + ' ' + (s.alternative ?? '')).matchAll(/\$value(\d+)/g)].every(
           (m) => Number(m[1]) >= 1 && Number(m[1]) <= (d.parameters?.length ?? 0) && m[1]?.length === 1,

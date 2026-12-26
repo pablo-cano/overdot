@@ -276,6 +276,7 @@ export * from './practice';
 export * from './studio-tools';
 export * from './live';
 export * from './workflows';
+export * from './verification';
 export { parseTrial } from './trial';
 export * from './api-builder';
 

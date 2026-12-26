@@ -643,6 +643,10 @@
     "help": "Los pasos se ejecutan en orden. Cada uno recibe hasta 4000 caracteres del resultado elegido. La condición se aplica al paso anterior. El revisor no puede haber intervenido antes. Cada tarea cuenta para el consumo."
   },
   "Reliability": {
+    "verdict": "Exigir un dictamen razonado con evidencias",
+    "accepted": "Aceptado por un agente independiente",
+    "automatic": "Comprobación automática superada",
+    "revise": "Revisa las evidencias y corrige el paso",
     "alternative": "Alternativa antes del envío · una vez por ejecución personal",
     "limit": "Límite de solicitudes al modelo por flujo",
     "expect": "Texto esperado en el resultado (opcional)",

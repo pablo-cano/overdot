@@ -383,7 +383,7 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
       {!!c.receipts.length && <ul className="flex flex-wrap gap-2">
         {c.receipts.map(r => <li key={r.task}>
           <Link className="inline-flex rounded-lg bg-sidebar px-3 py-1 hover:underline" href={'/workspace/tasks/' + r.task}>
-            {r.step} · {t(`Reliability.${r.result}`)}
+            {r.step} · {r.result==='checked'?t(c.plan[r.step-1]?.expect==='@review'?'Reliability.accepted':'Reliability.automatic'):t(`Reliability.${r.result}`)}
           </Link>
         </li>)}
       </ul>}
@@ -396,6 +396,9 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
       {c.status==='done'&&!c.atlas&&!c.conversationId&&<Link className="underline" href={'/workspace/store?blueprint='+c.id+'#blueprints'}>{t('Blueprint.source')}</Link>}
       {!c.coordinator&&<ReplayStep chain={c}/>}
       {c.blueprint&&reviewing&&<Link className="underline" href="/workspace/settings#connect">{t('Paired.title')} ↗</Link>}
+      {c.status==='failed'&&c.reply&&<details><summary>{t('Reliability.revise')}</summary>
+        <p>{c.objective}</p><p>{c.plan[c.position]?.expect}</p><p className="whitespace-pre-wrap">{c.reply}</p>
+      </details>}
       {c.blocked && <p role="status">{t('Reliability.blocked')}</p>}
       {c.requests >= c.requestCap && <p>{t('Reliability.exhausted')}</p>}
       {!c.coordinator&&c.status === 'failed' && c.recoveries < 2 && c.requests < c.requestCap && c.receipts.at(-1)?.task === c.task &&

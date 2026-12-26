@@ -94,6 +94,26 @@ await withTestDatabase(async ({ db, root, rows, interruptConnections }) => {
   assert.equal(await queue.claim(8000), undefined);
   console.log('Recovered independent review kept its selected input and executed once');
 
+  for(const verdict of ['correct','accept']){
+    const id=randomUUID();
+    const step={prompt:'Review evidence',review:false,expect:'@review',independent:true,executor:independentAgent};
+    const command={action:'chain',agent,id,steps:[steps[0],step]};
+    assert.equal(await post({...command,steps:[steps[0],{...step,executor:agent}]}),'invalid');
+    assert.deepEqual(await post(command),{id});
+    await execute();
+    assert.ok(await advanceFlow(db,()=>[]));
+    const review=await queue.claim(8000);
+    assert.equal(review.agentId,independentAgent);
+    const prepared=await queue.prepare(review);
+    assert.equal(prepared.eventData.verification.objective,steps[0].prompt);
+    assert.ok(await queue.beginDispatch(review));
+    assert.ok(await queue.checkpoint(review,{reply:JSON.stringify({verdict,reason:'Page reviewed',evidence:['Page 2']}),wordCount:null}));
+    assert.equal(await queue.settle(review),'completed');
+    assert.ok(await advanceFlow(db,()=>[]));
+    const [result]=await rows('select status from work_chain where id=$1',[id]);
+    assert.equal(result.status,verdict==='accept'?'done':'failed');
+  }
+  console.log('Independent verdicts and refusal of self-review passed');
   const group = {
     action: 'parallel', id: randomUUID(), objective: 'Review the report', project,
     branches: [{ agent, role: 'Benefits' }, { agent: writer, role: 'Risks' }],

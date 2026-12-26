@@ -31,3 +31,9 @@ From a finished isolated workflow, pick a step after the first. Inspect the reta
 In Store, start a blueprint from a completed linear chain or one of four examples. Remove old inputs. Add `$input` to the prompts that should use new data. Choose roles, previous results, skill requirements, approval points, the requested output format and a request cap. Save a version, bind agents and review the resolved steps. Manual integration requirements need user-supplied data.
 
 A local version keeps the edited prompts. Portable JSON retains only the topic, format, cap and step structure. Import restores example text and review gates. Review and rebind everything locally. Importing never runs a task, grants permissions or enables an integration.
+
+## 0.9.20 · Acceptance criteria
+
+Use plain text for the original case-insensitive match. Enter `@exact 1090 EUR` to require the entire trimmed reply. A JSON check can use `@json {"dates":["date"],"sum":{"parts":["net","tax"],"total":"gross"},"sources":"refs"}`. Use integer minor units. Dates are ISO calendar dates. Source lists need nonempty strings. A reference does not prove its contents. The quantity, page and winner rules from [Learning](../agent-behavior.md) also work on replies.
+
+Choose a separate reviewer in Studio and require a reasoned decision. The reviewer gets the selected result, planned objective and criterion. Only a structured accept verdict with a reason and evidence can pass this check. A correction request or rejection blocks the flow. Inspect the response and use the bounded recovery form if appropriate. An agent verdict is probabilistic. Approval of a human handoff remains a separate decision.

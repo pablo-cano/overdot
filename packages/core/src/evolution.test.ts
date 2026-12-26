@@ -165,3 +165,17 @@ test('progress warnings distinguish human review, retries, silence and confirmed
   assert.equal(repeatedFailure(['execution_error'],'execution_error'),true);
   assert.equal(repeatedFailure(['interrupted'],'interrupted'),false);
 });
+
+import { acceptsResult } from './verification';
+test('typed acceptance and independent decisions fail closed',()=>{
+ const rule='@json {"required":["id"],"dates":["date"],"sum":{"parts":["net","tax"],"total":"gross"},"sources":"refs"}';
+ const data={id:1,date:'2024-02-29',net:100,tax:21,gross:121,refs:['p. 1']};
+ assert.ok(acceptsResult(JSON.stringify(data),rule));
+ for(const change of [{gross:120},{date:'2023-02-29'},{id:null},{refs:[]},{tax:'21'}])assert.ok(!acceptsResult(JSON.stringify({...data,...change}),rule));
+ const review=JSON.stringify({verdict:'accept',reason:'Recalculated',evidence:['1']});
+ assert.ok(!acceptsResult(review,'@review'));
+ assert.ok(acceptsResult(review,'@review',true));
+ assert.ok(!acceptsResult(review.replace('accept','correct'),'@review',true));
+ assert.ok(!acceptsResult('accept','@review',true));
+ assert.ok(!acceptsResult('12 EUR','@exact 2 EUR'));
+});
