@@ -6,6 +6,8 @@ import { localArtifactStore, workspaceRepository } from '@overdot/db/workspace';
 import { executeTask } from '../apps/worker/src/task-worker.ts';
 import { resilientRuntime } from '../apps/worker/src/runtime.ts';
 import { artifactRepository } from '../packages/db/src/artifacts.ts';
+import { organizationAccess, organizationRepository } from '../packages/db/src/organizations.ts';
+import { studioRepository } from '../packages/db/src/studio.ts';
 import { reviewEffect, effectQueue } from '../packages/db/src/mcp-effects.ts';
 import { studioTools, toolView } from '../packages/db/src/studio-tools.ts';
 import { turnQueue } from '../packages/db/src/queue.ts';
@@ -140,4 +142,66 @@ await withTestDatabase(async ({ db, root, rows }) => {
     }
   }
   console.log('Concurrent claims, provider interruption, confirmed result and required reconciliation passed');
+
+  const { id: org } = await organizationRepository(db, owner).mutate({ action: 'create', name: 'Team' });
+  const scope = (await organizationAccess(db, owner, org)).ownerId;
+  const target = randomUUID();
+  await rows(`insert into studio_connector(owner_id,id,name,profile,latitude,longitude,manual,enabled,state,discovered)
+    values($1,$2,'Team','manual-url',0,0,'{"auth":"none"}',true,'ready',$3)`,[scope,target,JSON.stringify(discovered)]);
+  const manage = (actor,action) => reviewEffect(db,scope,actor,action);
+  const latest = {action:'latest',connector:target};
+  for (const remove of [false,true]) {
+    await rows(`insert into organization_member(organization_id,account_id,role) values ($1,$2,'admin')
+      on conflict (organization_id,account_id) do update set role='admin'`, [org,other]);
+    const { id } = await manage(other,{...request(),connector:target});
+    const resolve = {action:'reconcile',id};
+    assert.equal(await manage(owner,{action:'approve',id}),false);
+    assert.equal(await manage(owner,{action:'dismiss',id}),false);
+    assert.equal(await manage(owner,resolve),false);
+    assert.equal((await manage(other,{action:'approve',id})).state,'approved');
+    assert.equal((await workers[0].claim()).id,id);
+    assert.equal(await manage(owner,resolve),false);
+    await rows("update mcp_effect set updated_at=now()-interval '2 minutes' where id=$1",[id]);
+    assert.equal(await workers[1].claim(),undefined);
+    assert.equal(await manage(owner,latest),null);
+    assert.equal(await manage(owner,resolve),false);
+    await rows(remove ? 'delete from organization_member where organization_id=$1' :
+      "update organization_member set role='member' where organization_id=$1",[org]);
+    assert.equal(await manage(other,resolve),false);
+    assert.equal(await review(resolve),false);
+    assert.equal(await manage(owner,{action:'view',id}),null);
+    assert.equal((await manage(owner,latest)).id,id);
+    assert.equal(await manage(owner,{...request(),connector:target}),false);
+    const decisions = await Promise.all(workers.map(()=>manage(owner,resolve)));
+    assert.equal(decisions.filter(result=>result?.reconciled).length,1);
+    await workers[0].settle(id,'Late');
+    assert.deepEqual(await rows('select actor,reconciled_by,state,reading from mcp_effect where id=$1',[id]),
+      [{actor:other,reconciled_by:owner,state:'uncertain',reading:null}]);
+    assert.deepEqual(await Promise.all(workers.map(w=>w.claim())),[undefined,undefined]);
+  }
+  console.log('Manager demotion, removal and competing reconciliation passed');
+
+  const store = studioRepository(db,owner);
+  const change = action => store.change(owner,action,'en');
+  const skillData = {name:'Compare',instructions:'Compare the two dates.'};
+  const recipe = {kind:'pack',name:'Dates',description:'',appearance:null,instructions:'Check dates.',skills:[skillData]};
+  for (const skills of [[],[skillData,skillData]]) assert.equal(await change({action:'publish',recipe:{...recipe,skills}}),'invalid');
+  const {id:series} = await change({action:'publish',recipe});
+  const install = {action:'install',series,revision:1,requestId:randomUUID()};
+  const [copy,replay] = await Promise.all([change(install),change(install)]);
+  assert.ok(copy.id);
+  assert.deepEqual(copy,replay);
+  assert.equal(await store.change(other,install,'en'),'forbidden');
+  const update = {action:'publish',previous:{series,revision:1},recipe:{...recipe,name:'New dates'}};
+  assert.deepEqual(await change(update),{id:series});
+  assert.equal(await change(update),'revisionConflict');
+  assert.equal(await change({...install,revision:2}),'idempotencyConflict');
+  const next = await change({...install,revision:2,requestId:randomUUID()});
+  assert.ok(next.id && next.id!==copy.id);
+  assert.deepEqual(await rows(`select a.name,s.position from agent a join agent_skill s on s.agent_id=a.id
+    where a.id=any($1) order by a.name`,[[copy.id,next.id]]),[{name:'Dates',position:0},{name:'New dates',position:0}]);
+  const standalone = await change({action:'publish',recipe:{...skillData,kind:'skill'}});
+  const saved = await change({...install,series:standalone.id,requestId:randomUUID()});
+  assert.deepEqual(await rows('select name from skill_revision where skill_id=$1',[saved.id]),[{name:skillData.name}]);
+  console.log('Pack dependencies, install replay, revision conflicts and standalone skills passed');
 });

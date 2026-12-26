@@ -27,7 +27,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { fetchOfficialCatalog, officialStore, recipeBytes } from '@/lib/official-store';
 import { post } from '@/lib/http-client';
 import { AgentAvatar } from './agent-avatar';
@@ -115,7 +115,17 @@ export function Storefront({
   const entries: Recipe[] = kind === 'pack'
     ? sources.filter(x => x.kind === 'agent').map(agent => ({ ...agent, kind: 'pack', skills: [] }))
     : sources.filter(x => category(x) === kind);
-  const latest = releases.filter((r, i) => releases.findIndex((x) => x.series === r.series) === i);
+  const histories = useMemo(() => {
+    const groups = new Map<string, Release[]>();
+    for (const row of releases) {
+      const group = groups.get(row.series);
+      if (group) group.push(row);
+      else groups.set(row.series, [row]);
+    }
+    return groups;
+  }, [releases]);
+  const latest = Array.from(histories.values(), group => group[0]!);
+  const needle = search.trim().toLowerCase();
   const visible = latest.filter(
     (r) =>
       (kind === 'all' || category(r.recipe) === kind) &&
@@ -125,7 +135,7 @@ export function Storefront({
         r.listing?.author,
         r.listing?.summary,
         'description' in r.recipe ? r.recipe.description : undefined,
-      ].some((v) => v?.toLowerCase().includes(search.trim().toLowerCase())),
+      ].some((v) => v?.toLowerCase().includes(needle)),
   );
   function start(value: Draft) {
     setDraft(value);
@@ -491,7 +501,7 @@ export function Storefront({
         }
       >
         {visible.map((last) => {
-          const history = releases.filter((x) => x.series === last.series);
+          const history = histories.get(last.series)!;
           const row = history.find((x) => x.revision === versions[last.series]) ?? last;
           const item = row.recipe,
             Icon = icons[category(item)];

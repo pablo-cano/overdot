@@ -24,8 +24,12 @@ export async function reviewEffect(db: Database, owner: string, actor: string, r
    on conflict do nothing`);
       if (!added.rowCount) return false;
     } else if (action.action === 'reconcile') {
-      const updated = await tx.execute(sql`update mcp_effect set reconciled_at=now(),updated_at=now()
-        where id=${action.id} and owner_id=${owner} and actor=${actor} and state='uncertain' and reconciled_at is null`);
+      const [effect] = (await tx.execute<{ actor: string }>(sql`
+        select actor from mcp_effect where id=${action.id} and owner_id=${owner}
+        and state='uncertain' and reconciled_at is null for update`)).rows;
+      if (!effect || (effect.actor !== actor && await lockWorkspaceManager(tx, owner, effect.actor))) return false;
+      const updated = await tx.execute(sql`update mcp_effect set reconciled_at=now(),reconciled_by=${actor},updated_at=now()
+        where id=${action.id} and owner_id=${owner} and state='uncertain' and reconciled_at is null`);
       if (!updated.rowCount) return false;
     } else if (action.action === 'approve' || action.action === 'dismiss') {
       const updated =
@@ -34,12 +38,17 @@ export async function reviewEffect(db: Database, owner: string, actor: string, r
     and s.id=e.connector and s.owner_id=e.owner_id and s.revision=e.revision and s.state='ready'`);
       if (!updated.rowCount) return false;
     }
-    const filter = action.action === 'latest' ? sql`connector=${action.connector}` : sql`id=${action.id}`;
-    const item = (
-      await tx.execute(
-        sql`select id,connector,revision,tool,parameters,state,reading,reconciled_at is not null as reconciled from mcp_effect where owner_id=${owner} and actor=${actor} and ${filter} order by (state='uncertain' and reconciled_at is null) desc,created_at desc limit 1`,
-      )
-    ).rows[0];
+    const reviewer = action.action === 'reconcile' ? sql`reconciled_by=${actor}` : sql`actor=${actor}`;
+    const unresolved = sql`state='uncertain' and reconciled_at is null`;
+    const filter = action.action === 'latest'
+      ? sql`connector=${action.connector} and (actor=${actor} or (${unresolved}))`
+      : sql`id=${action.id} and ${reviewer}`;
+    const [item] = (await tx.execute<{ actor: string }>(sql`
+      select id,actor,connector,revision,tool,parameters,state,reading,reconciled_at is not null as reconciled
+      from mcp_effect where owner_id=${owner} and ${filter}
+      order by (${unresolved}) desc,created_at desc limit 1`)).rows;
+    if (action.action === 'latest' && item && item.actor !== actor && await lockWorkspaceManager(tx, owner, item.actor))
+      return null;
     return effectSnapshot.parse(item ?? null);
   });
 }

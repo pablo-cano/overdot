@@ -27,7 +27,7 @@ async function fetchPage(locale: Locale, page: number, signal: AbortSignal) {
     credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal,
   });
   const reader = response.body?.getReader();
-  if (!reader || !response.ok || response.headers.get('content-type')?.split(';')[0] !== 'application/json') {
+  if (!reader || response.status !== 200 || response.headers.get('content-type')?.split(';')[0] !== 'application/json') {
     await reader?.cancel();
     throw Error('Catalog unavailable');
   }
@@ -56,6 +56,7 @@ export async function fetchOfficialCatalog(locale: Locale) {
   const rows = first.rows;
   for (let page = 2; page <= Number(count); page++) {
     const next = await fetchPage(locale, page, signal);
+    if (next.pages !== count) throw Error('Inconsistent catalog page count');
     rows.push(...next.rows);
   }
   if (new Set(rows.map(row => row.series)).size !== rows.length) throw Error('Duplicate catalog series');
