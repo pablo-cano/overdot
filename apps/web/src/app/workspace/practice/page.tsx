@@ -1,3 +1,5 @@
+import {ModelAdvice} from '@/components/model-advice';
+import {modelRecords} from '@overdot/db/workspace';
 import {CaseLibrary} from '@/components/case-library';
 import {caseLibrary} from '@overdot/db/workspace';
 import { LearningReview } from '@/components/learning-review';
@@ -49,6 +51,7 @@ export default async function PracticePage() {
       </header>
       {personal && <LearningReview data={await learningSignals(db,ownerId,results)} />}
       {personal && <CaseLibrary data={await caseLibrary(db,ownerId)} {...groups} skills={data.skills.map(s=>({id:s.skillId,name:s.name}))} />}
+    {personal&&<ModelAdvice records={await modelRecords(getDatabase(),ownerId)}/>}
       {personal && <EvaluationPanel agents={groups.agents} results={results} />}
       {personal && process.env.OVERDOT_COMPUTER_SOCKET && <Computer agent={agents[0]?.id ?? ''} />}
       <WorkflowControls

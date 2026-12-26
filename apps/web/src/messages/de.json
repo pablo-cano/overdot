@@ -1,4 +1,20 @@
 {
+  "ModelAdvice": {
+    "title": "Modelle vergleichen",
+    "hint": "Nur gleiche Fallversion, Sprache, Anweisungen und Skills zählen. Das Modell bleibt unverändert.",
+    "quality": "Qualität",
+    "speed": "Tempo",
+    "cost": "Geschätzte Kosten",
+    "rates": "USD pro Million Eingabe- und Ausgabetokens",
+    "input": "Eingabepreis",
+    "output": "Ausgabepreis",
+    "sample": "Beobachtungen",
+    "completed": "Abgeschlossen",
+    "recommend": "Modellvorschlag",
+    "none": "Keine klare Empfehlung. Zwei Modelle am selben Fall mit vollständigen Messwerten vergleichen.",
+    "local": "Lokale Simulation",
+    "observed": "Erfasste Anfragen"
+  },
   "ReplayStep": {
     "title": "In neuem Lauf fortsetzen",
     "reuse": "Geprüfte Zwischenstände verwenden",

@@ -1,4 +1,20 @@
 {
+  "ModelAdvice": {
+    "title": "Compare models",
+    "hint": "Only the same case version, language, instructions and skills count. No model changes are applied.",
+    "quality": "Quality",
+    "speed": "Speed",
+    "cost": "Estimated cost",
+    "rates": "USD per million input and output tokens",
+    "input": "Input rate",
+    "output": "Output rate",
+    "sample": "Observations",
+    "completed": "Completed",
+    "recommend": "Suggested model",
+    "none": "No clear recommendation. Compare two models on the same saved case with complete measurements.",
+    "local": "Local simulation",
+    "observed": "Recorded requests"
+  },
   "ReplayStep": {
     "title": "Resume in a new run",
     "reuse": "Reuse verified checkpoints",

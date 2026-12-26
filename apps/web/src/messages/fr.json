@@ -1,4 +1,20 @@
 {
+  "ModelAdvice": {
+    "title": "Comparer les modèles",
+    "hint": "Même version du cas, langue, instructions et compétences requises. Le modèle reste inchangé.",
+    "quality": "Qualité",
+    "speed": "Vitesse",
+    "cost": "Coût estimé",
+    "rates": "USD par million de jetons en entrée et sortie",
+    "input": "Tarif en entrée",
+    "output": "Tarif en sortie",
+    "sample": "Observations",
+    "completed": "Terminées",
+    "recommend": "Modèle suggéré",
+    "none": "Aucune recommandation claire. Comparez deux modèles sur le même cas avec des mesures complètes.",
+    "local": "Simulation locale",
+    "observed": "Requêtes enregistrées"
+  },
   "ReplayStep": {
     "title": "Reprendre dans une nouvelle exécution",
     "reuse": "Réutiliser les étapes vérifiées",

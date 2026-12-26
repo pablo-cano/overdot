@@ -1,4 +1,20 @@
 {
+  "ModelAdvice": {
+    "title": "Comparar modelos",
+    "hint": "Solo cuentan la misma versión del caso, idioma, instrucciones y skills. No se cambia el modelo.",
+    "quality": "Calidad",
+    "speed": "Rapidez",
+    "cost": "Coste estimado",
+    "rates": "USD por millón de tokens de entrada y salida",
+    "input": "Tarifa de entrada",
+    "output": "Tarifa de salida",
+    "sample": "Observaciones",
+    "completed": "Completadas",
+    "recommend": "Modelo sugerido",
+    "none": "Sin recomendación clara. Compara dos modelos en el mismo caso guardado con mediciones completas.",
+    "local": "Simulación local",
+    "observed": "Solicitudes registradas"
+  },
   "ReplayStep": {
     "title": "Continuar en otra ejecución",
     "reuse": "Reutilizar puntos de control revisados",

@@ -1,3 +1,5 @@
+import {ModelAdvice} from '@/components/model-advice';
+import {modelRecords} from '@overdot/db/workspace';
 import { TimeBar } from '@/components/visual/time-bar';
 import { monitor } from '@overdot/db/workspace';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
@@ -29,6 +31,7 @@ export default async function MonitorPage() {
       <p className="mb-1 font-medium text-muted-foreground">{t('Monitor.title')}</p>
       <h1 className="text-3xl font-semibold tracking-tight">{t('Monitor.why')}</h1>
     </div>
+    {personal&&<ModelAdvice records={await modelRecords(getDatabase(),ownerId)}/>}
     <dl className="flex flex-wrap gap-3">
       {metrics.map(([label,value])=><div key={label} className="min-w-40 flex-1 rounded-xl border p-4">
         <dt className="text-muted-foreground">{label}</dt>

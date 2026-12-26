@@ -104,6 +104,7 @@ export async function caseHistory(db: Database, owner: string) {
       sample: CaseSample;
       provider: string;
       model: string | null;
+      requests: number;
       state: string;
       reply: string | null;
       ms: number | null;
@@ -114,7 +115,7 @@ export async function caseHistory(db: Database, owner: string) {
       effort: string | null;
       config: string;
     }>(sql`
- select t.id task,c.id,c.revision,e.profile,t.agent_id agent,c.project_id project,c.sample,t.provider,t.model,t.state,t.locale as language,t.reasoning_effort effort,
+ select t.id task,c.id,c.revision,e.profile,t.agent_id agent,c.project_id project,c.sample,t.provider,t.model,coalesce(a.model_requests,0) requests,t.state,t.locale as language,t.reasoning_effort effort,
  md5(jsonb_build_array(t.instructions,t.skill_snapshot,t.reasoning_effort)::text) config,
  a.reply,array(select (s->>'name')||' v'||(s->>'revision') from jsonb_array_elements(t.skill_snapshot) s) skills,
  (extract(epoch from a.finished_at-a.started_at)*1000)::int ms,
@@ -142,6 +143,12 @@ export async function caseHistory(db: Database, owner: string) {
       );
     return { ...row, change: caseChange(prior?.pass ?? null, row.pass) };
   });
+}
+export async function modelRecords(db: Database, owner: string) {
+  return (await caseHistory(db, owner)).map(({ sample, profile, change, skills, task, effort, ...record }) => ({
+    ...record,
+    category: sample.category,
+  }));
 }
 export async function caseLibrary(db: Database, owner: string) {
   const records = (

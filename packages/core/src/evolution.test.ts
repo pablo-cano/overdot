@@ -73,3 +73,40 @@ test('Prefer current notes, remove duplicates and bound reference bytes', () => 
   assert.equal(result.summary.overflow, 1);
   assert.ok(result.summary.conflict && result.summary.used <= 300);
 });
+
+import { compareModels, comparisonKey } from './model-advice';
+test('Model guidance compares equivalent observations and treats missing cost as unknown', () => {
+  const a = {
+    id: 'a',
+    config: 'x',
+    revision: 1,
+    category: 'test',
+    project: null,
+    language: 'en',
+    agent: 'a',
+    provider: 'one',
+    model: 'a',
+    ms: 25,
+    state: 'completed',
+    input: 12,
+    output: 15,
+    pass: true,
+    requests: 1,
+  };
+  const b = { ...a, provider: 'two', model: 'b', ms: 5, pass: false };
+  const records = [
+    a,
+    b,
+    { ...b, revision: 2, pass: true },
+    { ...b, config: 'other', pass: true },
+    { ...a, provider: 'deterministic', model: null },
+  ];
+  const key = comparisonKey(a);
+  assert.equal(compareModels(records, key, 'quality', {}).suggested, 'one/a');
+  assert.equal(compareModels(records, key, 'speed', {}).suggested, null);
+  assert.equal(compareModels(records, key, 'cost', {}).suggested, null);
+  const rates = { 'one/a': { input: '0', output: '2' }, 'two/b': { input: '2', output: '3' } };
+  assert.equal(compareModels(records, key, 'cost', rates).suggested, 'one/a');
+  assert.equal(compareModels([a, { ...b, output: null }], key, 'cost', rates).suggested, null);
+  assert.equal(compareModels([a, { ...b, pass: true }], key, 'quality', {}).suggested, null);
+});
