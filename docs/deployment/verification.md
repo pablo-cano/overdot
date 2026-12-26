@@ -45,4 +45,4 @@ node --import tsx scripts/integration.mjs
 node --import tsx scripts/upgrade.mjs
 ```
 
-The upgrade rehearsal covers populated 0.5.16 and 0.8.12 installations, transactional failure, migration history, file hashes and a queued task. Migration 0061 adds nullable attempt receipts, trial simulation version and reconciliation time. Migration 0062 records the manager who checked an uncertain external action and preserves earlier confirmations. Apply both before starting the new Web and Worker. Follow [backup and recovery](backups.md) for restoring an earlier build with its matching backup.
+The upgrade rehearsal covers populated 0.5.16, 0.8.12 and 0.8.15 installations, transactional failure, migration history, file hashes and a queued task. Migration 0061 adds nullable attempt receipts, trial simulation version and reconciliation time. Migration 0062 records the manager who checked an uncertain external action and preserves earlier confirmations. Apply both before starting the new Web and Worker. Follow [backup and recovery](backups.md) for restoring an earlier build with its matching backup.
