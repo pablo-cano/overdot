@@ -5,6 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/contracts.ts",
+    "./api-client": "./src/api-client.ts",
+    "./v1": "./src/v1.ts",
     "./config": "./src/config.ts",
     "./public-request": "./src/public-request.ts",
     "./automation": "./src/automation.ts",

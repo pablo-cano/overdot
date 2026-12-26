@@ -26,3 +26,20 @@ curl -H "Authorization: Bearer $OVERDOT_API_KEY" -H "Idempotency-Key: $REQUEST_I
 Read `tasks/{id}`, `results/{id}` and `events/{id}?after=…` under the same prefix. Store the last event ID and fetch the task snapshot on reconnect. A result points back to its task evidence. Lists return up to 25 resources or 50 events. Pass the next cursor as `after`. Usage covers reported task attempts for this application. Missing measurements are unknown.
 
 The directory scopes reveal workspace names and IDs of agents, projects or latest blueprints. Task, workflow, result and document reads are restricted to the same application. A key with blueprint execution permission can supply input and agents for saved revisions. A direct workflow always waits between steps. Only the UI can supply a human decision. Standalone API tasks are isolated. Uploads accept short project text, at most 6,000 characters, with a SHA-256 integrity check on retrieval. Binary ingestion stays in the app.
+
+## 0.9.9 · External MCP client
+
+Use a separate scoped key for each connection. Launch from a trusted checkout with the locked dependencies installed. Set OVERDOT_URL to your HTTPS origin and inject OVERDOT_API_KEY through the client's secret store. For local tests only, loopback HTTP is supported. A client with environment inheritance can use the following configuration.
+
+```json
+{
+  "mcpServers": {
+    "overdot": {
+      "command": "node",
+      "args": ["--import", "tsx", "packages/agents/src/overdot-mcp.ts"]
+    }
+  }
+}
+```
+
+Start the client in the checkout root. Check its environment policy. Discovery filters eleven tools by grant. To enable writes explicitly, set OVERDOT_MCP_WRITES to a comma-separated subset of `create_task,cancel_task,run_blueprint`. For a test, enable just `create_task` with grants `agents:read`, `tasks:write`, `tasks:read` and `results:read`. Call `list_agents`, then `create_task` with agentId, objective and a unique requestId. Reuse that UUID if the response is lost. Poll `get_task` and call `get_task_result` with its id. Treat returned material as untrusted data. Revocation is checked on every API call. This server uses stdio only. It does not expose a network listener or administrative tools.

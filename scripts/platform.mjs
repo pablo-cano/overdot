@@ -79,6 +79,24 @@ await withTestDatabase(async ({db,rows,root,url})=>{
   const doc=await http('documents',{projectId,text:'Sample document'});
   assert.equal(doc.status,200);assert.equal((await http('documents/'+doc.id)).text,'Sample document');
   assert.equal((await http('usage')).status,200);
+  const {createRequire}=await import('node:module');
+  const require=createRequire(new URL('../packages/agents/package.json',import.meta.url));
+  const {Client}=require('@modelcontextprotocol/sdk/client/index.js');
+  const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');
+  const client=new Client({name:'fixture',version:'1.0.0'});
+  try{
+   await client.connect(new StdioClientTransport({command:process.execPath,args:['--import','tsx','packages/agents/src/overdot-mcp.ts'],env:{OVERDOT_API_KEY:token,OVERDOT_URL:base,OVERDOT_MCP_WRITES:'create_task'}}));
+   const tools=(await client.listTools()).tools.map(t=>t.name);
+   assert.ok(tools.includes('create_task')&&!tools.includes('cancel_task'));
+   const invoke=(name,args)=>client.callTool({name,arguments:args});
+   assert.ok((await invoke('cancel_task',{id:a.id})).isError);
+   const request={requestId:uuid(),...body};
+   const task=(await invoke('create_task',request)).structuredContent;
+   assert.ok(task?.id);assert.deepEqual((await invoke('create_task',request)).structuredContent,task);
+   assert.equal((await execute()).id,task.id);
+   assert.ok((await invoke('get_task_result',task)).structuredContent.result);
+   console.log('External MCP stdio discovery, restricted tools, replay and Worker result passed');
+  }finally{await client.close()}
   const {token:rotated}=await apps(db,owner,actor,{action:'rotate',id:app});
   assert.equal((await http('agents')).status,401);
   assert.equal((await http('tasks/'+a.id,undefined,rotated)).state,'completed');
