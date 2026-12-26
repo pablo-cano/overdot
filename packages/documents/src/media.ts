@@ -61,8 +61,15 @@ export async function recognizePages(bytes:Uint8Array,format:'pdf'|StillImageFor
       const target=join(directory,`page-${number}`);
       if(format==='pdf') await execute('/usr/bin/pdftoppm',['-f',String(number),'-l',String(number),'-scale-to','2100','-gray','-singlefile',input,target],4096,6_000_000);
       const trained=path(process.env.OVERDOT_OCR_DATA,'/usr/share/tesseract-ocr/5/tessdata');
-      const output=await execute(path(process.env.OVERDOT_OCR_BINARY,'/usr/bin/tesseract'),[format==='pdf'?`${target}.pgm`:input,'stdout','--tessdata-dir',trained,'-l',{en:'eng',es:'spa',fr:'fra',it:'ita',de:'deu',ko:'kor'}[language],'--psm','6'],32_000,0);
-      result.push({number,text:cleanExtract(decoder.decode(output),pdfLimits.pageText)});
+      const read=async(lang:string)=>cleanExtract(decoder.decode(await execute(path(process.env.OVERDOT_OCR_BINARY,'/usr/bin/tesseract'),
+        [format==='pdf'?`${target}.pgm`:input,'stdout','--tessdata-dir',trained,'-l',lang,'--psm','6'],32_000,0)),pdfLimits.pageText);
+      let text=await read({en:'eng',es:'spa',fr:'fra',it:'ita',de:'deu',ko:'kor'}[language]);
+      if(language!=='en'&&/^[0-9 /\n]+$/u.test(text)&&/\d{4}/u.test(text)&&!text.includes('\n')){
+        const digits=await read('eng').catch(()=>text);
+        signal.throwIfAborted();
+        if(/^\d{4,}(?: +\d{4,})+$/u.test(digits)&&digits.split(/ +/u).length===text.split(/ +/u).length)text=digits;
+      }
+      result.push({number,text});
     }
     return result;
   } finally { await rm(directory,{force:true,recursive:true}); }

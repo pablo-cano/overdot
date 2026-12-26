@@ -1,4 +1,5 @@
 'use client';
+import {FieldReview,type FieldTools} from './field-review';
 import {ActionDialog} from '../ui/action-dialog';
 
 import { artifactListSchema, artifactMetadataSchema, artifactFormatFromName, artifactUploadFormatSchema, artifactUploadFormats, artifactMedia, artifactLimits, artifactPreviewSchema, isStillImage, mediaLimits, pdfQuerySchema, pdfSearchResultsSchema, resourceIdSchema, type ArtifactMetadata, type PdfSearchResult } from '@overdot/core';
@@ -35,7 +36,7 @@ export function useScopedFiles(initial: ArtifactMetadata[], scope: FileScope, re
   return { files, setFiles, loading: refresh && !!query && loaded?.query !== query, unavailable: loaded?.query === query && loaded.error };
 }
 
-export function FileShelf({ scope, files, change, manage, allowUpload = false, transcription = false, onTranscript }: { scope: FileScope; files: ArtifactMetadata[]; change: (files: ArtifactMetadata[]) => void; manage: boolean; allowUpload?: boolean;transcription?:boolean;onTranscript?:(text:string)=>void }) {
+export function FileShelf({ tools, scope, files, change, manage, allowUpload = false, transcription = false, onTranscript }: { tools?:FieldTools; scope: FileScope; files: ArtifactMetadata[]; change: (files: ArtifactMetadata[]) => void; manage: boolean; allowUpload?: boolean;transcription?:boolean;onTranscript?:(text:string)=>void }) {
   const t = useTranslations('Files');
   const common = useTranslations('Common');
   const router = useRouter();
@@ -219,6 +220,7 @@ export function FileShelf({ scope, files, change, manage, allowUpload = false, t
       </div>}
       {manage && !!preview.content && !!preview.page && preview.file.projectId && <div className="flex flex-wrap items-center gap-2"><Button variant="outline" type="button" size="sm" disabled={pending || !!saved} onClick={()=>void savePage(preview.file,preview.page!)}>{t('pdfSave')}</Button>
         {saved && <a className="text-sm underline" href={`/workspace/projects/${preview.file.projectId}/knowledge/${saved}`}>{t('pdfSaved')}</a>}</div>}
+      {tools&&preview.content&&preview.page&&preview.file.projectId&&<FieldReview key={preview.file.id+preview.page} tools={tools} file={preview.file.id} project={preview.file.projectId} digest={preview.file.sha256} text={preview.content} page={preview.page} ocr={!!preview.ocrLanguage}/>}
       {preview.ocrLanguage&&<p className="text-xs text-muted-foreground">{t('ocrWarning')}</p>}
       {preview.file.format==='wav'&&preview.content&&onTranscript&&<Button type="button" variant="outline" size="sm" className="w-fit" onClick={()=>onTranscript(preview.content!)}>{t('reviewTranscript')}</Button>}
       {preview.content ? <pre aria-labelledby={`${key}-preview`} tabIndex={0} className="max-h-80 overflow-auto rounded-lg border border-border bg-sidebar p-3 text-xs whitespace-pre-wrap [overflow-wrap:anywhere]">{preview.content}</pre> : <p className="text-sm text-muted-foreground">{t(preview.imageOnly ? 'pdfOcr' : 'pdfNoText')}</p>}
@@ -226,11 +228,11 @@ export function FileShelf({ scope, files, change, manage, allowUpload = false, t
   </div>;
 }
 
-export function ProjectFiles({ projectId, initial, manage, transcription }: { projectId: string; initial: ArtifactMetadata[];manage:boolean;transcription:boolean }) {
+export function ProjectFiles({ tools, projectId, initial, manage, transcription }: { tools?:FieldTools; projectId: string; initial: ArtifactMetadata[];manage:boolean;transcription:boolean }) {
   const t = useTranslations('Files');
   const [files, setFiles] = useState(initial);
   return <section aria-labelledby="project-files" className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
     <h2 id="project-files" className="text-2xl font-semibold tracking-tight">{t('heading')}</h2>
-    <FileShelf scope={{ projectId }} files={files} change={setFiles} manage={manage} allowUpload transcription={transcription} />
+    <FileShelf tools={tools} scope={{ projectId }} files={files} change={setFiles} manage={manage} allowUpload transcription={transcription} />
   </section>;
 }

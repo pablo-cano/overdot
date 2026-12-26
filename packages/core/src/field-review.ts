@@ -1,0 +1,118 @@
+import { z } from 'zod';
+
+const label = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .regex(/^[^\p{C}]+$/u);
+export const reviewField = z.strictObject({
+  label,
+  column: z.int().min(1).max(12),
+  kind: z.enum(['text', 'amount', 'date', 'percent', 'unit']),
+  minimum: z.string().max(64),
+  correction: z
+    .string()
+    .trim()
+    .max(160)
+    .regex(/^[^\p{C}]*$/u),
+  checked: z.boolean(),
+});
+export type ReviewField = z.infer<typeof reviewField>;
+export const reviewInput = z
+  .strictObject({
+    id: z.uuid(),
+    file: z.uuid(),
+    project: z.uuid(),
+    page: z.int().min(1).max(32),
+    digest: z.hash('sha256'),
+    name: label,
+    fields: z.array(reviewField).min(1).max(16),
+  })
+  .refine(
+    ({ fields }) =>
+      new Set(fields.map((f) => f.label.toLowerCase())).size === fields.length &&
+      fields.every(
+        (f) =>
+          !f.minimum ||
+          fields.some((g) => g !== f && g.label === f.minimum && g.kind === 'amount' && f.kind === 'amount'),
+      ),
+  );
+export type ReviewInput = z.infer<typeof reviewInput>;
+
+function decimal(text: string) {
+  const clean = text.replace(/^(?:EUR|USD|GBP|[€$£])\s*|\s*(?:EUR|USD|GBP|[€$£])$/giu, '');
+  if (!/^[+-]?(?:\d{1,12}|\d{1,3}(?:[., \u00a0]\d{3}){1,3})(?:[.,]\d{1,2})?$/u.test(clean)) return;
+  if (/^[+-]?\d{1,3}[.,]\d{3}$/u.test(clean) || /([.,])\d{3}\1\d{1,2}$/u.test(clean)) return;
+  return Number(clean.replace(/[., \u00a0](?=\d{3}(?:[., ]|$))/gu, '').replace(',', '.'));
+}
+function valid(value: string, kind: ReviewField['kind']) {
+  if (!value || value.length > 160) return false;
+  if (kind === 'amount') return decimal(value) !== undefined;
+  if (kind === 'percent') return /^[+-]?\d+(?:[.,]\d+)?\s*%$/u.test(value);
+  if (kind === 'unit') return /^[+-]?\d+(?:[.,]\d+)?\s*[\p{L}°²³/]+$/u.test(value);
+  if (kind === 'date') {
+    const parts = /^(\d\d)[/.](\d\d)[/.](\d{4})$/u.exec(value);
+    if (parts && Number(parts[1]) <= 12 && Number(parts[2]) <= 12 && parts[1] !== parts[2]) return false;
+    return z.iso.date().safeParse(parts ? `${parts[3]}-${parts[2]}-${parts[1]}` : value).success;
+  }
+  return true;
+}
+export function reviewValues(text: string, fields: ReviewField[], ocr: boolean) {
+  const lines = text.split(/\r?\n/u);
+  const items = fields.map((f) => {
+    const evidence = lines.flatMap((line, index) => {
+      const trimmed = line.trim();
+      if (!trimmed.toLowerCase().startsWith(f.label.trim().toLowerCase()) || !f.label.trim()) return [];
+      const tail = trimmed.slice(f.label.trim().length);
+      if (!/^[\s:：|;\t]/u.test(tail)) return [];
+      const raw =
+        tail
+          .replace(/^[\s:：|;]+/u, '')
+          .split(/\s*[|;\t]\s*|\s{2,}/u)
+          [f.column - 1]?.trim() ?? '';
+      return [{ line: index + 1, source: line.slice(0, 320), raw: raw.slice(0, 161) }];
+    });
+    const choices = [...new Set(evidence.map((e) => e.raw))];
+    const value = f.correction.trim() || (choices.length === 1 ? choices[0]! : '');
+    const issue: "missing"|"conflict"|"ambiguous"|null = !evidence.length
+      ? 'missing'
+      : choices.length > 1 && !f.correction.trim()
+        ? 'conflict'
+        : !valid(value, f.kind)
+          ? 'ambiguous'
+          : null;
+    return { ...f, value, issue, evidence: evidence.slice(0, 4), matches: evidence.length, ocr } as const;
+  });
+  return items.map((row) => {
+    const other = items.find((g) => g.label === row.minimum);
+    const issue =
+      row.issue ||
+      (row.minimum &&
+      (!other || other.issue || decimal(other.value) === undefined || decimal(row.value)! < decimal(other.value)!)
+        ? 'rule'
+        : null);
+    const state = issue
+      ? 'pending'
+      : !row.checked
+        ? ocr || row.correction
+          ? 'pending'
+          : 'extracted'
+        : row.correction
+          ? 'corrected'
+          : 'validated';
+    return { ...row, issue, state } as const;
+  });
+}
+export type ReviewedValues = ReturnType<typeof reviewValues>;
+export function reviewCsv(rows: string[][]) {
+  return rows
+    .map((row) =>
+      row
+        .map(
+          (cell) => '"' + (/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(cell) ? "'" : '') + cell.replaceAll('"', '""') + '"',
+        )
+        .join(','),
+    )
+    .join('\r\n');
+}

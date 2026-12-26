@@ -1,3 +1,4 @@
+import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
 import { suitableLesson } from '@overdot/core';
 import { freshSources } from './knowledge';
@@ -27,6 +28,7 @@ class Denied extends Error {
 }
 type Thread={conversationId:string|null;projectId:string|null};
 function chatLink(source:Thread){
+  if(!source.conversationId&&source.projectId)return {project:{projectId:source.projectId,includeKnowledge:false}};
   if(source.conversationId)return {conversationId:source.conversationId,
     project:source.projectId?{projectId:source.projectId,includeKnowledge:false}:undefined};
 }
@@ -381,6 +383,14 @@ export async function startFlow(
         if (agents.rowCount!==used.size) return 'notFound' as const;
       }
       let thread:Thread|undefined;
+      let eventData:Record<string,unknown>|undefined;
+      if(action.action==='chain'&&action.reviewId){
+        if(action.conversationId)return 'invalid' as const;
+        const [record]=await fieldReviews(tx,owner,{id:action.reviewId});
+        if(!record)return 'notFound' as const;
+        thread={conversationId:null,projectId:record.project};
+        eventData={reviewId:record.id,page:record.page,document:record.digest,fields:record.fields.map(({label,value,state})=>({label,value,state}))};
+      }
       if(action.action==='chain'&&action.conversationId){
         [thread]=(await tx.execute<Thread>(sql`select id as "conversationId",project_id as "projectId" from conversation
           where owner_id=${owner} and agent_id=${action.agent} and id=${action.conversationId} for share`)).rows;
@@ -389,7 +399,7 @@ export async function startFlow(
       const first = await enqueueTask(
         tx,
         owner,
-        { ...base,...(thread&&chatLink(thread)), objective: action.action === 'dryRun' ? action.objective : action.steps[0]!.prompt },
+        { ...base,...(thread&&chatLink(thread)), eventData, objective: action.action === 'dryRun' ? action.objective : action.steps[0]!.prompt },
         permit,
         { ...isolated, preview: action.action === 'dryRun' ? action.draft : undefined },
       );

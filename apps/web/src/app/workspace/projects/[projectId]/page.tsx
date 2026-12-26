@@ -1,4 +1,4 @@
-import {connectorRepository} from '@overdot/db/workspace';
+import {fieldReviews,connectorRepository} from '@overdot/db/workspace';
 import { ActionDialog } from '@/components/ui/action-dialog';
 import { ProjectGithub } from '@/components/projects/project-github';
 import { ProjectTabs } from '@/components/projects/project-tabs';
@@ -242,6 +242,7 @@ export default async function ProjectPage({
         <TabsContent value="files">
           {documents && (
             <ProjectFiles
+              tools={ownerId===scope.actorId?{agents:available.map(a=>({id:a.id,name:a.name??t('Agents.defaultName')})),records:await fieldReviews(db,ownerId,{project:projectId})}:undefined}
               projectId={projectId}
               initial={files}
               manage={mayManage(scope)}
