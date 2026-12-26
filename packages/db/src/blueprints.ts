@@ -51,8 +51,15 @@ export async function templateChain(
     )
   ).rows;
   if (!row) return;
-  const steps = blueprintSteps(row.definition, command.agents, command.input);
-  if (!steps || steps.some((s) => s.prompt.length > 4000)) return;
+  const steps = blueprintSteps(row.definition, command.agents, command.input, command.values);
+  if (
+    !steps ||
+    steps.some(
+      (s) =>
+        s.prompt.length > 4000 || (s.otherwise !== undefined && (!s.otherwise.trim() || s.otherwise.length > 4000)),
+    )
+  )
+    return;
   for (const [i, s] of row.definition.steps.entries()) {
     if (!(await matchesSkill(tx, owner, command.agents[i]!, s.skill))) return;
   }
@@ -87,5 +94,18 @@ export async function blueprintView(db: Database, owner: string) {
       sql`select r.id,r.name,r.page from field_review r join artifact a on a.owner_id=r.owner_id and a.id=r.artifact_id and a.state='ready' and a.sha256=r.digest where r.owner_id=${owner} order by r.created_at desc limit 24`,
     )
   ).rows;
-  return { records, sources, reviews };
+  const runs = (
+    await db.execute<{
+      id: string;
+      blueprint: string;
+      revision: number;
+      position: number;
+      status: 'running' | 'waiting' | 'done' | 'failed' | 'stopped';
+      task: string;
+      state: string;
+    }>(
+      sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task where w.owner_id=${owner} and w.blueprint_id is not null order by w.created_at desc limit 32`,
+    )
+  ).rows;
+  return { records, sources, reviews, runs };
 }

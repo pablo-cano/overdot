@@ -1,4 +1,13 @@
 {
+  "StudioPlan": {
+    "inputs": "Añade hasta cuatro variables. Escribe $value1 a $value4 en las instrucciones. Selecciona un paso para editarlo.",
+    "required": "Obligatorio",
+    "text": "Texto",
+    "number": "Número",
+    "date": "Fecha",
+    "add": "Añadir entrada",
+    "remove": "Quitar la última entrada"
+  },
   "Developer": {
     "title": "Desarrollo",
     "help": "Concede solo los permisos necesarios. Copia la clave ahora y guárdala fuera del código. Rotarla invalida la anterior al instante.",

@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
 import type { blueprintView } from '@overdot/db/workspace';
@@ -69,6 +70,17 @@ export function Blueprints({
   const [active, choose] = useState<RecordRow>();
   const [invalid, warn] = useState(false);
   const [input, fill] = useState('');
+  const [values, setValues] = useState<string[]>([]);
+  const [selected, selectStep] = useState(0);
+  const router = useRouter();
+  const runs = data.runs.filter((r) => r.blueprint === active?.id && r.revision === active.revision);
+  const live = runs.find((r) => r.id === created) ?? runs[0];
+  const running = live?.status === 'running' || live?.status === 'waiting';
+  useEffect(() => {
+    if (!running) return;
+    const interval = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(interval);
+  }, [running, router]);
   const [file, review] = useState('');
   const [bindings, assign] = useState<string[]>([]);
   const [launchId, request] = useState('');
@@ -77,6 +89,8 @@ export function Blueprints({
   const mapped = draft.steps.map((_, n) => bindings[n] ?? agents[0]?.id ?? '');
   function load(spec: Blueprint, item?: RecordRow, original?: string) {
     link(original);
+    setValues([]);
+    selectStep(0);
     set(spec);
     choose(item);
     warn(false);
@@ -93,7 +107,9 @@ export function Blueprints({
   };
   const saved = !!active && JSON.stringify(active.definition) === JSON.stringify(draft);
   const parsed = blueprint.safeParse(draft);
-  const preview = blueprintSteps(draft, mapped, input);
+  const preview = blueprintSteps(draft, mapped, input, values);
+  const params = draft.parameters ?? [];
+  const validAgents = draft.steps.every((s, i) => !s.independent || !mapped.slice(0, i).includes(mapped[i]!));
   return (
     <details
       id="blueprints"
@@ -176,6 +192,7 @@ export function Blueprints({
                   const base = example(item.topic, item.steps.length);
                   load({
                     ...base,
+                    parameters: item.parameters,
                     cap: item.cap,
                     format: item.format,
                     steps: base.steps.map((s, i) => ({ ...s, ...item.steps[i]!, review: i > 0 })),
@@ -241,12 +258,129 @@ export function Blueprints({
             </select>
           </label>
         </div>
-        <h3 className="font-semibold">{t('steps')}</h3>
-        <AtlasSteps labels={draft.steps.map((s) => s.role)} current={-1} />
+        <section className="grid gap-3 rounded-xl border bg-sidebar p-4">
+          <h3 className="font-semibold">Studio · {t('steps')}</h3>
+          <p className="text-muted-foreground">{all('StudioPlan.inputs')}</p>
+          {params.map((p, i) => (
+            <div className="flex flex-wrap items-center gap-3" key={i}>
+              <label>
+                $value{i + 1}{' '}
+                <select
+                  className={select}
+                  value={p.type}
+                  onChange={(e) => {
+                    const type = e.target.value as typeof p.type;
+                    set({ ...draft, parameters: params.map((v, n) => (n === i ? { ...v, type } : v)) });
+                    setValues([]);
+                    allow(false);
+                  }}
+                >
+                  {(['text', 'number', 'date'] as const).map((type) => (
+                    <option value={type} key={type}>
+                      {all(`StudioPlan.${type}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={p.required}
+                  onChange={() => {
+                    set({
+                      ...draft,
+                      parameters: params.map((v, n) => (n === i ? { ...v, required: !v.required } : v)),
+                    });
+                    allow(false);
+                  }}
+                />{' '}
+                {all('StudioPlan.required')}
+              </label>
+            </div>
+          ))}
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              aria-label={all('StudioPlan.add')}
+              disabled={params.length >= 4}
+              onClick={() => set({ ...draft, parameters: [...params, { type: 'text', required: true }] })}
+            >
+              + $value
+            </Button>
+            {!!params.length && (
+              <Button
+                variant="outline"
+                aria-label={all('StudioPlan.remove')}
+                onClick={() => {
+                  set({ ...draft, parameters: params.slice(0, -1) });
+                  setValues([]);
+                  allow(false);
+                }}
+              >
+                − $value
+              </Button>
+            )}
+          </div>
+          <ol className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {draft.steps.map((s, i) => (
+              <li className="min-w-0" key={i}>
+                <button
+                  type="button"
+                  className="grid h-full w-full content-start gap-1 rounded-xl border bg-card p-3 text-left [overflow-wrap:anywhere] aria-pressed:ring-2 aria-pressed:ring-primary"
+                  aria-pressed={i === selected}
+                  onClick={() => selectStep(i)}
+                >
+                  <span className="text-xs text-muted-foreground">
+                    {i ? all('Handoff.from', { n: s.source ?? i }) : '$input'} → {i + 1}
+                  </span>
+                  <strong>{s.role}</strong>
+                  <span className="line-clamp-2">{s.prompt}</span>
+                  {s.skill && (
+                    <span>
+                      {all('Learn.skill')} · v{s.skill.version}
+                    </span>
+                  )}
+                  {s.when && (
+                    <span>
+                      {all('Flow.when')} · {s.when}
+                    </span>
+                  )}
+                  {s.expect && <span>✓ {s.expect}</span>}
+                  {i > 0 && (s.manual || s.review) && <span className="text-primary">{t('review')}</span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {active && saved && live && (
+            <div className="grid gap-2" aria-live="polite">
+              <AtlasSteps
+                labels={draft.steps.map((s) => s.role)}
+                current={live.position}
+                completed={live.status === 'done'}
+              />
+              {runs.map((r) => (
+                <div key={r.id} className="flex flex-wrap gap-3">
+                  <a className="underline" href={'/workspace/tasks?view=office#flow-' + r.id}>
+                    v{r.revision} · {r.id.slice(0, 8)} · {all(`Flow.${r.status}`)} · {r.position + 1}/
+                    {draft.steps.length}
+                  </a>
+                  <a className="underline" href={'/workspace/tasks/' + r.task}>
+                    {all('Approvals.openTask')}
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         <p>{t('variable')}</p>
-        <div className="grid min-w-0 gap-3 lg:grid-cols-2">
+        <div className="grid min-w-0 gap-3">
           {draft.steps.map((s, i) => (
-            <fieldset key={i} className="grid min-w-0 content-start gap-3 rounded-xl border p-4">
+            <fieldset
+              key={i}
+              style={{display:i===Math.min(selected,draft.steps.length-1)?"grid":"none"}}
+              className="grid min-w-0 content-start gap-3 rounded-xl border p-4 sm:grid-cols-2"
+            >
               <legend>{all('Flow.step', { number: i + 1 })}</legend>
               <label>
                 {t('role')}
@@ -289,6 +423,29 @@ export function Blueprints({
               </label>
               {!!i && (
                 <>
+                  <label>
+                    {all('Flow.when')}
+                    <Input
+                      value={s.when ?? ''}
+                      maxLength={120}
+                      onChange={(e) =>
+                        patch(i, {
+                          when: e.target.value || undefined,
+                          ...(!e.target.value && { otherwise: undefined }),
+                        })
+                      }
+                    />
+                  </label>
+                  {s.when && (
+                    <label>
+                      {all('Flow.otherwise')}
+                      <Input
+                        value={s.otherwise ?? ''}
+                        maxLength={1200}
+                        onChange={(e) => patch(i, { otherwise: e.target.value || undefined })}
+                      />
+                    </label>
+                  )}
                   <label>
                     {all('Fields.source')}
                     <select
@@ -399,7 +556,23 @@ export function Blueprints({
                 ))}
               </select>
             </label>
-            {preview?.map((s, i) => (
+            {params.map((p, i) => (
+              <label key={i}>
+                $value{i + 1} · {all(`StudioPlan.${p.type}`)} {p.required ? '*' : ''}
+                <Input
+                  type={p.type}
+                  required={p.required}
+                  value={values[i] ?? ''}
+                  onChange={(e) => {
+                    const next = params.map((_, n) => (n === i ? e.target.value : (values[n] ?? '')));
+                    setValues(next);
+                    allow(false);
+                  }}
+                />
+              </label>
+            ))}
+            {(!preview || !validAgents) && <p role="status">{all('Errors.invalid')}</p>}
+            {(preview ?? draft.steps).map((s, i) => (
               <label key={i} className="break-all">
                 {i + 1} · {s.prompt}
                 <select
@@ -428,7 +601,7 @@ export function Blueprints({
               </a>
             ) : (
               <Button
-                disabled={flow.pending || !consent || !input.trim() || !agents.length}
+                disabled={flow.pending || !preview || !validAgents || !consent || !input.trim() || !agents.length}
                 onClick={() =>
                   flow.run(
                     {
@@ -437,6 +610,7 @@ export function Blueprints({
                       revision: active.revision,
                       id: launchId,
                       input,
+                      values,
                       agents: mapped,
                       reviewId: file || undefined,
                       confirm: true,

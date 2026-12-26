@@ -75,6 +75,7 @@ await withTestDatabase(async ({db,rows,root,url})=>{
   const restricted=await apps(db,owner,actor,{action:'issue',label:'Reader',days:1,grants:['tasks:read']});
   assert.equal((await http('tasks/'+a.id,undefined,restricted.token)).status,404);
   assert.equal((await http('tasks',body,restricted.token)).status,403);
+  assert.ok((await apps(db,owner,actor)).log.some(l=>l.status===403));
   const projectId=uuid();await rows("insert into project(id,owner_id,name,objective) values ($1,$2,'North','Read')",[projectId,owner]);
   const doc=await http('documents',{projectId,text:'Sample document'});
   assert.equal(doc.status,200);assert.equal((await http('documents/'+doc.id)).text,'Sample document');
@@ -121,12 +122,35 @@ await withTestDatabase(async ({db,rows,root,url})=>{
   assert.equal(claim.skills[0].name,recipe.skills[0].name);
   assert.ok((await sdk.tasks.wait(created.id)).result);
   console.log('SDK cancellation, extension validation, Store review, skill assignment and task result passed');
+  const {blueprintView}=await import('@overdot/db/workspace');
+  const template=uuid();
+  const part={role:'Check',prompt:'Review $input with $value1 on $value2',expect:'',review:false,manual:false,independent:false};
+  const definition={name:'Invoice',description:'Recheck the amount',topic:'documents',format:'text',cap:4,parameters:[{type:'number',required:true},{type:'date',required:false}],steps:[part,{...part,role:'Audit',prompt:'Verify the supplied evidence for $value1',source:1,review:true}]};
+  const save={action:'saveBlueprint',definition,id:template,revision:0};
+  assert.deepEqual(await run(save),{id:template});
+  const use={id:template,revision:1,input:'invoice',agents:[agent,agent]};
+  await assert.rejects(sdk.blueprints.run({...use,values:['12','2026-02-31']}));
+  await assert.rejects(sdk.blueprints.run({...use,values:[]}));
+  for(const amount of ['10','27']){
+   const {id:workflow}=await sdk.blueprints.run({...use,values:[amount]});
+   const first=await execute();
+   assert.ok(first.prompt.includes('with '+amount));
+   const snapshot=await sdk.workflows.get(workflow);
+   assert.equal(snapshot.state,'waiting');
+   if(amount==='10')assert.deepEqual(await run({...save,revision:1,definition:{...definition,name:'Edited'}}),{id:template});
+   assert.deepEqual(await run({action:'decision',id:workflow,approve:true,task:snapshot.taskId,revision:snapshot.revision},reviewer),{id:workflow});
+   const second=await execute();
+   assert.equal((await sdk.workflows.get(workflow)).state,'done');
+   assert.ok((await sdk.tasks.result(second.id)).result);
+   const item=(await blueprintView(db,owner)).runs.find(r=>r.id===workflow);
+   assert.equal(item.revision,1);assert.equal(item.status,'done');
+  }
+  console.log('Typed inputs, two approved runs, fixed revision, Studio status and API result passed');
   const {token:rotated}=await apps(db,owner,actor,{action:'rotate',id:app});
   assert.equal((await http('agents')).status,401);
   assert.equal((await http('tasks/'+a.id,undefined,rotated)).state,'completed');
   await apps(db,owner,actor,{action:'revoke',id:app});
   assert.equal((await http('agents',undefined,rotated)).status,401);
-  assert.ok((await apps(db,owner,actor)).log.some(l=>l.status===403));
   console.log('HTTP API, scoped results, upload integrity, audit, concurrent idempotency, rotation and revocation passed');
  }finally{api.close()}
 });

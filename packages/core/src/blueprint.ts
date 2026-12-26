@@ -10,8 +10,15 @@ const shape = z.strictObject({
   independent: z.boolean(),
   manual: z.boolean(),
 });
-const basic = z.strictObject({ topic, format, cap: z.int().min(1).max(48) });
+const parameters = z
+  .array(z.strictObject({ type: z.enum(['text', 'number', 'date']), required: z.boolean() }))
+  .max(4)
+  .optional();
+export const parameterValues = z.array(z.string().max(200).refine(suitableLesson)).max(4).optional();
+const basic = z.strictObject({ parameters, topic, format, cap: z.int().min(1).max(48) });
 const step = shape.extend({
+  when: plain(120).optional(),
+  otherwise: plain(1200).optional(),
   role: plain(60),
   prompt: plain(1200),
   expect: z.string().trim().max(120).refine(suitableLesson),
@@ -24,7 +31,17 @@ function ordered(data: { steps: z.infer<typeof shape>[] }) {
 }
 export const blueprint = basic
   .extend({ name: plain(80), description: plain(300), steps: z.array(step).min(2).max(8) })
-  .refine(ordered);
+  .refine(ordered)
+  .refine((d) =>
+    d.steps.every(
+      (s, i) =>
+        (i > 0 || !s.when) &&
+        (!s.otherwise || s.when) &&
+        [...(s.prompt + ' ' + (s.otherwise ?? '')).matchAll(/\$value(\d+)/g)].every(
+          (m) => Number(m[1]) >= 1 && Number(m[1]) <= (d.parameters?.length ?? 0) && m[1]?.length === 1,
+        ),
+    ),
+  );
 export type Blueprint = z.infer<typeof blueprint>;
 export const blueprintExport = basic
   .extend({ version: z.literal(1), steps: z.array(shape).min(2).max(8) })
@@ -32,6 +49,7 @@ export const blueprintExport = basic
 export function portableBlueprint(data: Blueprint) {
   return blueprintExport.parse({
     version: 1,
+    parameters: data.parameters,
     topic: data.topic,
     format: data.format,
     cap: data.cap,
@@ -46,19 +64,43 @@ export const saveBlueprint = z.strictObject({
   source: z.uuid().optional(),
 });
 export const useBlueprint = z.strictObject({
-  action: z.literal('useBlueprint'),quorum:z.union([z.literal(1),z.literal(2)]).optional(),
+  action: z.literal('useBlueprint'),
+  quorum: z.union([z.literal(1), z.literal(2)]).optional(),
   id: z.uuid(),
   template: z.uuid(),
   revision: z.int().positive(),
   agents: z.array(z.uuid()).min(2).max(8),
   input: plain(1000),
+  values: parameterValues,
   reviewId: z.uuid().optional(),
   confirm: z.literal(true),
 });
-export function blueprintSteps(template: Blueprint, agents: string[], input: string) {
+export function blueprintSteps(template: Blueprint, agents: string[], input: string, values: string[] = []) {
+  const params = template.parameters ?? [];
+  if (
+    values.length > params.length ||
+    params.some((p, i) => {
+      const value = values[i]?.trim() ?? '';
+      if (!value) return p.required;
+      if (p.type === 'number') return !/^-?\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(Number(value));
+      if (p.type === 'date')
+        return (
+          !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+          !Number.isFinite(Date.parse(value)) ||
+          new Date(value).toISOString().slice(0, 10) !== value
+        );
+      return false;
+    })
+  )
+    return;
+  const render = (text: string) =>
+    text.replace(/\$input|\$value([1-4])/g, (_, n) => (n ? (values[Number(n) - 1]?.trim() ?? '') : input));
+
   if (agents.length !== template.steps.length) return;
   return template.steps.map((s, i) => ({
-    prompt: `${s.role} · ${s.prompt.replaceAll('$input', () => input)} [${template.format}]`,
+    prompt: `${s.role} · ${render(s.prompt)} [${template.format}]`,
+    when: s.when,
+    otherwise: s.otherwise ? render(s.otherwise) : undefined,
     executor: agents[i]!,
     source: s.source,
     independent: s.independent,

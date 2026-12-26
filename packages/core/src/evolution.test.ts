@@ -140,3 +140,14 @@ test('Portable blueprints contain no copied text, local bindings or activation',
   );
   assert.match(blueprintSteps(draft, ['a', 'b'], 'new value')![0]!.prompt, /new value/);
 });
+
+test('Typed blueprint inputs reject missing fields, invalid dates and nested expansion',()=>{
+ const first={role:'Check',prompt:'Check $input and $value1',expect:'',manual:false,independent:false,review:false};
+ const template=blueprint.parse({name:'Reviews',description:'Review the record',topic:'documents',format:'text',cap:4,parameters:[{type:'date',required:true}],steps:[first,{...first,when:'total',otherwise:'Check date $value1'}]});
+ assert.equal(blueprintSteps(template,['a','b'],'x',[]),undefined);
+ assert.equal(blueprintSteps(template,['a','b'],'x',['2026-02-29']),undefined);
+ const result=blueprintSteps(template,['a','b'],'$value1',['2028-02-29']);
+ assert.match(result![0]!.prompt,/\$value1 and 2028-02-29/);
+ assert.equal(result![1]!.otherwise,'Check date 2028-02-29');
+ assert.doesNotMatch(JSON.stringify(portableBlueprint(template)),/Check|total|2028/);
+});

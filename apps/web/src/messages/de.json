@@ -1,4 +1,13 @@
 {
+  "StudioPlan": {
+    "inputs": "Bis zu vier Variablen hinzufügen. $value1 bis $value4 in Anweisungen verwenden. Schritt zum Bearbeiten auswählen.",
+    "required": "Erforderlich",
+    "text": "Text",
+    "number": "Zahl",
+    "date": "Datum",
+    "add": "Eingabe hinzufügen",
+    "remove": "Letzte Eingabe entfernen"
+  },
   "Developer": {
     "title": "Entwicklung",
     "help": "Nur benötigte Rechte erteilen. Schlüssel jetzt kopieren und getrennt vom Code speichern. Rotation ersetzt ihn sofort.",

@@ -84,3 +84,11 @@ node --import tsx packages/extension-sdk/src/cli.ts pack invoice_check
 Review the manifest's version, permission declarations, instructions and fixtures. In Store import `invoice_check/dist/store.json`. Inspect the agent and skill before publishing locally and installing. A manifest can carry one Store recipe, a portable blueprint and one fixture tool. Agent packs, skills and connector profiles use the existing Store schema. Use the blueprint editor for blueprint.json and bind local resources after review. Declarations grant no permissions. Check for private text before sharing. Packaging writes JSON into a new directory and refuses to overwrite a previous build.
 
 Use `serve invoice_check` in a separate stdio process to try the fixture. The exported serve function also accepts a trusted developer's handler. Run that process under your own isolation policy. The Store imports data only. It never imports or evaluates the handler. Deterministic tasks verify the installed skill snapshot, not remote model quality.
+
+## 0.9.11 · Studio
+
+In Store → Blueprints select a saved version, example or completed process. Select a step in the diagram to change its role, instruction, source step, skill or review. Each dependent step can use one earlier output. A condition checks the immediately preceding reply. If it misses, an alternate instruction runs or the chain stops. Validation still checks the expected phrase. Integrations are manual requirements. No branch schedules extra work. The ordered editor uses Atlas progress and native buttons because the engine executes one step at a time.
+
+Use $input for the main instruction and optional $value1 through $value4 for text, decimal numbers and ISO dates. Pick independent agents where indicated. Review the rendered instructions before starting. The server validates values again and keeps the selected version fixed even if the template changes. Select the saved version to inspect runs, open the relevant task or switch to Office. For the API pass strings in `values` in parameter order, with an empty string for a skipped optional parameter.
+
+An export shares only structure, input types and review settings. Cross-workspace imports require local instructions, conditions, bindings and review. Original values, names, conditions, result text and skill IDs are omitted.

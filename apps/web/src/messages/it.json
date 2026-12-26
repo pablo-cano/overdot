@@ -1,4 +1,13 @@
 {
+  "StudioPlan": {
+    "inputs": "Aggiungi fino a quattro variabili. Usa da $value1 a $value4 nelle istruzioni. Seleziona un passaggio da modificare.",
+    "required": "Obbligatorio",
+    "text": "Testo",
+    "number": "Numero",
+    "date": "Data",
+    "add": "Aggiungi input",
+    "remove": "Rimuovi ultimo input"
+  },
   "Developer": {
     "title": "Sviluppo",
     "help": "Concedi solo i permessi necessari. Copia ora la chiave e salvala fuori dal codice. La rotazione la sostituisce subito.",

@@ -1,4 +1,13 @@
 {
+  "StudioPlan": {
+    "inputs": "Add up to four variables. Use $value1 through $value4 in instructions. Select a step to edit it.",
+    "required": "Required",
+    "text": "Text",
+    "number": "Number",
+    "date": "Date",
+    "add": "Add an input",
+    "remove": "Remove last input"
+  },
   "Developer": {
     "title": "Developer",
     "help": "Grant only what the app needs. Copy the secret now and keep it outside your code. Rotation replaces it immediately.",

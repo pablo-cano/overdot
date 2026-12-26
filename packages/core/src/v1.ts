@@ -1,3 +1,4 @@
+import { parameterValues } from './blueprint';
 import { z } from 'zod';
 export const grants = [
   'agents:read',
@@ -122,7 +123,12 @@ export const operations = {
   run_blueprint: operation(
     'blueprints/{id}/runs',
     'blueprints:run',
-    ref.extend({ revision: z.int().positive(), agents: z.array(id).min(2).max(8), input: plain(1000) }),
+    ref.extend({
+      revision: z.int().positive(),
+      agents: z.array(id).min(2).max(8),
+      input: plain(1000),
+      values: parameterValues,
+    }),
     ref,
     true,
   ),
