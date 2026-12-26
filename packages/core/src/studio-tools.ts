@@ -1,3 +1,4 @@
+import { validCriterion } from './verification';
 import { z } from 'zod';
 import { testCase, eventFields, conditions } from './workflows';
 import { suitableLesson } from './learning';
@@ -13,11 +14,12 @@ export const widgets = ['tasks', 'memory', 'outcomes', 'connections'] as const;
 export const caseSample=testCase.extend({
   category:text(60).refine(suitableLesson),evidence:text(480).refine(suitableLesson),
   skill:z.uuid().optional(),source:z.strictObject({id:z.uuid(),lane:z.enum(['task','turn'])}).optional(),
-}).refine(value=>!value.expected.startsWith('@trial '));
+}).refine(value=>validCriterion(value.expected));
+export const portableCase=z.strictObject({version:z.literal(1),sample:caseSample.refine(value=>!value.source&&!value.skill)});
 export type CaseSample=z.infer<typeof caseSample>;
 export const studioTool = z.discriminatedUnion('action', [
   z.strictObject({action:z.literal('saveCase'),id:z.uuid(),revision:z.int().min(0),agent:z.uuid(),project:z.uuid().optional(),sample:caseSample}),
-  z.strictObject({action:z.literal('runCases'),id:z.uuid(),agent:z.uuid(),confirm:z.literal(true),cases:z.array(z.strictObject({id:z.uuid(),revision})).min(1).max(4).refine(rows=>new Set(rows.map(r=>r.id)).size===rows.length)}),
+  z.strictObject({action:z.literal('runCases'),id:z.uuid(),agent:z.uuid(),confirm:z.literal(true),parallelism:z.int().min(1).max(4).optional(),requestCap:z.int().min(1).max(48).optional(),cases:z.array(z.strictObject({id:z.uuid(),revision})).min(1).max(12).refine(rows=>new Set(rows.map(r=>r.id)).size===rows.length)}),
   z.strictObject({
     action: z.literal('observe'),
     id: z.uuid(),

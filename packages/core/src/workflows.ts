@@ -1,3 +1,4 @@
+import { acceptsResult } from './verification';
 import { trialChecks } from './trial';
 import { Temporal } from '@js-temporal/polyfill';
 import type { AutomationRule } from './automation';
@@ -81,7 +82,7 @@ export function assessReply(reply: string, required: string, forbidden = '', tra
       .split('\n')
       .map((v) => v.trim())
       .filter(Boolean);
-  const checks = required.startsWith('@trial ') ? trialChecks(reply, required, trace) : terms(required).map((line) => {
+  const checks = /^@(exact|json|regex) /u.test(required) ? [acceptsResult(reply,required)] : required.startsWith('@trial ') ? trialChecks(reply, required, trace) : terms(required).map((line) => {
     const matches = line
       .split('|')
       .filter((a) => a.trim())

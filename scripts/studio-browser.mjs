@@ -161,6 +161,29 @@ await withTestDatabase(async ({ db, rows }) => {
     assert.equal(submissions, 1);
     await launch.locator('a[href*="#flow-"]').click();
     await page.waitForURL('**/workspace/tasks#flow-*');
+    await page.goto(origin + '/workspace/practice');
+    const library = page.locator('#cases');
+    await library.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    const file = library.locator('input[type=file]');
+    const upload = (sample) =>
+      file.setInputFiles({
+        name: 'case.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify({ version: 1, sample })),
+      });
+    await upload({ invalid: true });
+    await library.getByRole('alert').waitFor();
+    await upload({ category: 'Tickets', prompt: '20 - 3', expected: '@exact 17', evidence: '17' });
+    const output = library.locator('a[download]');
+    await output.waitFor();
+    assert.equal(
+      JSON.parse(decodeURIComponent((await output.getAttribute('href')).split(',')[1])).sample.expected,
+      '@exact 17',
+    );
+    assert.equal((await rows('select * from learning_case')).length, 0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await library.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
     assert.deepEqual(errors, []);
     console.log('Studio revisions, live approval, completion, refresh, navigation and double click passed');
   } finally {

@@ -55,4 +55,5 @@ export async function assertDatabaseReady(db: Database) {
   await db.execute(sql`select paired_device.digest,device_review.result from paired_device,device_review limit 0`);
   await db.execute(sql`select rule_history.version,rule_origin.task_id from rule_history,rule_origin limit 0`);
   await db.execute(sql`select model_route from task limit 0`);
+  await db.execute(sql`select requests,request_cap,parallelism from evaluation_budget limit 0`);
 }

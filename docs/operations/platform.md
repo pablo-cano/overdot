@@ -152,3 +152,19 @@ In a personal blueprint define an optional backup instruction and check the rend
 Set an agent or project policy under Task limits. Enter one approved alternative model ID from the same provider. A manual policy or a conflict preserves the configured model. Routing applies to standalone text tasks without files, tools, project knowledge, schedules, workflows or delegation. The normal Worker permission and budget checks remain in force.
 
 A decision needs at least three distinct paired case revisions with the same agent, project, language, instructions, skill snapshot and effort. The most recent observation per model and case wins within the last 120 completed observations in 90 days. Quality counts passed cases. Speed compares total attempt times. Cost uses configured blended USD rates per million tokens on single requests with known usage. Balanced mode accepts higher quality without more time or equal quality with lower time and cost. An alternative cannot win with fewer passes. Monitor shows the two IDs, selection and pair count. This compares historical observations, independent of live provider health or billing. Migration 0073 stores the decision on the task.
+
+## 0.9.23 · Compare saved cases
+
+Open Learning and the evaluation library. Start with a synthetic case, save it and select the revision. The example below is also a complete import file.
+
+```json
+{"version":1,"sample":{"category":"Tickets","prompt":"20 tickets, 3 open. Return only the number closed.","expected":"@exact 17","evidence":"20 minus 3 equals 17"}}
+```
+
+Check the export before sharing. It contains the prompt, category, expected and forbidden text and evidence. It omits project, agent, skill and source links. Import reads a JSON file of up to 32 KiB into a new draft. Saving and execution require separate actions.
+
+The default selection limit is four. Choose up to twelve distinct cases, one to four parallel tasks and a shared allowance of one to 48 model requests. These are upper bounds. Other limits still apply. The model may bill unsuccessful requests. The skill trial panel retains its separate four-case limit. Refresh after completion. Select a reference batch and load matching revisions before running again. The comparison uses the same case revision, language and agent across profile changes. A different case revision or an inconclusive reference cannot establish a regression. The history window holds 120 tasks.
+
+Use plain terms, `@exact 17`, `@regex ^[0-9][0-9]$`, `@json {"equals":{"closed":17}}` or a numeric `@trial` rule. The regular expression subset has a 120-character limit, no repetition operators, groups, alternation or backreferences. Forbidden terms still apply. Simulated tool traces belong in skill trials. An independent workflow verdict and a human decision are separate from these deterministic checks.
+
+Stop Web and Worker, verify a paired backup and apply migrations 0071–0074 together when upgrading from 0.9.13. Existing case history remains readable without a suite budget. Restart both services on the same revision. To roll back, stop the new services and restore the old backup on the old build in a fresh environment.

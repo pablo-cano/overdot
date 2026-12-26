@@ -68,6 +68,8 @@ export async function runCases(
     )
   ).rows;
   if (!agent) return 'notFound';
+  if (!(await tx.execute(sql`insert into evaluation_budget(owner_id,suite,parallelism,request_cap)
+    values(${owner},${form.id},${form.parallelism ?? 1},${form.requestCap ?? Math.min(48,form.cases.length*4)}) on conflict do nothing`)).rowCount) return 'idempotencyConflict';
   for (const item of form.cases) {
     const [row] = (
       await tx.execute<SavedCase>(sql`select id,revision,agent_id agent,project_id project,sample from learning_case
@@ -95,6 +97,8 @@ export async function runCases(
 export async function caseHistory(db: Database, owner: string) {
   const rows = (
     await db.execute<{
+      suite: string;
+      attempts: number;
       task: string;
       id: string;
       revision: number;
@@ -115,7 +119,7 @@ export async function caseHistory(db: Database, owner: string) {
       effort: string | null;
       config: string;
     }>(sql`
- select t.id task,c.id,c.revision,e.profile,t.agent_id agent,c.project_id project,c.sample,t.provider,t.model,coalesce(a.model_requests,0) requests,t.state,t.locale as language,t.reasoning_effort effort,
+ select e.suite,t.attempt_count attempts,t.id task,c.id,c.revision,e.profile,t.agent_id agent,c.project_id project,c.sample,t.provider,t.model,coalesce(a.model_requests,0) requests,t.state,t.locale as language,t.reasoning_effort effort,
  (dense_rank() over(order by t.instructions,t.skill_snapshot,t.reasoning_effort))::text config,
  a.reply,array(select (s->>'name')||' v'||(s->>'revision') from jsonb_array_elements(t.skill_snapshot) s) skills,
  (extract(epoch from a.finished_at-a.started_at)*1000)::int ms,
@@ -148,7 +152,7 @@ export async function modelRecords(db: Database, owner: string) {
   return observations(await caseHistory(db, owner));
 }
 export function observations(history: Awaited<ReturnType<typeof caseHistory>>) {
-  return history.map(({ sample, profile, change, skills, task, effort, ...record }) => ({
+  return history.map(({ suite, attempts, sample, profile, change, skills, task, effort, ...record }) => ({
     ...record,
     category: sample.category,
   }));

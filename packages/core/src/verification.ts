@@ -26,6 +26,17 @@ function parse(text: string) {
 }
 export const reviewVerdict = (text: string) => verdict.safeParse(parse(text)).data;
 export function validCriterion(rule: string, independent = false) {
+  if (rule.startsWith('@regex ')) {
+    const pattern = rule.slice(7);
+    if (!pattern || pattern.length > 120 || /[()*+?{}|]/u.test(pattern) || /\\(?![dswDSW.])/u.test(pattern))
+      return false;
+    try {
+      new RegExp(pattern, 'u');
+      return true;
+    } catch {
+      return false;
+    }
+  }
   if (rule === '@review') return independent;
   if (rule.startsWith('@json ')) return jsonRule.safeParse(parse(rule.slice(6))).success;
   if (rule.startsWith('@trial ')) {
@@ -37,6 +48,7 @@ export function validCriterion(rule: string, independent = false) {
 export function acceptsResult(reply: string, rule: string, independent = false) {
   if (!validCriterion(rule, independent)) return false;
   if (rule === '@review') return reviewVerdict(reply)?.verdict === 'accept';
+  if (rule.startsWith('@regex ')) return new RegExp(rule.slice(7), 'u').test(reply);
   if (rule.startsWith('@exact ')) return reply.trim() === rule.slice(7);
   if (rule.startsWith('@trial ')) return trialChecks(reply, rule).every((v) => v === true);
   if (!rule.startsWith('@json ')) return reply.toLowerCase().includes(rule.toLowerCase());

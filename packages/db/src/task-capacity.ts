@@ -6,7 +6,7 @@ export async function nextAdmittedTask(tx: TaskTransaction, capacity: TaskCapaci
   await tx.execute(sql`select pg_advisory_xact_lock(331322610, 6)`);
   const { rows } = await tx.execute<{ id: string }>(sql`
     with active as materialized (
-      select owner_id, agent_id, project_id, parent_id, provider, coding_repository_id from task
+      select id, owner_id, agent_id, project_id, parent_id, provider, coding_repository_id from task
       where state in ('running', 'cancel_requested') and lease_until > statement_timestamp()
     ), by_owner as (select owner_id, count(*) as slots from active group by owner_id),
     by_agent as (select agent_id, count(*) as slots from active group by agent_id),
@@ -18,6 +18,11 @@ export async function nextAdmittedTask(tx: TaskTransaction, capacity: TaskCapaci
     left join by_agent on by_agent.agent_id = queued.agent_id
     left join by_parent on by_parent.parent_id = queued.parent_id
     where (select count(*) from active) < ${capacity.global}
+      and (not queued.rehearsal or not exists(
+        select from case_execution e join evaluation_budget b using(owner_id,suite)
+        where e.task_id=queued.id and b.parallelism<=(
+          select count(*) from active a join case_execution x on x.task_id=a.id
+          where x.owner_id=b.owner_id and x.suite=b.suite)))
       and not exists(select from task_policy p where p.owner_id=queued.owner_id and p.limits ? 'slots' and
         ((p.scope='workspace' and coalesce(by_owner.slots,0)>=(p.limits->>'slots')::int)
         or (p.scope='agent' and p.target=queued.agent_id::text and coalesce(by_agent.slots,0)>=(p.limits->>'slots')::int)

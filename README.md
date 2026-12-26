@@ -38,6 +38,12 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
+## Development build · 0.9.14–0.9.23
+
+The [platform walkthrough](docs/operations/platform.md) covers Studio approvals, SDK reconnection, admission limits, Monitor and repeatable evaluation cases. Try the ticket example in Learning with a disposable workspace. [Workflow checks](docs/operations/workflows.md) separate an independent agent verdict from human approval. Model routing is optional and restricted to eligible text tasks.
+
+Keep the installer that created your backup. Test a restore before upgrading from 0.9.13. The development build applies migrations 0071–0074. Use a fresh profile and the original build to restore the earlier backup.
+
 ## What’s new in 0.9.13
 
 **What if the connection drops after you submit an invoice?** Your client can send the same data with the same request ID and recover the original task. A team can check the evidence and decide whether to continue.

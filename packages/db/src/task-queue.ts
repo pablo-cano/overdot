@@ -275,10 +275,15 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
           select id,requests<request_cap as available from work_chain
           where owner_id=${task.ownerId} and current_task=${task.id} and status='running' for update`)).rows : [];
         if (flow && !flow.available) return false;
+        const [suite]=task.rehearsal ? (await tx.execute<{suite:string; available:boolean}>(sql`
+          select b.suite,b.requests<b.request_cap as available from evaluation_budget b
+          join case_execution e using(owner_id,suite) where e.owner_id=${task.ownerId} and e.task_id=${task.id} for update of b`)).rows : [];
+        if(suite&&!suite.available)return false;
         const reservePolicy=await taskRequestAllowed(tx,task);
         if(!reservePolicy)return false;
         if(!attempt || attempt.count>=executionLimits.requestsPerPhase || !await reserveRequest(tx,task,`task:${claim.id}:${claim.number}:request:${attempt.count+1}`)) return false;
         await reservePolicy();
+        if(suite)await tx.execute(sql`update evaluation_budget set requests=requests+1 where owner_id=${task.ownerId} and suite=${suite.suite}`);
         if (flow) await tx.execute(sql`update work_chain set requests=requests+1 where id=${flow.id}`);
         await tx.update(taskAttempts).set({recall,modelRequests:attempt.count+1}).where(identity);
         return true;

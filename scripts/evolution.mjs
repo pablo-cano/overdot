@@ -300,6 +300,21 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal(await send({ ...run, id: randomUUID() }), 'revisionConflict');
   assert.equal((await library()).records.length, 2);
   console.log('Blueprint reused a completed plan with new data and a new approval');
+  const batch={...run,id:randomUUID(),cases:[],parallelism:1,requestCap:5};
+  for(let i=0;i<5;i++){
+    const id=randomUUID();
+    assert.deepEqual(await send({...saved,id,sample:{...saved.sample,expected:'@exact confirmed'}}),{});
+    batch.cases.push({id,revision:1});
+  }
+  assert.deepEqual(await send(batch),{});
+  const claims=(await Promise.all([queue.claim(8000),queue.claim(8000)])).filter(Boolean);
+  assert.equal(claims.length,1);
+  await executeTask(queue,claims[0],new AbortController().signal,8000);
+  for(let i=0;i<4;i++)await execute(async()=>async function*(){yield {type:'text',delta:'confirmed'}});
+  const results=(await library()).history.filter(r=>r.suite===batch.id);
+  assert.equal(results.length,5);
+  assert.equal(results.filter(r=>r.pass).length,4);
+  console.log('Five pinned evaluation cases respected a single slot');
   const {routeText}=await import('../packages/db/src/routing.ts');
   const {policies}=await import('@overdot/db/workspace');
   const primary='gpt-5.4-mini',candidate='gpt-5.4-nano';

@@ -55,11 +55,14 @@ class Quota {
         () => {
           if (pools.get(this.key) === this) pools.delete(this.key);
         },
-        Math.max(1, expiry - now),
+        Math.min(2147483647, Math.max(1, expiry - now)),
       );
       this.timer.unref();
     } else if (this.queue.length) {
-      this.timer = setTimeout(() => this.pump(), Math.max(1, Math.max(this.blocked, this.reset) - now));
+      this.timer = setTimeout(
+        () => this.pump(),
+        Math.min(2147483647, Math.max(1, Math.max(this.blocked, this.reset) - now)),
+      );
       if (this.blocked > now && this.blocked < this.reset) {
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.pump(), this.blocked - now);

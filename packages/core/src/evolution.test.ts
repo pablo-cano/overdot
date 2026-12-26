@@ -193,3 +193,19 @@ test('observed routing needs comparable pairs, preserves quality, respects prici
  rows[1]!.pass=false;
  assert.equal(route('speed'),'a');
 });
+
+import { portableCase, studioTool } from './studio-tools';
+test('Portable criteria validate before import and never attach provenance or execute', () => {
+  const sample = {category:'Receipt',prompt:'Read amount',evidence:'Invoice line',expected:'@exact 23 EUR'};
+  const valid = (patch:object) => portableCase.safeParse({version:1,sample:{...sample,...patch}}).success;
+  assert.ok(valid({}));
+  for(const expected of ['@review','@json {}','@regex (a+)+','@trial {"calls":[]}'])assert.ok(!valid({expected}));
+  assert.ok(!valid({skill:crypto.randomUUID()}));
+  assert.ok(assessReply('23 EUR','@regex ^[0-9][0-9] EUR$').pass);
+  assert.ok(!assessReply('23 EUR.','@exact 23 EUR').pass);
+  assert.ok(assessReply('{"total":23}','@json {"equals":{"total":23}}').pass);
+  const item=()=>({id:crypto.randomUUID(),revision:1});
+  const run={action:'runCases',agent:crypto.randomUUID(),id:crypto.randomUUID(),cases:Array.from({length:12},item),confirm:true};
+  assert.ok(studioTool.safeParse(run).success);
+  for(const patch of [{requestCap:0},{requestCap:49},{parallelism:5},{cases:[...run.cases,item()]}])assert.ok(!studioTool.safeParse({...run,...patch}).success);
+});
