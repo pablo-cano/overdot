@@ -9,7 +9,12 @@ export function AtlasSteps({
   completed?: boolean;
 }) {
   return (
-    <ol className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-medium">
+    <ol
+      className={
+        'grid gap-2 text-sm font-medium [overflow-wrap:anywhere] ' +
+        (labels.length === 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3')
+      }
+    >
       {labels.map((label, i) => {
         const done = i < current || completed;
         return (

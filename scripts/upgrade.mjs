@@ -19,19 +19,20 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 
 async function installPrevious(url, root, version) {
   const preview = version !== '0.5.16';
+  const previous = version === '0.8.19';
   const recent = version === '0.8.15';
   const source = fileURLToPath(new URL('../packages/db/migrations/', import.meta.url));
   const folder = join(root, 'baseline');
   const journal = JSON.parse(await readFile(join(source, 'meta/_journal.json'), 'utf8'));
-  journal.entries = journal.entries.filter(entry => entry.idx <= (recent ? 61 : preview ? 60 : 47));
-  assert.equal(journal.entries.at(-1).tag, recent ? '0061_evidence' : preview ? '0060_trial_calls' : '0047_learning_preferences');
+  journal.entries = journal.entries.filter(entry => entry.idx <= (previous ? 62 : recent ? 61 : preview ? 60 : 47));
+  assert.equal(journal.entries.at(-1).tag, previous ? '0062_effect_review' : recent ? '0061_evidence' : preview ? '0060_trial_calls' : '0047_learning_preferences');
   await mkdir(join(folder, 'meta'), { recursive: true });
   await writeFile(join(folder, 'meta/_journal.json'), JSON.stringify(journal));
   for (const { tag } of journal.entries) await copyFile(join(source, tag + '.sql'), join(folder, tag + '.sql'));
   const { db, close } = connectDatabase(url);
   try {
     await migrate(db, { migrationsFolder: folder });
-    await assert.rejects(assertDatabaseReady(db), preview ? /document_pages|simulation|reconciled_at|reconciled_by/ : /definition|order_revision|parallel_work|evaluation_skill_decision/);
+    await assert.rejects(assertDatabaseReady(db), previous ? /field_review/ : preview ? /document_pages|simulation|reconciled_at|reconciled_by/ : /definition|order_revision|parallel_work|evaluation_skill_decision/);
     const query = async (text, args) => (await db.$client.query(text, args)).rows;
     await query('insert into "user"(id,name,email) values($1,$2,$3)', [user, 'Owner', 'upgrade@example.test']);
     await query('insert into workspace(owner_id) values($1)', [user]);
@@ -42,6 +43,14 @@ async function installPrevious(url, root, version) {
     await writeFile(join(root, 'prior.txt'), contents);
     await query(`insert into artifact(owner_id,project_id,filename,format,origin,state,sha256,bytes)
       values ($1,$2,'prior.txt','text','upload','ready',$3,$4)`, [user, project, hash(contents), contents.length]);
+    if (previous) {
+      await query('create table workflow_blueprint (placeholder text)');
+      await assert.rejects(migrateDatabase(url));
+      assert.equal((await query('select count(*)::int n from drizzle.__drizzle_migrations'))[0].n, journal.entries.length);
+      assert.equal((await query("select to_regclass('field_review') as created"))[0].created,null);
+      await query('drop table workflow_blueprint');
+      return;
+    }
     if (recent) {
       await query(`insert into mcp_effect(id,owner_id,connector,revision,actor,tool,fingerprint,parameters,state,reconciled_at)
         select gen_random_uuid(),$1,gen_random_uuid(),1,$1,'send','sample','{}','uncertain',resolved
@@ -84,7 +93,7 @@ async function installPrevious(url, root, version) {
   }
 }
 
-for (const version of ['0.5.16','0.8.12','0.8.15','0.8.12 personal']) await withTestDatabase(async ({ db, root, rows }) => {
+for (const version of ['0.5.16','0.8.12','0.8.15','0.8.19','0.8.12 personal']) await withTestDatabase(async ({ db, root, rows }) => {
   if (version === '0.8.15') {
     assert.deepEqual(await rows(`select actor,reconciled_by,state from mcp_effect order by reconciled_at nulls first`), [
       {actor:user,reconciled_by:null,state:'uncertain'}, {actor:user,reconciled_by:user,state:'uncertain'},

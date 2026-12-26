@@ -242,7 +242,7 @@ export default async function ProjectPage({
         <TabsContent value="files">
           {documents && (
             <ProjectFiles
-              tools={ownerId===scope.actorId?{agents:available.map(a=>({id:a.id,name:a.name??t('Agents.defaultName')})),records:await fieldReviews(db,ownerId,{project:projectId})}:undefined}
+              tools={ownerId===scope.actorId?{agents:available.map(a=>({id:a.id,knowledge:a.knowledgeAccess&&a.provider!=='deterministic',name:a.name??t('Agents.defaultName')})),records:await fieldReviews(db,ownerId,{project:projectId})}:undefined}
               projectId={projectId}
               initial={files}
               manage={mayManage(scope)}

@@ -116,7 +116,7 @@ export async function caseHistory(db: Database, owner: string) {
       config: string;
     }>(sql`
  select t.id task,c.id,c.revision,e.profile,t.agent_id agent,c.project_id project,c.sample,t.provider,t.model,coalesce(a.model_requests,0) requests,t.state,t.locale as language,t.reasoning_effort effort,
- md5(jsonb_build_array(t.instructions,t.skill_snapshot,t.reasoning_effort)::text) config,
+ (dense_rank() over(order by t.instructions,t.skill_snapshot,t.reasoning_effort))::text config,
  a.reply,array(select (s->>'name')||' v'||(s->>'revision') from jsonb_array_elements(t.skill_snapshot) s) skills,
  (extract(epoch from a.finished_at-a.started_at)*1000)::int ms,
  case when a.model_requests=1 and t.attempt_count=1 then (a.usage->>'inputTokens')::int end input,
@@ -145,7 +145,10 @@ export async function caseHistory(db: Database, owner: string) {
   });
 }
 export async function modelRecords(db: Database, owner: string) {
-  return (await caseHistory(db, owner)).map(({ sample, profile, change, skills, task, effort, ...record }) => ({
+  return observations(await caseHistory(db, owner));
+}
+export function observations(history: Awaited<ReturnType<typeof caseHistory>>) {
+  return history.map(({ sample, profile, change, skills, task, effort, ...record }) => ({
     ...record,
     category: sample.category,
   }));

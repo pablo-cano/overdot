@@ -409,6 +409,13 @@ export function receiptView(column: PgColumn | ReturnType<typeof sql>, scope:'ch
 }
 
 export async function freshSources(tx:TaskTransaction,owner:string,task:string) {
+  const changed=await tx.execute(sql`select p.id from task t
+    join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    join project p on p.id=t.project_id and p.owner_id=t.owner_id
+    where t.owner_id=${owner} and t.id=${task} and t.include_knowledge and
+      (a.selection->>'version')::integer is distinct from coalesce((p.reference_policy->>'version')::integer,0)
+    for share of p`);
+  if(changed.rowCount)return false;
   const {rows:[result]}=await tx.execute<{ok:boolean}>(sql`
     with refs as (select r.id,r.version,t.project_id,t.agent_id from task t
       join task_attempt a on a.task_id=t.id and a.number=t.attempt_count

@@ -38,6 +38,11 @@ export async function Inspector({ owner, focus }: { owner: string; focus: MapFoc
               <p>
                 {t('limit')} · {r.selection.used} / {r.selection.limit}
               </p>
+              {r.selection.sources?.map((s) => (
+                <p key={s.id}>
+                  {s.id.slice(0, 8)} v{s.version} · {t(s.preferred ? 'preferred' : 'ranked')}
+                </p>
+              ))}
               <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {(['preferred', 'ranked', 'overflow', 'duplicate', 'excluded', 'stale', 'conflict'] as const).map(
                   (k) => (

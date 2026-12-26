@@ -54,6 +54,8 @@ export function allocateReferences(matches: KnowledgeReference[], policy: Contex
   const seen = new Set<string>(),
     titles = new Map<string, string>();
   const summary = {
+    version: policy.version,
+    sources: [] as { id: string; version: number; preferred: boolean }[],
     limit: policy.limit,
     used: 0,
     excluded: 0,
@@ -94,6 +96,7 @@ export function allocateReferences(matches: KnowledgeReference[], policy: Contex
     if (preference) summary.preferred++;
     else summary.ranked++;
     seen.add(text);
+    summary.sources.push({ id: item.id, version: item.version, preferred: !!preference });
     selected.push(item);
   }
   return { selected, summary };

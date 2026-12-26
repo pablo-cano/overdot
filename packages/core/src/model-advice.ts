@@ -17,7 +17,8 @@ export type ModelRecord = {
 };
 export type RatePair = { input: string; output: string };
 export type Preference = 'quality' | 'speed' | 'cost';
-export const comparisonKey = (r: ModelRecord) => [r.id, r.revision, r.language, r.config].join('/');
+export const comparisonKey = (r: ModelRecord) =>
+  [r.agent, r.project, r.id, r.revision, r.language, r.config].join('/');
 function mean(values: (number | null)[]) {
   if (!values.length || values.includes(null)) return null;
   return values.reduce<number>((sum, n) => sum + (n ?? 0), 0) / values.length;

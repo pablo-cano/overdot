@@ -17,7 +17,7 @@ import { Input } from '../ui/fields';
 import { useFlow } from '../flows';
 
 export type FieldTools = {
-  agents: { id: string; name: string }[];
+  agents: { id: string; name: string; knowledge: boolean }[];
   records: { id: string; file: string; page: number; name: string; fields: ReviewedValues }[];
 };
 const fresh: ReviewField = { label: '', column: 1, kind: 'text', minimum: '', checked: false, correction: '' };
@@ -66,6 +66,9 @@ export function FieldReview({
       <summary className="cursor-pointer font-semibold">{t('title')}</summary>
       <div className="mt-4 grid min-w-0 gap-4">
         <p className="text-muted-foreground">{t('hint')}</p>
+        <a className="underline" href={'/workspace/map?project=' + project}>
+          {all('Workspace.map')} ↗
+        </a>
         <label>
           {t('use')}
           <select
@@ -237,6 +240,9 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
     [agent, pick] = useState(agents[0]?.id ?? ''),
     [other, second] = useState(agent);
   const flow = useFlow();
+  const all = useTranslations();
+  const [include, share] = useState(false);
+  const canShare = agents.some((a) => a.id === agent && a.knowledge);
   const [requestId] = useState(() => crypto.randomUUID());
   const [done, finish] = useState('');
   return (
@@ -266,7 +272,14 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
           <div key={k} className="grid gap-1">
             <label>
               {t(k)}
-              <select className={select} value={id} onChange={(e) => choose(e.target.value)}>
+              <select
+                className={select}
+                value={id}
+                onChange={(e) => {
+                  if (k === 'first') share(false);
+                  choose(e.target.value);
+                }}
+              >
                 {agents.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
@@ -277,8 +290,14 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
             <Input aria-label={t(k)} value={text} onChange={(e) => edit(e.target.value)} />
           </div>
         ))}
+        {canShare && (
+          <label>
+            <input type="checkbox" checked={include} onChange={(e) => share(e.target.checked)} />{' '}
+            {all('Knowledge.include')} · {t('first')}
+          </label>
+        )}
         {done ? (
-          <a className="underline" href={`/workspace/tasks`}>
+          <a className="underline" href={'/workspace/tasks#flow-' + done}>
             {t('first')} ↗
           </a>
         ) : (
@@ -293,6 +312,7 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
                   id: requestId,
                   agent,
                   reviewId: record.id,
+                  includeKnowledge: canShare && include,
                   steps: [
                     { prompt: first, review: false },
                     { prompt: next, executor: other, review: true },

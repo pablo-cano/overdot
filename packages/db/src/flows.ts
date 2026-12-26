@@ -451,6 +451,7 @@ export async function startFlow(
           (${sql.join([...used].map(id => sql`${id}::uuid`),sql`,`)}) for share`);
         if (agents.rowCount!==used.size) return 'notFound' as const;
       }
+      if(action.action==='chain'&&action.includeKnowledge&&!action.reviewId)return 'invalid' as const;
       let thread:Thread|undefined;
       let eventData:Record<string,unknown>|undefined;
       if(action.action==='chain'&&action.reviewId){
@@ -468,7 +469,8 @@ export async function startFlow(
       const first = await enqueueTask(
         tx,
         owner,
-        { ...base,...(thread&&chatLink(thread)), eventData, objective: action.action === 'dryRun' ? action.objective : action.steps[0]!.prompt },
+        { ...base,...(thread&&chatLink(thread)),
+          ...(thread?.projectId&&action.action==='chain'&&action.includeKnowledge?{project:{projectId:thread.projectId,includeKnowledge:true}}:{}), eventData, objective: action.action === 'dryRun' ? action.objective : action.steps[0]!.prompt },
         permit,
         { ...isolated, preview: action.action === 'dryRun' ? action.draft : undefined },
       );

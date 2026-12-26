@@ -1,3 +1,9 @@
+import { createRequire } from 'node:module';
+import { once } from 'node:events';
+import { artifactRepository } from '../packages/db/src/artifacts.ts';
+import { localArtifactStore, modelRecords } from '@overdot/db/workspace';
+import { inspectPdf } from '../packages/documents/src/pdf-ingestion.ts';
+
 import { studioTools, caseLibrary, advanceFlow } from '@overdot/db/workspace';
 import { executeTask } from '../apps/worker/src/task-worker.ts';
 import { taskQueue } from '../packages/db/src/task-queue.ts';
@@ -6,6 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { workspaceRepository, saveReview, fieldReviews, startFlow } from '@overdot/db/workspace';
 import { withTestDatabase } from './test-database.mjs';
 
+const inspector = process.env.OVERDOT_QPDF_BINARY;
 await withTestDatabase(async ({ db, root, rows }) => {
   const owner = randomUUID();
   const other = randomUUID();
@@ -15,20 +22,24 @@ await withTestDatabase(async ({ db, root, rows }) => {
   }
   const [{ id: agent }] = await workspaceRepository(db, owner).listAgents();
   const project = randomUUID(),
-    file = randomUUID(),
-    digest = 'a'.repeat(64),
     reviewId = randomUUID();
   await rows("insert into project(id,owner_id,name,objective) values ($1,$2,'North','Check')", [project, owner]);
-  await rows(
-    `insert into artifact(id,owner_id,project_id,filename,format,origin,state,sha256,bytes)
-      values ($1,$2,$3,'invoice.pdf','pdf','upload','ready',$4,900)`,
-    [file, owner, project, digest],
+  const PDF = createRequire(new URL('../packages/documents/package.json', import.meta.url))('pdfkit');
+  const doc = new PDF(),
+    parts = [];
+  doc.on('data', (part) => parts.push(part));
+  doc.text('Total: 1090').text('Total: 109O');
+  doc.end();
+  await once(doc, 'end');
+  const bytes = Buffer.concat(parts);
+  if (inspector) process.env.OVERDOT_QPDF_BINARY = inspector;
+  const pdf = await inspectPdf(bytes);
+  assert.match(pdf?.pages?.[0]?.text, /109O/);
+  const { id: file, sha256: digest } = await artifactRepository(db, owner, localArtifactStore(root)).create(
+    { origin: 'upload', projectId: project },
+    { filename: 'invoice.pdf', format: 'pdf', bytes, excerpt: null, pdf },
   );
-  await rows("insert into artifact_pdf(artifact_id,page_count,status,image_pages) values($1,1,'text',0)", [file]);
-  await rows(
-    "insert into artifact_pdf_page(artifact_id,number,text,image_only,ocr_language) values($1,1,'Total: 1090',false,'es')",
-    [file],
-  );
+  assert.ok(digest);
   const input = {
     id: reviewId,
     file,
@@ -40,9 +51,35 @@ await withTestDatabase(async ({ db, root, rows }) => {
   };
   assert.equal(await saveReview(db, owner, input), undefined);
   input.fields[0].checked = true;
+  assert.equal(await saveReview(db, owner, input), undefined);
+  input.fields[0].correction = '1090';
   assert.equal(await saveReview(db, other, input), undefined);
   assert.deepEqual(await saveReview(db, owner, input), { id: reviewId });
   assert.equal((await fieldReviews(db, other, { id: reviewId })).length, 0);
+  const { setPolicy, projectPolicy, inspection } = await import('@overdot/db/workspace');
+  const { referencesForRun } = await import('../packages/db/src/knowledge.ts');
+  const note = randomUUID();
+  await rows(
+    "insert into knowledge_entry(id,owner_id,project_id,kind,title,body,source) values($1,$2,$3,'document','Invoice','Total 1090 EUR','Original')",
+    [note, owner, project],
+  );
+  const policy = { project, version: 0, limit: 400, rules: [{ id: note, version: 1, mode: 'prefer' }] };
+  assert.equal(await setPolicy(db, other, policy), false);
+  assert.equal(await setPolicy(db, owner, policy), true);
+  assert.equal(await setPolicy(db, owner, policy), false);
+  assert.equal((await projectPolicy(db, owner, project)).policy.limit, 400);
+  const scope = {
+    ownerId: owner,
+    agentId: agent,
+    projectId: project,
+    includeKnowledge: true,
+    provider: 'openai',
+    locale: 'en',
+    prompt: 'invoice',
+  };
+  const refs = await referencesForRun(db, scope);
+  assert.equal(refs[0].excerpt, 'Total 1090 EUR');
+  assert.deepEqual(await referencesForRun(db, { ...scope, ownerId: other }), []);
   const permit = (choice) => choice.provider === 'deterministic';
   const id = randomUUID();
   const chain = {
@@ -51,20 +88,25 @@ await withTestDatabase(async ({ db, root, rows }) => {
     agent,
     reviewId,
     steps: [
-      { prompt: 'Review invoice', review: false },
+      { prompt: 'Review invoice against ' + refs[0].excerpt, review: false },
       { prompt: 'Check total', review: true },
     ],
   };
   assert.deepEqual(await startFlow(db, owner, chain, 'en', permit), { id });
+  assert.equal(
+    await startFlow(db, owner, { ...chain, id: randomUUID(), includeKnowledge: true }, 'en', permit),
+    'invalid',
+  );
   const [first] = await rows('select id,event_data from task where request_id=$1', [id]);
   assert.equal(first.event_data.fields[0].value, '1090');
+  assert.equal(first.event_data.fields[0].state, 'corrected');
   console.log('Isolated field review and explicit handoff passed');
   const queue = taskQueue(db);
-  async function execute() {
+  async function execute(resolve) {
     const claim = await queue.claim(8000);
     assert.ok(claim);
     assert.equal(claim.reviewConnection, null);
-    await executeTask(queue, claim, new AbortController().signal, 8000);
+    await executeTask(queue, claim, new AbortController().signal, 8000, resolve);
     return claim.id;
   }
   assert.equal(await execute(), first.id);
@@ -110,34 +152,7 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal((await library()).history[0].pass, null);
   await execute();
   assert.equal((await library()).history[0].pass, false);
-  assert.deepEqual(await send({ ...saved, revision: 1 }), {});
-  assert.equal(await send({ ...run, id: randomUUID() }), 'revisionConflict');
-  assert.equal((await library()).records.length, 2);
   console.log('Human approval, corrected case, revision and isolated suite passed');
-  const { setPolicy, projectPolicy, inspection } = await import('@overdot/db/workspace');
-  const { referencesForRun } = await import('../packages/db/src/knowledge.ts');
-  const note = randomUUID();
-  await rows(
-    "insert into knowledge_entry(id,owner_id,project_id,kind,title,body,source) values($1,$2,$3,'document','Invoice','Total 1090 EUR','Original')",
-    [note, owner, project],
-  );
-  const policy = { project, version: 0, limit: 400, rules: [{ id: note, version: 1, mode: 'prefer' }] };
-  assert.equal(await setPolicy(db, other, policy), false);
-  assert.equal(await setPolicy(db, owner, policy), true);
-  assert.equal(await setPolicy(db, owner, policy), false);
-  assert.equal((await projectPolicy(db, owner, project)).policy.limit, 400);
-  const scope = {
-    ownerId: owner,
-    agentId: agent,
-    projectId: project,
-    includeKnowledge: true,
-    provider: 'openai',
-    locale: 'en',
-    prompt: 'invoice',
-  };
-  const refs = await referencesForRun(db, scope);
-  assert.equal(refs[0].excerpt, 'Total 1090 EUR');
-  assert.deepEqual(await referencesForRun(db, { ...scope, ownerId: other }), []);
   assert.equal(
     await setPolicy(db, owner, { ...policy, version: 1, rules: [{ id: note, version: 1, mode: 'exclude' }] }),
     true,
@@ -232,5 +247,23 @@ await withTestDatabase(async ({ db, root, rows }) => {
   await execute();
   await advanceFlow(db, () => []);
   assert.equal((await snapshot(nextRun.id)).status, 'done');
+  await rows(
+    "update agent set instructions='Report amount and currency',profile_revision=profile_revision+1 where id=$1",
+    [agent],
+  );
+  assert.deepEqual(await send({ ...run, id: randomUUID() }), {});
+  await execute(
+    async () =>
+      async function* () {
+        yield { type: 'text', delta: '1090 EUR' };
+      },
+  );
+  const [later, prior] = (await library()).history;
+  assert.equal(later.change, 'improved');
+  assert.equal(later.profile, prior.profile + 1);
+  assert.equal((await modelRecords(db, owner)).length, 2);
+  assert.deepEqual(await send({ ...saved, revision: 1 }), {});
+  assert.equal(await send({ ...run, id: randomUUID() }), 'revisionConflict');
+  assert.equal((await library()).records.length, 2);
   console.log('Blueprint reused a completed plan with new data and a new approval');
 });

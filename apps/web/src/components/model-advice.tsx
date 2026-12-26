@@ -28,7 +28,8 @@ export function ModelAdvice({ records }: { records: ModelRecord[] }) {
             >
               {groups.map(([id, r]) => (
                 <option key={id} value={id}>
-                  {r.category} · {r.id.slice(0, 8)} v{r.revision} · {r.language} · {r.config.slice(0, 6)}
+                  {common('CaseBook.agent')} {r.agent.slice(0, 8)} · {r.category} · {r.id.slice(0, 8)} v{r.revision}{' '}
+                  · {r.language} · {r.config.slice(0, 6)}
                   {r.project ? ' · ' + common('CaseBook.project') + ' ' + r.project.slice(0, 8) : ''}
                 </option>
               ))}

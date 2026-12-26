@@ -1,5 +1,5 @@
 import {ModelAdvice} from '@/components/model-advice';
-import {modelRecords} from '@overdot/db/workspace';
+import {observations} from '@overdot/db/workspace';
 import {CaseLibrary} from '@/components/case-library';
 import {caseLibrary} from '@overdot/db/workspace';
 import { LearningReview } from '@/components/learning-review';
@@ -34,6 +34,7 @@ export default async function PracticePage() {
     projects: projects.map(({ id, name }) => ({ id, name })),
   };
   const personal = scope.actorId === ownerId;
+  const library = personal ? await caseLibrary(db,ownerId) : undefined;
   const origins =
     personal && navigationAllowed() && process.env.OVERDOT_CONTROL_KEY
       ? process.env.OVERDOT_NAVIGATION_ORIGINS?.split(',')
@@ -50,8 +51,8 @@ export default async function PracticePage() {
         </div>
       </header>
       {personal && <LearningReview data={await learningSignals(db,ownerId,results)} />}
-      {personal && <CaseLibrary data={await caseLibrary(db,ownerId)} {...groups} skills={data.skills.map(s=>({id:s.skillId,name:s.name}))} />}
-    {personal&&<ModelAdvice records={await modelRecords(getDatabase(),ownerId)}/>}
+      {library && <CaseLibrary data={library} {...groups} skills={data.skills.map(s=>({id:s.skillId,name:s.name}))} />}
+      {library && <ModelAdvice records={observations(library.history)}/>}
       {personal && <EvaluationPanel agents={groups.agents} results={results} />}
       {personal && process.env.OVERDOT_COMPUTER_SOCKET && <Computer agent={agents[0]?.id ?? ''} />}
       <WorkflowControls

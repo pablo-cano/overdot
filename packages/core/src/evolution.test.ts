@@ -99,6 +99,7 @@ test('Model guidance compares equivalent observations and treats missing cost as
     b,
     { ...b, revision: 2, pass: true },
     { ...b, config: 'other', pass: true },
+    { ...b, agent: 'other', pass: true },
     { ...a, provider: 'deterministic', model: null },
   ];
   const key = comparisonKey(a);

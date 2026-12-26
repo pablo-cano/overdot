@@ -84,6 +84,8 @@ jobs:
         run: corepack pnpm install --frozen-lockfile
       - name: Test migrations, Worker and concurrent decisions with PostgreSQL
         run: node --import tsx scripts/integration.mjs
+      - name: Install PDF inspection tools for synthetic imports
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends qpdf poppler-utils
       - name: Check trial isolation, evidence and external effect recovery
         run: |
           node --import tsx scripts/reliability.mjs

@@ -64,6 +64,14 @@ export async function recognizePages(bytes:Uint8Array,format:'pdf'|StillImageFor
       const read=async(lang:string)=>cleanExtract(decoder.decode(await execute(path(process.env.OVERDOT_OCR_BINARY,'/usr/bin/tesseract'),
         [format==='pdf'?`${target}.pgm`:input,'stdout','--tessdata-dir',trained,'-l',lang,'--psm','6'],32_000,0)),pdfLimits.pageText);
       let text=await read({en:'eng',es:'spa',fr:'fra',it:'ita',de:'deu',ko:'kor'}[language]);
+      if(format==="pdf"&&language==="ko"&&/^.{1,48}$/u.test(text)&&/[가-힣]/u.test(text)){
+        const original=text;
+        try{
+          await execute('/usr/bin/pdftoppm',['-f',String(number),'-l',String(number),'-scale-to','1500','-gray','-singlefile',input,target],4096,6_000_000);
+          const alternate=await read('kor');
+          if(alternate.replace(/[가-힣]/gu,'_')===original.replace(/[가-힣]/gu,'_'))text=alternate;
+        }catch{signal.throwIfAborted()}
+      }
       if(language!=='en'&&/^[0-9 /\n]+$/u.test(text)&&/\d{4}/u.test(text)&&!text.includes('\n')){
         const digits=await read('eng').catch(()=>text);
         signal.throwIfAborted();

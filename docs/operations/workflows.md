@@ -1,0 +1,33 @@
+# Reviewed workflows in 0.9 development
+
+The personal workspace owner can try the following sequence in Advanced. Simple keeps its existing conversation and attachment controls. A provider may charge for a run. Inspect the selected agent and the data you will share before starting. The downloadable 0.8.12 preview predates these controls.
+
+## Check a document
+
+1. Open a project PDF and select a page with text. Run local OCR first for an image page where available. Read the original alongside the extracted lines.
+2. Name the layout and define up to 16 labels. Start each row with a label. Select the numbered value column after it. Use a table separator or two spaces between values. To check a total against a subtotal, choose the subtotal field as the minimum.
+3. Compare a repeated total such as `1090` and `109O` with the page. Enter a correction, confirm the fields and save. Use ISO dates for ambiguous day and month pairs. Missing evidence needs a matching label. An OCR pass alone never verifies a value.
+4. Reapply the layout on another page to start with unchecked fields. Download JSON for the complete record, or CSV or XLSX for a table with evidence. Evidence includes a file identifier, digest, page, line and extraction method. The preview retains up to four matching lines per label.
+5. Choose the first agent, the next agent and their instructions. The first step gets the reviewed values. The next step receives the previous result after your approval. Supported agents can use project knowledge on the first step if you select it.
+
+## Inspect the context
+
+Use the project map to prefer up to three notes, exclude notes or set a reference budget. The budget counts serialized reference bytes. It excludes other input, generated tokens and billing. The default is 24,000 bytes. Selection keeps at most seven distinct excerpts. Equal titles with different excerpts are a reason to compare the sources.
+
+Open the map from a chat or task. Check the prepared selections, page coverage, skill versions and request count. A prepared reference alone does not establish that the model received or relied on it. Recheck a changed note before selecting its newer version.
+
+## Compare answers
+
+In Learning, select a completed task or reply. Remove private data, edit the standalone prompt, record the correction and name the category. Include the facts the agent will need. A case stores the prompt and grading criteria independently of the original session. Runs do not reopen attachments, call external tools or import project memory.
+
+Choose up to four current cases, check the selected agent and confirm. Use separate lines for required phrases and a vertical bar for alternatives. A regression requires a previous pass and a new miss on the same case version. Review the evidence yourself before editing an agent or skill. A missing answer is inconclusive.
+
+In Learning or System Monitor, compare equivalent observations for one agent, case revision, language and configuration. Separate local simulations from provider runs. Cost needs both rates in USD per million tokens and complete usage for single requests. A tie, missing data or a lack of comparable models can leave the recommendation blank. Model selection remains manual.
+
+## Resume or reuse a process
+
+From a finished isolated workflow, pick a step after the first. Inspect the retained prefix, edit the new objective and add input if needed. The new chain links to the original. Changes in sources, agent settings or skill versions may prevent reuse. Use the existing review path for specialized Atlas runs and conversation-linked work. Reconcile uncertain external actions at the destination before any retry.
+
+In Store, start a blueprint from a completed linear chain or one of four examples. Remove old inputs. Add `$input` to the prompts that should use new data. Choose roles, previous results, skill requirements, approval points, the requested output format and a request cap. Save a version, bind agents and review the resolved steps. Manual integration requirements need user-supplied data.
+
+A local version keeps the edited prompts. Portable JSON retains only the topic, format, cap and step structure. Import restores example text and review gates. Review and rebind everything locally. Importing never runs a task, grants permissions or enables an integration.
