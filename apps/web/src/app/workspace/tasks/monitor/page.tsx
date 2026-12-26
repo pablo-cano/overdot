@@ -1,5 +1,6 @@
 import {ModelAdvice} from '@/components/model-advice';
-import {modelRecords} from '@overdot/db/workspace';
+import {mayManage} from '@overdot/core';
+import {platformActivity,modelRecords} from '@overdot/db/workspace';
 import { TimeBar } from '@/components/visual/time-bar';
 import { monitor } from '@overdot/db/workspace';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
@@ -15,6 +16,7 @@ export default async function MonitorPage() {
   if (invalidSelection) notFound();
   const personal=scope.role==='personal' && scope.actorId===ownerId;
   const [t,{pulse,week,queue,rows},locale]=await Promise.all([getTranslations(),monitor(getDatabase(),ownerId,personal,operator),getLocale()]);
+  const activity=mayManage(scope)?await platformActivity(getDatabase(),ownerId,scope.actorId):undefined;
   const date=new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',timeZone:'UTC'});
   const scale=Math.max(1,...week.map(d=>d.done+d.failed));
   const seconds=(n:number|null|undefined)=>n==null?'—':t('Playback.seconds',{n:Math.round(n*1000)/1000});
@@ -31,7 +33,15 @@ export default async function MonitorPage() {
       <p className="mb-1 font-medium text-muted-foreground">{t('Monitor.title')}</p>
       <h1 className="text-3xl font-semibold tracking-tight">{t('Monitor.why')}</h1>
     </div>
-    {personal&&<ModelAdvice records={await modelRecords(getDatabase(),ownerId)}/>}
+    {activity&&!!(activity.calls.length||activity.devices.length)&&<section className="grid gap-3 rounded-xl border p-4">
+     <h2 className="text-lg font-semibold">{t('Developer.log')} · 24 h</h2>
+     {activity.calls.map(row=><div key={row.id} className="grid gap-1 border-t pt-2 sm:grid-cols-2"><strong>{row.label} · {row.id.slice(0,8)}</strong>
+     <p>{t('IntegrationsLog.summary',{count:row.calls,errors:row.errors})}</p><code>{row.last} · HTTP {row.status}</code><time>{row.at.slice(0,19)} UTC</time></div>)}
+     <Link href="/workspace/settings#developer" className="underline">{t('Developer.title')} ↗</Link>
+     {!!activity.devices.length&&<h3 className="font-medium">{t('Paired.title')}</h3>}
+     {activity.devices.map(row=><Link className="underline" key={row.id} href={'/workspace/tasks?view=office#flow-'+row.flow}>{row.label} · {row.task.slice(0,8)} · {t(`Flow.${row.state}`)}</Link>)}
+    </section>}
+    {mayManage(scope)&&<ModelAdvice records={await modelRecords(getDatabase(),ownerId)}/>}
     <dl className="flex flex-wrap gap-3">
       {metrics.map(([label,value])=><div key={label} className="min-w-40 flex-1 rounded-xl border p-4">
         <dt className="text-muted-foreground">{label}</dt>

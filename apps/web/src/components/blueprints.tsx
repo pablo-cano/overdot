@@ -378,7 +378,7 @@ export function Blueprints({
           {draft.steps.map((s, i) => (
             <fieldset
               key={i}
-              style={{display:i===Math.min(selected,draft.steps.length-1)?"grid":"none"}}
+              style={{ display: i === Math.min(selected, draft.steps.length - 1) ? 'grid' : 'none' }}
               className="grid min-w-0 content-start gap-3 rounded-xl border p-4 sm:grid-cols-2"
             >
               <legend>{all('Flow.step', { number: i + 1 })}</legend>

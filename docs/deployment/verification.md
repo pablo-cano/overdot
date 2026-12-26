@@ -2,7 +2,7 @@
 
 ## Desktop archive compatibility
 
-Run `node --test deployment/desktop/archive.test.cjs` on Linux, Windows and macOS. The fixture uses disposable profiles, a file spanning several chunks and different source and destination database settings. It checks same-platform recovery, interrupted replacement, platform mismatch and preserved local configuration. These filesystem checks complement the packaged application tests.
+Run `node --test deployment/desktop/archive.test.cjs` on Linux and Windows in Community checks. Run it locally on a Mac when qualifying that platform. The fixture uses disposable profiles, a file spanning several chunks and different source and destination database settings. It checks same-platform recovery, interrupted replacement, platform mismatch and preserved local configuration. These filesystem checks complement the packaged application tests.
 
 ## PostgreSQL integration
 

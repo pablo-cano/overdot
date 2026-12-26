@@ -312,4 +312,4 @@ export async function parallelWork(db:Database,owner:string,after?:string){
 
 export { dictationAvailable, queueDictation, readDictation } from './dictation';
 export { policies } from './governance';
-export {apps,externalCall,v1} from './external';
+export {apps,externalCall,v1,platformActivity} from './external';

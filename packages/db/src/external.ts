@@ -269,3 +269,33 @@ export async function v1(
   }
   return gone();
 }
+
+export async function platformActivity(db: Database, owner: string, actor: string) {
+  return db.transaction(async (tx) => {
+    if (!(await lockWorkspaceManager(tx, owner, actor))) return;
+    const calls = (
+      await tx.execute<{
+        id: string;
+        label: string;
+        calls: number;
+        errors: number;
+        at: string;
+        last: string;
+        status: number;
+      }>(sql`select a.id,a.label,count(*)::int calls,count(*) filter(where l.status>=400)::int errors,(max(l.at) at time zone 'UTC')::text as at,(array_agg(l.operation order by l.id desc))[1] last,(array_agg(l.status order by l.id desc))[1] status
+   from external_app a join external_audit l on l.app=a.id where a.owner_id=${owner} and a.actor=${actor} and l.at>now()-interval '24 hours' group by a.id order by max(l.at) desc limit 24`)
+    ).rows;
+    const devices = (
+      await tx.execute<{
+        id: string;
+        label: string;
+        state: 'running' | 'waiting' | 'done' | 'stopped';
+        flow: string;
+        task: string;
+      }>(
+        sql`select j.id,d.label,j.chain_id flow,j.task_id task,case when j.finished is not null then case when j.result is not null then 'done' else 'stopped' end when j.claimed is null then 'waiting' else 'running' end state from device_review j join paired_device d on d.id=j.device and d.owner_id=j.owner_id where j.owner_id=${owner} order by j.finished is null desc,j.created_at desc limit 12`,
+      )
+    ).rows;
+    return { calls, devices };
+  });
+}

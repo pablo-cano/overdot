@@ -381,10 +381,11 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
         <p>{t('ReplayStep.again')} · {c.replayStep} · {c.plan[c.replayStep-1]?.prompt}</p>
       </div>}
       {c.status==='done'&&!c.atlas&&!c.conversationId&&<Link className="underline" href={'/workspace/store?blueprint='+c.id+'#blueprints'}>{t('Blueprint.source')}</Link>}
-      <ReplayStep chain={c}/>
+      {!c.coordinator&&<ReplayStep chain={c}/>}
+      {c.blueprint&&reviewing&&<Link className="underline" href="/workspace/settings#connect">{t('Paired.title')} ↗</Link>}
       {c.blocked && <p role="status">{t('Reliability.blocked')}</p>}
       {c.requests >= c.requestCap && <p>{t('Reliability.exhausted')}</p>}
-      {c.status === 'failed' && c.recoveries < 2 && c.requests < c.requestCap && c.receipts.at(-1)?.task === c.task &&
+      {!c.coordinator&&c.status === 'failed' && c.recoveries < 2 && c.requests < c.requestCap && c.receipts.at(-1)?.task === c.task &&
         <form className="grid gap-2" onSubmit={e => {
           e.preventDefault();
           run({action:'recover', ...target, objective:String(new FormData(e.currentTarget).get('objective'))});
