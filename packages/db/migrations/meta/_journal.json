@@ -470,6 +470,13 @@
       "when": 1797941460000,
       "tag": "0066_flow_branch",
       "breakpoints": false
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797941520000,
+      "tag": "0067_blueprint",
+      "breakpoints": false
     }
   ]
 }

@@ -375,6 +375,7 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
         <p>{t('ReplayStep.before')} · {c.previousPrompt}</p>
         <p>{t('ReplayStep.again')} · {c.replayStep} · {c.plan[c.replayStep-1]?.prompt}</p>
       </div>}
+      {c.status==='done'&&!c.atlas&&!c.conversationId&&<Link className="underline" href={'/workspace/store?blueprint='+c.id+'#blueprints'}>{t('Blueprint.source')}</Link>}
       <ReplayStep chain={c}/>
       {c.blocked && <p role="status">{t('Reliability.blocked')}</p>}
       {c.requests >= c.requestCap && <p>{t('Reliability.exhausted')}</p>}

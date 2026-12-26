@@ -1,3 +1,4 @@
+export { blueprintView } from "./blueprints";
 export { modelRecords } from "./cases";
 export { setPolicy,projectPolicy,inspection } from "./reference-policy";
 export { caseLibrary,caseHistory } from "./cases";

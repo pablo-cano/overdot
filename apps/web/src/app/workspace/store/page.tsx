@@ -1,3 +1,5 @@
+import {Blueprints} from '@/components/blueprints';
+import {blueprintView} from '@overdot/db/workspace';
 import { mayManage, type Recipe } from '@overdot/core';
 import {
   marketplace,
@@ -11,7 +13,7 @@ import { Storefront } from '@/components/storefront';
 import { getPreferences } from '@/i18n/request';
 import { getDatabase, requireWorkspace } from '@/server/context';
 
-export default async function StorePage({ searchParams }: { searchParams: Promise<{ listing?: string }> }) {
+export default async function StorePage({ searchParams }: { searchParams: Promise<{ listing?: string; blueprint?:string }> }) {
   const [{ ownerId, repository, scope }, { locale }, t] = await Promise.all([
     requireWorkspace(),
     getPreferences(),
@@ -20,13 +22,14 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
   const db = getDatabase(),
     manage = mayManage(scope);
   const store = marketplace(db, ownerId, scope.actorId);
-  const [releases, submissions, reviewer, { listing }] = await Promise.all([
+  const [releases, submissions, reviewer, { listing,blueprint }] = await Promise.all([
     studioRepository(db, ownerId).library(locale),
     manage ? store.submissions() : [],
     store.canReview(),
     searchParams,
   ]);
   const sources: Recipe[] = [];
+  let templates=null;
   if (manage) {
     const [agents, skills, local, remote] = await Promise.all([
       repository.listAgents(),
@@ -34,6 +37,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
       integrationRepository(db, ownerId).inventory(),
       connectorRepository(db, ownerId).list(),
     ]);
+    if(scope.actorId===ownerId)templates=<Blueprints source={blueprint} data={await blueprintView(db,ownerId)} agents={agents.map(a=>({id:a.id,name:a.name??t('Agents.defaultName')}))} skills={skills.map(s=>({id:s.skillId,name:s.name,version:s.revision}))}/>;
     for (const { name, description, instructions, appearance } of agents)
       sources.push({ kind: 'agent', name: name ?? t('Agents.defaultName'), description, instructions, appearance });
     for (const { name, instructions } of skills) sources.push({ kind: 'skill', name, instructions });
@@ -42,7 +46,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
       sources.push({ kind: 'mcp', name, profile, latitude, longitude });
   }
   return (
-    <Storefront
+    <>{templates}<Storefront
       selected={listing}
       reviewer={reviewer}
       submissions={submissions}
@@ -50,6 +54,6 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
       manage={manage}
       sources={sources}
       workspace={scope.name ?? t('Organizations.personal')}
-    />
+    /></>
   );
 }

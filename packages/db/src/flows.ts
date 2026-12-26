@@ -1,3 +1,4 @@
+import {saveTemplate,templateChain,matchesSkill} from './blueprints';
 import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
 import { suitableLesson } from '@overdot/core';
@@ -33,6 +34,7 @@ function chatLink(source:Thread){
     project:source.projectId?{projectId:source.projectId,includeKnowledge:false}:undefined};
 }
 type Chain = Thread & {
+  blueprint:string|null; blueprintRevision:number|null;
   replayOf:string|null; replayStep:number|null; previousPrompt:string|null; atlas:boolean;
   id: string;
   owner: string;
@@ -55,7 +57,7 @@ type Chain = Thread & {
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
+const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
  exists(select from atlas_run r where r.id=w.id) atlas,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
    left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,
@@ -78,6 +80,11 @@ async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['rec
 
 async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number]) {
   const agentId = step.executor ?? run.agent;
+  if(run.blueprint){
+    const [template]=(await tx.execute<{definition:import('@overdot/core').Blueprint}>(sql`select definition from workflow_blueprint where owner_id=${run.owner} and id=${run.blueprint} and revision=${run.blueprintRevision}`)).rows;
+    const required=template?.definition.steps[run.position+1];
+    if(!required||!await matchesSkill(tx,run.owner,agentId,required.skill))return;
+  }
   if (step.independent && run.plan.slice(0,run.position+1).some(s => (s.executor ?? run.agent) === agentId)) return;
   if (!step.source || step.source === run.position+1) return { agentId, eventData: { previousResult: Array.from(run.reply).slice(0,4000).join('') } };
   const [input] = (await tx.execute<{ text:string }>(sql`
@@ -162,14 +169,17 @@ export async function advanceFlow(db: Database, available: (owner: string) => re
 export async function startFlow(
   db: Database,
   owner: string,
-  action: FlowAction,
+  command: FlowAction,
   locale: Locale,
   permit: ModelPermission,
 ): Promise<{ id: string } | ApiError> {
   try {
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
-      const id = action.id;
+      const id = command.id;
+      if(command.action==='saveBlueprint')return await saveTemplate(tx,owner,command)?{id}:'revisionConflict' as const;
+      const action=command.action==='useBlueprint'?await templateChain(tx,owner,command):command;
+      if(!action)return 'revisionConflict' as const;
       if(action.action==='closeGroup'){
         const result=await tx.execute(sql`update parallel_work g set review=${action.review},reviewed_at=statement_timestamp(),
           incomplete=${!!action.incomplete}
@@ -356,14 +366,18 @@ export async function startFlow(
         const available=await tx.execute(sql`select id from agent where owner_id=${owner}
           and id in (${sql.join(executors.map(executor=>sql`${executor}::uuid`),sql`,`)}) for share`);
         if(available.rowCount!==executors.length)return 'notFound' as const;
+        if(original.blueprint){
+          const [template]=(await tx.execute<{definition:import('@overdot/core').Blueprint}>(sql`select definition from workflow_blueprint where owner_id=${owner} and id=${original.blueprint} and revision=${original.blueprintRevision}`)).rows;
+          if(!template||!await matchesSkill(tx,owner,chosen.executor??original.agent,template.definition.steps[index]?.skill))return 'revisionConflict' as const;
+        }
         const previous=chosen.prompt;
         plan[index]={...chosen,prompt:action.objective,when:undefined,otherwise:undefined};
         const task=await enqueueTask(tx,owner,{...chatLink(original),agentId:chosen.executor??original.agent,locale:original.locale,
           requestId:id,objective:action.objective,eventData:{sourceStep:source,sourceResult:input,...(action.input?{additionalInput:action.input}:{})}},permit,isolated);
         if('error' in task)return task.error;
-        await tx.execute(sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap,history,position,receipts,replay_of,replay_step,previous_prompt)
+        await tx.execute(sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap,history,position,receipts,replay_of,replay_step,previous_prompt,blueprint_id,blueprint_revision)
           values(${id},${owner},${original.agent},${JSON.stringify(plan)}::jsonb,${task.id},'running',${original.requestCap},
-          ${JSON.stringify(history)}::jsonb,${index},${JSON.stringify(receipts)}::jsonb,${original.id},${action.step},${previous})`);
+          ${JSON.stringify(history)}::jsonb,${index},${JSON.stringify(receipts)}::jsonb,${original.id},${action.step},${previous},${original.blueprint},${original.blueprintRevision})`);
         await tx.execute(sql`insert into workflow_history(chain_id,revision,owner_id,task_id,step,kind,next_task,source_task,reviewer)
           select id,revision,owner_id,current_task,${action.step},'assigned',current_task,${history[source-1]},${!!chosen.independent}
           from work_chain where owner_id=${owner} and id=${id}`);
@@ -463,6 +477,7 @@ export async function startFlow(
       await tx.execute(
         sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap) values(${id},${owner},${action.agent},${JSON.stringify(action.steps)}::jsonb,${first.id},'running',${action.requestCap ?? 16})`,
       );
+      if(command.action==='useBlueprint')await tx.execute(sql`update work_chain set blueprint_id=${command.template},blueprint_revision=${command.revision} where owner_id=${owner} and id=${id}`);
       await recordStep(tx,owner,id,first.id,'assigned');
       return { id };
     });

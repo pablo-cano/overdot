@@ -1,0 +1,91 @@
+import { sql } from 'drizzle-orm';
+import { blueprintSteps, type FlowAction, type Blueprint } from '@overdot/core';
+import type { TaskTransaction } from './task-storage';
+import type { Database } from './database';
+type Template = { id: string; revision: number; definition: Blueprint };
+type Chain = Extract<FlowAction, { action: 'chain' }>;
+export async function saveTemplate(
+  tx: TaskTransaction,
+  owner: string,
+  command: Extract<FlowAction, { action: 'saveBlueprint' }>,
+) {
+  const { id, definition, revision, source } = command;
+  for (const { skill } of definition.steps)
+    if (skill) {
+      if (
+        !(
+          await tx.execute(
+            sql`select from skill_revision where owner_id=${owner} and skill_id=${skill.id} and revision=${skill.version}`,
+          )
+        ).rowCount
+      )
+        return false;
+    }
+  const result = await tx.execute(sql`insert into workflow_blueprint(owner_id,id,revision,definition,source_id)
+  select ${owner},${id},${revision + 1},${JSON.stringify(definition)}::jsonb,${source ?? null}
+  where (${!source} or exists(select from work_chain where owner_id=${owner} and id=${source ?? null} and status='done'))
+  and coalesce((select max(revision) from workflow_blueprint where owner_id=${owner} and id=${id}),0)=${revision} on conflict do nothing`);
+  return !!result.rowCount;
+}
+export async function matchesSkill(
+  tx: TaskTransaction,
+  owner: string,
+  agent: string,
+  skill: Blueprint['steps'][number]['skill'],
+) {
+  if (!skill) return true;
+  return !!(
+    await tx.execute(
+      sql`select 1 from agent_skill where agent_id=${agent} and owner_id=${owner} and enabled and skill_id=${skill.id} and revision=${skill.version} for share`,
+    )
+  ).rowCount;
+}
+export async function templateChain(
+  tx: TaskTransaction,
+  owner: string,
+  command: Extract<FlowAction, { action: 'useBlueprint' }>,
+): Promise<Chain | undefined> {
+  const [row] = (
+    await tx.execute<Template>(
+      sql`select id,revision,definition from workflow_blueprint where owner_id=${owner} and id=${command.template} and revision=${command.revision} for share`,
+    )
+  ).rows;
+  if (!row) return;
+  const steps = blueprintSteps(row.definition, command.agents, command.input);
+  if (!steps || steps.some((s) => s.prompt.length > 4000)) return;
+  for (const [i, s] of row.definition.steps.entries()) {
+    if (!(await matchesSkill(tx, owner, command.agents[i]!, s.skill))) return;
+  }
+  return {
+    action: 'chain',
+    agent: command.agents[0]!,
+    id: command.id,
+    requestCap: row.definition.cap,
+    steps,
+    reviewId: command.reviewId,
+  };
+}
+export async function blueprintView(db: Database, owner: string) {
+  const records = (
+    await db.execute<Template>(
+      sql`select id,revision,definition from workflow_blueprint where owner_id=${owner} order by saved_at desc limit 64`,
+    )
+  ).rows;
+  const sources = (
+    await db.execute<{
+      id: string;
+      plan: Chain['steps'];
+      requestCap: number;
+    }>(sql`select w.id,w.plan,w.request_cap "requestCap" from work_chain w
+ join task t on t.owner_id=w.owner_id and t.id=w.current_task
+ where w.owner_id=${owner} and w.status='done' and t.conversation_id is null and not exists(select from atlas_run r where r.id=w.id)
+ and not exists(select from jsonb_array_elements(w.plan) item where item ?| array['when','otherwise'])
+ order by w.created_at desc limit 16`)
+  ).rows;
+  const reviews = (
+    await db.execute<{ id: string; name: string; page: number }>(
+      sql`select r.id,r.name,r.page from field_review r join artifact a on a.owner_id=r.owner_id and a.id=r.artifact_id and a.state='ready' and a.sha256=r.digest where r.owner_id=${owner} order by r.created_at desc limit 24`,
+    )
+  ).rows;
+  return { records, sources, reviews };
+}

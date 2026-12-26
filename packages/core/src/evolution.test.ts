@@ -110,3 +110,32 @@ test('Model guidance compares equivalent observations and treats missing cost as
   assert.equal(compareModels([a, { ...b, output: null }], key, 'cost', rates).suggested, null);
   assert.equal(compareModels([a, { ...b, pass: true }], key, 'quality', {}).suggested, null);
 });
+
+import { blueprint, blueprintExport, portableBlueprint, blueprintSteps } from './blueprint';
+test('Portable blueprints contain no copied text, local bindings or activation', () => {
+  const first = {
+    role: 'Private',
+    prompt: 'Read $input',
+    review: false,
+    manual: false,
+    independent: false,
+    expect: '',
+  };
+  const draft = blueprint.parse({
+    name: 'Internal',
+    description: 'Local only',
+    topic: 'documents',
+    cap: 3,
+    format: 'text',
+    steps: [first, { ...first, review: true, source: 1 }],
+  });
+  const portable = portableBlueprint(draft);
+  assert.doesNotMatch(JSON.stringify(portable), /Private|Internal|Read|Local/);
+  assert.equal(blueprintExport.safeParse({ ...portable, activate: true }).success, false);
+  assert.equal(
+    blueprintExport.safeParse({ ...portable, steps: [{ ...portable.steps[0], source: 1 }, portable.steps[1]] })
+      .success,
+    false,
+  );
+  assert.match(blueprintSteps(draft, ['a', 'b'], 'new value')![0]!.prompt, /new value/);
+});

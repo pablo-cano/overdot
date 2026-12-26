@@ -1,4 +1,5 @@
 'use client';
+import {AtlasSteps} from './atlas-steps';
 
 import { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -53,16 +54,7 @@ function ReportProgress({current}:{current?:Runs[number]}) {
   const step=current?.status==='done'||current?.position===3?2:current?1:0;
   const message=!current?'start':current.status==='done'?'ready':current.status==='waiting'?'waiting':step===2?'building':'checking';
   return <section aria-label={t('title')} data-progress="" className="grid gap-3 rounded-2xl border bg-card p-4">
-    <ol className="grid grid-cols-3 gap-2 text-sm font-medium">
-      {(['data','review','report'] as const).map((label,i)=>{
-        const done=i<step || current?.status==='done';
-        return <li key={label} aria-current={i===step?'step':undefined} className="grid min-w-0 content-start gap-1.5">
-          <span aria-hidden="true" className={'h-1 rounded-full '+(done?'bg-emerald-500':i===step?'bg-foreground':'bg-muted')}/>
-          <span className="flex items-start gap-1.5">{done?<Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-600"/>:
-            <span aria-hidden="true" className="tabular-nums text-muted-foreground">{i+1}</span>}{t(label)}</span>
-        </li>;
-      })}
-    </ol>
+    <AtlasSteps labels={[t('data'),t('review'),t('report')]} current={step} completed={current?.status==='done'}/>
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p role="status" aria-atomic="true" className="text-muted-foreground">{t(message)}</p>
       {current?.status==='waiting'&&<a href="#atlas-decision" className="font-medium underline underline-offset-4">{t('jump')}</a>}

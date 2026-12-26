@@ -182,4 +182,55 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal((await snapshot(fork.id)).status, 'done');
   assert.equal(await queue.claim(8000), undefined);
   console.log('Concurrent replay kept the original and reused only a completed checkpoint');
+  const { blueprintView } = await import('@overdot/db/workspace');
+  const original = (await blueprintView(db, owner)).sources.find((r) => r.id === id);
+  const definition = {
+    name: 'Invoice',
+    description: 'Check result',
+    topic: 'documents',
+    format: 'text',
+    cap: 3,
+    steps: original.plan.map((s, i) => ({
+      role: 'Analyst',
+      prompt: s.prompt + ' $input',
+      independent: false,
+      manual: false,
+      review: i > 0,
+      expect: '',
+    })),
+  };
+  const template = randomUUID();
+  const save = { action: 'saveBlueprint', definition, id: template, revision: 0, source: id };
+  assert.equal(await launch(other, save), 'revisionConflict');
+  assert.deepEqual(await launch(owner, save), { id: template });
+  assert.equal(await queue.claim(8000), undefined);
+  const nextRun = {
+    action: 'useBlueprint',
+    template,
+    revision: 1,
+    agents: [agent, agent],
+    input: 'December',
+    id: randomUUID(),
+    confirm: true,
+  };
+  assert.equal(await launch(other, nextRun), 'revisionConflict');
+  assert.deepEqual(await launch(owner, nextRun), { id: nextRun.id });
+  const nextTask = await execute();
+  assert.match((await rows('select objective from task where id=$1', [nextTask]))[0].objective, /December/);
+  await advanceFlow(db, () => []);
+  const pause = await snapshot(nextRun.id);
+  assert.equal(pause.status, 'waiting');
+  assert.equal(await queue.claim(8000), undefined);
+  const approval = {
+    action: 'decision',
+    id: nextRun.id,
+    task: pause.task,
+    revision: pause.revision,
+    approve: true,
+  };
+  assert.deepEqual(await launch(owner, approval), { id: nextRun.id });
+  await execute();
+  await advanceFlow(db, () => []);
+  assert.equal((await snapshot(nextRun.id)).status, 'done');
+  console.log('Blueprint reused a completed plan with new data and a new approval');
 });
