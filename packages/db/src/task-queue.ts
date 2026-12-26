@@ -30,13 +30,13 @@ type Progress = { trialCalls?: string[]; suggestion?:import('@overdot/core').Sug
 type ToolCheckpoint = { fingerprint: string; result: ToolOutput };
 const inFlight = ['running', 'cancel_requested'] as const;
 const future = (milliseconds: number) => sql`${wallTime} + (${milliseconds} * interval '1 millisecond')`;
-const leaseMatch = (claim: TaskClaim) => and(eq(tasks.id, claim.id), eq(tasks.attemptCount, claim.number), sql`${tasks.leaseUntil} > ${wallTime}`);
 
 async function lockLease(tx: TaskTransaction, claim: TaskClaim) {
-  const [task] = await tx.select().from(tasks).where(and(eq(tasks.id, claim.id), eq(tasks.attemptCount, claim.number), inArray(tasks.state, inFlight))).for('update');
-  if (!task) return undefined;
-  const [live] = await tx.select({ id: tasks.id }).from(tasks).where(leaseMatch(claim));
-  return live ? task : undefined;
+  const locked = tx.select().from(tasks)
+    .where(and(eq(tasks.id, claim.id), eq(tasks.attemptCount, claim.number), inArray(tasks.state, inFlight)))
+    .limit(1).for('update').as('locked');
+  const [task] = await tx.select().from(locked).where(sql`${locked.leaseUntil} > ${wallTime}`);
+  return task;
 }
 
 function permitsRetry(task: TaskRow, dispatched: boolean, failure: TaskFailure) {

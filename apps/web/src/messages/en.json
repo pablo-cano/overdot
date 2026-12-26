@@ -480,6 +480,7 @@
     "inspect": "Review suggestion"
   },
   "Monitor": {
+    "process": "Web CPU since start · Web memory · Database · Estimated free database connections",
     "title": "System monitor",
     "why": "Where did the time go?",
     "queue": "Oldest ready task",

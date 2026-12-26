@@ -480,6 +480,7 @@
     "inspect": "Esamina suggerimento"
   },
   "Monitor": {
+    "process": "CPU web dall’avvio · Memoria web · Database · Stima delle connessioni libere",
     "title": "Monitor di sistema",
     "why": "Come è stato impiegato il tempo?",
     "queue": "Attività pronta più vecchia",

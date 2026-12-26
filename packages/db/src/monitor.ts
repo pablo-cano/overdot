@@ -42,7 +42,7 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
       from task where owner_id=${owner} and state in ('queued','retry_wait','scheduled','running','cancel_requested')
     ) candidates`)).rows;
   const {active,pulse,...queue}=summary!;
-  const {rows:week}=await db.execute<{day:string;done:number;failed:number;median:number|null;peak:number}>(sql`
+  const {rows:week}=await db.execute<{day:string;done:number;failed:number;median:number|null;p95:number|null;p99:number|null;peak:number}>(sql`
     with dates as (
       select (statement_timestamp() at time zone 'UTC')::date-n d from generate_series(0,6) n
     ), bounds as (
@@ -50,7 +50,7 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
     ), finishes as (
       select (finished_at at time zone 'UTC')::date d,
         count(*) filter(where state='completed')::int done,count(*) filter(where state='failed')::int failed,
-        percentile_cont(0.5) within group (order by extract(epoch from finished_at-created_at)) filter(where state='completed') as median
+        percentile_cont(array[0.5,0.95,0.99]) within group (order by extract(epoch from finished_at-created_at)) filter(where state='completed') as latency
       from task where owner_id=${owner} and finished_at>=(select min(lo) from bounds) group by 1
     ), spans as (
       select a.started_at start_at,coalesce(a.finished_at,least(t.lease_until,statement_timestamp())) stop_at
@@ -64,10 +64,16 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
     ), daily as (
       select d,max(slots)::int peak from peaks group by d
     )
-    select d::text as "day",coalesce(done,0) done,coalesce(failed,0) failed,median,
+    select d::text as "day",coalesce(done,0) done,coalesce(failed,0) failed,latency[1] median,latency[2] p95,latency[3] p99,
       coalesce(daily.peak,0) peak
     from bounds b left join finishes using(d) left join daily using(d) order by d`);
-  return {pulse:pulse ?? undefined,week:week.map(day=>({...day,active})),queue,rows:rows.map(row=>{
+  const system=operator&&personal? (await db.execute<{size:number;slots:number}>(sql`
+    select pg_database_size(current_database())::float8 as size,
+      greatest(0,current_setting('max_connections')::int-count(*))::int slots
+      from pg_stat_activity where backend_type='client backend'`)).rows[0]:undefined;
+  const cpu=process.cpuUsage();
+  const telemetry=system?{...system,rss:process.memoryUsage().rss,cpu:(cpu.user+cpu.system)/1e6}:undefined;
+  return {telemetry,pulse:pulse ?? undefined,week:week.map(day=>({...day,active})),queue,rows:rows.map(row=>{
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;
     const event=row.events.at(-1);

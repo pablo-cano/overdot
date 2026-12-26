@@ -15,8 +15,11 @@ export default async function MonitorPage() {
   const {ownerId,scope,operator,invalidSelection}=await requireWorkspace();
   if (invalidSelection) notFound();
   const personal=scope.role==='personal' && scope.actorId===ownerId;
-  const [t,{pulse,week,queue,rows},locale]=await Promise.all([getTranslations(),monitor(getDatabase(),ownerId,personal,operator),getLocale()]);
-  const activity=mayManage(scope)?await platformActivity(getDatabase(),ownerId,scope.actorId):undefined;
+  const [t,{telemetry,pulse,week,queue,rows},locale,activity,records]=await Promise.all([
+    getTranslations(),monitor(getDatabase(),ownerId,personal,operator),getLocale(),
+    mayManage(scope)?platformActivity(getDatabase(),ownerId,scope.actorId):undefined,
+    mayManage(scope)?modelRecords(getDatabase(),ownerId):undefined,
+  ]);
   const date=new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',timeZone:'UTC'});
   const scale=Math.max(1,...week.map(d=>d.done+d.failed));
   const seconds=(n:number|null|undefined)=>n==null?'—':t('Playback.seconds',{n:Math.round(n*1000)/1000});
@@ -41,13 +44,18 @@ export default async function MonitorPage() {
      {!!activity.devices.length&&<h3 className="font-medium">{t('Paired.title')}</h3>}
      {activity.devices.map(row=><Link className="underline" key={row.id} href={'/workspace/tasks?view=office#flow-'+row.flow}>{row.label} · {row.task.slice(0,8)} · {t(`Flow.${row.state}`)}</Link>)}
     </section>}
-    {mayManage(scope)&&<ModelAdvice records={await modelRecords(getDatabase(),ownerId)}/>}
+    {records&&<ModelAdvice records={records}/>}
     <dl className="flex flex-wrap gap-3">
       {metrics.map(([label,value])=><div key={label} className="min-w-40 flex-1 rounded-xl border p-4">
         <dt className="text-muted-foreground">{label}</dt>
         <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
       </div>)}
     </dl>
+    {telemetry&&<dl className="grid gap-3 sm:grid-cols-2">
+      {t('Monitor.process').split(' · ').map((title,i)=><div className="rounded-xl border p-3" key={title}>
+        <dt>{title}</dt><dd className="tabular-nums">{[seconds(telemetry.cpu), ...[telemetry.rss,telemetry.size].map(n=>(n/1048576).toFixed(1)+' MiB'),telemetry.slots][i]}</dd>
+      </div>)}
+    </dl>}
     <section data-week="" className="grid gap-3 rounded-xl border p-4">
       <h2 className="font-semibold">{t('Trends.weekly')}</h2>
       <p className="text-xs leading-relaxed text-muted-foreground">{t('Trends.info')}</p>
@@ -60,7 +68,7 @@ export default async function MonitorPage() {
           </div>
           <p className="flex flex-wrap gap-x-3 gap-y-1">
             <span>{t('Tasks.status.completed')} {d.done}</span><span>{t('Tasks.status.failed')} {d.failed}</span>
-            <span>{t('Trends.median')} {seconds(d.median)}</span><span>{t('Trends.peak')} {d.peak}</span>
+            <span>{t('Trends.median')} {seconds(d.median)}</span><span>p95 {seconds(d.p95)}</span><span>p99 {seconds(d.p99)}</span><span>{t('Trends.peak')} {d.peak}</span>
           </p>
         </div>)}
       </div>

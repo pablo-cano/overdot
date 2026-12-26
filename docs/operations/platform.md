@@ -134,3 +134,7 @@ Apply migration 0071 before starting Web and Worker. With both stopped, keep a p
 A manager can enter a workflow, blueprint or external application ID in Task limits. These policies apply to the current step and direct application work. Set slots on an agent, project or workspace. Delegation has one level. A recovery limit can reduce the two supervised attempts per flow. Input and output thresholds use reported attempts. A missing prior measurement blocks metered retries.
 
 Shared requests are cumulative across ordinary task model reservations for each selected scope. All matching rows lock in the same order. Only an accepted reservation increments the counters. Clearing a shared limit clears its counter. A failed provider call can consume a reservation. Monitor shows the last task policy decision and revisions. The agent and project request budgets still apply separately. No monetary guarantee applies.
+
+## 0.9.17 · Monitor
+
+Daily p50, p95 and p99 include the time between creation and completion. They use completed tasks only and UTC finish dates. A small sample may make all three values similar. Personal installation operators also see cumulative Web process CPU time, resident memory, database size and an estimate of free PostgreSQL connections. The estimate subtracts current client backends from max_connections. Reserved slots and pooling can reduce availability. These process numbers exclude the separate Worker.

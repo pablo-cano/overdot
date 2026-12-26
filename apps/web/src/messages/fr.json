@@ -480,6 +480,7 @@
     "inspect": "Examiner la suggestion"
   },
   "Monitor": {
+    "process": "CPU web depuis le démarrage · Mémoire web · Base de données · Connexions libres estimées",
     "title": "Moniteur système",
     "why": "Où est passé le temps ?",
     "queue": "Plus ancienne tâche prête",

@@ -93,6 +93,12 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
   await execute();
   assert.equal((await view()).status, 'done');
   assert.equal((await flowView(db, other)).chains.length, 0);
+  const {monitor}=await import('@overdot/db/workspace');
+  const shared=await monitor(db,owner,false,true);
+  assert.equal(shared.telemetry,undefined);
+  const recent=shared.week.find(day=>day.done>0);
+  assert.ok(recent.p99>=recent.p95 && recent.p95>=recent.median);
+  assert.ok((await monitor(db,actor,true,true)).telemetry.size>0);
   console.log('Team isolation, shared approval, duplicate vote and task limits passed');
   const { apps, v1, localArtifactStore } = await import('@overdot/db/workspace');
   const { grants, openAPI } = await import('@overdot/core');

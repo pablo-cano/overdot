@@ -480,6 +480,7 @@
     "inspect": "Vorschlag prüfen"
   },
   "Monitor": {
+    "process": "Web-CPU seit Start · Web-Speicher · Datenbank · Geschätzte freie Verbindungen",
     "title": "Systemmonitor",
     "why": "Wo ist die Zeit geblieben?",
     "queue": "Älteste bereite Aufgabe",
