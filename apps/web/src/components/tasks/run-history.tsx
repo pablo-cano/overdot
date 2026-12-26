@@ -72,6 +72,7 @@ export function RunHistory({ task, reports, zone }: { task: TaskSnapshot; report
     task.attempts.some(a=>a.dispatchedAt && !a.checkpointAt && a.failure==='interrupted') ||
     task.research.some(r=>r.state==='uncertain');
   return <section id="history" className="mb-5 grid min-w-0 gap-4 rounded-2xl border bg-card p-5 text-sm [overflow-wrap:anywhere]">
+    {task.workflow?.length?<Link className="underline" href="/workspace/tasks#workflows">{t("ReplayStep.title")}</Link>:null}
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-semibold tracking-tight">{labels('receipt')}</h2>
       <TaskStatus state={task.state} />

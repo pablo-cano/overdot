@@ -33,6 +33,7 @@ function chatLink(source:Thread){
     project:source.projectId?{projectId:source.projectId,includeKnowledge:false}:undefined};
 }
 type Chain = Thread & {
+  replayOf:string|null; replayStep:number|null; previousPrompt:string|null; atlas:boolean;
   id: string;
   owner: string;
   agent: string;
@@ -54,7 +55,8 @@ type Chain = Thread & {
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,
+const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
+ exists(select from atlas_run r where r.id=w.id) atlas,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
    left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,
  t.conversation_id as "conversationId",t.project_id as "projectId",w.position,w.status,w.receipts,w.blocked,w.request_cap as "requestCap",w.requests,w.recoveries,t.objective,w.held,w.revision,w.direction,t.id as task,t.state,t.locale,a.reply
@@ -314,6 +316,59 @@ export async function startFlow(
         ).rowCount
       )
         return 'idempotencyConflict' as const;
+      if(action.action==='fork'){
+        const [original]=(await tx.execute<Chain & {history:string[]}>(sql`select q.*,w.history from (${candidate}
+          where w.id=${action.original} and w.owner_id=${owner} and w.revision=${action.revision}
+          and w.status in ('done','failed','stopped') and not exists(select from atlas_run r where r.id=w.id)
+          for update of w) q join work_chain w on w.id=q.id`)).rows;
+        const index=action.step-1;
+        if(!original||original.history.length<index||!original.plan[index]||original.conversationId)return 'revisionConflict' as const;
+        const history=original.history.slice(0,index);
+        const plan=original.plan.map((step,n)=>n<index?step:{...step,review:true});
+        const chosen=plan[index]!;
+        const source=chosen.source??index;
+        const receipts:Chain['receipts']=[];
+        let input:string|undefined;
+        for(const [n,taskId] of history.entries()){
+          const receipt=original.receipts.find(r=>r.task===taskId&&r.step===n+1);
+          if(!receipt||!['checked','recorded'].includes(receipt.result))return 'revisionConflict' as const;
+          const [old]=(await tx.execute<{reply:string;review:string|null}>(sql`
+            select left(a.reply,4000) reply,t.event_data->>'reviewId' review
+            from task t join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+            join agent g on g.id=t.agent_id and g.owner_id=t.owner_id
+            where t.owner_id=${owner} and t.id=${taskId} and t.agent_id=${plan[n]!.executor??original.agent}
+              and t.rehearsal and t.state='completed' and a.checkpoint_at is not null
+              and t.connector_pin is null and t.catalog_connection is null and t.review_connection is null
+              and t.project_id is not distinct from ${original.projectId}::uuid and t.conversation_id is null
+              and t.provider=g.provider and t.model is not distinct from g.model and t.instructions=g.instructions
+              and t.reasoning_effort is not distinct from g.reasoning_effort
+              and t.skill_snapshot=coalesce((select jsonb_agg(jsonb_build_object('skillId',s.skill_id,'revision',s.revision,'name',r.name,'instructions',r.instructions) order by s.position)
+                from agent_skill s join skill_revision r using(owner_id,skill_id,revision)
+                where s.owner_id=t.owner_id and s.agent_id=g.id and s.enabled),'[]'::jsonb)
+            for share of t,g,a`)).rows;
+          if(!old||!await freshSources(tx,owner,taskId))return 'revisionConflict' as const;
+          if(old.review&&!(await fieldReviews(tx,owner,{id:old.review})).length)return 'revisionConflict' as const;
+          receipts.push(receipt);
+          if(n+1===source)input=old.reply;
+        }
+        if(!input)return 'revisionConflict' as const;
+        const executors=[...new Set(plan.slice(index).map(step=>step.executor??original.agent))];
+        const available=await tx.execute(sql`select id from agent where owner_id=${owner}
+          and id in (${sql.join(executors.map(executor=>sql`${executor}::uuid`),sql`,`)}) for share`);
+        if(available.rowCount!==executors.length)return 'notFound' as const;
+        const previous=chosen.prompt;
+        plan[index]={...chosen,prompt:action.objective,when:undefined,otherwise:undefined};
+        const task=await enqueueTask(tx,owner,{...chatLink(original),agentId:chosen.executor??original.agent,locale:original.locale,
+          requestId:id,objective:action.objective,eventData:{sourceStep:source,sourceResult:input,...(action.input?{additionalInput:action.input}:{})}},permit,isolated);
+        if('error' in task)return task.error;
+        await tx.execute(sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap,history,position,receipts,replay_of,replay_step,previous_prompt)
+          values(${id},${owner},${original.agent},${JSON.stringify(plan)}::jsonb,${task.id},'running',${original.requestCap},
+          ${JSON.stringify(history)}::jsonb,${index},${JSON.stringify(receipts)}::jsonb,${original.id},${action.step},${previous})`);
+        await tx.execute(sql`insert into workflow_history(chain_id,revision,owner_id,task_id,step,kind,next_task,source_task,reviewer)
+          select id,revision,owner_id,current_task,${action.step},'assigned',current_task,${history[source-1]},${!!chosen.independent}
+          from work_chain where owner_id=${owner} and id=${id}`);
+        return {id};
+      }
       if(action.action==='parallel'){
         if(new Set(action.branches.map(b=>b.agent.toLowerCase())).size!==action.branches.length)return 'invalid' as const;
         const tasks=[];

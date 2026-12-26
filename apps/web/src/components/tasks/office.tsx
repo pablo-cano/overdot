@@ -57,6 +57,7 @@ function Inspector({row, at, manage, next, pulse}:{row:Row;at:string;manage:bool
       {task.attempts.map(a=><Recall key={a.number} items={a.recall}/>)}
     </>}
     <div className="flex flex-wrap gap-2">
+      {task?.workflow?.length?<a className="underline" href="#workflows">{t('ReplayStep.title')}</a>:null}
       {manage && (row.flow || row.pending) && !row.expired && <Button asChild size="sm">
         <Link prefetch={false} href={row.flow ? '/workspace/approvals#flow-'+row.flow : approvalHref(row.id)}>{t('Activity.review')}</Link>
       </Button>}

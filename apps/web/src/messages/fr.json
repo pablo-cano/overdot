@@ -1,4 +1,13 @@
 {
+  "ReplayStep": {
+    "title": "Reprendre dans une nouvelle exécution",
+    "reuse": "Réutiliser les étapes vérifiées",
+    "again": "Réexécuter",
+    "before": "Instructions initiales",
+    "input": "Entrée complémentaire",
+    "notice": "Vérifiez la tâche source. Une étape isolée démarre. Les suivantes exigent une validation. Des frais sont possibles.",
+    "original": "Exécution initiale"
+  },
   "ReferencePolicy": {
     "title": "Inspecteur de contexte",
     "limit": "Références du projet · octets maximum",

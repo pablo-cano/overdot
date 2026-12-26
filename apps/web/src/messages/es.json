@@ -1,4 +1,13 @@
 {
+  "ReplayStep": {
+    "title": "Continuar en otra ejecución",
+    "reuse": "Reutilizar puntos de control revisados",
+    "again": "Volver a ejecutar",
+    "before": "Instrucciones originales",
+    "input": "Entrada adicional",
+    "notice": "Comprueba la tarea de origen. Se inicia un paso aislado. Los siguientes requieren aprobación. El modelo puede tener coste.",
+    "original": "Ejecución original"
+  },
   "ReferencePolicy": {
     "title": "Inspector de contexto",
     "limit": "Referencias del proyecto · máximo de bytes",

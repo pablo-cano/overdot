@@ -1,4 +1,13 @@
 {
+  "ReplayStep": {
+    "title": "Continua in una nuova esecuzione",
+    "reuse": "Riusa punti di controllo verificati",
+    "again": "Esegui di nuovo",
+    "before": "Istruzioni originali",
+    "input": "Dati aggiuntivi",
+    "notice": "Verifica la fonte. Si avvia un solo passaggio isolato. I successivi richiedono approvazione. Possibili costi del modello.",
+    "original": "Esecuzione originale"
+  },
   "ReferencePolicy": {
     "title": "Ispettore del contesto",
     "limit": "Riferimenti del progetto · byte massimi",

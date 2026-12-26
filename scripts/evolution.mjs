@@ -146,4 +146,40 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal((await inspection(db, owner, 'task', first.id))[0].requests, 0);
   assert.deepEqual(await inspection(db, other, 'task', first.id), []);
   console.log('Budgeted project memory and isolated inspector passed');
+  const terminal = await snapshot(id);
+  const fork = {
+    action: 'fork',
+    id: randomUUID(),
+    original: id,
+    step: 2,
+    revision: terminal.revision,
+    objective: 'Recheck total',
+    input: 'USD',
+    confirm: true,
+  };
+  const launch = (by, form = fork) => startFlow(db, by, form, 'en', permit);
+  assert.equal(await launch(other), 'revisionConflict');
+  assert.equal(await launch(owner, { ...fork, revision: 0 }), 'revisionConflict');
+  const race = await Promise.all([launch(owner), launch(owner)]);
+  assert.equal(race.filter((row) => row.id === fork.id).length, 1);
+  assert.ok(race.includes('idempotencyConflict'));
+  const [branch] = await rows('select history,replay_of,previous_prompt,current_task from work_chain where id=$1', [
+    fork.id,
+  ]);
+  assert.deepEqual(branch.history, [first.id]);
+  assert.equal(branch.replay_of, id);
+  assert.equal(branch.previous_prompt, 'Check total');
+  const [started] = await rows('select event_data,review_connection,catalog_connection from task where id=$1', [
+    branch.current_task,
+  ]);
+  assert.equal(started.event_data.additionalInput, 'USD');
+  assert.ok(started.event_data.sourceResult);
+  assert.equal(started.review_connection, null);
+  assert.equal(started.catalog_connection, null);
+  await execute();
+  await advanceFlow(db, () => []);
+  assert.deepEqual(await snapshot(id), terminal);
+  assert.equal((await snapshot(fork.id)).status, 'done');
+  assert.equal(await queue.claim(8000), undefined);
+  console.log('Concurrent replay kept the original and reused only a completed checkpoint');
 });

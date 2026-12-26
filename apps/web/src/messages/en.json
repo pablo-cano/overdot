@@ -1,4 +1,13 @@
 {
+  "ReplayStep": {
+    "title": "Resume in a new run",
+    "reuse": "Reuse verified checkpoints",
+    "again": "Run again",
+    "before": "Original instructions",
+    "input": "Additional input",
+    "notice": "Check the source task first. This starts one isolated step. Later steps require approval. Model charges may apply.",
+    "original": "Original run"
+  },
   "ReferencePolicy": {
     "title": "Context inspector",
     "limit": "Project references · maximum bytes",

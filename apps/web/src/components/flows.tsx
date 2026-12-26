@@ -133,6 +133,16 @@ export function FlowPanel({
   const [batch, toggle] = useState(false),
     [steps, edit] = useState([newStep(), newStep()]);
   const { run, pending, error } = useFlow();
+  useEffect(()=>{
+    const reveal=()=>{
+      if(location.hash!=='#workflows'&&!location.hash.startsWith('#flow-'))return;
+      document.querySelector<HTMLDetailsElement>('#workflows')?.setAttribute('open','');
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    };
+    reveal();
+    addEventListener('hashchange',reveal);
+    return ()=>removeEventListener('hashchange',reveal);
+  },[]);
   const waiting = data.chains.filter(c => c.status === 'waiting' || c.held).length;
   const active =
     data.chains.some((c) => c.status === 'running' && !(c.held && c.state === 'completed')) ||
@@ -145,7 +155,7 @@ export function FlowPanel({
   const patch = (index: number, update: Partial<ReturnType<typeof newStep>>) =>
     edit((old) => old.map((s, i) => (i === index ? { ...s, ...update } : s)));
   return (
-    <details className="mb-5 min-w-0 rounded-2xl border bg-card p-4 text-sm">
+    <details id="workflows" className="mb-5 min-w-0 rounded-2xl border bg-card p-4 text-sm">
       <summary className="cursor-pointer font-semibold">
         {t('Flow.title')}
         {!!waiting && ' · ' + t('Supervision.inbox') + ' (' + waiting + ')'}
@@ -359,6 +369,13 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
           </Link>
         </li>)}
       </ul>}
+      {c.replayOf&&c.replayStep&&<div className="grid gap-1 rounded-xl bg-sidebar p-3">
+        <a className="underline" href={'#flow-'+c.replayOf}>{t('ReplayStep.original')} · {c.replayOf.slice(0,8)}</a>
+        <p>{t('ReplayStep.reuse')} · 1–{c.replayStep-1}</p>
+        <p>{t('ReplayStep.before')} · {c.previousPrompt}</p>
+        <p>{t('ReplayStep.again')} · {c.replayStep} · {c.plan[c.replayStep-1]?.prompt}</p>
+      </div>}
+      <ReplayStep chain={c}/>
       {c.blocked && <p role="status">{t('Reliability.blocked')}</p>}
       {c.requests >= c.requestCap && <p>{t('Reliability.exhausted')}</p>}
       {c.status === 'failed' && c.recoveries < 2 && c.requests < c.requestCap && c.receipts.at(-1)?.task === c.task &&
@@ -401,4 +418,34 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
       {error}
     </article>
   );
+}
+
+function ReplayStep({chain:c}:{chain:Chain}){
+ const all=useTranslations(),t=useTranslations('ReplayStep');
+ const [position,pick]=useState(1);
+ const [requestId]=useState(()=>crypto.randomUUID());
+ const [created,finish]=useState('');
+ const {run,pending,error}=useFlow();
+ const chosen=c.plan[position];
+ if(c.atlas)return <Link className="underline" href="/workspace/atlas">Atlas ↗</Link>;
+ if(c.conversationId||!chosen||!c.history.length||!['done','failed','stopped'].includes(c.status))return null;
+ const source=chosen.source??position;
+ return <details className="min-w-0 border-t pt-3">
+ <summary className="cursor-pointer font-semibold">{t('title')}</summary>
+ <form key={position} className="mt-3 grid gap-3" onSubmit={e=>{
+  e.preventDefault();
+  const data=new FormData(e.currentTarget);
+  run({action:'fork',id:requestId,original:c.id,revision:c.revision,step:position+1,objective:String(data.get('objective')),input:String(data.get('input'))||undefined,confirm:true},finish);
+ }}>
+ <label>{t('again')}<select className="w-full rounded-lg border bg-background p-2" value={position} onChange={e=>pick(Number(e.target.value))}>
+ {c.plan.slice(1,c.history.length+1).map((s,i)=><option key={i} value={i+1}>{i+2} · {s.prompt.slice(0,80)}</option>)}</select></label>
+ <ol>{c.plan.map((s,i)=><li className="break-all" key={i}>{i+1} · {t(i<position?'reuse':'again')} · {s.prompt}</li>)}</ol>
+ <Link className="underline" href={'/workspace/tasks/'+c.history[source-1]}>{all('Handoff.from',{n:source})}</Link>
+ <label>{all('Tasks.objective')}<Textarea name="objective" defaultValue={chosen.prompt} maxLength={4000} required/></label>
+ <label>{t('input')}<Textarea name="input" maxLength={1200}/></label>
+ <label><input type="checkbox" required/> {t('notice')}</label>
+ {created?<a className="underline" href={'#flow-'+created}>{t('title')} ↗</a>:<Button disabled={pending}>{t('title')}</Button>}
+ {error}
+ </form>
+ </details>;
 }
