@@ -1,4 +1,15 @@
 {
+  "Developer": {
+    "title": "Desarrollo",
+    "help": "Concede solo los permisos necesarios. Copia la clave ahora y guárdala fuera del código. Rotarla invalida la anterior al instante.",
+    "app": "Aplicación",
+    "days": "Días",
+    "issue": "Crear clave",
+    "rotate": "Rotar",
+    "revoke": "Revocar",
+    "hide": "Ocultar clave",
+    "log": "Actividad reciente de la API"
+  },
   "Incident": {
     "flag": "Escalado a responsables",
     "send": "Avisar a responsables"

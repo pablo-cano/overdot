@@ -1,4 +1,15 @@
 {
+  "Developer": {
+    "title": "Développement",
+    "help": "Limitez les droits. Copiez la clé maintenant et conservez-la hors du code. La rotation la remplace immédiatement.",
+    "app": "Application",
+    "days": "Jours",
+    "issue": "Créer une clé",
+    "rotate": "Renouveler",
+    "revoke": "Révoquer",
+    "hide": "Masquer la clé",
+    "log": "Activité récente de l’API"
+  },
   "Incident": {
     "flag": "Transmis aux responsables",
     "send": "Alerter les responsables"

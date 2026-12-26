@@ -1,4 +1,15 @@
 {
+  "Developer": {
+    "title": "Developer",
+    "help": "Grant only what the app needs. Copy the secret now and keep it outside your code. Rotation replaces it immediately.",
+    "app": "Application",
+    "days": "Days",
+    "issue": "Create key",
+    "rotate": "Rotate",
+    "revoke": "Revoke",
+    "hide": "Hide key",
+    "log": "Recent API activity"
+  },
   "Incident": {
     "flag": "Escalated to management",
     "send": "Flag for managers"

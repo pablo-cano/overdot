@@ -1,4 +1,15 @@
 {
+  "Developer": {
+    "title": "Sviluppo",
+    "help": "Concedi solo i permessi necessari. Copia ora la chiave e salvala fuori dal codice. La rotazione la sostituisce subito.",
+    "app": "Applicazione",
+    "days": "Giorni",
+    "issue": "Crea chiave",
+    "rotate": "Ruota",
+    "revoke": "Revoca",
+    "hide": "Nascondi chiave",
+    "log": "Attività API recente"
+  },
   "Incident": {
     "flag": "Segnalato ai responsabili",
     "send": "Avvisa responsabili"

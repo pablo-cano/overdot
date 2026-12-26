@@ -1,4 +1,15 @@
 {
+  "Developer": {
+    "title": "Entwicklung",
+    "help": "Nur benötigte Rechte erteilen. Schlüssel jetzt kopieren und getrennt vom Code speichern. Rotation ersetzt ihn sofort.",
+    "app": "Anwendung",
+    "days": "Tage",
+    "issue": "Schlüssel erstellen",
+    "rotate": "Ersetzen",
+    "revoke": "Widerrufen",
+    "hide": "Schlüssel ausblenden",
+    "log": "Letzte API-Aktivität"
+  },
   "Incident": {
     "flag": "An Leitung eskaliert",
     "send": "Leitung informieren"

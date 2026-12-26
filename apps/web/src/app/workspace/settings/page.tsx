@@ -1,3 +1,5 @@
+import {apps} from '@overdot/db/workspace';
+import {Developer} from '@/components/developer';
 import { InstallOverdot } from '@/components/pwa';
 import { AboutOverdot } from '@/components/community-updates';
 import { previews, version } from '@/server/community-release';
@@ -72,6 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>)}
         </dl>
         <InstallOverdot />
+        {manage&&<Developer key={scope.ownerId} initial={await apps(getDatabase(),scope.ownerId,scope.actorId)}/>}
         <SettingsForm preferences={preferences} />
         {desktopCommunity() && <DesktopMenu />}
         {preference && <ModelSettingsForm preference={preference} models={models} />}

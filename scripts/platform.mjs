@@ -40,4 +40,51 @@ await withTestDatabase(async ({db,rows,root,url})=>{
  assert.deepEqual(await run(choice,third),{id});await execute();assert.equal((await view()).status,'done');
  assert.equal((await flowView(db,other)).chains.length,0);
  console.log('Team isolation, shared approval, duplicate vote and task limits passed');
+ const {apps,v1,localArtifactStore}=await import('@overdot/db/workspace');
+ const {grants,openAPI}=await import('@overdot/core');
+ const {createServer}=await import('node:http');
+ const {once}=await import('node:events');
+ assert.ok(openAPI().paths['/api/v1/tasks']);
+ const {keys,token}=await apps(db,owner,actor,{action:'issue',label:'App',days:1,grants});
+ const app=keys[0].id;
+ const api=createServer(async(req,res)=>{
+  try{
+   let body='';for await(const chunk of req)body+=chunk;
+   const request=new Request(base+req.url,{method:req.method,headers:req.headers,body:body||undefined});
+   const result=await v1(db,{permit:async()=>permit,store:localArtifactStore(root)},request,r=>r.json());
+   res.writeHead(result.status,{'content-type':'application/json'});res.end(JSON.stringify(result.data));
+  }catch{res.writeHead(500);res.end('{}')}
+ }).listen(0,'127.0.0.1');
+ await once(api,'listening');
+ const base='http://127.0.0.1:'+api.address().port;
+ try{
+  const http=async(path,data,key=token,nonce=uuid())=>{
+   const res=await fetch(base+'/api/v1/'+path,{method:data?'POST':'GET',headers:{authorization:'Bearer '+key,'idempotency-key':nonce,'content-type':'application/json'},body:JSON.stringify(data)});
+   return {status:res.status,...await res.json()};
+  };
+  assert.equal((await http('agents',undefined,'bad')).status,401);
+  assert.equal((await http('agents')).items[0].id,agent);
+  const nonce=uuid(),body={agentId:agent,objective:'Count the words in a small text'};
+  const [a,b]=await Promise.all([http('tasks',body,token,nonce),http('tasks',body,token,nonce)]);
+  assert.equal(a.status,200);assert.equal(a.id,b.id);
+  assert.equal((await http('tasks',{...body,objective:'Other'},token,nonce)).status,409);
+  assert.equal((await execute()).id,a.id);
+  assert.ok((await http('results/'+a.id)).result);
+  assert.equal((await http('tasks/'+task.id)).status,404);
+  assert.ok((await http('events/'+a.id)).items.length);
+  const restricted=await apps(db,owner,actor,{action:'issue',label:'Reader',days:1,grants:['tasks:read']});
+  assert.equal((await http('tasks/'+a.id,undefined,restricted.token)).status,404);
+  assert.equal((await http('tasks',body,restricted.token)).status,403);
+  const projectId=uuid();await rows("insert into project(id,owner_id,name,objective) values ($1,$2,'North','Read')",[projectId,owner]);
+  const doc=await http('documents',{projectId,text:'Sample document'});
+  assert.equal(doc.status,200);assert.equal((await http('documents/'+doc.id)).text,'Sample document');
+  assert.equal((await http('usage')).status,200);
+  const {token:rotated}=await apps(db,owner,actor,{action:'rotate',id:app});
+  assert.equal((await http('agents')).status,401);
+  assert.equal((await http('tasks/'+a.id,undefined,rotated)).state,'completed');
+  await apps(db,owner,actor,{action:'revoke',id:app});
+  assert.equal((await http('agents',undefined,rotated)).status,401);
+  assert.ok((await apps(db,owner,actor)).log.some(l=>l.status===403));
+  console.log('HTTP API, scoped results, upload integrity, audit, concurrent idempotency, rotation and revocation passed');
+ }finally{api.close()}
 });

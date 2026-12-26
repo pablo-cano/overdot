@@ -9,3 +9,20 @@ The same managers can save and run Learning cases and Store blueprints. Shared r
 In Task limits choose a workspace, agent, project or task ID. The lowest applicable per-task value wins. Slots restrict concurrent queue admissions for a workspace, agent or project. Set duration and delegation before first claim. Tool and retry limits can only narrow existing limits. Requests count ordinary task model reservations across attempts. Earlier reported input and output tokens can stop a subsequent request, based on a token threshold or estimated cents at a blended price per million. Unknown prior usage blocks a metered retry. Current attempts may overshoot. This is neither a provider spending cap nor a limit on chat or separate coding requests. Leave fields blank to inherit.
 
 The shared fixture in `scripts/platform.mjs` exercises a real isolated Worker, a foreign account, two independent votes, repeated requests and a deadline.
+
+## 0.9.8 · API v1
+
+Managers create credentials under Settings → Developer. Use a separate key per application. Select scopes explicitly and copy the token once. Rotation replaces the secret and preserves the application identity, permissions and expiry. Revocation prevents new requests. Neither action cancels a task already admitted. Use HTTPS. Never embed keys in browsers, URLs or extension bundles.
+
+Read `GET /api/v1/openapi.json` for contracts and `GET /api/v1/capabilities` for the current grants. Send an Authorization bearer token, never session cookies. POST requires a JSON object and a fresh UUID as Idempotency-Key. Keep the same key and payload across retries. A successful write returns its resource ID. A changed payload returns 409. Each application has 60 calls per minute. Respect HTTP 429. Errors contain an `error` code. Use the recent API log in Settings to investigate accepted and denied calls.
+
+```sh
+curl -H "Authorization: Bearer $OVERDOT_API_KEY" "$OVERDOT_URL/api/v1/agents"
+curl -H "Authorization: Bearer $OVERDOT_API_KEY" -H "Idempotency-Key: $REQUEST_ID" \
+  -H 'Content-Type: application/json' -d "{\"agentId\":\"$AGENT_ID\",\"objective\":\"Count these words\"}" \
+  "$OVERDOT_URL/api/v1/tasks"
+```
+
+Read `tasks/{id}`, `results/{id}` and `events/{id}?after=…` under the same prefix. Store the last event ID and fetch the task snapshot on reconnect. A result points back to its task evidence. Lists return up to 25 resources or 50 events. Pass the next cursor as `after`. Usage covers reported task attempts for this application. Missing measurements are unknown.
+
+The directory scopes reveal workspace names and IDs of agents, projects or latest blueprints. Task, workflow, result and document reads are restricted to the same application. A key with blueprint execution permission can supply input and agents for saved revisions. A direct workflow always waits between steps. Only the UI can supply a human decision. Standalone API tasks are isolated. Uploads accept short project text, at most 6,000 characters, with a SHA-256 integrity check on retrieval. Binary ingestion stays in the app.

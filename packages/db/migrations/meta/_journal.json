@@ -484,6 +484,13 @@
       "when": 1797941580000,
       "tag": "0068_governance",
       "breakpoints": false
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797941640000,
+      "tag": "0069_external_apps",
+      "breakpoints": false
     }
   ]
 }

@@ -50,4 +50,5 @@ export async function assertDatabaseReady(db: Database) {
   await db.execute(sql`select account_view.simple, conversation_start.request_id, dot_dictation.state, dot_transcription_service.available_until
     from account_view, conversation_start, dot_dictation, dot_transcription_service limit 0`);
   await db.execute(sql`select work_chain.coordinator,task_policy.limits,workflow_vote.reviewer from work_chain,task_policy,workflow_vote limit 0`);
+  await db.execute(sql`select external_app.digest,external_action.nonce,external_audit.operation from external_app,external_action,external_audit limit 0`);
 }
