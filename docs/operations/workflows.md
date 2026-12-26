@@ -1,6 +1,6 @@
-# Reviewed workflows in 0.9 development
+# Reviewed workflows in the 0.9.6 preview
 
-The personal workspace owner can try the following sequence in Advanced. Simple keeps its existing conversation and attachment controls. A provider may charge for a run. Inspect the selected agent and the data you will share before starting. The downloadable 0.8.12 preview predates these controls.
+The personal workspace owner can try the following sequence in Advanced. Simple keeps its existing conversation and attachment controls. A provider may charge for a run. Inspect the selected agent and the data you will share before starting. These controls are available in the [0.9.6 preview](https://github.com/pablo-cano/overdot/releases/tag/v0.9.6). If you are upgrading from 0.8.12, save a backup first.
 
 ## Check a document
 
