@@ -172,6 +172,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
 
 export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, leaseMs = 8_000, resolve: RuntimeResolver = runtimeFor, slots: number = defaultTaskCapacity.local, fetchSource?: ResearchFetch, discover?: DiscoverForRun, documents?: DocumentForRun, visualInputs?:VisualForRun,remote?:(task:ClaimedTask,signal:AbortSignal)=>Promise<{reading:string}>) {
   const active = new Set<Promise<void>>();
+  let waitingForSlot: AbortController | undefined;
   let sweepAt = 0;
   let idleMs = 120;
   while (!shutdown.aborted) {
@@ -190,7 +191,10 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
         idleMs = 120;
         const execution = executeTask(queue, task, shutdown, leaseMs, resolve, fetchSource, discover, documents,visualInputs,remote)
           .catch(() => console.error(JSON.stringify({ event: 'worker_task_settlement_unavailable' })))
-          .finally(() => { active.delete(execution); });
+          .finally(() => {
+            active.delete(execution);
+            waitingForSlot?.abort();
+          });
         active.add(execution);
         continue;
       }
@@ -198,7 +202,14 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
       console.error(JSON.stringify({ event: 'worker_task_queue_unavailable' }));
       await delay(1200, undefined, { signal: shutdown }).catch(() => undefined);
     }
-    await delay(active.size ? 120 : idleMs, undefined, { signal: shutdown }).catch(() => undefined);
+    if (active.size >= slots) {
+      waitingForSlot = new AbortController();
+      const signal = AbortSignal.any([shutdown, waitingForSlot.signal]);
+      await delay(120, undefined, { signal }).catch(() => undefined);
+      waitingForSlot = undefined;
+    } else {
+      await delay(active.size ? 120 : idleMs, undefined, { signal: shutdown }).catch(() => undefined);
+    }
     idleMs = active.size ? 120 : Math.min(480, idleMs * 2);
   }
   await Promise.all(active);

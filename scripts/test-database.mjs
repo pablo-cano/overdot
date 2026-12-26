@@ -59,7 +59,28 @@ export async function withTestDatabase(run, prepare) {
     await migrateDatabase(url);
     if (!before.length || JSON.stringify(before) !== JSON.stringify(await history())) throw new Error('Migration history changed');
     await assertDatabaseReady(db);
-    await run({ db, root, rows, url });
+    const interruptConnections = async check => {
+      const admin = statement => docker(['exec', '-i', id, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'postgres', '-d', 'postgres'], statement);
+      admin(`alter database ${database} allow_connections false;
+        select pg_terminate_backend(pid,5000) from pg_stat_activity where datname='${database}' and usename='runner';`);
+      try {
+        await check();
+      } finally {
+        admin(`alter database ${database} allow_connections true;`);
+      }
+      for (let i=0; ; i++) {
+        try {
+          await rows('select 1');
+          if (db.$client.totalCount !== db.$client.idleCount || db.$client.waitingCount)
+            throw new Error('Database connections not returned after interruption');
+          break;
+        } catch (error) {
+          if (i>=8) throw error;
+          await delay(100);
+        }
+      }
+    };
+    await run({ db, root, rows, url, interruptConnections });
   } finally {
     try {
       await connection?.close();

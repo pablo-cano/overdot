@@ -13,7 +13,7 @@ import { coordination } from './coordination.mjs';
 import { withTestDatabase } from './test-database.mjs';
 
 await checkResearch();
-await withTestDatabase(async ({ db, root, rows }) => {
+await withTestDatabase(async ({ db, root, rows, interruptConnections }) => {
   const owner = randomUUID();
   const other = randomUUID();
   for (const id of [owner, other]) {
@@ -147,6 +147,12 @@ await withTestDatabase(async ({ db, root, rows }) => {
       assert.equal(await queue.beginDispatch(claim), false);
     }
     if (kind === 'saved') assert.ok(await queue.checkpoint(claim, { reply: 'Saved', wordCount: null }));
+    if (kind === 'before' || kind === 'saved') {
+      await interruptConnections(async () => {
+        await assert.rejects(queue.renew(claim,8000));
+        await assert.rejects(queue.claim(8000));
+      });
+    }
     await expire(id);
     assert.equal(await queue.renew(claim, 8000), false);
     const sweeps = await Promise.all([queue.reconcileExpired(), queue.reconcileExpired()]);

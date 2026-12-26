@@ -12,7 +12,7 @@ Use `node --import tsx scripts/upgrade.mjs` for a separate database populated at
 
 ## Interrupted work
 
-The integration suite interrupts a claim before dispatch, after dispatch and after a saved result. Two concurrent recovery passes must settle each expired attempt once. Test that stale claims cannot renew, write results or settle a newer attempt. Check the original result before manually resubmitting any work that may have reached a connected service.
+The integration suite interrupts a claim before dispatch, after dispatch and after a saved result. The disposable database also refuses connections before dispatch and after a checkpoint. Verify that every pool client returns and that a new connection can read the original result. Two concurrent recovery passes must settle each expired attempt once. Test that stale claims cannot renew, write results or settle a newer attempt. Check the original result before manually resubmitting any work that may have reached a connected service.
 
 ## Repeatable checks
 
@@ -45,4 +45,4 @@ node --import tsx scripts/integration.mjs
 node --import tsx scripts/upgrade.mjs
 ```
 
-The upgrade rehearsal covers populated 0.5.16 and 0.8.12 installations, transactional failure, migration history, file hashes and a queued task. Migration 0061 adds nullable attempt receipts, trial simulation version and reconciliation time. Apply it before starting the new Web and Worker. Follow [backup and recovery](backups.md) for restoring an earlier build with its matching backup.
+The upgrade rehearsal covers populated 0.5.16 and 0.8.12 installations, transactional failure, migration history, file hashes and a queued task. Migration 0061 adds nullable attempt receipts, trial simulation version and reconciliation time. Migration 0062 records the manager who checked an uncertain external action and preserves earlier confirmations. Apply both before starting the new Web and Worker. Follow [backup and recovery](backups.md) for restoring an earlier build with its matching backup.
