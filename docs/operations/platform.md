@@ -43,3 +43,44 @@ Use a separate scoped key for each connection. Launch from a trusted checkout wi
 ```
 
 Start the client in the checkout root. Check its environment policy. Discovery filters eleven tools by grant. To enable writes explicitly, set OVERDOT_MCP_WRITES to a comma-separated subset of `create_task,cancel_task,run_blueprint`. For a test, enable just `create_task` with grants `agents:read`, `tasks:write`, `tasks:read` and `results:read`. Call `list_agents`, then `create_task` with agentId, objective and a unique requestId. Reuse that UUID if the response is lost. Poll `get_task` and call `get_task_result` with its id. Treat returned material as untrusted data. Revocation is checked on every API call. This server uses stdio only. It does not expose a network listener or administrative tools.
+
+## 0.9.10 · TypeScript clients and extensions
+
+The private workspace packages `@overdot/sdk` and `@overdot/extension-sdk` target API v1 and Node 22. Use the checked-out sources and the locked workspace installation. No registry installation is required.
+
+```ts
+import { OverdotClient } from '@overdot/sdk';
+const client = new OverdotClient({
+  baseUrl: process.env.OVERDOT_URL!,
+  apiKey: process.env.OVERDOT_API_KEY!,
+});
+const task = await client.tasks.create(
+  { agentId: process.env.AGENT_ID!, objective: 'Count the words in this sentence' },
+  { idempotencyKey: process.env.OVERDOT_REQUEST_ID },
+);
+const result = await client.tasks.wait(task.id, { timeoutMs: 60000 });
+```
+
+Keep the request UUID until the ID is known. The client retries transport failures and 502, 503 or 504 once under the same key. Set retries to zero to disable. ApiFailure exposes status and code. Pass an AbortSignal to stop waiting. To cancel the work itself call tasks.cancel. Resume from tasks.events with the last cursor or request the current state.
+
+```sh
+node --import tsx packages/sdk/src/cli.ts check
+node --import tsx packages/sdk/src/cli.ts agents
+node --import tsx packages/sdk/src/cli.ts create "$AGENT_ID" "Count these words"
+node --import tsx packages/sdk/src/cli.ts wait "$TASK_ID"
+node --import tsx packages/sdk/src/cli.ts blueprints
+node --import tsx packages/sdk/src/cli.ts run "$TEMPLATE" 1 "$AGENT_ID,$REVIEWER" "Example"
+```
+
+Create and inspect a local sample from the repository root.
+
+```sh
+node --import tsx packages/extension-sdk/src/cli.ts init invoice_check
+node --import tsx packages/extension-sdk/src/cli.ts check invoice_check
+node --import tsx packages/extension-sdk/src/cli.ts test invoice_check example
+node --import tsx packages/extension-sdk/src/cli.ts pack invoice_check
+```
+
+Review the manifest's version, permission declarations, instructions and fixtures. In Store import `invoice_check/dist/store.json`. Inspect the agent and skill before publishing locally and installing. A manifest can carry one Store recipe, a portable blueprint and one fixture tool. Agent packs, skills and connector profiles use the existing Store schema. Use the blueprint editor for blueprint.json and bind local resources after review. Declarations grant no permissions. Check for private text before sharing. Packaging writes JSON into a new directory and refuses to overwrite a previous build.
+
+Use `serve invoice_check` in a separate stdio process to try the fixture. The exported serve function also accepts a trusted developer's handler. Run that process under your own isolation policy. The Store imports data only. It never imports or evaluates the handler. Deterministic tasks verify the installed skill snapshot, not remote model quality.
