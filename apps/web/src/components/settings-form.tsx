@@ -21,7 +21,7 @@ import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, 
 const timeZones = Intl.supportedValuesOf('timeZone');
 
 function PreferenceRow({ id, label, icon, children }: { id: string; label: string; icon: ReactNode; children: ReactNode }) {
-  return <div className="grid min-w-0 items-center gap-2 border-b border-border pb-3 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,15rem)] sm:gap-4">
+  return <div className="grid min-w-0 grid-cols-1 items-center gap-2 border-b border-border pb-3 sm:grid-cols-[minmax(0,1fr)_minmax(10rem,15rem)] sm:gap-4">
     <div className="flex min-w-0 items-center gap-2.5"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar text-muted-foreground [&>svg]:size-4">{icon}</span><Label htmlFor={id}>{label}</Label></div>
     {children}
   </div>;

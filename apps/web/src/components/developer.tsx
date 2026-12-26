@@ -23,7 +23,7 @@ export function Developer({ initial }: { initial: Data }) {
     });
   if (!data) return null;
   return (
-    <details id="developer" className="rounded-xl border p-4 text-sm">
+    <details id="developer" className="min-w-0 rounded-xl border p-4 text-sm [overflow-wrap:anywhere]">
       <summary className="cursor-pointer font-semibold">{t('title')} · API v1</summary>
       <p className="my-3">
         {t('help')}{' '}

@@ -32,7 +32,7 @@ export function Devices({ initial }: { initial: Data }) {
     });
   return (
     <details
-      className="rounded-xl border p-4 text-sm"
+      className="min-w-0 rounded-xl border p-4 text-sm [overflow-wrap:anywhere]"
       id="connect"
       onToggle={(e) => {
         toggle(e.currentTarget.open);

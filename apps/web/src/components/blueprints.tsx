@@ -301,7 +301,7 @@ export function Blueprints({
           <div className="flex gap-2">
             <Button
               variant="outline"
-              aria-label={all('StudioPlan.add')}
+              aria-label={'+ $value · ' + all('StudioPlan.add')}
               disabled={params.length >= 4}
               onClick={() => set({ ...draft, parameters: [...params, { type: 'text', required: true }] })}
             >
@@ -310,7 +310,7 @@ export function Blueprints({
             {!!params.length && (
               <Button
                 variant="outline"
-                aria-label={all('StudioPlan.remove')}
+                aria-label={'− $value · ' + all('StudioPlan.remove')}
                 onClick={() => {
                   set({ ...draft, parameters: params.slice(0, -1) });
                   setValues([]);
