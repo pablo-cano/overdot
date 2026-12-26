@@ -47,10 +47,16 @@ await withTestDatabase(async ({db,rows,root,url})=>{
  assert.ok(openAPI().paths['/api/v1/tasks']);
  const {keys,token}=await apps(db,owner,actor,{action:'issue',label:'App',days:1,grants});
  const app=keys[0].id;
+ const {deviceCall,connectView}=await import('@overdot/db/workspace');
+ const {deviceMessage}=await import('@overdot/core');
  const api=createServer(async(req,res)=>{
   try{
    let body='';for await(const chunk of req)body+=chunk;
    const request=new Request(base+req.url,{method:req.method,headers:req.headers,body:body||undefined});
+   if(req.url==='/api/connect/device'){
+    const reply=await deviceCall(db,request.headers.get('authorization')?.slice(7)??'',deviceMessage.parse(await request.json()));
+    res.writeHead(reply?200:403,{'content-type':'application/json'});res.end(JSON.stringify(reply??{}));return;
+   }
    const result=await v1(db,{permit:async()=>permit,store:localArtifactStore(root)},request,r=>r.json());
    res.writeHead(result.status,{'content-type':'application/json'});res.end(JSON.stringify(result.data));
   }catch{res.writeHead(500);res.end('{}')}
@@ -131,20 +137,49 @@ await withTestDatabase(async ({db,rows,root,url})=>{
   const use={id:template,revision:1,input:'invoice',agents:[agent,agent]};
   await assert.rejects(sdk.blueprints.run({...use,values:['12','2026-02-31']}));
   await assert.rejects(sdk.blueprints.run({...use,values:[]}));
+  const {pair,inspectText}=await import('../packages/sdk/src/connect.ts');
+  const {writeFile,symlink}=await import('node:fs/promises');
+  const {join}=await import('node:path');
+  await writeFile(join(root,'local.txt'),'Local test data');
+  await symlink(join(root,'local.txt'),join(root,'link.txt'));
+  for(const invalid of ['../local.txt','link.txt','local.txt:stream'])await assert.rejects(inspectText(root,invalid));
+  const control=action=>connectView(db,owner,actor,action);
+  const {code}=await control({action:'register',label:'Test'});
+  const deviceClient=await pair(base,code);await assert.rejects(pair(base,code));
+  const [{id:device}]=(await control()).devices;
+  assert.equal(await connectView(db,owner,other),undefined);
   for(const amount of ['10','27']){
    const {id:workflow}=await sdk.blueprints.run({...use,values:[amount]});
    const first=await execute();
    assert.ok(first.prompt.includes('with '+amount));
-   const snapshot=await sdk.workflows.get(workflow);
+   let snapshot=await sdk.workflows.get(workflow);
    assert.equal(snapshot.state,'waiting');
+   const assign={action:'assign',device,flow:workflow,revision:snapshot.revision};
+   assert.equal(await connectView(db,owner,reviewer,assign),undefined);
+   const {jobs:[job]}=await control(assign);
+   assert.equal(await control(assign),undefined);
+   snapshot=await sdk.workflows.get(workflow);
+   assert.equal(await run({action:'decision',id:workflow,approve:true,task:snapshot.taskId,revision:snapshot.revision},reviewer),'busy');
+   const success=await deviceClient(root,'local.txt',async()=>{
+    assert.equal((await control()).jobs[0].state,'running');
+    if(amount==='27')await control({action:'cancel',job:job.id});
+    return true;
+   });
+   assert.equal(success,amount==='10');
+   if(success)assert.deepEqual((await control()).jobs[0].result,{words:3,bytes:15,lines:1});
    if(amount==='10')assert.deepEqual(await run({...save,revision:1,definition:{...definition,name:'Edited'}}),{id:template});
    assert.deepEqual(await run({action:'decision',id:workflow,approve:true,task:snapshot.taskId,revision:snapshot.revision},reviewer),{id:workflow});
    const second=await execute();
+   const [{event_data}]=await rows('select event_data from task where id=$1',[second.id]);
+   assert.equal(event_data.deviceCounts?.words,amount==='10'?3:undefined);
    assert.equal((await sdk.workflows.get(workflow)).state,'done');
    assert.ok((await sdk.tasks.result(second.id)).result);
    const item=(await blueprintView(db,owner)).runs.find(r=>r.id===workflow);
    assert.equal(item.revision,1);assert.equal(item.status,'done');
   }
+  await control({action:'revoke',device});
+  await assert.rejects(deviceClient(root,'local.txt',async()=>true));
+  console.log('Device pairing, one-use code, local counts, cancellation, approval and revocation passed');
   console.log('Typed inputs, two approved runs, fixed revision, Studio status and API result passed');
   const {token:rotated}=await apps(db,owner,actor,{action:'rotate',id:app});
   assert.equal((await http('agents')).status,401);

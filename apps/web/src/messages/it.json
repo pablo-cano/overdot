@@ -1,4 +1,15 @@
 {
+  "Paired": {
+    "title": "Connect · Sperimentale",
+    "help": "Collega per un’ora. Il codice monouso dura cinque minuti. Scegli un modello in attesa. Il dispositivo deve confermare l’invio dei conteggi. Il contenuto resta locale.",
+    "counts": "{bytes} byte · {words} parole · {lines} righe",
+    "device": "Dispositivo",
+    "code": "Genera codice",
+    "send": "Richiedi conteggio",
+    "active": "Connesso",
+    "idle": "Non connesso",
+    "cancel": "Annulla"
+  },
   "StudioPlan": {
     "inputs": "Aggiungi fino a quattro variabili. Usa da $value1 a $value4 nelle istruzioni. Seleziona un passaggio da modificare.",
     "required": "Obbligatorio",

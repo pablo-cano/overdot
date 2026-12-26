@@ -1,4 +1,15 @@
 {
+  "Paired": {
+    "title": "Connect · Expérimental",
+    "help": "Association pour une heure. Code à usage unique valable cinq minutes. Choisissez un modèle en attente. L’appareil confirme l’envoi des totaux. Le texte reste local.",
+    "counts": "{bytes} octets · {words} mots · {lines} lignes",
+    "device": "Appareil",
+    "code": "Générer le code",
+    "send": "Demander le décompte",
+    "active": "Connecté",
+    "idle": "Hors ligne",
+    "cancel": "Annuler"
+  },
   "StudioPlan": {
     "inputs": "Ajoutez jusqu’à quatre variables de $value1 à $value4 dans les instructions. Sélectionnez une étape pour la modifier.",
     "required": "Obligatoire",

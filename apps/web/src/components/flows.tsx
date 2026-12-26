@@ -348,6 +348,8 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
     <article id={'flow-' + c.id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4 text-sm [overflow-wrap:anywhere]">
        {c.coordinator&&<p>{t('Team.lead')} · {c.captain} · {t('Team.votes')} {c.reviewers.length}/{c.quorum} {c.reviewers.join(', ')}</p>}
        {c.coordinator&&(reviewing||c.status==='failed')&&(c.escalated?<strong>{t('Incident.flag')}</strong>:<Button disabled={pending} variant="outline" onClick={()=>run({action:'escalate',id:c.id,revision:c.revision})}>{t('Incident.send')}</Button>)}
+      {c.devicePending&&<p>Connect · {t('Flow.waiting')}</p>}
+      {c.device&&<p>Connect · {t('Paired.counts',c.device)}</p>}
       <strong>{c.plan[0]?.prompt} · {c.position + 1}/{c.plan.length} · {c.held
         ? t(c.state === 'completed' ? 'Supervision.held' : 'Supervision.pending')
         : t(`Flow.${c.status}`)}</strong>
@@ -408,7 +410,7 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
           {reviewing && !c.held && <p className="text-xs text-muted-foreground">{t('Playback.consequence')}</p>}
           <div className="flex flex-wrap gap-2">
             {reviewing && !c.held ? [true, false].map(approve => (
-              <Button key={String(approve)} disabled={pending} variant={approve ? 'default' : 'outline'}
+              <Button key={String(approve)} disabled={pending||approve&&c.devicePending} variant={approve ? 'default' : 'outline'}
                 onClick={() => run({ action: 'decision', ...target, approve })}>
                 {t(approve ? 'Approvals.approve' : 'Approvals.reject')}
               </Button>

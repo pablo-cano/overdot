@@ -1,3 +1,5 @@
+import {connectView} from "@overdot/db/workspace";
+import {Devices} from "@/components/devices";
 import {apps} from '@overdot/db/workspace';
 import {Developer} from '@/components/developer';
 import { InstallOverdot } from '@/components/pwa';
@@ -74,6 +76,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>)}
         </dl>
         <InstallOverdot />
+        {manage&&<Devices key={"device-"+scope.ownerId} initial={await connectView(getDatabase(),scope.ownerId,scope.actorId)}/>}
         {manage&&<Developer key={scope.ownerId} initial={await apps(getDatabase(),scope.ownerId,scope.actorId)}/>}
         <SettingsForm preferences={preferences} />
         {desktopCommunity() && <DesktopMenu />}

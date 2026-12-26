@@ -1,4 +1,15 @@
 {
+  "Paired": {
+    "title": "Connect · Experimentell",
+    "help": "Eine Stunde koppeln. Der Einmalcode gilt fünf Minuten. Eine wartende Vorlage auswählen. Das Gerät bestätigt die Zählung einer lokalen Textdatei. Inhalte bleiben lokal.",
+    "counts": "{bytes} Bytes · {words} Wörter · {lines} Zeilen",
+    "device": "Gerät",
+    "code": "Code erstellen",
+    "send": "Zählung anfordern",
+    "active": "Verbunden",
+    "idle": "Offline",
+    "cancel": "Abbrechen"
+  },
   "StudioPlan": {
     "inputs": "Bis zu vier Variablen hinzufügen. $value1 bis $value4 in Anweisungen verwenden. Schritt zum Bearbeiten auswählen.",
     "required": "Erforderlich",

@@ -35,6 +35,7 @@ function chatLink(source:Thread){
     project:source.projectId?{projectId:source.projectId,includeKnowledge:false}:undefined};
 }
 type Chain = Thread & {
+  device:{bytes:number;words:number;lines:number}|null; devicePending:boolean;
   escalated:boolean; coordinator:string|null; captain:string|null; quorum:number; reviewers:string[];
   blueprint:string|null; blueprintRevision:number|null;
   replayOf:string|null; replayStep:number|null; previousPrompt:string|null; atlas:boolean;
@@ -59,7 +60,8 @@ type Chain = Thread & {
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.escalated_by is not null escalated,w.coordinator,w.quorum,(select name from "user" where id=w.coordinator) captain,
+const candidate = sql`select w.id,(select result from device_review d where d.chain_id=w.id and d.owner_id=w.owner_id and d.task_id=w.current_task) device,
+ exists(select from device_review d where d.chain_id=w.id and d.owner_id=w.owner_id and d.task_id=w.current_task and d.finished is null) "devicePending",w.escalated_by is not null escalated,w.coordinator,w.quorum,(select name from "user" where id=w.coordinator) captain,
  array(select u.name from workflow_vote v join "user" u on u.id=v.reviewer where v.chain_id=w.id and v.revision=w.revision and v.approved) reviewers,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
  exists(select from atlas_run r where r.id=w.id) atlas,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
@@ -132,7 +134,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
           requestId: randomUUID(),
           objective: run.direction || objective,
           ...chatLink(run),initiatorId:run.coordinator??undefined,
-          ...input,
+          ...input,...(run.device?{eventData:{...input.eventData,deviceCounts:run.device}}:{}),
           ...atlas,
           locale: run.locale,
         },
@@ -303,6 +305,8 @@ export async function startFlow(
           )
         ).rows;
         if (!run) return 'revisionConflict' as const;
+        if(action.approve&&run.devicePending)return 'busy' as const;
+        if(!action.approve&&run.devicePending)await tx.execute(sql`update device_review set finished=now(),cancelled_by=${actor} where chain_id=${id} and owner_id=${owner} and task_id=${action.task} and finished is null`);
         if(action.approve && !await freshSources(tx,owner,action.task))return 'revisionConflict' as const;
         if(team){
           if(!run.coordinator||action.approve&&run.coordinator===actor)return 'forbidden' as const;

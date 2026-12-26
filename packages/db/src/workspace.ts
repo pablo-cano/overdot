@@ -1,3 +1,4 @@
+export {connectView,deviceCall} from "./device";
 export { blueprintView } from "./blueprints";
 export { modelRecords, observations } from "./cases";
 export { setPolicy,projectPolicy,inspection } from "./reference-policy";

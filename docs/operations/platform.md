@@ -92,3 +92,15 @@ In Store → Blueprints select a saved version, example or completed process. Se
 Use $input for the main instruction and optional $value1 through $value4 for text, decimal numbers and ISO dates. Pick independent agents where indicated. Review the rendered instructions before starting. The server validates values again and keeps the selected version fixed even if the template changes. Select the saved version to inspect runs, open the relevant task or switch to Office. For the API pass strings in `values` in parameter order, with an empty string for a skipped optional parameter.
 
 An export shares only structure, input types and review settings. Cross-workspace imports require local instructions, conditions, bindings and review. Original values, names, conditions, result text and skill IDs are omitted.
+
+## 0.9.12 · Connect experimental
+
+A manager opens Settings → Connect and generates a one-time pairing code. Only share it directly with the intended device. It expires in five minutes. On the device use an HTTPS origin and a private folder containing a single chosen plain UTF-8 text file. Use the installed Node 22 workspace dependencies.
+
+```sh
+node --import tsx packages/sdk/src/device.ts ./examples invoice.txt
+```
+
+Enter the code at the terminal. The client starts the connection, polls every five seconds and keeps its one-hour token in process memory only. Closing the process discards it. Register again to reconnect. No persistent device secret or inbound listener is required. The capability is text-count. The server cannot choose a path. Filenames allow letters, digits, underscores and hyphens before .txt. Avoid shared or writable-by-others directories. The client rejects links and files above 1 MiB.
+
+Start a blueprint with a human review. At the pause the coordinator chooses the waiting run and a connected device in Settings. Dispatch resets prior votes. A local operator types SEND for each request. The device returns only byte, word and line counts. A line break starts a new line. Review the counts in Office before approving. Counts are device reports, not proof of content. Rejecting, cancelling or revoking prevents a pending result from being used. Cancel an interrupted check manually. A claimed operation never replays automatically. A device can conduct one check per paused step. A separate human decision is still required to continue without counts after a cancellation.

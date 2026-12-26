@@ -1,4 +1,15 @@
 {
+  "Paired": {
+    "title": "Connect · Experimental",
+    "help": "Pair for one hour. The code works once for five minutes. Choose a paused blueprint. The device must confirm before sharing counts from one local text file. File contents stay local.",
+    "counts": "{bytes} bytes · {words} words · {lines} lines",
+    "device": "Device",
+    "code": "Generate code",
+    "send": "Request counts",
+    "active": "Connected",
+    "idle": "Offline",
+    "cancel": "Cancel"
+  },
   "StudioPlan": {
     "inputs": "Add up to four variables. Use $value1 through $value4 in instructions. Select a step to edit it.",
     "required": "Required",

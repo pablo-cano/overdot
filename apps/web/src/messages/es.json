@@ -1,4 +1,15 @@
 {
+  "Paired": {
+    "title": "Connect · Experimental",
+    "help": "Vincula durante una hora. El código solo vale una vez y caduca en cinco minutos. Elige una plantilla en espera. El dispositivo debe confirmar el envío de recuentos de un texto local. El contenido se queda allí.",
+    "counts": "{bytes} bytes · {words} palabras · {lines} líneas",
+    "device": "Dispositivo",
+    "code": "Generar código",
+    "send": "Solicitar recuento",
+    "active": "Conectado",
+    "idle": "Sin conexión",
+    "cancel": "Cancelar"
+  },
   "StudioPlan": {
     "inputs": "Añade hasta cuatro variables. Escribe $value1 a $value4 en las instrucciones. Selecciona un paso para editarlo.",
     "required": "Obligatorio",
