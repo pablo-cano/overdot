@@ -1,4 +1,22 @@
 {
+  "ReferencePolicy": {
+    "title": "Context inspector",
+    "limit": "Project references · maximum bytes",
+    "hint": "Choose up to three priority notes. Changes apply when project memory is enabled. Recheck changed versions.",
+    "prefer": "Prioritize",
+    "exclude": "Exclude",
+    "auto": "By relevance",
+    "overflow": "Over budget",
+    "duplicate": "Duplicates omitted",
+    "excluded": "Excluded",
+    "stale": "Changed versions",
+    "conflict": "Same title, different content",
+    "preferred": "By choice",
+    "ranked": "By search or access grant",
+    "instructions": "Agent instructions present",
+    "prepared": "Prepared inputs · see map for sources. Preparation alone does not confirm delivery.",
+    "requests": "Model requests"
+  },
   "CaseBook": {
     "title": "Evaluation library",
     "from": "Completed task or chat",

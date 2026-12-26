@@ -1,4 +1,22 @@
 {
+  "ReferencePolicy": {
+    "title": "컨텍스트 검사기",
+    "limit": "프로젝트 참조 · 최대 바이트",
+    "hint": "프로젝트 메모리가 켜져 있을 때 우선할 노트를 세 개까지 선택하세요. 변경된 버전을 확인하세요.",
+    "prefer": "우선",
+    "exclude": "제외",
+    "auto": "관련성순",
+    "overflow": "한도 초과",
+    "duplicate": "중복 제외",
+    "excluded": "제외됨",
+    "stale": "변경된 버전",
+    "conflict": "제목은 같지만 내용이 다름",
+    "preferred": "직접 선택",
+    "ranked": "검색 또는 권한",
+    "instructions": "에이전트 지침 있음",
+    "prepared": "준비한 입력 · 출처는 지도에서 확인하세요. 준비만으로는 전송을 확인할 수 없습니다.",
+    "requests": "모델 요청"
+  },
   "CaseBook": {
     "title": "평가 라이브러리",
     "from": "완료한 작업 또는 대화",

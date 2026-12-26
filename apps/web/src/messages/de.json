@@ -1,4 +1,22 @@
 {
+  "ReferencePolicy": {
+    "title": "Kontextprüfung",
+    "limit": "Projektreferenzen · maximale Bytes",
+    "hint": "Bis zu drei Notizen priorisieren. Gilt bei aktivem Projektgedächtnis. Geänderte Versionen prüfen.",
+    "prefer": "Bevorzugen",
+    "exclude": "Ausschließen",
+    "auto": "Nach Relevanz",
+    "overflow": "Über dem Limit",
+    "duplicate": "Duplikate ausgelassen",
+    "excluded": "Ausgeschlossen",
+    "stale": "Geänderte Versionen",
+    "conflict": "Gleicher Titel, anderer Inhalt",
+    "preferred": "Manuell gewählt",
+    "ranked": "Suche oder Freigabe",
+    "instructions": "Agentenanweisungen vorhanden",
+    "prepared": "Vorbereitete Eingaben · Quellen in der Karte. Versand ist damit nicht bestätigt.",
+    "requests": "Modellanfragen"
+  },
   "CaseBook": {
     "title": "Evaluierungsbibliothek",
     "from": "Abgeschlossene Aufgabe oder Chat",

@@ -1,3 +1,4 @@
+import {Inspector} from '@/components/context-map/inspector';
 import { TaskTrail } from '@/components/tasks/trail';
 import { idSchema, mayManage } from '@overdot/core';
 import { artifactStorageEnabled } from '@overdot/core/config';
@@ -41,6 +42,7 @@ export default async function MapPage({ searchParams }: {
           <Button asChild size="sm" variant="ghost"><Link href="/docs/map"><BookOpen aria-hidden="true" />{t('Site.guide')}</Link></Button>
         </div>
       </header>
+      {focus&&scope.actorId===ownerId&&<Inspector owner={ownerId} focus={focus}/>}
       <ContextExplorer key={ownerId + ':' + (id ?? 'all')} data={data} focus={focus} />
       <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t('ContextMap.scope')}</p>
     </div>

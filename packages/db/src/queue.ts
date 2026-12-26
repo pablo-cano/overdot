@@ -54,7 +54,9 @@ export function turnQueue(db: Database) {
       const [row] = await db.select({ id: turns.id }).from(turns).where(and(liveClaim(id),currentActor));
       return !!row;
     },
-    references: async (scope: ProjectReferenceScope) => scope.agentId && !await agentAllowsKnowledge(db, scope.ownerId, scope.agentId) ? [] : referencesForRun(db, scope),
+    references: async (scope: ProjectReferenceScope & {id?:string}) => scope.agentId && !await agentAllowsKnowledge(db, scope.ownerId, scope.agentId) ? [] : referencesForRun(db, scope,false,async summary=>{
+      if(scope.id)await db.update(turns).set({selection:summary}).where(and(liveClaim(scope.id),currentActor));
+    }),
     async switchModel(id:string,owner:string,model:string){
       const changed=await db.update(turns).set({model,originalProvider:sql`provider`,provider:sql`coalesce(secondary_provider,provider)`,secondaryProvider:null,reasoningEffort:sql`case when secondary_provider is null then reasoning_effort end`,originalModel:sql`model`,secondaryModel:null}).where(and(liveClaim(id),currentActor,eq(turns.secondaryModel,model),sql`${turns.modelRequests}<=1 and exists(select from conversation c join agent_fallback f on f.owner_id=c.owner_id and f.agent_id=c.agent_id where c.owner_id=${owner} and c.id=${turns.conversationId} and f.primary_model=${turns.model} and f.secondary=${model} and f.secondary_provider is not distinct from ${turns.secondaryProvider})`)).returning({id:turns.id});
       return !!changed.length;

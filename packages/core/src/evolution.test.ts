@@ -47,3 +47,29 @@ test('Classify corrected answers without calling missing observations failures',
   assert.equal(caseChange(second, first), 'regressed');
   assert.equal(caseChange(second, null), 'unknown');
 });
+import { allocateReferences } from './context-graph';
+test('Prefer current notes, remove duplicates and bound reference bytes', () => {
+  const a = {
+    kind: 'document' as const,
+    id: 'a',
+    title: 'Cost',
+    version: 1,
+    source: 'Invoice',
+    excerpt: 'Total 1090',
+  };
+  const b = { ...a, id: 'b', excerpt: 'Total 300' };
+  const c = { ...a, id: 'c', excerpt: 'repeat '.repeat(200) };
+  const result = allocateReferences([a, b, { ...b, id: 'd' }, c], {
+    project: 'p',
+    version: 0,
+    limit: 300,
+    rules: [{ id: 'b', version: 1, mode: 'prefer' }],
+  });
+  assert.deepEqual(
+    result.selected.map((r) => r.id),
+    ['b', 'a'],
+  );
+  assert.equal(result.summary.duplicate, 1);
+  assert.equal(result.summary.overflow, 1);
+  assert.ok(result.summary.conflict && result.summary.used <= 300);
+});

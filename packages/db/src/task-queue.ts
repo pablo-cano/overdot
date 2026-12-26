@@ -187,7 +187,9 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
           sql`select simulation from skill_trial where owner_id=${task.ownerId} and (baseline=${task.id} or candidate=${task.id})`,
         )).rows : [];
         const shareKnowledge = task.includeKnowledge && (scope?.knowledgeAccess ?? await agentAllowsKnowledge(tx, task.ownerId, task.agentId));
-        const references = shareKnowledge ? await referencesForRun(tx, { ...task, prompt: task.objective }, !!scope) : [];
+        const references = shareKnowledge ? await referencesForRun(tx, { ...task, prompt: task.objective }, !!scope,async summary=>{
+          await tx.update(taskAttempts).set({selection:summary}).where(attemptIdentity(task.id,claim.number));
+        }) : [];
         const attachments = await attachedContext(tx, task.ownerId, task, task.attachmentIds,task.objective);
         if(!mayUseAttachments(task,attachments,task.attachmentIds.length)) return null;
         const documentPages = documentReceipts(attachments);

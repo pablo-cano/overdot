@@ -1,4 +1,22 @@
 {
+  "ReferencePolicy": {
+    "title": "Inspector de contexto",
+    "limit": "Referencias del proyecto · máximo de bytes",
+    "hint": "Elige hasta tres notas prioritarias. Se aplican al activar la memoria del proyecto. Revisa las versiones modificadas.",
+    "prefer": "Priorizar",
+    "exclude": "Excluir",
+    "auto": "Por relevancia",
+    "overflow": "Fuera de presupuesto",
+    "duplicate": "Duplicados omitidos",
+    "excluded": "Excluidas",
+    "stale": "Versiones modificadas",
+    "conflict": "Mismo título, distinto contenido",
+    "preferred": "Por selección manual",
+    "ranked": "Por búsqueda o permiso",
+    "instructions": "Con instrucciones del agente",
+    "prepared": "Entradas preparadas · consulta las fuentes en el mapa. Preparar los datos no confirma el envío.",
+    "requests": "Solicitudes al modelo"
+  },
   "CaseBook": {
     "title": "Biblioteca de evaluaciones",
     "from": "Tarea o conversación finalizada",

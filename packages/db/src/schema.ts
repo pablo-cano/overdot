@@ -241,6 +241,7 @@ export const voiceSessions = pgTable('voice_session', {
 ]);
 
 export const turns = pgTable('conversation_turn', {
+  selection:jsonb('selection').$type<import('@overdot/core').SelectionSummary>(),
   withoutMemory:boolean('without_memory').notNull().default(false),
   documentPages:jsonb('document_pages').$type<import('@overdot/core').DocumentPages[]>(),
   secondaryProvider:provider('secondary_provider'), originalProvider:provider('original_provider'), secondaryModel:text('secondary_model'), originalModel:text('original_model'),
@@ -616,6 +617,7 @@ export const toolWork = pgTable('tool_work', {
 ]);
 
 export const taskAttempts = pgTable('task_attempt', {
+  selection:jsonb('selection').$type<import('@overdot/core').SelectionSummary>(),
   suggestion: jsonb('suggestion').$type<import('@overdot/core').Suggestion>(),
   recall: jsonb('recall').$type<{id:string;version:number;start:number;size:number}[]>(),
   taskId: uuid('task_id').notNull().references(() => tasks.id, { onDelete: 'cascade' }),

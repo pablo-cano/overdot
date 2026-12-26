@@ -1,4 +1,22 @@
 {
+  "ReferencePolicy": {
+    "title": "Inspecteur de contexte",
+    "limit": "Références du projet · octets maximum",
+    "hint": "Choisissez jusqu’à trois notes prioritaires avec la mémoire du projet active. Vérifiez les versions modifiées.",
+    "prefer": "Prioriser",
+    "exclude": "Exclure",
+    "auto": "Par pertinence",
+    "overflow": "Hors budget",
+    "duplicate": "Doublons omis",
+    "excluded": "Exclues",
+    "stale": "Versions modifiées",
+    "conflict": "Même titre, contenu différent",
+    "preferred": "Choix manuel",
+    "ranked": "Recherche ou autorisation",
+    "instructions": "Instructions de l’agent présentes",
+    "prepared": "Entrées préparées · sources sur la carte. La préparation ne confirme pas l’envoi.",
+    "requests": "Requêtes au modèle"
+  },
   "CaseBook": {
     "title": "Bibliothèque d’évaluation",
     "from": "Tâche ou discussion terminée",

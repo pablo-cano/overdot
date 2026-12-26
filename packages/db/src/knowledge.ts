@@ -1,3 +1,5 @@
+import {allocateReferences,type SelectionSummary} from '@overdot/core';
+import {policyFor,selectReferences} from './reference-policy';
 import type { KnowledgeEntry, KnowledgeFields, KnowledgeReference, Locale, Provider } from '@overdot/core';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import { and, desc, eq, lt, sql } from 'drizzle-orm';
@@ -242,12 +244,13 @@ export async function referencesForRun(
   db: Database | TaskTransaction,
   scope: ProjectReferenceScope,
   deterministicChild = false,
+  report?:(value:SelectionSummary)=>Promise<void>,
 ): Promise<KnowledgeReference[]> {
   if (!scope.projectId || !scope.includeKnowledge || (scope.provider === 'deterministic' && !deterministicChild))
     return [];
   const files = await repositoryReferences(db, scope);
   const terms = promptTerms(scope.prompt, scope.locale);
-  if (!terms && !process.env.OVERDOT_EMBEDDING_PORT) return files;
+  if (!terms && !process.env.OVERDOT_EMBEDDING_PORT) return selectReferences(db,scope,files,report);
   const query = searchQuery(terms);
   const selection = {
     id: columns.id,
@@ -298,7 +301,7 @@ export async function referencesForRun(
     source,
     excerpt,
   }));
-  return [...entries, ...files];
+  return selectReferences(db,scope,[...entries,...files],report);
 }
 
 export async function recallReceipt(
@@ -315,6 +318,8 @@ export async function recallReceipt(
 ) {
   if (!references.length) return null;
   if (!scope.includeKnowledge || !scope.projectId || references.length > 7) return false;
+  const policy=await policyFor(tx,scope.ownerId,scope.projectId,true);
+  if(!policy||allocateReferences(references,policy).selected.length!==references.length)return false;
   const allowed = await tx.execute(
     sql`select id from agent where owner_id=${scope.ownerId} and id=${scope.agentId} and knowledge_access for share`,
   );

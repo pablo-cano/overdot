@@ -1,4 +1,22 @@
 {
+  "ReferencePolicy": {
+    "title": "Ispettore del contesto",
+    "limit": "Riferimenti del progetto · byte massimi",
+    "hint": "Scegli fino a tre note prioritarie. Si applicano con la memoria del progetto attiva. Verifica le versioni modificate.",
+    "prefer": "Dai priorità",
+    "exclude": "Escludi",
+    "auto": "Per rilevanza",
+    "overflow": "Oltre il limite",
+    "duplicate": "Duplicati omessi",
+    "excluded": "Escluse",
+    "stale": "Versioni modificate",
+    "conflict": "Stesso titolo, contenuto diverso",
+    "preferred": "Scelta manuale",
+    "ranked": "Per ricerca o permesso",
+    "instructions": "Istruzioni agente presenti",
+    "prepared": "Input preparati · fonti nella mappa. La preparazione non conferma l’invio.",
+    "requests": "Richieste al modello"
+  },
   "CaseBook": {
     "title": "Libreria delle valutazioni",
     "from": "Attività o chat conclusa",

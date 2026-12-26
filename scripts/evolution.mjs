@@ -114,4 +114,36 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal(await send({ ...run, id: randomUUID() }), 'revisionConflict');
   assert.equal((await library()).records.length, 2);
   console.log('Human approval, corrected case, revision and isolated suite passed');
+  const { setPolicy, projectPolicy, inspection } = await import('@overdot/db/workspace');
+  const { referencesForRun } = await import('../packages/db/src/knowledge.ts');
+  const note = randomUUID();
+  await rows(
+    "insert into knowledge_entry(id,owner_id,project_id,kind,title,body,source) values($1,$2,$3,'document','Invoice','Total 1090 EUR','Original')",
+    [note, owner, project],
+  );
+  const policy = { project, version: 0, limit: 400, rules: [{ id: note, version: 1, mode: 'prefer' }] };
+  assert.equal(await setPolicy(db, other, policy), false);
+  assert.equal(await setPolicy(db, owner, policy), true);
+  assert.equal(await setPolicy(db, owner, policy), false);
+  assert.equal((await projectPolicy(db, owner, project)).policy.limit, 400);
+  const scope = {
+    ownerId: owner,
+    agentId: agent,
+    projectId: project,
+    includeKnowledge: true,
+    provider: 'openai',
+    locale: 'en',
+    prompt: 'invoice',
+  };
+  const refs = await referencesForRun(db, scope);
+  assert.equal(refs[0].excerpt, 'Total 1090 EUR');
+  assert.deepEqual(await referencesForRun(db, { ...scope, ownerId: other }), []);
+  assert.equal(
+    await setPolicy(db, owner, { ...policy, version: 1, rules: [{ id: note, version: 1, mode: 'exclude' }] }),
+    true,
+  );
+  assert.deepEqual(await referencesForRun(db, scope), []);
+  assert.equal((await inspection(db, owner, 'task', first.id))[0].requests, 0);
+  assert.deepEqual(await inspection(db, other, 'task', first.id), []);
+  console.log('Budgeted project memory and isolated inspector passed');
 });
