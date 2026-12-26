@@ -1,4 +1,19 @@
 {
+  "Incident": {
+    "flag": "Escalated to management",
+    "send": "Flag for managers"
+  },
+  "Team": {
+    "lead": "Coordinator",
+    "votes": "Reviews",
+    "quorum": "Require two other managers",
+    "rule": "Every handoff needs another manager. The coordinator can pause or edit. Escalate blocked steps to the owner.",
+    "title": "Task limits",
+    "help": "The strictest value applies per task. Slots apply to the group. Tokens and estimated cents use reported attempts at your rate per million. Unknown usage blocks another attempt. Leave blank to inherit.",
+    "fields": "Requests · Minutes · Retries · Delegations · Tools · Slots · Tokens · Estimated cents · Price per million",
+    "targets": "Workspace · Agent · Project · Task ID",
+    "save": "Save"
+  },
   "Blueprint": {
     "title": "Process blueprints",
     "name": "Name",

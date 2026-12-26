@@ -1,4 +1,19 @@
 {
+  "Incident": {
+    "flag": "Transmis aux responsables",
+    "send": "Alerter les responsables"
+  },
+  "Team": {
+    "lead": "Coordination",
+    "votes": "Validations",
+    "quorum": "Exiger deux autres responsables",
+    "rule": "Chaque transfert nécessite un autre responsable. La coordination peut suspendre ou modifier. Signalez les blocages au propriétaire.",
+    "title": "Limites des tâches",
+    "help": "Le minimum par tâche s’applique. Les places concernent le groupe. Jetons et centimes estimés reposent sur les essais mesurés et le tarif par million. Un usage inconnu bloque les demandes plafonnées suivantes. Laissez vide pour hériter.",
+    "fields": "Requêtes · Minutes · Réessais · Délégations · Outils · Places · Jetons · Centimes estimés · Prix par million",
+    "targets": "Espace · Agent · Projet · ID de tâche",
+    "save": "Enregistrer"
+  },
   "Blueprint": {
     "title": "Modèles de processus",
     "name": "Nom",

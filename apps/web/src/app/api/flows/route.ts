@@ -7,7 +7,6 @@ import { getPreferences } from '@/i18n/request';
 export function POST(request: Request) {
   return withMutation(request, flowAction, async (workspace, owner, form, scope) => {
     if (
-      owner !== scope.actorId ||
       ((form.action === 'batch' || form.action === 'retry') && !webResearchEnabled())
     )
       return apiError('forbidden');
@@ -17,7 +16,7 @@ export function POST(request: Request) {
       owner,
       form,
       (await getPreferences()).locale,
-      await modelPermission(owner),
+      await modelPermission(owner),scope.actorId,
     );
     return typeof result === 'string' ? apiError(result) : json(result);
   });

@@ -310,3 +310,4 @@ export async function parallelWork(db:Database,owner:string,after?:string){
 }
 
 export { dictationAvailable, queueDictation, readDictation } from './dictation';
+export { policies } from './governance';

@@ -1,3 +1,4 @@
+import {lockWorkspaceManager} from './workspace-authority';
 import {saveTemplate,templateChain,matchesSkill} from './blueprints';
 import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
@@ -34,6 +35,7 @@ function chatLink(source:Thread){
     project:source.projectId?{projectId:source.projectId,includeKnowledge:false}:undefined};
 }
 type Chain = Thread & {
+  escalated:boolean; coordinator:string|null; captain:string|null; quorum:number; reviewers:string[];
   blueprint:string|null; blueprintRevision:number|null;
   replayOf:string|null; replayStep:number|null; previousPrompt:string|null; atlas:boolean;
   id: string;
@@ -57,7 +59,8 @@ type Chain = Thread & {
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
 };
-const candidate = sql`select w.id,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
+const candidate = sql`select w.id,w.escalated_by is not null escalated,w.coordinator,w.quorum,(select name from "user" where id=w.coordinator) captain,
+ array(select u.name from workflow_vote v join "user" u on u.id=v.reviewer where v.chain_id=w.id and v.revision=w.revision and v.approved) reviewers,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
  exists(select from atlas_run r where r.id=w.id) atlas,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
    left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,
@@ -120,7 +123,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
     if (!objective) status = 'stopped';
     else if (step.review && approval !== true) status = 'waiting';
     else {
-      const input = await handoff(tx, run, step);
+      const input = !run.coordinator || await lockWorkspaceManager(tx,run.owner,run.coordinator) ? await handoff(tx, run, step) : undefined;
       const atlas = await atlasHandoff(tx,run);
       const next = input && atlas!==false && await enqueueTask(
         tx,
@@ -128,7 +131,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
         {
           requestId: randomUUID(),
           objective: run.direction || objective,
-          ...chatLink(run),
+          ...chatLink(run),initiatorId:run.coordinator??undefined,
           ...input,
           ...atlas,
           locale: run.locale,
@@ -146,7 +149,7 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
       }
     }
   }
-  await tx.execute(sql`update work_chain set receipts=${JSON.stringify(receipts)}::jsonb,blocked=${blocked},revision=revision+1,held=false,direction=case when ${status}='waiting' then direction else '' end,status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
+  await tx.execute(sql`update work_chain set escalated_by=null,receipts=${JSON.stringify(receipts)}::jsonb,blocked=${blocked},revision=revision+1,held=false,direction=case when ${status}='waiting' then direction else '' end,status=${status},current_task=${task},position=position+${task === run.task ? 0 : 1},
  history=case when current_task=${task}::uuid then history else history||jsonb_build_array(current_task) end where id=${run.id}`);
   const kind = blocked ? 'blocked' : approval === false ? 'rejected' : status === 'waiting' ? 'review'
     : status === 'running' ? (approval ? 'approved' : 'handoff') : status;
@@ -172,11 +175,23 @@ export async function startFlow(
   command: FlowAction,
   locale: Locale,
   permit: ModelPermission,
+  actor=owner,
 ): Promise<{ id: string } | ApiError> {
   try {
     return await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const id = command.id;
+      const team=actor!==owner;
+      if(!await lockWorkspaceManager(tx,owner,actor))return 'forbidden' as const;
+      if(command.action==='escalate'){
+        if(!team)return 'forbidden' as const;
+        const changed=await tx.execute(sql`update work_chain set escalated_by=${actor} where owner_id=${owner} and id=${id} and revision=${command.revision} and status in ('waiting','failed') and escalated_by is null`);
+        return changed.rowCount?{id}:'revisionConflict' as const;
+      }
+      if(team && (!['chain','decision','supervise','saveBlueprint','useBlueprint'].includes(command.action)
+        ||command.action==='chain'&&(command.conversationId||command.reviewId||command.includeKnowledge)
+        ||command.action==='useBlueprint'&&command.reviewId))return 'forbidden' as const;
+      if(team&&command.action==='supervise'&&!(await tx.execute(sql`select from work_chain where id=${id} and owner_id=${owner} and coordinator=${actor} for update`)).rowCount)return 'forbidden' as const;
       if(command.action==='saveBlueprint')return await saveTemplate(tx,owner,command)?{id}:'revisionConflict' as const;
       const action=command.action==='useBlueprint'?await templateChain(tx,owner,command):command;
       if(!action)return 'revisionConflict' as const;
@@ -289,6 +304,17 @@ export async function startFlow(
         ).rows;
         if (!run) return 'revisionConflict' as const;
         if(action.approve && !await freshSources(tx,owner,action.task))return 'revisionConflict' as const;
+        if(team){
+          if(!run.coordinator||action.approve&&run.coordinator===actor)return 'forbidden' as const;
+          const vote=await tx.execute(sql`insert into workflow_vote(chain_id,revision,reviewer,approved) values(${id},${run.revision},${actor},${action.approve}) on conflict do nothing`);
+          if(!vote.rowCount)return 'revisionConflict' as const;
+          if(action.approve){
+            const votes=(await tx.execute<{reviewer:string}>(sql`select reviewer from workflow_vote where chain_id=${id} and revision=${run.revision} and approved order by reviewer`)).rows;
+            let valid=0;
+            for(const vote of votes)if(await lockWorkspaceManager(tx,owner,vote.reviewer))valid++;
+            if(valid<run.quorum)return {id};
+          }
+        }
         await advance(tx, run, permit, action.approve);
         return { id };
       }
@@ -418,7 +444,7 @@ export async function startFlow(
           values(${id},${owner},${action.expected},${a!.id},${b!.id},${a!.revision},${b!.revision},${!!action.skillControl})`);
         return {id};
       }
-      const base = { agentId: action.agent, locale, requestId: id };
+      const base = { agentId: action.agent, locale, requestId: id,initiatorId:team?actor:undefined };
       if (action.action === 'batch') {
         await tx.execute(
           sql`insert into research_group(id,owner_id,objective) values(${id},${owner},${action.objective})`,
@@ -479,6 +505,13 @@ export async function startFlow(
       await tx.execute(
         sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap) values(${id},${owner},${action.agent},${JSON.stringify(action.steps)}::jsonb,${first.id},'running',${action.requestCap ?? 16})`,
       );
+      if(team){
+        const quorum=command.action==='chain'||command.action==='useBlueprint'?command.quorum??1:1;
+        const managers=(await tx.execute<{n:number}>(sql`select 1+count(*)::int n from organization_member m join workspace w on w.organization_id=m.organization_id where w.owner_id=${owner} and m.role='admin'`)).rows;
+        if((managers[0]?.n??0)<=quorum)throw new Denied('forbidden');
+        const reviewed=action.steps.map((s,i)=>({...s,review:i>0}));
+        await tx.execute(sql`update work_chain set coordinator=${actor},quorum=${quorum},plan=${JSON.stringify(reviewed)}::jsonb where owner_id=${owner} and id=${id}`);
+      }
       if(command.action==='useBlueprint')await tx.execute(sql`update work_chain set blueprint_id=${command.template},blueprint_revision=${command.revision} where owner_id=${owner} and id=${id}`);
       await recordStep(tx,owner,id,first.id,'assigned');
       return { id };
@@ -503,7 +536,7 @@ export async function decisionView(db: Database, owner: string) {
 export async function flowView(db: Database, owner: string) {
   const chains = (
     await db.execute<Chain & { history: string[] }>(
-      sql`select q.*,w.history from (${candidate} where w.owner_id=${owner}) q join work_chain w on w.id=q.id order by (q.held or q.status='waiting') desc,(q.status='running') desc,w.created_at desc limit 60`,
+      sql`select q.*,w.history from (${candidate} where w.owner_id=${owner}) q join work_chain w on w.id=q.id order by q.escalated desc,(q.held or q.status='waiting') desc,(q.status='running') desc,w.created_at desc limit 60`,
     )
   ).rows;
   const batches = (

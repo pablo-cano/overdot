@@ -1,4 +1,19 @@
 {
+  "Incident": {
+    "flag": "Segnalato ai responsabili",
+    "send": "Avvisa responsabili"
+  },
+  "Team": {
+    "lead": "Coordinatore",
+    "votes": "Revisioni",
+    "quorum": "Richiedi due altri responsabili",
+    "rule": "Ogni passaggio richiede un altro responsabile. Chi coordina può sospendere o modificare. Segnala i blocchi al titolare.",
+    "title": "Limiti attività",
+    "help": "Vale il minimo per attività. I posti valgono per il gruppo. Token e centesimi stimati usano i tentativi misurati e la tariffa per milione. Consumo ignoto blocca altre richieste con soglia. Lascia vuoto per ereditare.",
+    "fields": "Richieste · Minuti · Tentativi · Deleghe · Strumenti · Posti · Token · Centesimi stimati · Prezzo per milione",
+    "targets": "Spazio · Agente · Progetto · ID attività",
+    "save": "Salva"
+  },
   "Blueprint": {
     "title": "Modelli di processo",
     "name": "Nome",

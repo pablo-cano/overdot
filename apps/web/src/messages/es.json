@@ -1,4 +1,19 @@
 {
+  "Incident": {
+    "flag": "Escalado a responsables",
+    "send": "Avisar a responsables"
+  },
+  "Team": {
+    "lead": "Coordinador",
+    "votes": "Revisiones",
+    "quorum": "Exigir dos responsables adicionales",
+    "rule": "Cada paso requiere otro responsable. Quien coordina puede pausar o editar. Escala los bloqueos al propietario.",
+    "title": "Límites de tareas",
+    "help": "Se aplica el valor más bajo por tarea. La concurrencia es del grupo. Los tokens y céntimos estimados usan intentos con consumo comunicado y tu tarifa por millón. Un consumo desconocido bloquea otra solicitud limitada por consumo. Deja en blanco para heredar.",
+    "fields": "Solicitudes · Minutos · Reintentos · Delegaciones · Herramientas · Simultáneas · Tokens · Céntimos estimados · Precio por millón",
+    "targets": "Espacio · Agente · Proyecto · ID de tarea",
+    "save": "Guardar"
+  },
   "Blueprint": {
     "title": "Plantillas de procesos",
     "name": "Nombre",

@@ -9,6 +9,8 @@ import {
   webSearchEnabled,
 } from '@overdot/core/config';
 import Link from 'next/link';
+import {policies} from '@overdot/db/workspace';
+import {PolicyPanel} from '@/components/policy-panel';
 import { FlowPanel } from '@/components/flows';
 import { flowView, codingRepository, taskRepository } from '@overdot/db/workspace';
 
@@ -72,11 +74,12 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       </header>
       {(scope.actorId===ownerId||mayManage(scope))&&<TaskOrder/>}
       {scope.actorId===ownerId&&<ParallelWork agents={agents.map(({id,name})=>({id,name}))} projects={projects}/>}
-      {scope.actorId === ownerId && (
-        <FlowPanel
+      {mayManage(scope)&&<PolicyPanel rows={await policies(getDatabase(),ownerId,scope.actorId)??[]} agents={agents.map(({id,name})=>({id,name:name??t('Agents.defaultName')}))} projects={projects}/>}
+      {mayManage(scope) && (
+        <FlowPanel team={!!scope.organizationId}
           data={await flowView(getDatabase(), ownerId)}
           agents={agents.map(({ id, name }) => ({ id, name }))}
-          research={webResearchEnabled()}
+          research={!scope.organizationId&&webResearchEnabled()}
         />
       )}
       <RunList

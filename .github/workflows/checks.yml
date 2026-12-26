@@ -90,6 +90,7 @@ jobs:
         run: |
           node --import tsx scripts/reliability.mjs
           node --import tsx scripts/evolution.mjs
+          node --import tsx scripts/platform.mjs
       - name: Rehearse a populated upgrade and a failed migration
         run: node --import tsx scripts/upgrade.mjs
 

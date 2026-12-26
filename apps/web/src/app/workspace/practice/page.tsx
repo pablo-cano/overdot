@@ -34,7 +34,7 @@ export default async function PracticePage() {
     projects: projects.map(({ id, name }) => ({ id, name })),
   };
   const personal = scope.actorId === ownerId;
-  const library = personal ? await caseLibrary(db,ownerId) : undefined;
+  const library = await caseLibrary(db,ownerId);
   const origins =
     personal && navigationAllowed() && process.env.OVERDOT_CONTROL_KEY
       ? process.env.OVERDOT_NAVIGATION_ORIGINS?.split(',')

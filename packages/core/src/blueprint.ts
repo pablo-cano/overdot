@@ -46,7 +46,7 @@ export const saveBlueprint = z.strictObject({
   source: z.uuid().optional(),
 });
 export const useBlueprint = z.strictObject({
-  action: z.literal('useBlueprint'),
+  action: z.literal('useBlueprint'),quorum:z.union([z.literal(1),z.literal(2)]).optional(),
   id: z.uuid(),
   template: z.uuid(),
   revision: z.int().positive(),

@@ -119,13 +119,13 @@ export function TestAgent({ base, values, available }: { base: string; values: u
 }
 type Data = Awaited<ReturnType<typeof import('@overdot/db/workspace').flowView>>;
 const newStep = () => ({ prompt: '', executor: 'base', source: 'previous', independent:false, expect: '', when: '', otherwise: '', review: true });
-export function FlowPanel({
+export function FlowPanel({team=false,
   agents,
   data,
   research,
 }: {
   agents: { id: string; name: string | null }[];
-  data: Data;
+  team?:boolean; data: Data;
   research: boolean;
 }) {
   const t = useTranslations(),
@@ -148,10 +148,10 @@ export function FlowPanel({
     data.chains.some((c) => c.status === 'running' && !(c.held && c.state === 'completed')) ||
     data.batches.some((b) => !['completed', 'failed', 'cancelled'].includes(b.state));
   useEffect(() => {
-    if (!active) return;
+    if (!active&&!team) return;
     const timer = setInterval(() => router.refresh(), 5000);
     return () => clearInterval(timer);
-  }, [router, active]);
+  }, [router, active,team]);
   const patch = (index: number, update: Partial<ReturnType<typeof newStep>>) =>
     edit((old) => old.map((s, i) => (i === index ? { ...s, ...update } : s)));
   return (
@@ -177,7 +177,7 @@ export function FlowPanel({
             });
           else
             run({
-              action: 'chain',
+              action: 'chain',quorum:team&&form.has('shared')?2:1,
               requestCap: Number(form.get('requestCap')),
               agent,
               id,
@@ -190,6 +190,7 @@ export function FlowPanel({
             });
         }}
       >
+         {team&&<label><input type="checkbox" name="shared"/> {t('Team.quorum')}<span className="block text-muted-foreground">{t('Team.rule')}</span></label>}
         <label className="sr-only" htmlFor="flow-agent">{t('Flow.executor')}</label>
         <Choice
           id="flow-agent"
@@ -345,6 +346,8 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
   const next = step && (!step.when || c.reply?.toLowerCase().includes(step.when.toLowerCase()) ? step.prompt : step.otherwise);
   return (
     <article id={'flow-' + c.id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4 text-sm [overflow-wrap:anywhere]">
+       {c.coordinator&&<p>{t('Team.lead')} · {c.captain} · {t('Team.votes')} {c.reviewers.length}/{c.quorum} {c.reviewers.join(', ')}</p>}
+       {c.coordinator&&(reviewing||c.status==='failed')&&(c.escalated?<strong>{t('Incident.flag')}</strong>:<Button disabled={pending} variant="outline" onClick={()=>run({action:'escalate',id:c.id,revision:c.revision})}>{t('Incident.send')}</Button>)}
       <strong>{c.plan[0]?.prompt} · {c.position + 1}/{c.plan.length} · {c.held
         ? t(c.state === 'completed' ? 'Supervision.held' : 'Supervision.pending')
         : t(`Flow.${c.status}`)}</strong>

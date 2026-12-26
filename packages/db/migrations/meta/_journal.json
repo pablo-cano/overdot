@@ -477,6 +477,13 @@
       "when": 1797941520000,
       "tag": "0067_blueprint",
       "breakpoints": false
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797941580000,
+      "tag": "0068_governance",
+      "breakpoints": false
     }
   ]
 }

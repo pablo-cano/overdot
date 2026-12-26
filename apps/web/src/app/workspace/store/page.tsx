@@ -37,7 +37,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
       integrationRepository(db, ownerId).inventory(),
       connectorRepository(db, ownerId).list(),
     ]);
-    if(scope.actorId===ownerId)templates=<Blueprints source={blueprint} data={await blueprintView(db,ownerId)} agents={agents.map(a=>({id:a.id,name:a.name??t('Agents.defaultName')}))} skills={skills.map(s=>({id:s.skillId,name:s.name,version:s.revision}))}/>;
+    templates=<Blueprints source={blueprint} data={await blueprintView(db,ownerId)} agents={agents.map(a=>({id:a.id,name:a.name??t('Agents.defaultName')}))} skills={skills.map(s=>({id:s.skillId,name:s.name,version:s.revision}))}/>;
     for (const { name, description, instructions, appearance } of agents)
       sources.push({ kind: 'agent', name: name ?? t('Agents.defaultName'), description, instructions, appearance });
     for (const { name, instructions } of skills) sources.push({ kind: 'skill', name, instructions });

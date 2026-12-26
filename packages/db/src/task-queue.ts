@@ -1,3 +1,4 @@
+import { taskLimits,taskRequestAllowed } from './governance';
 import { candidateFingerprint, fingerprint, sha256 } from '@overdot/core/digest';
 import { protectedPath } from '@overdot/core/trust';
 import { type ControlledTool, type Delegation, type ModelUsage, type OpenAIModel, type TaskCapacity, type TaskFailure, type ToolArguments, type ToolOutput, type SourceContent, type ResearchSource, sourceContent, permitsModel, defaultTaskCapacity, executionLimits, maxTaskAttempts, toolArgumentsSchema, toolOutputSchema, usageSchema } from '@overdot/core';
@@ -81,7 +82,7 @@ async function settleLocked(tx: TaskTransaction, task: TaskRow, failure: TaskFai
   await tx.update(taskAttempts).set({
     state: failure === 'interrupted' ? 'interrupted' : 'failed', finishedAt: wallTime, failure,
   }).where(identity);
-  const retryable = permitsRetry(task, Boolean(attempt.dispatched), failure);
+  const retryable = permitsRetry(task, Boolean(attempt.dispatched), failure) && number <= (await taskLimits(tx,task)).retries;
   const toolSent = retryable && attempt.dispatched && (await tx.select({ id: toolWork.taskId })
     .from(toolWork).where(eq(toolWork.taskId, task.id)).limit(1)).length > 0;
   if (retryable && !toolSent && await workspaceActorAllowed(tx,task.ownerId,task.initiatorId)) {
@@ -157,9 +158,16 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
         const [task] = await tx.select().from(tasks).where(eq(tasks.id, id));
         if (!task) throw new Error('Admitted task disappeared.');
         if(!await workspaceActorAllowed(tx,task.ownerId,task.initiatorId)) { await cancelTree(tx,task); return undefined; }
+        const limits=await taskLimits(tx,task);
+        if(task.toolUses>limits.tools){await cancelTree(tx,task);return;}
         const number = task.attemptCount + 1;
+        task.toolLimit=Math.min(task.toolLimit,limits.tools);
+        if(number===1)task.maxChildren=Math.min(task.maxChildren,limits.children);
         const [running] = await tx.update(tasks).set({ state: 'running', attemptCount: number, leaseUntil: future(leaseMs),
-          ...(task.state === 'scheduled' && task.maxChildren > 0 && { deadlineAt: future(executionLimits.treeMinutes * 60_000) }),
+          toolLimit:task.toolLimit,maxChildren:task.maxChildren,
+          ...(number===1 && (Number.isFinite(limits.minutes)||task.state==='scheduled'&&task.maxChildren>0) && {
+            deadlineAt:sql`least(${tasks.deadlineAt},${future(Math.min(limits.minutes,task.maxChildren?executionLimits.treeMinutes:1440)*60000)})`
+          }),
         }).where(eq(tasks.id, task.id)).returning({ deadlineAt: tasks.deadlineAt });
         if (!running) throw new Error('Cannot claim admitted task.');
         await tx.insert(taskAttempts).values({ taskId: task.id, number, startedAt: wallTime });
@@ -263,7 +271,7 @@ export function taskQueue(db: Database, retryBaseMs = 1000, capacity: TaskCapaci
         const [flow] = task.rehearsal ? (await tx.execute<{id:string; available:boolean}>(sql`
           select id,requests<request_cap as available from work_chain
           where owner_id=${task.ownerId} and current_task=${task.id} and status='running' for update`)).rows : [];
-        if (flow && !flow.available) return false;
+        if ((flow && !flow.available)||!await taskRequestAllowed(tx,task)) return false;
         if(!attempt || attempt.count>=executionLimits.requestsPerPhase || !await reserveRequest(tx,task,`task:${claim.id}:${claim.number}:request:${attempt.count+1}`)) return false;
         if (flow) await tx.execute(sql`update work_chain set requests=requests+1 where id=${flow.id}`);
         await tx.update(taskAttempts).set({recall,modelRequests:attempt.count+1}).where(identity);

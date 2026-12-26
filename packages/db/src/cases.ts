@@ -58,7 +58,7 @@ export async function runCases(
   owner: string,
   form: Extract<StudioTool, { action: 'runCases' }>,
   locale: Locale,
-  permit: ModelPermission,
+  permit: ModelPermission,actor=owner,
 ): Promise<ApiError | undefined> {
   if ((await tx.execute(sql`select 1 from case_execution where owner_id=${owner} and suite=${form.id}`)).rowCount)
     return 'idempotencyConflict';
@@ -78,7 +78,7 @@ export async function runCases(
       tx,
       owner,
       {
-        agentId: form.agent,
+        agentId: form.agent,initiatorId:actor===owner?undefined:actor,
         locale,
         requestId: randomUUID(),
         objective: row.sample.prompt,

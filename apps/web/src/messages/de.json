@@ -1,4 +1,19 @@
 {
+  "Incident": {
+    "flag": "An Leitung eskaliert",
+    "send": "Leitung informieren"
+  },
+  "Team": {
+    "lead": "Koordination",
+    "votes": "Prüfungen",
+    "quorum": "Zwei weitere Verantwortliche verlangen",
+    "rule": "Jede Übergabe erfordert eine andere Leitung. Die Koordination darf anhalten oder bearbeiten. Sperren der Leitung melden.",
+    "title": "Aufgabenlimits",
+    "help": "Je Aufgabe gilt der kleinste Wert. Plätze gelten für die Gruppe. Token und geschätzte Cent beruhen auf gemeldeten Versuchen und dem Preis pro Million. Unbekannter Verbrauch blockiert weitere begrenzte Anfragen. Leer lassen zum Erben.",
+    "fields": "Anfragen · Minuten · Wiederholungen · Übergaben · Werkzeuge · Plätze · Token · Geschätzte Cent · Preis pro Million",
+    "targets": "Arbeitsbereich · Agent · Projekt · Aufgaben-ID",
+    "save": "Speichern"
+  },
   "Blueprint": {
     "title": "Prozessvorlagen",
     "name": "Name",

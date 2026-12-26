@@ -58,9 +58,8 @@ export async function studioTools(
       if (!(await lockWorkspaceManager(tx, owner, actor))) return 'forbidden' as const;
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       if(form.action==='saveCase'||form.action==='runCases'){
-        if(actor!==owner)return 'forbidden' as const;
         if(form.action==='saveCase')return saveCase(tx,owner,form);
-        const reason=await runCases(tx,owner,form,locale,permit);
+        const reason=await runCases(tx,owner,form,locale,permit,actor);
         if(reason)throw new TrialError(reason);
         return {};
       }
