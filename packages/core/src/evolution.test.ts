@@ -179,3 +179,17 @@ test('typed acceptance and independent decisions fail closed',()=>{
  assert.ok(!acceptsResult('accept','@review',true));
  assert.ok(!acceptsResult('12 EUR','@exact 2 EUR'));
 });
+
+import {chooseObservedModel} from './model-advice';
+test('observed routing needs comparable pairs, preserves quality, respects pricing and manual mode',()=>{
+ const rows=['1','2','3'].flatMap(caseId=>['a','b'].map(model=>({model,caseId,pass:true,tokens:5,ms:model==='b'?20:40})));
+ const route=(mode:'manual'|'speed'|'quality'|'cost'|'balanced',samples=rows)=>chooseObservedModel('a',{mode,candidate:'b'},samples).model;
+ assert.equal(route('speed'),'b');
+ assert.equal(route('manual'),'a');
+ assert.equal(route('cost'),'a');
+ assert.equal(route('balanced'),'a');
+ assert.equal(route('speed',rows.slice(1)),'a');
+ assert.equal(chooseObservedModel('a',{mode:'balanced',candidate:'b',currentRate:2,candidateRate:1},rows).model,'b');
+ rows[1]!.pass=false;
+ assert.equal(route('speed'),'a');
+});

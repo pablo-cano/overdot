@@ -10,6 +10,7 @@ export async function policies(db: Database, owner: string, actor: string, chang
     if (change) {
       await tx.execute(sql`select 1 from workspace where owner_id=${owner} for no key update`);
       const { scope, target, limits, revision } = change;
+      if(limits.routing&&!['agent','project'].includes(scope))return;
       if (
         scope === 'workspace'
           ? target !== 'workspace'
@@ -67,7 +68,7 @@ export async function taskLimits(tx: TaskTransaction, task: TaskRow, lock = fals
    ((e.operation='create_task' and e.resource=${task.id}) or (e.operation in ('start_workflow','run_blueprint') and exists(
      select from work_chain w where w.owner_id=p.owner_id and w.id=e.resource and w.current_task=${task.id}))))))
  order by scope,target ${lock ? sql`for update` : sql``}`);
-  const min = (k: keyof TaskPolicy['limits']) => Math.min(...rows.map((r) => r.limits[k] ?? Infinity));
+  const min = (k: Exclude<keyof TaskPolicy['limits'],'routing'>) => Math.min(...rows.map((r) => r.limits[k] ?? Infinity));
   return {
     rows,
     requests: min('requests'),

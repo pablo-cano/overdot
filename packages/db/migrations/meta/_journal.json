@@ -512,6 +512,13 @@
       "when": 1797941820000,
       "tag": "0072_rule_history",
       "breakpoints": false
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797941880000,
+      "tag": "0073_model_route",
+      "breakpoints": false
     }
   ]
 }

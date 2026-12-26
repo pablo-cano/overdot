@@ -84,9 +84,14 @@ export function PolicyPanel({
         key={choice + target + current?.revision}
         onSubmit={async (e) => {
           e.preventDefault();
-          const limits = Object.fromEntries(
-            [...new FormData(e.currentTarget)].filter(([, v]) => v !== '').map(([k, v]) => [k, Number(v)]),
-          );
+          const form=new FormData(e.currentTarget);
+          const mode=form.get('mode');
+          const limits={
+            ...Object.fromEntries([...form].filter(([k,v])=>v!==''&&!['mode','candidate','currentRate','candidateRate'].includes(k)).map(([k,v])=>[k,Number(v)])),
+            ...(mode && {routing:{mode,...(mode!=='manual'&&{candidate:form.get('candidate'),
+              currentRate:form.get('currentRate')?Number(form.get('currentRate')):undefined,
+              candidateRate:form.get('candidateRate')?Number(form.get('candidateRate')):undefined})}})
+          };
           const result = await post(
             '/api/task-policy',
             { scope, target, revision: current?.revision ?? 0, limits },
@@ -116,6 +121,17 @@ export function PolicyPanel({
             </label>
           ),
         )}
+        {(scope==='agent'||scope==='project')&&<fieldset className="grid gap-2 sm:col-span-3">
+          <legend>{t('Team.routing')}</legend>
+          <select aria-label={t('Team.routing')} name="mode" className="rounded-lg border bg-background p-2" defaultValue={current?.limits.routing?.mode??''}>
+            <option value="">—</option>
+            {['manual','quality','speed','cost','balanced'].map((m,i)=><option key={m} value={m}>{t('Team.mode').split(' · ')[i]}</option>)}
+          </select>
+          <label>{t('Team.candidate')}<Input name="candidate" defaultValue={current?.limits.routing?.candidate}/></label>
+          <p>{t('Team.prices')}</p>
+          {(['currentRate','candidateRate'] as const).map((name,i)=><label key={name}>{i+1} · {t('Team.prices')}
+            <Input type="number" step="any" min={0} name={name} defaultValue={current?.limits.routing?.[name]}/></label>)}
+        </fieldset>}
         {team && scope === 'workspace' && (
           <>
             <label>

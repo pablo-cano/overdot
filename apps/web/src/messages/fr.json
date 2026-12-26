@@ -38,6 +38,10 @@
     "send": "Alerter les responsables"
   },
   "Team": {
+    "routing": "Choix du modèle pour les tâches de texte autonomes",
+    "mode": "Manuel · Qualité · Vitesse · Coût estimé · Équilibré",
+    "candidate": "ID du modèle alternatif du même fournisseur",
+    "prices": "Tarif moyen en USD par million de jetons · actuel / alternatif",
     "extra": "ID du flux · ID du modèle · ID de l’application",
     "extended": "Jetons en entrée · Jetons en sortie · Requêtes partagées · Reprises",
     "admission": "Règle respectée",

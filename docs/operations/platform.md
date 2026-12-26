@@ -146,3 +146,9 @@ Office, task details and Monitor flag two minutes without a new running event or
 ## 0.9.19 · Alternative step
 
 In a personal blueprint define an optional backup instruction and check the rendered values before starting. The Worker can use it once per run after a tool, provider or interruption failure before dispatch. It reuses the saved input and checks prior references, the agent configuration, required skills, remaining flow requests and deadline. It cannot change the model or the agent. External application runs, shared review, device checks, a task-specific restriction or any possible dispatch exclude automatic replacement. Review the failed task and the new objective in the flow. Uncertain actions require separate reconciliation.
+
+## 0.9.22 · Optional model routing
+
+Set an agent or project policy under Task limits. Enter one approved alternative model ID from the same provider. A manual policy or a conflict preserves the configured model. Routing applies to standalone text tasks without files, tools, project knowledge, schedules, workflows or delegation. The normal Worker permission and budget checks remain in force.
+
+A decision needs at least three distinct paired case revisions with the same agent, project, language, instructions, skill snapshot and effort. The most recent observation per model and case wins within the last 120 completed observations in 90 days. Quality counts passed cases. Speed compares total attempt times. Cost uses configured blended USD rates per million tokens on single requests with known usage. Balanced mode accepts higher quality without more time or equal quality with lower time and cost. An alternative cannot win with fewer passes. Monitor shows the two IDs, selection and pair count. This compares historical observations, independent of live provider health or billing. Migration 0073 stores the decision on the task.

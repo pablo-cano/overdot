@@ -300,4 +300,25 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.equal(await send({ ...run, id: randomUUID() }), 'revisionConflict');
   assert.equal((await library()).records.length, 2);
   console.log('Blueprint reused a completed plan with new data and a new approval');
+  const {routeText}=await import('../packages/db/src/routing.ts');
+  const {policies}=await import('@overdot/db/workspace');
+  const primary='gpt-5.4-mini',candidate='gpt-5.4-nano';
+  const route=permit=>db.transaction(tx=>routeText(tx,owner,agent,project,'en',{provider:'openai',model:primary,instructions:'test',skills:[]},permit));
+  assert.equal(await route(()=>true),undefined);
+  assert.ok(await policies(db,owner,owner,{scope:'agent',target:agent,revision:0,limits:{routing:{mode:'quality',candidate}}}));
+  assert.equal(await route(()=>false),undefined);
+  for(let i=0;i<3;i++){
+    const caseId=randomUUID();
+    await rows('insert into learning_case(owner_id,id,revision,agent_id,project_id,sample) values($1,$2,1,$3,$4,$5)',[owner,caseId,agent,project,{expected:'confirmed'}]);
+    for(const model of [primary,candidate]){
+      const [{id:task}]=await rows(`insert into task(owner_id,request_id,agent_id,project_id,provider,model,instructions,locale,title,objective,state,attempt_count,finished_at)
+        values($1,gen_random_uuid(),$2,$3,'openai',$4,'test','en','Fixture','Check','completed',1,now()) returning id`,[owner,agent,project,model]);
+      await rows(`insert into task_attempt(task_id,number,state,started_at,dispatched_at,checkpoint_at,finished_at,model_requests,reply)
+        values($1,1,'completed',now(),now(),now(),now(),1,$2)`,[task,model===primary?'missing':'confirmed']);
+      await rows('insert into case_execution values($1,$2,1,$3,$4,1)',[owner,caseId,randomUUID(),task]);
+    }
+    assert.equal((await route(()=>true)).model,i===2?candidate:primary);
+  }
+  assert.equal(await route(()=>false),undefined);
+  console.log('Scoped model selection on synthetic pairs passed');
 });

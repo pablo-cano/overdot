@@ -315,6 +315,11 @@ export const taskPolicy = z.strictObject({
     quorum:z.union([z.literal(1),z.literal(2)]).optional(),
     inputTokens:z.int().positive().max(100000000).optional(),
     outputTokens:z.int().positive().max(100000000).optional(),
+    routing:z.strictObject({
+      mode:z.enum(['manual','speed','quality','balanced','cost']),
+      candidate:modelId.optional(),currentRate:z.number().nonnegative().max(1000000).optional(),
+      candidateRate:z.number().nonnegative().max(1000000).optional()
+    }).refine(r=>r.mode==='manual'||!!r.candidate).optional(),
     sharedRequests:z.int().min(0).max(100000000).optional(),
     recoveries:z.int().min(0).max(2).optional(),
     voteMinutes:z.int().positive().max(43200).optional(),

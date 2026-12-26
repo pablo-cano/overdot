@@ -38,6 +38,10 @@
     "send": "Avisar a responsables"
   },
   "Team": {
+    "routing": "Selección de modelo para tareas de texto independientes",
+    "mode": "Manual · Calidad · Velocidad · Coste estimado · Equilibrado",
+    "candidate": "ID del modelo alternativo del mismo proveedor",
+    "prices": "USD por millón de tokens a tarifa mixta · actual / alternativo",
     "extra": "ID del flujo · ID de plantilla · ID de aplicación",
     "extended": "Tokens de entrada · Tokens de salida · Solicitudes compartidas · Recuperaciones",
     "admission": "Política cumplida",

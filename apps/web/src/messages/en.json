@@ -38,6 +38,10 @@
     "send": "Flag for managers"
   },
   "Team": {
+    "routing": "Model routing for standalone text tasks",
+    "mode": "Manual · Quality · Speed · Estimated cost · Balanced",
+    "candidate": "Alternative model ID from the same provider",
+    "prices": "Blended USD per million tokens · current / alternative",
     "extra": "Workflow ID · Blueprint ID · Application ID",
     "extended": "Input tokens · Output tokens · Shared requests · Recoveries",
     "admission": "Policy check passed",

@@ -1,3 +1,4 @@
+import {routeText} from './routing';
 import {receiptView} from './knowledge';
 import { boardLanes, statesInLane, type BoardLane, type TaskFailure, attachmentIds, codingProvider, type DocumentFormat, type Locale, type ProjectScope, type ModelPermission, type TaskSnapshot, type TaskState, type TaskSummary, executionLimits, researchUrlsSchema, scheduleDays, scheduleSchema } from '@overdot/core';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
@@ -110,9 +111,12 @@ export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: 
         const managed = !budget?.isolated&&!budget?.preview&&!values.eventData && !budget?.trial && !publicResearch && !isolatedFiles && (agent.provider !== 'deterministic' || maxChildren > 0);
         const catalogConnection = managed ? await snapshotToolConnection(tx, ownerId, values.agentId, 'read_catalog') : null;
         const reviewConnection = managed ? await snapshotToolConnection(tx, ownerId, values.agentId, 'stage_review') : null;
+        const route=!budget&&!schedule&&!coding&&!publicResearch&&!isolatedFiles&&!request.conversationId&&
+          !project?.includeKnowledge&&!catalogConnection&&!reviewConnection&&!maxChildren ?
+          await routeText(tx,ownerId,values.agentId,project?.projectId??null,values.locale,agent,permits):undefined;
         const [task] = await tx.insert(tasks).values({
           ...request,rehearsal:!!(budget?.preview||budget?.isolated), combined:!!combine, ...scopeColumns(project), ownerId, agentName: agent.name, provider: agent.provider, instructions: agent.instructions, skills: budget?.omitSkills ? [] : budget?.trial ? [budget.trial] : agent.skills,
-          model: agent.model, reasoningEffort: agent.reasoningEffort, catalogConnection, reviewConnection, title: taskTitle(values.objective),
+          model: route?.model??agent.model, reasoningEffort: agent.reasoningEffort, catalogConnection, reviewConnection, title: taskTitle(values.objective),
           ...(coding && { codingConsentId: coding.repositoryId, codingConsentAgentId: coding.agentId, includeRepositoryKnowledge: coding.includeRepositoryKnowledge }),
           collaborators, maxChildren, toolLimit: Math.min(agent.toolLimit, budget?.toolLimit ?? executionLimits.toolCalls), deadlineAt: maxChildren && !schedule ? sql`${wallTime} + ${executionLimits.treeMinutes} * interval '1 minute'` : null,
           ...(schedule && { state: 'scheduled' as const, scheduledFor: new Date(schedule.runAt), scheduleZone: schedule.timeZone, availableAt: new Date(schedule.runAt) }),
@@ -122,6 +126,7 @@ export async function enqueueTask(tx: TaskTransaction, ownerId: string, values: 
           if (!duplicate) throw new Error('Task request conflict has no visible row.');
           return duplicate;
         }
+        if(route)await tx.execute(sql`update task set model_route=${JSON.stringify(route)}::jsonb where id=${task.id} and owner_id=${ownerId}`);
         await recordTaskEvent(tx, task.id, { kind: schedule ? 'scheduled' : 'queued' });
         return task;
 }

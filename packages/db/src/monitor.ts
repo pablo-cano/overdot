@@ -4,6 +4,7 @@ import type { Database } from './database';
 
 type Sample={
   id:string; title:string; state:TaskState; createdAt:string; scheduledFor:string|null; finishedAt:string|null;
+  route:null|{original:string;candidate:string;model:string;mode:string;matched:number};
   admission:null|{reason:string|null;rules:{scope:string;revision:number}[]};
   events:TaskSnapshot['events']; meter:{count:number;usage:ModelUsage|null}[];
   reviewAt:string|null; revision:number|null; now:string; ready:string|null;
@@ -12,14 +13,14 @@ type Sample={
 export async function monitor(db:Database,owner:string,personal:boolean,operator:boolean) {
   const {rows}=await db.execute<Sample>(sql`
     with sample as materialized (
-      select t.id,t.title,t.state,t.admission,t.created_at,t.scheduled_for,t.finished_at,t.coding_budget,t.available_at,w.revision,w.id chain
+      select t.id,t.title,t.state,t.model_route,t.admission,t.created_at,t.scheduled_for,t.finished_at,t.coding_budget,t.available_at,w.revision,w.id chain
       from task t left join work_chain w on ${personal} and w.owner_id=t.owner_id and w.current_task=t.id and w.status='waiting'
       where t.owner_id=${owner}
       order by (w.id is not null or t.state='awaiting_approval') desc,
         (t.finished_at is null) desc,case when t.state='queued' then t.available_at end asc nulls last,
         t.created_at desc,t.id limit 30
     )
-    select t.id,t.title,t.state,t.admission,t.created_at::text "createdAt",t.finished_at::text "finishedAt",
+    select t.id,t.title,t.state,t.model_route route,t.admission,t.created_at::text "createdAt",t.finished_at::text "finishedAt",
       t.scheduled_for::text "scheduledFor",statement_timestamp()::text as now,
       case when t.state='queued' then t.available_at::text end ready,t.revision,
       (select max(recorded_at)::text from workflow_history where owner_id=${owner} and chain_id=t.chain and kind='review') "reviewAt",
@@ -77,7 +78,7 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;
     const event=row.events.at(-1);
-    return {signal:progressSignal(row,Date.parse(row.now)),admission:row.admission,id:row.id,title:row.title,state:row.state,review:age(row.reviewAt),ready:age(row.ready),time,
+    return {route:row.route,signal:progressSignal(row,Date.parse(row.now)),admission:row.admission,id:row.id,title:row.title,state:row.state,review:age(row.reviewAt),ready:age(row.ready),time,
       event:row.revision!==null?'w'+row.revision:event?'e'+event.id:undefined,usage:usageSummary(row.meter)};
   })};
 }

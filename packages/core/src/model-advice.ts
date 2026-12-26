@@ -52,9 +52,21 @@ export function compareModels(
           )
         : null;
     const speed = mean(complete.map((r) => r.ms));
-    const tokens = mean(complete.map((r) => (r.input === null || r.output === null ? null : r.input + r.output)));
+    const tokens = mean(
+      complete.map((r) => (r.input === null || r.output === null ? null : r.input + r.output)),
+    );
     const quality = passed / samples.length;
-    return { name, real, count: samples.length, complete: complete.length, passed, quality, speed, cost, tokens };
+    return {
+      name,
+      real,
+      count: samples.length,
+      complete: complete.length,
+      passed,
+      quality,
+      speed,
+      cost,
+      tokens,
+    };
   });
   const available = rows.filter((r) => r.real);
   const order = available
@@ -72,4 +84,54 @@ export function compareModels(
       ? best.name
       : null;
   return { rows, suggested };
+}
+
+export type RoutingPolicy = {
+  mode: 'manual' | 'speed' | 'quality' | 'balanced' | 'cost';
+  candidate?: string;
+  currentRate?: number;
+  candidateRate?: number;
+};
+type Observation = { model: string; caseId: string; pass: boolean; ms: number; tokens: number | null };
+export function chooseObservedModel(current: string, policy: RoutingPolicy, observations: Observation[]) {
+  const candidate = policy.candidate;
+  const stay = { model: current, mode: policy.mode, candidate, matched: 0 };
+  if (!candidate || candidate === current || policy.mode === 'manual') return stay;
+  const buckets = new Map<string, Map<string, Observation>>();
+  for (const sample of observations) {
+    if (sample.ms < 0 || ![candidate, current].includes(sample.model)) continue;
+    const samples = buckets.get(sample.caseId) ?? new Map<string, Observation>();
+    if (!samples.has(sample.model)) samples.set(sample.model, sample);
+    buckets.set(sample.caseId, samples);
+  }
+  const pairs = [...buckets.values()].filter((pair) => pair.size === 2);
+  if (pairs.length < 3) return { ...stay, matched: pairs.length };
+  const metrics = (model: string, rate?: number) => {
+    const samples = pairs.map((pair) => pair.get(model)!);
+    return {
+      passed: samples.filter((s) => s.pass).length,
+      ms: samples.reduce((n, s) => n + s.ms, 0),
+      cost:
+        rate !== undefined && samples.every((s) => s.tokens !== null)
+          ? samples.reduce((n, s) => n + (s.tokens! * rate) / 1e6, 0)
+          : null,
+    };
+  };
+  const a = metrics(current, policy.currentRate),
+    b = metrics(candidate, policy.candidateRate);
+  const faster = b.ms < a.ms;
+  const cheaper = b.cost !== null && a.cost !== null && b.cost < a.cost;
+  const win =
+    b.passed > 0 &&
+    b.passed >= a.passed &&
+    (policy.mode === 'quality'
+      ? b.passed > a.passed
+      : policy.mode === 'speed'
+        ? faster
+        : policy.mode === 'cost'
+          ? cheaper
+          : b.passed > a.passed
+            ? b.ms <= a.ms
+            : faster && cheaper);
+  return { ...stay, model: win ? candidate : current, matched: pairs.length, current: a, alternative: b };
 }
