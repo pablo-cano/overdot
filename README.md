@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.8.12/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.9.6/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.8.12"><strong>Downloads · 0.8.12 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.9.6"><strong>Downloads · 0.9.6 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -38,29 +38,23 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
-## What’s new in 0.8.12
+## What’s new in 0.9.6
 
-**“Both answers say A closed 21 of 24 tickets and B closed 22. Did they pick the same winner?”** In Learning, compare the replies with the expected result and open each task to check the evidence before choosing a revision.
+**Did the invoice say 1090 or 109O?** Compare a field with its original PDF line. Correct the last character, ask a second agent to check the result and save the example for the next revision.
 
-[Community 0.8.12](https://github.com/pablo-cano/overdot/releases/tag/v0.8.12) combines four milestones in one unsigned preview.
+[Community 0.9.6](https://github.com/pablo-cano/overdot/releases/tag/v0.9.6) combines seven milestones in one unsigned preview. Use Advanced in your personal workspace.
 
 | Milestone | What you can do |
 | --- | --- |
-| 0.8.9 · [PDF excerpts](https://overdot.dev/docs/documents) | Ask about a figure at the end of a page. Dot looks for nearby search terms and labels the excerpt with its page number. Check the original to verify the figure. |
-| 0.8.10 · [Repeated reads](https://overdot.dev/docs/tasks) | See why a repeated catalog lookup or word count stopped. Check the input and last result before retrying. |
-| 0.8.11 · [Compare revisions](https://overdot.dev/docs/trials) | Check an expected winner, amount, unit, page marker or controlled call. Missing evidence stays unknown. |
-| 0.8.12 · [Upgrade](https://overdot.dev/docs/installation) | Keep your existing view and compare signed amounts with locale-specific decimal and thousands separators. |
+| 0.9.0 · [Documents](https://overdot.dev/docs/documents) | Review conflicting values on a page and export JSON, CSV or XLSX. |
+| 0.9.1 · [Learning](https://overdot.dev/docs/trials) | Save corrected answers and compare revisions on the same cases. |
+| 0.9.2 · [Context](https://overdot.dev/docs/map) | Prioritize project notes, exclude sources and limit reference bytes. |
+| 0.9.3 · [Replay](https://overdot.dev/docs/replay) | Start a new run at a checked step while preserving the original. |
+| 0.9.4 · [Model choice](https://overdot.dev/docs/monitor) | Compare equivalent observations, usage, time and estimated cost. |
+| 0.9.5 · [Blueprints](https://overdot.dev/docs/store) | Adapt a completed process to new inputs. Share its structure without private prompts. |
+| 0.9.6 · [Reviewed workflows](docs/operations/workflows.md) | Follow the whole process with the same approvals and evidence in six languages. |
 
-<details>
-<summary>Compare two answers in Learning</summary>
-
-![A sample comparison with two agents and the expected number of closed tickets](apps/web/public/guide/en/evaluations.jpg)
-
-[Follow the example](https://overdot.dev/docs/evaluations)
-
-</details>
-
-[See the roadmap](https://overdot.dev/roadmap#history) · [Read the release notes](https://github.com/pablo-cano/overdot/releases/tag/v0.8.12)
+[See the roadmap](https://overdot.dev/roadmap#history) · [Read the release notes](https://github.com/pablo-cano/overdot/releases/tag/v0.9.6)
 
 ## Try Atlas without a key
 
@@ -90,7 +84,7 @@ Chat and tasks share the project’s request limit. When only one request remain
 
 If an independent review needs another attempt, open the recovered task in **Office**. Follow its source to the result chosen for that step. The task board counts all matches and loads the six most recent cards per column.
 
-**Upgrading to 0.8.12?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately.
+**Upgrading to 0.9.6?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately. An upgrade from 0.8.12 applies seven migrations. Restore the earlier backup with the original build to roll back.
 
 [Tasks](https://overdot.dev/docs/tasks) · [Protected actions](https://overdot.dev/docs/approvals) · [System monitor](https://overdot.dev/docs/monitor) · [Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
 
@@ -126,13 +120,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.8.12/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.9.6/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.8.12) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Upgrading from 0.8.8 applies two migrations for the new stop reason and optional tool evidence in Learning. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.9.6) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Upgrading from 0.8.8 applies two migrations for the new stop reason and optional tool evidence in Learning. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.8.12/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.8.12/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.9.6/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.9.6/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
