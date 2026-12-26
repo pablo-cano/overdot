@@ -44,7 +44,7 @@ jobs:
           corepack pnpm exec tsc --noEmit --incremental false
           node --import tsx --test packages/core/src/trial.test.ts packages/db/src/artifacts.test.ts apps/web/src/components/trial-label.test.ts apps/web/src/lib/official-store.test.ts
           node deployment/personal/check.mjs
-          node --import tsx --test deployment/community/updates.test.mjs deployment/desktop/assistant.test.cjs deployment/desktop/archive.test.cjs deployment/desktop/openrouter.test.mjs
+          node --import tsx --test deployment/community/updates.test.mjs deployment/desktop/assistant.test.cjs deployment/desktop/archive.test.cjs deployment/desktop/openrouter.test.mjs scripts/provider-contracts.test.mjs
           node apps/web/src/setup/build.mjs "$RUNNER_TEMP/START.html" --github
       - name: Build Community
         run: corepack pnpm build
