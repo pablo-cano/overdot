@@ -62,9 +62,10 @@ type Chain = Thread & {
 };
 const validVote = sql`not exists(select from task_policy p where p.owner_id=w.owner_id and p.scope='workspace'
   and v.created_at + (p.limits->>'voteMinutes')::int * interval '1 minute' <= statement_timestamp())`;
+export const currentVote = sql`${validVote} and exists(select from workspace ws join organization org on org.id=ws.organization_id where ws.owner_id=w.owner_id and (org.owner_id=v.reviewer or exists(select from organization_member m where m.organization_id=org.id and m.account_id=v.reviewer and m.role='admin')))`;
 const candidate = sql`select w.id,(select result from device_review d where d.chain_id=w.id and d.owner_id=w.owner_id and d.task_id=w.current_task) device,
  exists(select from device_review d where d.chain_id=w.id and d.owner_id=w.owner_id and d.task_id=w.current_task and d.finished is null) "devicePending",w.escalated_by is not null escalated,w.coordinator,w.quorum,(select name from "user" where id=w.coordinator) captain,
- array(select u.name from workflow_vote v join "user" u on u.id=v.reviewer where v.chain_id=w.id and v.revision=w.revision and v.approved and ${validVote} and exists(select from workspace ws join organization org on org.id=ws.organization_id where ws.owner_id=w.owner_id and (org.owner_id=v.reviewer or exists(select from organization_member m where m.organization_id=org.id and m.account_id=v.reviewer and m.role='admin')))) reviewers,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
+ array(select u.name from workflow_vote v join "user" u on u.id=v.reviewer where v.chain_id=w.id and v.revision=w.revision and v.approved and ${currentVote}) reviewers,w.owner_id as owner,w.agent_id as agent,w.plan,w.blueprint_id blueprint,w.blueprint_revision "blueprintRevision",w.replay_of "replayOf",w.replay_step "replayStep",w.previous_prompt "previousPrompt",
  exists(select from atlas_run r where r.id=w.id) atlas,
  array(select g.name from jsonb_array_elements(w.plan) with ordinality as p(step,n)
    left join agent g on g.owner_id=w.owner_id and g.id=coalesce((p.step->>'executor')::uuid,w.agent_id) order by p.n) as names,

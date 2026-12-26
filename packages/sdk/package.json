@@ -1,6 +1,6 @@
 {
   "name": "@overdot/sdk",
-  "version": "0.9.10",
+  "version": "0.9.15",
   "private": true,
   "type": "module",
   "license": "MIT",

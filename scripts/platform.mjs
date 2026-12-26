@@ -70,17 +70,26 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
   assert.deepEqual(await run(choice, reviewer), { id });
   assert.equal(await run(choice, reviewer), 'revisionConflict');
   assert.equal((await view()).status, 'waiting');
-  assert.ok(await policies(db,owner,actor,{...rule,revision:1,limits:{...rule.limits,quorum:2,voteMinutes:30}}));
-  assert.equal(await run(choice,third),'revisionConflict');
-  choice.revision=(await view()).revision;
-  assert.deepEqual(await run(choice,third),{id});
-  await rows("update workflow_vote set created_at=now()-interval '31 minutes' where chain_id=$1 and revision=$2",[id,choice.revision]);
-  assert.deepEqual(await run(choice,reviewer),{id});
-  assert.equal((await view()).status,'waiting');
-  assert.equal(await run(choice,third),'revisionConflict');
-  choice.revision=(await view()).revision;
-  assert.deepEqual(await Promise.all([run(choice,reviewer),run(choice,third)]),[{id},{id}]);
-  assert.ok(await policies(db,owner,actor,{...rule,revision:2}));
+  assert.ok(
+    await policies(db, owner, actor, {
+      ...rule,
+      revision: 1,
+      limits: { ...rule.limits, quorum: 2, voteMinutes: 30 },
+    }),
+  );
+  assert.equal(await run(choice, third), 'revisionConflict');
+  choice.revision = (await view()).revision;
+  assert.deepEqual(await run(choice, third), { id });
+  await rows(
+    "update workflow_vote set created_at=now()-interval '31 minutes' where chain_id=$1 and revision=$2",
+    [id, choice.revision],
+  );
+  assert.deepEqual(await run(choice, reviewer), { id });
+  assert.equal((await view()).status, 'waiting');
+  assert.equal(await run(choice, third), 'revisionConflict');
+  choice.revision = (await view()).revision;
+  assert.deepEqual(await Promise.all([run(choice, reviewer), run(choice, third)]), [{ id }, { id }]);
+  assert.ok(await policies(db, owner, actor, { ...rule, revision: 2 }));
   await execute();
   assert.equal((await view()).status, 'done');
   assert.equal((await flowView(db, other)).chains.length, 0);
@@ -113,10 +122,29 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
         res.end(JSON.stringify(reply ?? {}));
         return;
       }
-      const result = await v1(db, { permit: async () => permit, store: localArtifactStore(root) }, request, (r) =>
-        r.json(),
+      const result = await v1(
+        db,
+        { permit: async () => permit, store: localArtifactStore(root) },
+        request,
+        (r) => r.json(),
       );
-      res.writeHead(result.status, { 'content-type': 'application/json' });
+      if (req.headers.accept === 'text/event-stream' && result.status === 200) {
+        const { streamStatus } = await import('@overdot/db/workspace');
+        const { streamSnapshots } = await import('../apps/web/src/server/status-stream.ts');
+        const next = () => streamStatus(db, request);
+        const stream = streamSnapshots(request, await next(), next);
+        res.writeHead(stream.status, { ...Object.fromEntries(stream.headers), ...result.headers });
+        const reader = stream.body.getReader();
+        res.on('close', () => reader.cancel().catch(() => {}));
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          res.write(chunk.value);
+        }
+        res.end();
+        return;
+      }
+      res.writeHead(result.status, { 'content-type': 'application/json', ...result.headers });
       res.end(JSON.stringify(result.data));
     } catch {
       res.writeHead(500);
@@ -129,7 +157,11 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     const http = async (path, data, key = token, nonce = uuid()) => {
       const res = await fetch(base + '/api/v1/' + path, {
         method: data ? 'POST' : 'GET',
-        headers: { authorization: 'Bearer ' + key, 'idempotency-key': nonce, 'content-type': 'application/json' },
+        headers: {
+          authorization: 'Bearer ' + key,
+          'idempotency-key': nonce,
+          'content-type': 'application/json',
+        },
         body: JSON.stringify(data),
       });
       return { status: res.status, ...(await res.json()) };
@@ -156,7 +188,10 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     assert.equal((await http('tasks', body, restricted.token)).status, 403);
     assert.ok((await apps(db, owner, actor)).log.some((l) => l.status === 403));
     const projectId = uuid();
-    await rows("insert into project(id,owner_id,name,objective) values ($1,$2,'North','Read')", [projectId, owner]);
+    await rows("insert into project(id,owner_id,name,objective) values ($1,$2,'North','Read')", [
+      projectId,
+      owner,
+    ]);
     const doc = await http('documents', { projectId, text: 'Sample document' });
     assert.equal(doc.status, 200);
     assert.equal((await http('documents/' + doc.id)).text, 'Sample document');
@@ -195,7 +230,9 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     const controller = new AbortController();
     controller.abort();
     await assert.rejects(sdk.agents.list(undefined, { signal: controller.signal }));
-    const { scaffold, packageFiles, simulate, manifest } = await import('../packages/extension-sdk/src/index.ts');
+    const { scaffold, packageFiles, simulate, manifest } = await import(
+      '../packages/extension-sdk/src/index.ts'
+    );
     const ext = scaffold('invoice_check');
     assert.equal(simulate(ext, 'example'), '1090 EUR');
     assert.ok(!manifest.safeParse({ ...ext, command: 'invalid' }).success);
@@ -214,7 +251,10 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     assert.equal(claim.id, created.id);
     assert.equal(claim.skills[0].name, recipe.skills[0].name);
     assert.ok((await sdk.tasks.wait(created.id)).result);
-    console.log('SDK cancellation, extension validation, Store review, skill assignment and task result passed');
+    assert.equal((await sdk.tasks.waitAll([created.id, a.id])).length, 2);
+    console.log(
+      'SDK cancellation, extension validation, Store review, skill assignment and task result passed',
+    );
     const { blueprintView } = await import('@overdot/db/workspace');
     const template = uuid();
     const part = {
@@ -238,7 +278,13 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
       ],
       steps: [
         part,
-        { ...part, role: 'Audit', prompt: 'Verify the supplied evidence for $value1', source: 1, review: true },
+        {
+          ...part,
+          role: 'Audit',
+          prompt: 'Verify the supplied evidence for $value1',
+          source: 1,
+          review: true,
+        },
       ],
     };
     const save = { action: 'saveBlueprint', definition, id: template, revision: 0 };
@@ -274,7 +320,13 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
       snapshot = await sdk.workflows.get(workflow);
       assert.equal(
         await run(
-          { action: 'decision', id: workflow, approve: true, task: snapshot.taskId, revision: snapshot.revision },
+          {
+            action: 'decision',
+            id: workflow,
+            approve: true,
+            task: snapshot.taskId,
+            revision: snapshot.revision,
+          },
           reviewer,
         ),
         'busy',
@@ -292,13 +344,34 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
         });
       assert.deepEqual(
         await run(
-          { action: 'decision', id: workflow, approve: true, task: snapshot.taskId, revision: snapshot.revision },
+          {
+            action: 'decision',
+            id: workflow,
+            approve: true,
+            task: snapshot.taskId,
+            revision: snapshot.revision,
+          },
           reviewer,
         ),
         { id: workflow },
       );
-      assert.equal((await sdk.workflows.get(workflow)).state, 'waiting');
-      assert.deepEqual(await run({action:'decision',id:workflow,approve:true,task:snapshot.taskId,revision:snapshot.revision},third),{id:workflow});
+      const pending = await sdk.workflows.wait(workflow);
+      assert.equal(pending.state, 'waiting');
+      assert.equal(pending.votes, 1);
+      assert.equal(pending.quorum, 2);
+      assert.deepEqual(
+        await run(
+          {
+            action: 'decision',
+            id: workflow,
+            approve: true,
+            task: snapshot.taskId,
+            revision: snapshot.revision,
+          },
+          third,
+        ),
+        { id: workflow },
+      );
       const second = await execute();
       const [{ event_data }] = await rows('select event_data from task where id=$1', [second.id]);
       assert.equal(event_data.deviceCounts?.words, amount === '10' ? 3 : undefined);
@@ -345,7 +418,10 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
     assert.equal((await http('agents')).status, 401);
     assert.equal((await http('tasks/' + a.id, undefined, rotated)).state, 'completed');
     await rows('update external_app set window_at=now(),calls=60 where id=$1', [app]);
-    assert.equal((await http('agents', undefined, rotated)).status, 429);
+    const limited = await fetch(base + '/api/v1/agents', { headers: { authorization: 'Bearer ' + rotated } });
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get('retry-after')) > 0);
+    assert.equal(limited.headers.get('x-ratelimit-remaining'), '0');
     await rows("update external_app set expires=now()-interval '1 minute' where id=$1", [app]);
     assert.equal((await http('agents', undefined, rotated)).status, 401);
     await apps(db, owner, actor, { action: 'revoke', id: app });

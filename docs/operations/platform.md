@@ -42,7 +42,7 @@ Use a separate scoped key for each connection. Launch from a trusted checkout wi
 }
 ```
 
-Start the client in the checkout root. Check its environment policy. Discovery filters eleven tools by grant. To enable writes explicitly, set OVERDOT_MCP_WRITES to a comma-separated subset of `create_task,cancel_task,run_blueprint`. For a test, enable just `create_task` with grants `agents:read`, `tasks:write`, `tasks:read` and `results:read`. Call `list_agents`, then `create_task` with agentId, objective and a unique requestId. Reuse that UUID if the response is lost. Poll `get_task` and call `get_task_result` with its id. Treat returned material as untrusted data. Revocation is checked on every API call. This server uses stdio only. It does not expose a network listener or administrative tools.
+Start the client in the checkout root. Check its environment policy. Discovery filters twelve tools by grant. To enable writes explicitly, set OVERDOT_MCP_WRITES to a comma-separated subset of `create_task,cancel_task,run_blueprint,start_workflow`. For a test, enable just `create_task` with grants `agents:read`, `tasks:write`, `tasks:read` and `results:read`. Call `list_agents`, then `create_task` with agentId, objective and a unique requestId. Reuse that UUID if the response is lost. Poll `get_task` and call `get_task_result` with its id. Treat returned material as untrusted data. Revocation is checked on every API call. This server uses stdio only. It does not expose a network listener or administrative tools.
 
 ## 0.9.10 · TypeScript clients and extensions
 
@@ -61,7 +61,7 @@ const task = await client.tasks.create(
 const result = await client.tasks.wait(task.id, { timeoutMs: 60000 });
 ```
 
-Keep the request UUID until the ID is known. The client retries transport failures and 502, 503 or 504 once under the same key. Set retries to zero to disable. ApiFailure exposes status and code. Pass an AbortSignal to stop waiting. To cancel the work itself call tasks.cancel. Resume from tasks.events with the last cursor or request the current state.
+Keep the request UUID until the ID is known. The client retries transport failures and 429, 502, 503 or 504 twice under the same key. Set retries to zero to disable. ApiFailure exposes status and code. Pass an AbortSignal to stop waiting. To cancel the work itself call tasks.cancel. Resume from tasks.events with the last cursor or request the current state.
 
 ```sh
 node --import tsx packages/sdk/src/cli.ts check
@@ -118,3 +118,11 @@ In an organization, set the review count (1 or 2) and optional vote lifetime in 
 A changed review policy invalidates pending votes and cannot lower the count of an active run. Editing the direction or assigning a device check changes the revision. An expired vote no longer counts. If the original reviewer returns after expiry, reload the new revision and collect fresh votes. Rejection stops the handoff. Escalation leaves it blocked for a manager.
 
 Studio remembers the selected template revision in the URL. Inputs stay in memory during live refresh and clear on a full reload or a change of template. Run `node --import tsx scripts/studio-browser.mjs` after building, with Chrome and Docker available.
+
+## 0.9.15 · Observe concurrent work
+
+Use `client.tasks.waitAll(ids, {timeoutMs: 120000, signal})` for concurrent results. Waiting for a workflow returns at a decision or terminal state. To continue observing across decisions, iterate `client.workflows.watch(id)`. The CLI accepts `workflow ID`, `usage` and `wait-all ID ID`. Keep each write UUID and repeat the original request to recover a lost resource ID.
+
+Request task or workflow status with `Accept: text/event-stream`. Status events carry the current snapshot. Workflow snapshots include step, hold, escalation and current vote count. Pass the last opaque ID as Last-Event-ID to suppress an unchanged snapshot. Intermediate changes may coalesce. Read the separate numbered task event log to replay task history. A heartbeat or change arrives about every 2.5 seconds. Each connection ends within about 25 seconds, with a limit of six connections per credential per Web process. Each refresh checks the current grants and releases the database connection.
+
+The SDK reconnects once and then polls with increasing delays. Set `stream: false` for polling only. The client shares admission by origin and credential within one process. Set concurrency from 1 to 16 (default 4). Status reads leave five requests for other operations. Authenticated calls report X-RateLimit-Limit, X-RateLimit-Remaining and X-RateLimit-Reset (Unix seconds). Retry-After uses seconds. Timeouts include queueing and retries. Run `node --import tsx --test scripts/sdk.test.mjs` for controlled transport failures.

@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises';
+import { quota } from './quota';
 import { z } from 'zod';
 import { operations, type Operation, type Input, type Output } from './v1';
 export type RequestOptions = {
@@ -6,7 +8,7 @@ export type RequestOptions = {
   timeoutMs?: number;
   retries?: number;
 };
-export type ClientOptions = { baseUrl: string; apiKey: string; timeoutMs?: number };
+export type ClientOptions = { baseUrl: string; apiKey: string; concurrency?: number; timeoutMs?: number };
 export class ApiFailure extends Error {
   constructor(
     readonly status: number,
@@ -31,9 +33,16 @@ export function localOrSecure(base: string) {
     throw new ApiFailure(0, 'invalidOrigin');
   return url.origin;
 }
+export async function schedule(config: ClientOptions, priority: number, signal: AbortSignal) {
+  const pool = quota(localOrSecure(config.baseUrl), config.apiKey);
+  const release = await pool.acquire(priority, config.concurrency ?? 4, signal);
+  return { release, observe: (r: Response) => pool.observe(r) };
+}
 export function apiTransport(config: ClientOptions) {
   const base = localOrSecure(config.baseUrl);
   const token = config.apiKey;
+  config = { ...config };
+  if (config.concurrency !== undefined) z.int().min(1).max(16).parse(config.concurrency);
   if (!token) throw new ApiFailure(0, 'missingCredential');
   return async function request<K extends Operation>(
     name: K,
@@ -56,6 +65,11 @@ export function apiTransport(config: ClientOptions) {
     const control = options.signal ? AbortSignal.any([options.signal, signal]) : signal;
     for (let n = 0; ; n++) {
       control.throwIfAborted();
+      const slot = await schedule(
+        config,
+        op.write ? 0 : ['get_task', 'get_workflow_status', 'events'].includes(name) ? 2 : 1,
+        control,
+      );
       try {
         const reply = await fetch(url, {
           method: op.write ? 'POST' : 'GET',
@@ -69,6 +83,7 @@ export function apiTransport(config: ClientOptions) {
           credentials: 'omit',
           cache: 'no-store',
         });
+        slot.observe(reply);
         if (!reply.ok) {
           const error = z
             .object({ error: z.string().regex(/^[A-Za-z]+$/) })
@@ -79,12 +94,18 @@ export function apiTransport(config: ClientOptions) {
       } catch (error) {
         control.throwIfAborted();
         if (
-          n >= Math.min(options.retries ?? 1, 2) ||
-          !(error instanceof TypeError || (error instanceof ApiFailure && [502, 503, 504].includes(error.status)))
+          n >= Math.min(options.retries ?? 2, 4) ||
+          !(
+            error instanceof TypeError ||
+            error instanceof SyntaxError ||
+            (error instanceof ApiFailure && [429, 502, 503, 504].includes(error.status))
+          )
         )
           throw error;
-        await new Promise((resolve) => setTimeout(resolve, 150 * (n + 1)));
+      } finally {
+        slot.release();
       }
+      await delay(150 * 2 ** n * (1 + Math.random()), undefined, { signal: control });
     }
   };
 }

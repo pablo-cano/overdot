@@ -119,7 +119,10 @@ export const operations = {
     'blueprints',
     'blueprints:read',
     page,
-    z.strictObject({ items: z.array(named.extend({ revision: z.number(), steps: z.number() })), ...continuation }),
+    z.strictObject({
+      items: z.array(named.extend({ revision: z.number(), steps: z.number() })),
+      ...continuation,
+    }),
   ),
   run_blueprint: operation(
     'blueprints/{id}/runs',
@@ -163,6 +166,19 @@ export type Operation = keyof typeof operations;
 export type Input<K extends Operation> = z.infer<(typeof operations)[K]['input']>;
 export type Output<K extends Operation> = z.infer<(typeof operations)[K]['output']>;
 
+export const statusStream = z.object({
+  id,
+  state: z.string(),
+  attempt: z.number().optional(),
+  step: z.number().optional(),
+  taskId: id.optional(),
+  revision: z.number().optional(),
+  quorum: z.number().optional(),
+  votes: z.number().optional(),
+  held: z.boolean().optional(),
+  escalated: z.boolean().optional(),
+});
+export type StreamStatus = z.infer<typeof statusStream>;
 export function openAPI() {
   const paths: Record<string, Record<string, unknown>> = {};
   for (const [operationId, op] of Object.entries(operations)) {
@@ -184,13 +200,36 @@ export function openAPI() {
     else
       for (const [name, value] of Object.entries(schema.properties ?? {}))
         parameters.push({ name, in: 'query', schema: value });
+    const streaming = ['get_task', 'get_workflow_status'].includes(operationId);
+    if (streaming) parameters.push({ name: 'Last-Event-ID', in: 'header', schema: { type: 'string' } });
     (paths[path] ??= {})[op.write ? 'post' : 'get'] = {
       operationId,
       parameters,
       description: op.scope ?? 'Authenticated application',
       ...(op.write && { requestBody: { required: true, content: { 'application/json': { schema } } } }),
       responses: {
-        200: { description: 'Success', content: { 'application/json': { schema: z.toJSONSchema(op.output) } } },
+        200: {
+          description: 'Success',
+          headers: Object.fromEntries(
+            ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset'].map((k) => [
+              k,
+              { schema: { type: 'integer' } },
+            ]),
+          ),
+          content: {
+            'application/json': { schema: z.toJSONSchema(op.output) },
+            ...(streaming && {
+              'text/event-stream': {
+                schema: {
+                  type: 'string',
+                  description: 'Status snapshots with an opaque ID and heartbeat comments',
+                },
+                'x-status-schema': z.toJSONSchema(statusStream),
+              },
+            }),
+          },
+        },
+        429: { description: 'Quota exceeded', headers: { 'Retry-After': { schema: { type: 'integer' } } } },
         default: {
           description: 'Request failed',
           content: { 'application/json': { schema: z.toJSONSchema(z.object({ error: z.string() })) } },

@@ -14,12 +14,20 @@ import type { Database } from './database';
 import type { TaskTransaction } from './task-storage';
 import { lockWorkspaceManager } from './workspace-authority';
 import { enqueueTask, taskRepository } from './tasks';
-import { startFlow } from './flows';
+import { currentVote, startFlow } from './flows';
 import { artifactRepository } from './artifacts';
 import type { ArtifactStore } from '@overdot/core';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
-type App = { id: string; label: string; owner: string; actor: string; grants: Grant[]; calls: number };
+type App = {
+  id: string;
+  label: string;
+  owner: string;
+  actor: string;
+  grants: Grant[];
+  reset: number;
+  calls: number;
+};
 const perMinute = 60;
 export async function apps(db: Database, owner: string, actor: string, change?: KeyChange) {
   return db.transaction(async (tx) => {
@@ -71,19 +79,35 @@ export async function externalCall(
     const [app] = (
       await tx.execute<App>(sql`update external_app set calls=case when window_at<=now()-interval '1 minute' then 1 else least(61,calls+1) end,
     window_at=case when window_at<=now()-interval '1 minute' then now() else window_at end
-    where digest=${digest} and revoked is null and expires>clock_timestamp() returning id,label,owner_id as owner,actor,grants,calls`)
+    where digest=${digest} and revoked is null and expires>clock_timestamp() returning id,label,owner_id as owner,actor,grants,calls,(ceil(extract(epoch from window_at))+60)::float8 as reset`)
     ).rows;
     if (!app) return fail(401, 'unauthenticated');
     const op = operations[name];
     const finish = async (result: ReturnType<typeof ok>) => {
       await audit(tx, app.id, name, result.status);
-      return result;
+      return {
+        ...result,
+        headers: {
+          'x-ratelimit-limit': String(perMinute),
+          'x-ratelimit-remaining': String(Math.max(0, perMinute - app.calls)),
+          'x-ratelimit-reset': String(app.reset),
+          ...(result.status === 429 && {
+            'retry-after': String(Math.max(1, Number(app.reset) - Math.floor(Date.now() / 1000))),
+          }),
+        },
+      };
     };
     if (app.calls > perMinute) return finish(fail(429, 'rateLimited'));
-    if (!(await lockWorkspaceManager(tx, app.owner, app.actor)) || (op.scope && !app.grants.includes(op.scope)))
+    if (
+      !(await lockWorkspaceManager(tx, app.owner, app.actor)) ||
+      (op.scope && !app.grants.includes(op.scope))
+    )
       return finish(fail(403, 'forbidden'));
     const parsed = op.input.safeParse(args);
-    if (!parsed.success || (op.write && (!nonce || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(nonce))))
+    if (
+      !parsed.success ||
+      (op.write && (!nonce || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(nonce)))
+    )
       return finish(fail(400, 'invalid'));
     const fingerprint = hash(JSON.stringify([name, parsed.data]));
     if (op.write) {
@@ -93,7 +117,9 @@ export async function externalCall(
         )
       ).rows;
       if (prior)
-        return finish(prior.digest === fingerprint ? ok({ id: prior.resource }) : fail(409, 'idempotencyConflict'));
+        return finish(
+          prior.digest === fingerprint ? ok({ id: prior.resource }) : fail(409, 'idempotencyConflict'),
+        );
     }
     try {
       const result = await tx.transaction(async (nested) => {
@@ -113,7 +139,13 @@ export async function externalCall(
   });
 }
 type Call = { [K in Operation]: { name: K; input: import('@overdot/core').Input<K> } }[Operation];
-async function dispatch(tx: TaskTransaction, app: App, name: Operation, input: Call['input'], options: Options) {
+async function dispatch(
+  tx: TaskTransaction,
+  app: App,
+  name: Operation,
+  input: Call['input'],
+  options: Options,
+) {
   const { owner, actor } = app;
   const db = tx as unknown as Database;
   const call = { name, input } as Call;
@@ -163,7 +195,11 @@ async function dispatch(tx: TaskTransaction, app: App, name: Operation, input: C
               quorum: call.input.quorum,
               agent: call.input.steps[0]!.agentId,
               id: key,
-              steps: call.input.steps.map((s, i) => ({ prompt: s.prompt, executor: s.agentId, review: i > 0 })),
+              steps: call.input.steps.map((s, i) => ({
+                prompt: s.prompt,
+                executor: s.agentId,
+                review: i > 0,
+              })),
             }
           : { ...call.input, action: 'useBlueprint', template: id, id: key, confirm: true },
       );
@@ -198,7 +234,9 @@ async function dispatch(tx: TaskTransaction, app: App, name: Operation, input: C
       )
         return gone();
       const file = await artifactRepository(tx, owner, options.store).read(call.input.id);
-      return file ? ok({ id, sha256: file.metadata.sha256, text: Buffer.from(file.bytes).toString() }) : gone();
+      return file
+        ? ok({ id, sha256: file.metadata.sha256, text: Buffer.from(file.bytes).toString() })
+        : gone();
     }
     case 'get_usage': {
       const [usage] = (
@@ -269,6 +307,40 @@ export async function v1(
     );
   }
   return gone();
+}
+
+export async function streamStatus(db: Database, request: Request) {
+  const match = new URL(request.url).pathname.match(/^\/api\/v1\/(tasks|workflows)\/([^/]+)$/);
+  const token = request.headers.get('authorization')?.match(/^Bearer (od1_[a-f0-9]{64})$/i)?.[1];
+  if (!match || !token) return gone();
+  const workflow = match[1] === 'workflows';
+  const name = workflow ? 'get_workflow_status' : 'get_task';
+  const input = operations[name].input.safeParse({ id: match[2] });
+  if (!input.success) return gone();
+  return db.transaction(async (tx) => {
+    const [app] = (
+      await tx.execute<App>(sql`select id,owner_id as owner,actor,grants from external_app
+      where digest=${hash(token)} and revoked is null and expires>clock_timestamp() for share`)
+    ).rows;
+    if (
+      !app ||
+      !app.grants.includes(operations[name].scope!) ||
+      !(await lockWorkspaceManager(tx, app.owner, app.actor))
+    )
+      return gone();
+    const snapshot = await dispatch(tx, app, name, input.data, { permit: async () => () => false });
+    if (snapshot.status !== 200) return snapshot;
+    const [info] = (
+      await tx.execute(
+        workflow
+          ? sql`select w.quorum,w.held,w.escalated_by is not null escalated,
+      (select count(*)::int from workflow_vote v where v.chain_id=w.id and v.revision=w.revision and v.approved and ${currentVote}) votes
+      from work_chain w where w.owner_id=${app.owner} and w.id=${input.data.id}`
+          : sql`select attempt_count attempt from task where id=${input.data.id} and owner_id=${app.owner}`,
+      )
+    ).rows;
+    return ok({ ...(snapshot.data as object), ...info });
+  });
 }
 
 export async function platformActivity(db: Database, owner: string, actor: string) {
