@@ -15,3 +15,13 @@ Run only the selected vendor, with a synthetic text prompt such as “Reply with
 Run `node --import tsx --test scripts/provider-contracts.test.mjs deployment/desktop/openrouter.test.mjs` with the locked dependencies. These tests inject synthetic streams into each generation adapter and check failure classification, partial output and switching. Run `node --import tsx scripts/reliability.mjs` for tool interruption and database recovery. A truncated stream must fail without a second request. A successful tool call can still require a follow-up model request within the same budget.
 
 These fixtures exercise the application protocol only. They cannot establish account permissions, model accuracy, speech recognition, real usage or latency.
+
+## 0.9.28 · Sequential text probe
+
+Only after the separate authorization and vendor limits above, set a dedicated OVERDOT_PROBE_KEY and OVERDOT_PROBE_APPROVAL equal to the exact provider/model pair. Use a new absolute reservation path outside the installation. Keep the marker even after interruption.
+
+```sh
+node --import tsx scripts/provider-probe.mjs PROVIDER MODEL MARKER REQUESTS OUTPUT_TOKENS MAX_USD_PER_MILLION MAX_ESTIMATED_USD
+```
+
+One to three sequential synthetic calls, 16–512 requested output tokens per call, one minute overall. The estimate uses the supplied higher rate for both directions, a 12,000-token input allowance and a separate 12,000-byte body guard. Neither estimate guarantees vendor tokenization or fees. Unknown usage or an unsupported wire format stops the probe. No fallback or automatic repeat follows errors. A matching greeting tests text transport only.

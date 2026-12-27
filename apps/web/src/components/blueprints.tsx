@@ -155,12 +155,12 @@ export function Blueprints({
     <details
       id="blueprints"
       open={!!source || !!restored}
-      className="mx-auto mt-5 w-full min-w-0 max-w-260 rounded-2xl border bg-card p-5 text-sm"
+      className="mx-auto mt-5 w-full min-w-0 max-w-260 rounded-2xl border bg-card p-3 text-sm sm:p-5 [&_label]:min-w-0 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-10 [&_select]:max-w-full [overflow-wrap:anywhere]"
     >
       <summary className="cursor-pointer text-lg font-semibold">
         {t('title')} · {data.records.length}
       </summary>
-      <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 gap-4">
+      <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         <p className="text-muted-foreground">{t('safety')}</p>
         <label>{all('Common.searchOptions')}<Input value={search} onChange={e=>filter(e.target.value)}/></label>
         <div className="grid gap-3 md:grid-cols-3">
@@ -221,7 +221,7 @@ export function Blueprints({
           <label>
             {t('import')}
             <input
-              className="block max-w-full"
+              className="block min-w-0 w-full max-w-full"
               type="file"
               accept=".json"
               onChange={async (e) => {

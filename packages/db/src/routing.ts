@@ -64,7 +64,10 @@ export async function routeText(
     ...chooseObservedModel(
       agent.model,
       policy,
-      samples.map((s) => ({ ...s, pass: assessReply(s.reply, s.expected, s.forbidden ?? '').pass })),
+      samples.map((s) => {
+        const verdict=assessReply(s.reply,s.expected,s.forbidden??'');
+        return {...s,pass:verdict.unknown||!s.reply.trim()?null:verdict.pass};
+      }),
     ),
   };
 }

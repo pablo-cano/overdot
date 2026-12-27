@@ -6,12 +6,17 @@ const fields = z.array(key).min(1).max(12);
 const jsonRule = z
   .strictObject({
     required: fields.optional(),
+    types:z.record(key,z.enum(['string','number','boolean','array','object'])).optional(),
+    ranges:z.record(key,z.tuple([z.number(),z.number()]).refine(([lo,hi])=>lo<=hi)).optional(),
+    enums:z.record(key,z.array(z.string().max(80)).min(1).max(12)).optional(),
+    currencies:fields.optional(),
+    rows:z.strictObject({field:key,required:fields}).optional(),
     dates: fields.optional(),
     sources: key.optional(),
     equals: z.record(key, z.union([z.number(), z.string(), z.boolean()])).optional(),
     sum: z.strictObject({ parts: fields, total: key }).optional(),
   })
-  .refine((v) => !!(v.required || v.dates || v.sources || v.sum || Object.keys(v.equals ?? {}).length));
+  .refine((v) => !!(v.currencies || v.rows || Object.keys(v.types??{}).length || Object.keys(v.ranges??{}).length || Object.keys(v.enums??{}).length || v.required || v.dates || v.sources || v.sum || Object.keys(v.equals ?? {}).length));
 const verdict = z.strictObject({
   verdict: z.enum(['accept', 'correct', 'reject']),
   reason: z.string().trim().min(1).max(1200),
@@ -57,6 +62,30 @@ export function acceptsResult(reply: string, rule: string, independent = false) 
   const read = (name: string) =>
     Object.hasOwn(data, name) ? (data as Record<string, unknown>)[name] : undefined;
   const spec = jsonRule.parse(parse(rule.slice(6)));
+  for(const [name,type] of Object.entries(spec.types??{})){
+    const value=read(name);
+    if(value==null||(Array.isArray(value)?'array':typeof value)!==type||
+       (type==='number'&&!Number.isFinite(value)))return false;
+  }
+  for(const [name,[low,high]] of Object.entries(spec.ranges??{})){
+    const value=read(name);
+    if(typeof value!=='number'||value<low||value>high)return false;
+  }
+  for(const [name,allowed] of Object.entries(spec.enums??{})){
+    const value=read(name);
+    if(typeof value!=='string'||!allowed.includes(value))return false;
+  }
+  for(const name of spec.currencies??[]){
+    const value=read(name);
+    if(typeof value!=='string'||!Intl.supportedValuesOf('currency').includes(value))return false;
+  }
+  if(spec.rows){
+    const rows=read(spec.rows.field);
+    const required=spec.rows.required;
+    if(!Array.isArray(rows)||!rows.length||rows.length>200||
+      !rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&required.every(k=>
+        Object.hasOwn(row,k)&&row[k]!=null&&(typeof row[k]!=='string'||row[k].trim()))))return false;
+  }
   for (const name of spec.required ?? []) {
     const value = read(name);
     if (value == null || (typeof value === 'string' && !value.trim())) return false;

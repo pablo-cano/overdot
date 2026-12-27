@@ -107,3 +107,14 @@ for (const model of supportedModels) {
     assert.equal(report.outputTokens,1);
   });
 }
+
+test('Cancelled probes never reach an adapter transport',async()=>{
+  for(const model of supportedModels){
+    const provider=modelProvider(model);
+    let calls=0;
+    const options={provider,model:model.id,apiKey:randomUUID(),fetch:async()=>{calls++;throw Error();}};
+    const runtime=provider==='openai'?openAIRuntime(options):adapterRuntime(options);
+    await assert.rejects(collectAgentResult(runtime,input,AbortSignal.abort(),async()=>true));
+    assert.equal(calls,0);
+  }
+});

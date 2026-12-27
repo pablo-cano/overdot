@@ -41,10 +41,18 @@ export const reviewInput = z
 export type ReviewInput = z.infer<typeof reviewInput>;
 
 function decimal(text: string) {
-  const clean = text.replace(/^(?:EUR|USD|GBP|[€$£])\s*|\s*(?:EUR|USD|GBP|[€$£])$/giu, '');
+  const amount=text.replace(/\u2212/gu,'-').replace(/\u202f/gu,' ');
+  const accounting=amount.startsWith('(')&&amount.endsWith(')');
+  const unsigned=accounting?amount.slice(1,-1).trim():amount;
+  const currencies=unsigned.match(/EUR|USD|GBP|KRW|[€$£₩]/giu);
+  if(currencies&&currencies.length>1)return;
+  const clean = unsigned.replace(/^(?:EUR|USD|GBP|KRW|[€$£₩])\s*|\s*(?:EUR|USD|GBP|KRW|[€$£₩])$/giu, '');
   if (!/^[+-]?(?:\d{1,12}|\d{1,3}(?:[., \u00a0]\d{3}){1,3})(?:[.,]\d{1,2})?$/u.test(clean)) return;
   if (/^[+-]?\d{1,3}[.,]\d{3}$/u.test(clean) || /([.,])\d{3}\1\d{1,2}$/u.test(clean)) return;
-  return Number(clean.replace(/[., \u00a0](?=\d{3}(?:[., ]|$))/gu, '').replace(',', '.'));
+  if(accounting&&/^[+-]/.test(clean))return;
+  const separators=clean.match(/[., ](?=\d{3}(?:[., ]|$))/gu);
+  if(separators&&new Set(separators).size>1)return;
+  return (accounting?-1:1)*Number(clean.replace(/[., \u00a0](?=\d{3}(?:[., ]|$))/gu, '').replace(',', '.'));
 }
 function valid(value: string, kind: ReviewField['kind']) {
   if (!value || value.length > 160) return false;

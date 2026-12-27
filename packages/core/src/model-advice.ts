@@ -55,7 +55,7 @@ export function compareModels(
     const tokens = mean(
       complete.map((r) => (r.input === null || r.output === null ? null : r.input + r.output)),
     );
-    const quality = passed / samples.length;
+    const quality = complete.length ? passed / complete.length : 0;
     return {
       name,
       real,
@@ -78,7 +78,7 @@ export function compareModels(
     best.passed &&
     order.length === available.length &&
     order.length > 1 &&
-    order.every((r) => r.complete > 0) &&
+    order.every((r) => r.complete === r.count) &&
     best[preference] !== order[1]![preference] &&
     (preference === 'quality' || best.quality === Math.max(...order.map((r) => r.quality)))
       ? best.name
@@ -92,7 +92,7 @@ export type RoutingPolicy = {
   currentRate?: number;
   candidateRate?: number;
 };
-type Observation = { model: string; caseId: string; pass: boolean; ms: number; tokens: number | null };
+type Observation = { model: string; caseId: string; pass: boolean | null; ms: number; tokens: number | null };
 export function chooseObservedModel(current: string, policy: RoutingPolicy, observations: Observation[]) {
   const candidate = policy.candidate;
   const stay = { model: current, mode: policy.mode, candidate, matched: 0 };
@@ -104,7 +104,7 @@ export function chooseObservedModel(current: string, policy: RoutingPolicy, obse
     if (!samples.has(sample.model)) samples.set(sample.model, sample);
     buckets.set(sample.caseId, samples);
   }
-  const pairs = [...buckets.values()].filter((pair) => pair.size === 2);
+  const pairs = [...buckets.values()].filter((pair) => pair.size === 2 && [...pair.values()].every(s=>s.pass!==null));
   if (pairs.length < 3) return { ...stay, matched: pairs.length };
   const metrics = (model: string, rate?: number) => {
     const samples = pairs.map((pair) => pair.get(model)!);

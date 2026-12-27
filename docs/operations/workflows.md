@@ -53,3 +53,9 @@ Compare stored definitions before restoring a prior version as a draft on the la
 ## 0.9.26 · First goal
 
 In a personal workspace without configured models, open the setup assistant. Choose a question to try the local word counter, or document analysis to change the amount on a sample invoice. Neither example sends text to a model. Other goals lead to projects, recurring work, reports, team setup or Atlas. Skip and reopen to resume the selected goal in this browser. Reset clears that choice. Example edits are temporary. Switching views continues to use the same conversation and composer.
+
+## 0.9.28 · Structured checks
+
+Use `@json {"ranges":{"total":[0,500]},"currencies":["unit"],"enums":{"status":["paid","due"]}}`. Ranges include both limits. Currency codes follow the runtime currency list. Check up to 200 nonempty rows with `@json {"rows":{"field":"lines","required":["net","id"]}}`. Types include string, number, boolean, object and array. These bounded Zod rules run identically on client and server. They implement a subset of common constraints without interpreting arbitrary schemas. Recheck source identity and contents separately.
+
+Amount review recognizes accounting parentheses, Unicode minus, narrow spaces and won. Check the original page for OCR substitutions and competing amounts. Learning separates ungraded answers from quality. A model comparison with incomplete observations has no recommendation.

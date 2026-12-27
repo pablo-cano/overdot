@@ -51,7 +51,7 @@ export function ModelAdvice({ records }: { records: ModelRecord[] }) {
               </h3>
               <p>
                 {t('sample')} {row.count} · {t('completed')} {row.complete} · {common('CaseBook.pass')} {row.passed}
-                /{row.count}
+                /{row.complete} · {common('CaseBook.unknown')} {row.count-row.complete}
               </p>
               <p>
                 {t('speed')} {row.speed?.toFixed(0) ?? '—'} ms · {common('Cases.tokens')}{' '}

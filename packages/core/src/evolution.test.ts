@@ -240,3 +240,34 @@ test('Portable instructions keep conditions and strip bindings, reject tampering
   item.payload.definition.cap=48;
   await assert.rejects(inspectPackage(item));
 });
+
+test('Structured amounts, currencies, enumerations and bounded line items',()=>{
+  const rule='@json {"types":{"total":"number"},"ranges":{"total":[0,121]},"enums":{"status":["paid","due"]},"currencies":["unit"],"rows":{"field":"lines","required":["id","net"]}}';
+  const base={total:120.99,unit:'EUR',status:'paid',lines:[{id:1,net:100}]};
+  assert.ok(acceptsResult(JSON.stringify(base),rule));
+  for(const delta of [{unit:'XYZ'},{lines:[]},{lines:[{net:0}]},{total:122},{total:'11'},{status:'ok'}])
+    assert.equal(acceptsResult(JSON.stringify({...base,...delta}),rule),false);
+  assert.equal(acceptsResult('{}','@json {"types":{}}'),false);
+});
+
+test('Synthetic label benchmark checks contradictory and ambiguous evidence',()=>{
+  const cases=[
+    ['electricity','Total','Total: 1.090,50 €','1.090,50 €',null],
+    ['gas','Total','Total: −43,20 EUR','−43,20 EUR',null],
+    ['order','Net','Net | 19.99 USD | 2','19.99 USD',null],
+    ['contract','Date','Date: 2028-02-29','2028-02-29',null],
+    ['support','Ticket','Ticket: A17','A17',null],
+    ['ledger','Total','Total: ($240.00)','($240.00)',null],
+    ['report','Total','Prior: 10\nTotal: 20\nTotal: 20','20',null],
+    ['multilingual','금액','금액：₩12000','₩12000',null],
+    ['OCR','Total','Total: 1O90','1O90','ambiguous'],
+    ['conflict','Total','Total: 100\nTotal: 101','','conflict'],
+    ['missing','Total','Tax: 100','','missing'],
+    ['currency','Total','Total: USD 42 EUR','USD 42 EUR','ambiguous'],
+  ] as const;
+  for(const [name,label,text,value,issue] of cases){
+    const row=reviewValues(text,[{label,kind:label==='Date'?'date':label==='Ticket'?'text':'amount',column:1,minimum:'',checked:false,correction:''}],name==='OCR')[0]!;
+    assert.deepEqual([row.value,row.issue],[value,issue],name);
+    if(issue)assert.equal(row.state,'pending');
+  }
+});
