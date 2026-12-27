@@ -38,7 +38,11 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
-## What’s new in 0.9.23
+## Source preview · 0.9.30
+
+In [Studio](docs/operations/workflows.md), compare exact text or JSON fields and simulate a workflow locally before starting it. Independent checks use the executed instruction. Review every field before exporting instructions. In [Learning](docs/agent-behavior.md), try an editable case from repeated corrections. Operators can inspect recent Worker samples in [Monitor](docs/operations/platform.md). Read the [upgrade and rollback instructions](docs/deployment/verification.md) before migrating.
+
+### Previous preview · 0.9.23
 
 [Community 0.9.23](https://github.com/pablo-cano/overdot/releases/tag/v0.9.23) combines ten milestones in one unsigned preview. Keep a Studio revision selected during review, reconnect to a task with the SDK and spot stalled work in Office. A personal workflow can use one configured alternative before dispatch.
 

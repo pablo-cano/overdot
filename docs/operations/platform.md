@@ -174,3 +174,7 @@ Stop Web and Worker, verify a paired backup and apply migrations 0071–0074 tog
 Personal installation operators can inspect up to 32 recent processes on Monitor. Every 12 seconds the Worker reports cumulative process CPU seconds, heap and resident bytes, the p95 event loop interval at 50 ms resolution, active task slots and configured local capacity. Slots exclude conversations and separate services. Samples older than 45 seconds disappear. Missing timing data shows a dash. Process ordering is local to this view. The next report prunes rows older than five minutes.
 
 Deterministic background tasks skip the animated text delay. Conversations retain progressive delivery. External providers, task leases, final checkpoint and review policies are unchanged. No inference speedup is implied.
+
+## 0.9.30 · Client compatibility
+
+API v1 and both TypeScript SDK entry points keep their existing contracts. A workflow installation uses a local template ID and revision. A portable package ID cannot launch a workflow. Archived templates no longer appear in discovery. Keep the existing request ID when reconnecting and check the returned task before submitting any new work. See API v1 above.

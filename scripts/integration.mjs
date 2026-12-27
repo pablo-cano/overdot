@@ -150,6 +150,52 @@ await withTestDatabase(async ({ db, root, rows, interruptConnections }) => {
     assert.equal(result.status,verdict==='accept'?'done':'failed');
   }
   console.log('Independent verdicts and refusal of self-review passed');
+  async function replyWith(reply) {
+    const current=await queue.claim(8000);
+    assert.ok(current);
+    await queue.prepare(current);
+    assert.ok(await queue.beginDispatch(current));
+    assert.ok(await queue.checkpoint(current,{reply,wordCount:null}));
+    assert.equal(await queue.settle(current),'completed');
+    await advanceFlow(db,()=>[]);
+    return current.id;
+  }
+  for(const status of ['VALIDATED','NOT VALIDATED',null]){
+    const id=randomUUID();
+    const condition={mode:'and',rules:[
+      {path:'status',type:'text',op:'equals',value:'VALIDATED'},
+      {path:'amount',type:'number',op:'greaterThan',value:'0'},
+    ]};
+    const prompt='Prepare invoice',otherwise='Ask for missing documents';
+    assert.deepEqual(await post({action:'chain',id,agent,steps:[steps[0],
+      {condition,prompt,otherwise,review:true,executor:writer},
+      {prompt:'Verify source',independent:true,expect:'@review',executor:independentAgent,review:false,source:1}
+    ]}),{id});
+    const first=await replyWith(JSON.stringify({status,amount:1090}));
+    const [chain]=await rows('select status,revision from work_chain where id=$1',[id]);
+    assert.equal(chain.status,status?'waiting':'stopped');
+    if(!status)continue;
+    assert.deepEqual(await post({action:'decision',id,revision:chain.revision,task:first,approve:true}),{id});
+    const next=await replyWith('Reviewed');
+    assert.equal((await rows('select objective from task where id=$1',[next]))[0].objective,status==='VALIDATED'?prompt:otherwise);
+    const review=await replyWith(JSON.stringify({verdict:'accept',reason:'Verified',evidence:['Page 2']}));
+    const [result]=await rows('select event_data from task where id=$1',[review]);
+    assert.equal(result.event_data.verification.task,first);
+    assert.equal(result.event_data.verification.objective,steps[0].prompt);
+  }
+  {
+    const id=randomUUID();
+    assert.deepEqual(await post({action:'chain',id,agent,steps:[steps[0],
+      {prompt:'Verify complete source',independent:true,expect:'@review',executor:independentAgent,review:false}
+    ]}),{id});
+    const task=await replyWith('x'.repeat(4001));
+    const [blocked]=await rows('select status,blocked,revision from work_chain where id=$1',[id]);
+    assert.equal(blocked.blocked,true);
+    assert.equal(blocked.status,'waiting');
+    assert.equal(await queue.claim(8000),undefined);
+    assert.deepEqual(await post({action:'decision',id,revision:blocked.revision,task,approve:false}),{id});
+  }
+  console.log('Typed branches, selected evidence and incomplete review denial passed');
   const group = {
     action: 'parallel', id: randomUUID(), objective: 'Review the report', project,
     branches: [{ agent, role: 'Benefits' }, { agent: writer, role: 'Risks' }],

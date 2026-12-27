@@ -57,7 +57,7 @@ type Chain = Thread & {
   blocked: boolean;
   recoveries: number;
   objective: string;
-  receipts: { task: string; step: number; result: 'checked' | 'recorded' | 'mismatch' | 'loop' | 'failed' }[];
+  receipts: { task: string; step: number; objective?:string; result: 'checked' | 'recorded' | 'mismatch' | 'loop' | 'failed' }[];
   revision: number;
   direction: string;
   status: 'waiting' | 'running' | 'done' | 'failed' | 'stopped';
@@ -94,15 +94,21 @@ async function evidence(tx: TaskTransaction, run: Chain, index: number, task: st
   const planned = run.plan[index - 1]!;
   const [record] = (await tx.execute<{
     task: string; objective: string; attempt: number; reply: string; execution: Record<string, unknown> | null;
-    document: string | null; page: number | null; fields: unknown; complete: boolean;
+    revision:number|null; reviewId:string|null; document: string | null; page: number | null; fields: unknown; complete: boolean;
   }>(sql`select t.id task,t.objective,a.number attempt,a.reply,t.event_data->'execution' execution,
-    t.event_data->>'document' document,t.event_data->'page' page,t.event_data->'fields' fields,
+    (select min(h.revision) from workflow_history h where h.owner_id=t.owner_id and h.chain_id=${run.id}
+      and (h.next_task=t.id or h.task_id=t.id)) revision,
+    t.event_data->>'reviewId' "reviewId",t.event_data->>'document' document,t.event_data->'page' page,t.event_data->'fields' fields,
     a.checkpoint_at is not null and length(a.reply)<=4000 and
       coalesce(t.event_data->>'truncated','false')='false' complete
     from task t join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
     where t.owner_id=${run.owner} and t.id=${task} and t.state='completed' and a.state='completed'
       and t.agent_id=${planned.executor??run.agent}`)).rows;
   if (!record?.reply?.trim() || !record.complete || !await freshSources(tx,run.owner,task)) return;
+  if(record.reviewId){
+    const [review]=await fieldReviews(tx,run.owner,{id:record.reviewId});
+    if(!review||review.digest!==record.document||review.page!==record.page)return;
+  }
   const {reply,execution,...source} = record;
   return {reply, verification:{
     ...source, step:index, planned:planned.prompt, criterion:planned.expect??null,
@@ -133,10 +139,12 @@ async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number], hit:
     where t.id=${task} and t.owner_id=${run.owner} and t.state='completed'`)).rows[0]?.reply);
   if (!reply) return;
   const chars=Array.from(reply);
+  const clipped=chars.length>4000||!!(await tx.execute(sql`select 1 from task where id=${task}
+    and owner_id=${run.owner} and event_data->>'truncated'='true'`)).rowCount;
   const text=chars.slice(0,4000).join('');
   return {agentId,eventData:{
     ...(previous?{previousResult:text}:{sourceStep:index,sourceResult:text}),
-    ...(chars.length>4000?{truncated:true}:{}),
+    ...(clipped?{truncated:true}:{}),
     ...(proof?{verification:proof.verification}:{}),
     execution:{sourceTask:task,revision:run.revision,branch:hit?'primary':'otherwise',supervised:!!run.direction},
   }};
@@ -153,7 +161,7 @@ async function recordStep(tx: TaskTransaction, owner: string, id: string, task: 
 
 async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission, approval?: boolean) {
   const step = run.plan[run.position + 1];
-  const receipt = {task: run.task, step: run.position+1, result: await verifyResult(tx, run)};
+  const receipt = {task: run.task, objective:run.objective, step: run.position+1, result: await verifyResult(tx, run)};
   const receipts = run.receipts.at(-1)?.task === run.task ? run.receipts : [...run.receipts, receipt];
   let blocked = false;
   let status = 'done',
@@ -382,7 +390,7 @@ export async function startFlow(
             where w.id=${id} and w.owner_id=${owner} and w.status='failed' and w.current_task=${action.task}
             and w.revision=${action.revision} and w.recoveries<2 and w.requests<w.request_cap for update of w
           ) q join task t on t.id=q.task and t.owner_id=q.owner and t.rehearsal`)).rows;
-        if (!run || run.receipts.at(-1)?.task!==action.task) return 'revisionConflict' as const;
+        if (!run || run.coordinator || run.receipts.at(-1)?.task!==action.task) return 'revisionConflict' as const;
         const [failed]=await tx.select().from(tasks).where(eq(tasks.id,action.task));
         if(!failed||failed.ownerId!==owner||!await recoveryAllowed(tx,failed,run))return 'forbidden' as const;
         if(!await freshPrefix(tx,owner,id))return 'revisionConflict' as const;
@@ -415,6 +423,7 @@ export async function startFlow(
           )
         ).rows;
         if (!run) return 'revisionConflict' as const;
+        if(!!run.coordinator!==team)return 'forbidden' as const;
         if(action.approve&&run.devicePending)return 'busy' as const;
         if(!action.approve&&run.devicePending)await tx.execute(sql`update device_review set finished=now(),cancelled_by=${actor} where chain_id=${id} and owner_id=${owner} and task_id=${action.task} and finished is null`);
         if(action.approve && !await freshSources(tx,owner,action.task))return 'revisionConflict' as const;
@@ -489,7 +498,7 @@ export async function startFlow(
           const receipt=original.receipts.find(r=>r.task===taskId&&r.step===n+1);
           if(!receipt||!['checked','recorded'].includes(receipt.result))return 'revisionConflict' as const;
           const [old]=(await tx.execute<{reply:string;review:string|null}>(sql`
-            select left(a.reply,4000) reply,t.event_data->>'reviewId' review
+            select a.reply,t.event_data->>'reviewId' review
             from task t join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
             join agent g on g.id=t.agent_id and g.owner_id=t.owner_id
             where t.owner_id=${owner} and t.id=${taskId} and t.agent_id=${plan[n]!.executor??original.agent}
@@ -507,7 +516,7 @@ export async function startFlow(
           receipts.push(receipt);
           if(n+1===source)input=old.reply;
         }
-        if(!input)return 'revisionConflict' as const;
+        if(!input||Array.from(input).length>4000)return 'revisionConflict' as const;
         const executors=[...new Set(plan.slice(index).map(step=>step.executor??original.agent))];
         const available=await tx.execute(sql`select id from agent where owner_id=${owner}
           and id in (${sql.join(executors.map(executor=>sql`${executor}::uuid`),sql`,`)}) for share`);

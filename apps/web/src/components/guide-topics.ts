@@ -31,7 +31,7 @@ export const sections = Object.keys(chapters) as Chapter[];
 export const topics: Topic[] = sections.flatMap((id): readonly Topic[] => chapters[id]);
 
 export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
-  simple: { path: '/workspace', shots: ['simple', 'dots', 'weekly'] },
+  simple: { path: '/workspace', shots: ['simple', 'goal', 'dots', 'weekly'] },
   capabilities: { path: '/workspace', shots: ['workspace', 'home', 'activity'] },
   agents: { path: '/workspace/agents', shots: ['agents', 'profile', 'chat'] },
   map: { path: '/workspace/map', shots: [] },
@@ -69,7 +69,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   documents: { path: '/workspace/projects', shots: ['files', 'composer', 'reports'] },
   voice: { path: '/workspace/conversations', shots: ['attachment', 'voice', 'chat'] },
   teams: { path: '/workspace/organizations', shots: ['teams', 'project', 'delegate'] },
-  store: { path: '/workspace/store', shots: ['store'] },
+  store: { path: '/workspace/store', shots: ['store', 'branch'] },
   github: { path: '/workspace/github', shots: ['github', 'project-git'] },
   coding: { path: '/workspace/coding', shots: ['coding'] },
   community: { path: '/community', shots: ['community', 'setup-ready'] },

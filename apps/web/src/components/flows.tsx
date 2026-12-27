@@ -368,6 +368,8 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
           className="rounded-lg px-2 py-1 aria-[current=step]:bg-sidebar aria-[current=step]:font-medium">
           {index+1} · {c.names[index] ?? t('Agents.defaultName')}
           {index>0 && ' · '+t('Handoff.from',{n:item.source ?? index})}
+          {item.condition&&<span> · {t('Branch.condition')} · {t(`Branch.${item.condition.mode}`)}</span>}
+          {c.receipts.filter(r=>r.step===index+1&&r.objective).map(r=><p key={r.task} className="whitespace-pre-wrap">{t('Tasks.objective')} · {r.objective}</p>)}
           {item.independent && ' · '+t('Handoff.reviewer')}
           {item.alternative&&<details><summary>{t('Reliability.alternative')}</summary>
            <p>{t('ReplayStep.before')} · {item.prompt}</p>
@@ -453,7 +455,7 @@ function ReplayStep({chain:c}:{chain:Chain}){
  const {run,pending,error}=useFlow();
  const chosen=c.plan[position];
  if(c.atlas)return <Link className="underline" href="/workspace/atlas">Atlas ↗</Link>;
- if(c.conversationId||!chosen||!c.history.length||!['done','failed','stopped'].includes(c.status))return null;
+ if(c.conversationId||!chosen||!c.history.length||!['done','failed'].includes(c.status))return null;
  const source=chosen.source??position;
  return <details className="min-w-0 border-t pt-3">
  <summary className="cursor-pointer font-semibold">{t('title')}</summary>

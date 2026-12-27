@@ -88,7 +88,7 @@ export async function blueprintView(db: Database, owner: string) {
     }>(sql`select w.id,w.plan,w.request_cap "requestCap" from work_chain w
  join task t on t.owner_id=w.owner_id and t.id=w.current_task
  where w.owner_id=${owner} and w.status='done' and t.conversation_id is null and not exists(select from atlas_run r where r.id=w.id)
- and not exists(select from jsonb_array_elements(w.plan) item where item ?| array['when','otherwise','condition'])
+ and w.coordinator is null
  order by w.created_at desc limit 16`)
   ).rows;
   const reviews = (
@@ -109,5 +109,7 @@ export async function blueprintView(db: Database, owner: string) {
       sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task where w.owner_id=${owner} and w.blueprint_id is not null order by (w.status in ('running','waiting')) desc,w.created_at desc limit 64`,
     )
   ).rows;
-  return { records, sources, reviews, runs };
+  const assignments=(await db.execute<{agent:string;skill:string;version:number}>(sql`
+    select agent_id agent,skill_id skill,revision version from agent_skill where owner_id=${owner} and enabled`)).rows;
+  return { records, sources, reviews, runs, assignments };
 }

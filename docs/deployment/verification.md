@@ -46,3 +46,9 @@ node --import tsx scripts/upgrade.mjs
 ```
 
 The upgrade rehearsal covers populated 0.5.16, 0.8.12 and 0.8.15 installations, transactional failure, migration history, file hashes and a queued task. Migration 0061 adds nullable attempt receipts, trial simulation version and reconciliation time. Migration 0062 records the manager who checked an uncertain external action and preserves earlier confirmations. Apply both before starting the new Web and Worker. Follow [backup and recovery](backups.md) for restoring an earlier build with its matching backup.
+
+## 0.9.30 · Upgrade from 0.9.23
+
+Finish or stop active work. Verify the encrypted copy on the original build and platform. For hosting, stop both services and back up PostgreSQL and files together. Apply 0075 (archive flag), 0076 (suggestion threshold and correction digest) and 0077 (short-lived Worker process samples) with the normal migration command. Start Web and Worker at the same revision. Verify the history has 78 entries, check a saved blueprint and inspect Monitor after two observation intervals. If an upgrade fails, keep both services stopped and investigate the migration conflict before retrying. Restore the paired backup with the previous build in a fresh environment for rollback.
+
+Run the integration, evolution, platform and upgrade suites on disposable PostgreSQL. Build Community before running `node --import tsx scripts/studio-browser.mjs`. The time printed for the first local extraction measures an automated choice after account creation. Run the study separately. Compare the effective instruction shown in Office against the reviewed task. Test a negative decision, a missing JSON field and a source exceeding the handoff limit.

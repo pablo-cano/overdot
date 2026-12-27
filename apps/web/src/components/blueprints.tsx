@@ -74,6 +74,10 @@ export function Blueprints({
           source: step.source,
           expect: step.expect ?? '',
           prompt: step.prompt,
+          condition:step.condition,
+          when:step.when,
+          otherwise:step.otherwise,
+          alternative:step.alternative,
         };
       }),
     };
@@ -150,7 +154,8 @@ export function Blueprints({
   const parsed = blueprint.safeParse(draft);
   const preview = blueprintSteps(draft, mapped, input, values);
   const params = draft.parameters ?? [];
-  const validAgents = draft.steps.every((s, i) => !s.independent || !mapped.slice(0, i).includes(mapped[i]!));
+  const validAgents = draft.steps.every((s, i) => !!mapped[i]&&(!s.independent || !mapped.slice(0, i).includes(mapped[i]!))&&
+    (!s.skill||data.assignments.some(a=>a.agent===mapped[i]&&a.skill===s.skill?.id&&a.version===s.skill.version)));
   return (
     <details
       id="blueprints"
@@ -581,7 +586,7 @@ export function Blueprints({
         </div>
         <div className="flex flex-wrap gap-2">
           {[-1,1].map(delta=><Button variant="outline" key={delta}
-            disabled={selected<1||selected+delta<1||!draft.steps[selected+delta]||draft.steps.some(s=>s.source!==undefined)}
+            disabled={!!incoming||selected<1||selected+delta<1||!draft.steps[selected+delta]||draft.steps.some(s=>s.source!==undefined)}
             onClick={()=>move(delta)}>{all('Branch.move')} {delta<0?'↑':'↓'}</Button>)}
           <Button
             variant="outline"
@@ -592,7 +597,7 @@ export function Blueprints({
           </Button>
           <Button
             variant="outline"
-            disabled={draft.steps.length <= 2}
+            disabled={!!incoming||draft.steps.length <= 2}
             onClick={() => {selectStep(0);assign([]);allow(false);set({ ...draft, steps: draft.steps.slice(0, -1) });}}
           >
             {all('Fields.remove')}
@@ -665,10 +670,12 @@ export function Blueprints({
               </label>
             ))}
             <Simulation key={active.id+active.revision+JSON.stringify(values)+input} steps={preview} draft={draft} ready={validAgents&&!!agents.length&&!!input.trim()}/>
+            {!validAgents&&<p role="status">{t('dependencies')} · {t('independent')}</p>}
             {(!preview || !validAgents) && <p role="status">{all('Errors.invalid')}</p>}
             {(preview ?? draft.steps).map((s, i) => (
               <label key={i} className="break-all">
                 {i + 1} · {s.prompt}
+                {s.otherwise&&<span className="block">{all('Flow.otherwise')} · {s.otherwise}</span>}
                 {s.alternative&&<span className="block">{all('Reliability.alternative')} · {s.alternative}</span>}
                 <select
                   className={select}
