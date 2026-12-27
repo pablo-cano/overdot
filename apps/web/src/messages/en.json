@@ -85,6 +85,15 @@
     "save": "Save"
   },
   "Blueprint": {
+    "support": "Customer support",
+    "supportPrompt": "Classify urgency and missing facts. Draft a reply for approval. Do not send it.",
+    "inspect": "Preview instructions and limits",
+    "confirmExport": "I reviewed every field and removed private data. Export instructions.",
+    "compare": "Compare versions",
+    "restore": "Restore as a new draft",
+    "dependencies": "Map required skill versions before saving",
+    "version": "Package version",
+    "exampleData": "Sample input",
     "title": "Process blueprints",
     "name": "Name",
     "description": "Description",

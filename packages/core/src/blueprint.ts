@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { suitableLesson } from './learning';
 
 const plain = (limit: number) => z.string().trim().min(1).max(limit).refine(suitableLesson);
-const topic = z.enum(['documents', 'research', 'periodic', 'software']);
+const topic = z.enum(['documents', 'research', 'periodic', 'software', 'support']);
 const format = z.enum(['text', 'markdown']);
 const shape = z.strictObject({
   review: z.boolean(),
@@ -115,3 +115,31 @@ export function blueprintSteps(template: Blueprint, agents: string[], input: str
     review: i > 0 && (s.review || s.manual),
   }));
 }
+
+const component=step.omit({skill:true}).extend({skillVersion:z.int().positive().optional()});
+const payload=z.strictObject({
+  version:z.literal(2), minimum:z.literal('0.9.25'), packageId:z.uuid(), revision:z.int().positive(),
+  definition:blueprint.safeExtend({steps:z.array(component).min(2).max(8)}),
+});
+const envelope=z.strictObject({payload,sha256:z.string().regex(/^[a-f0-9]{64}$/)});
+async function digest(item:z.infer<typeof payload>){
+  const bytes=new TextEncoder().encode(JSON.stringify(item));
+  if(bytes.length>64000||!suitableLesson(JSON.stringify(item.definition))||
+    /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i.test(JSON.stringify(item.definition)))throw Error();
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+export async function reviewedPackage(template:Blueprint,packageId:string,revision:number){
+  const item=payload.parse({version:2,minimum:'0.9.25',packageId,revision,definition:{
+    ...template,steps:template.steps.map(({skill,...fields})=>({...fields,skillVersion:skill?.version})),
+  }});
+  return {payload:item,sha256:await digest(item)};
+}
+export async function inspectPackage(value:unknown){
+  const item=envelope.parse(value);
+  if(await digest(item.payload)!==item.sha256)throw Error();
+  const {definition,...metadata}=item.payload;
+  const requirements=definition.steps.map(s=>s.skillVersion);
+  const local=blueprint.parse({...definition,steps:definition.steps.map(({skillVersion,...fields})=>fields)});
+  return {...metadata,requirements,local};
+}
+export const archiveBlueprint=z.strictObject({action:z.literal('archiveBlueprint'),id:z.uuid(),revision:z.int().positive()});

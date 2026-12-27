@@ -85,6 +85,15 @@
     "save": "Speichern"
   },
   "Blueprint": {
+    "support": "Kundendienst",
+    "supportPrompt": "Bewerte Dringlichkeit und fehlende Angaben. Entwirf eine Antwort zur Freigabe. Nicht senden.",
+    "inspect": "Anweisungen und Grenzen ansehen",
+    "confirmExport": "Ich habe alle Felder geprüft und private Daten entfernt. Anweisungen exportieren.",
+    "compare": "Versionen vergleichen",
+    "restore": "Als neuen Entwurf wiederherstellen",
+    "dependencies": "Erforderliche Fähigkeiten vor dem Speichern zuordnen",
+    "version": "Paketversion",
+    "exampleData": "Beispieleingabe",
     "title": "Prozessvorlagen",
     "name": "Name",
     "description": "Beschreibung",

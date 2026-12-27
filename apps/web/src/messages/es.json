@@ -85,6 +85,15 @@
     "save": "Guardar"
   },
   "Blueprint": {
+    "support": "Atención al cliente",
+    "supportPrompt": "Clasifica la urgencia y los datos pendientes. Redacta una respuesta para aprobar. No la envíes.",
+    "inspect": "Ver instrucciones y límites",
+    "confirmExport": "He revisado todos los campos y eliminado los datos privados. Exportar instrucciones.",
+    "compare": "Comparar versiones",
+    "restore": "Restaurar como borrador nuevo",
+    "dependencies": "Asigna las versiones de habilidades necesarias antes de guardar",
+    "version": "Versión del paquete",
+    "exampleData": "Entrada de ejemplo",
     "title": "Plantillas de procesos",
     "name": "Nombre",
     "description": "Descripción",

@@ -159,7 +159,7 @@ async function dispatch(
     case 'list_blueprints': {
       const source =
         call.name === 'list_blueprints'
-          ? sql`(select distinct on(id) id,definition->>'name' as name,revision,jsonb_array_length(definition->'steps') steps from workflow_blueprint where owner_id=${owner} order by id,revision desc) x`
+          ? sql`(select distinct on(id) id,definition->>'name' as name,revision,jsonb_array_length(definition->'steps') steps from workflow_blueprint where owner_id=${owner} and not archived order by id,revision desc) x`
           : sql`(select id,name from ${call.name === 'list_agents' ? sql`agent` : sql`project`} where owner_id=${owner}) x`;
       const { rows } = await tx.execute<{ id: string }>(
         sql`select * from ${source} where id>coalesce(${call.input.after ?? null}::uuid,'00000000-0000-0000-0000-000000000000') order by id limit 26`,

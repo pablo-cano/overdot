@@ -24,6 +24,7 @@ export async function saveTemplate(
   const result = await tx.execute(sql`insert into workflow_blueprint(owner_id,id,revision,definition,source_id)
   select ${owner},${id},${revision + 1},${JSON.stringify(definition)}::jsonb,${source ?? null}
   where (${!source} or exists(select from work_chain where owner_id=${owner} and id=${source ?? null} and status='done'))
+  and not exists(select from workflow_blueprint where owner_id=${owner} and id=${id} and archived)
   and coalesce((select max(revision) from workflow_blueprint where owner_id=${owner} and id=${id}),0)=${revision} on conflict do nothing`);
   return !!result.rowCount;
 }
@@ -47,7 +48,7 @@ export async function templateChain(
 ): Promise<Chain | undefined> {
   const [row] = (
     await tx.execute<Template>(
-      sql`select id,revision,definition from workflow_blueprint where owner_id=${owner} and id=${command.template} and revision=${command.revision} for share`,
+      sql`select id,revision,definition from workflow_blueprint where owner_id=${owner} and id=${command.template} and revision=${command.revision} and not archived for share`,
     )
   ).rows;
   if (!row) return;
@@ -76,7 +77,7 @@ export async function templateChain(
 export async function blueprintView(db: Database, owner: string) {
   const records = (
     await db.execute<Template>(
-      sql`select id,revision,definition from workflow_blueprint where owner_id=${owner} order by saved_at desc limit 64`,
+      sql`select id,revision,definition from workflow_blueprint where owner_id=${owner} and not archived order by saved_at desc limit 64`,
     )
   ).rows;
   const sources = (

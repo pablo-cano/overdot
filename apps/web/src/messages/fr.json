@@ -85,6 +85,15 @@
     "save": "Enregistrer"
   },
   "Blueprint": {
+    "support": "Service client",
+    "supportPrompt": "Évaluez l’urgence et les données manquantes. Rédigez une réponse à approuver sans l’envoyer.",
+    "inspect": "Voir les instructions et les limites",
+    "confirmExport": "J’ai vérifié tous les champs et retiré les données privées. Exporter les instructions.",
+    "compare": "Comparer les versions",
+    "restore": "Restaurer comme nouveau brouillon",
+    "dependencies": "Associez les versions de compétences requises avant de sauvegarder",
+    "version": "Version du paquet",
+    "exampleData": "Exemple de saisie",
     "title": "Modèles de processus",
     "name": "Nom",
     "description": "Description",

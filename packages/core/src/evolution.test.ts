@@ -227,3 +227,16 @@ test('Invoice paths, unknown inputs and unchanged legacy matching',()=>{
   assert.equal(matchesStep({condition},'{"bill":{"amount":2},"ok":false}'),false);
   assert.equal(matchesStep({condition:{...condition,mode:'or'}},'{"bill":{"amount":2},"ok":false}'),true);
 });
+
+import {reviewedPackage,inspectPackage} from './blueprint';
+test('Portable instructions keep conditions and strip bindings, reject tampering',async()=>{
+  const step={role:'Editor',prompt:'Compare $input',expect:'',review:false,manual:false,independent:false};
+  const item=await reviewedPackage({name:'Review',description:'Reconcile',topic:'documents',cap:6,format:'text',
+    steps:[step,{...step,when:'confirmed',skill:{id:crypto.randomUUID(),version:3}}]},crypto.randomUUID(),2);
+  const info=await inspectPackage(JSON.parse(JSON.stringify(item)));
+  assert.equal(info.local.steps[1]?.skill,undefined);
+  assert.equal(info.requirements[1],3);
+  assert.equal(info.local.steps[1]?.when,'confirmed');
+  item.payload.definition.cap=48;
+  await assert.rejects(inspectPackage(item));
+});

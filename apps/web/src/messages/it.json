@@ -85,6 +85,15 @@
     "save": "Salva"
   },
   "Blueprint": {
+    "support": "Assistenza clienti",
+    "supportPrompt": "Classifica urgenza e informazioni mancanti. Prepara una risposta da approvare senza inviarla.",
+    "inspect": "Vedi istruzioni e limiti",
+    "confirmExport": "Ho controllato tutti i campi e rimosso i dati privati. Esporta istruzioni.",
+    "compare": "Confronta versioni",
+    "restore": "Ripristina come nuova bozza",
+    "dependencies": "Associa le versioni richieste delle competenze prima di salvare",
+    "version": "Versione del pacchetto",
+    "exampleData": "Dati di esempio",
     "title": "Modelli di processo",
     "name": "Nome",
     "description": "Descrizione",

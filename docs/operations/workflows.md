@@ -43,3 +43,9 @@ Choose a separate reviewer in Studio and require a reasoned decision. The review
 Test the previous completed reply with up to six typed rules. Select all or any. A blank path compares the full string. A dotted path selects JSON properties. Text comparisons are case sensitive. Dates use YYYY-MM-DD. JSON numbers and booleans require native values. Missing or null values fail existence. Null, blank text and empty arrays count as empty. A missing comparison operand, invalid JSON or incompatible type stops both branches, even in an any group. Legacy contains remains case insensitive. An empty alternative stops the chain. Source selection changes the handoff input independently of the test.
 
 Save and bind the plan, enter input and expand the local simulation. Supply each sample result in order. No task or vote is sent. The simulation cannot predict runtime failures, credentials or remaining quotas. An independent verdict needs a complete checkpoint within 4,000 characters. Check the original task if review is blocked. A historical verdict without complete provenance cannot advance a new handoff.
+
+## 0.9.25 · Exchange a blueprint
+
+The default v1 export still contains only structure. Open the instruction preview to review every field before confirming a v2 export. Keep the package private until you have removed identifying details. The SHA-256 digest detects changes, not author identity. A package carries a separate exchange ID and required skill revision numbers. Verify the local skills yourself. Only manual integration data is supported. Import creates a draft. Saving, mapping agents and starting work are separate actions.
+
+Compare stored definitions before restoring a prior version as a draft on the latest revision. Migration 0075 lets managers archive all local revisions. This prevents new launches while running chains retain their pinned definitions and task history.

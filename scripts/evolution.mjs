@@ -261,6 +261,8 @@ await withTestDatabase(async ({ db, root, rows }) => {
   await advanceFlow(db, () => []);
   const pause = await snapshot(nextRun.id);
   assert.equal(pause.status, 'waiting');
+  assert.deepEqual(await launch(owner,{action:'archiveBlueprint',id:template,revision:1}),{id:template});
+  assert.equal(await launch(owner,{...nextRun,id:randomUUID()}),'revisionConflict');
   assert.equal(await queue.claim(8000), undefined);
   const approval = {
     action: 'decision',

@@ -3,7 +3,7 @@ import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
+import { reviewedPackage,inspectPackage,blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
 import type { blueprintView } from '@overdot/db/workspace';
 import { Button } from './ui/button';
 import { Input, Textarea } from './ui/fields';
@@ -45,6 +45,16 @@ export function Blueprints({
         manual: false,
       })),
     };
+  }
+  function official(topic:Blueprint['topic']){
+    const item=example(topic,topic==='research'?3:2);
+    if(topic==='research'){
+      item.steps[1]!.prompt=t('researchPrompt')+' $input';
+      Object.assign(item.steps[2]!,{independent:true,expect:'@review'});
+    }
+    const sample={documents:'INV-17 · 2026-12-01 · 100 + 21 = 121 EUR',research:'A → 19/20 · B → 18/20',periodic:'W48 → 14/20 · W49 → 17/20',support:'INV-17 · 121 EUR × 2 ?',software:'function total(net, tax) { return net - tax }'};
+    load(item);
+    fill(sample[topic]);
   }
   function from(id?: string) {
     const found = data.sources.find((r) => r.id === id);
@@ -93,7 +103,13 @@ export function Blueprints({
   const [launchId, request] = useState('');
   const [consent, allow] = useState(false);
   const mapped = draft.steps.map((_, n) => bindings[n] ?? agents[0]?.id ?? '');
+  const [incoming,inspect]=useState<Awaited<ReturnType<typeof inspectPackage>>>();
+  const [series,identify]=useState(()=>crypto.randomUUID() as string);
+  const [search,filter]=useState('');
+  const latest=data.records.filter(r=>r.id===active?.id).sort((a,b)=>b.revision-a.revision)[0];
+  const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string) {
+    inspect(undefined);identify(crypto.randomUUID());
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
     if(item) url.searchParams.set('template',item.id+'-'+item.revision);
@@ -144,18 +160,19 @@ export function Blueprints({
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 gap-4">
         <p className="text-muted-foreground">{t('safety')}</p>
+        <label>{all('Common.searchOptions')}<Input value={search} onChange={e=>filter(e.target.value)}/></label>
         <div className="grid gap-3 md:grid-cols-3">
           <label>
             {t('example')}
             <select
               value=""
               className={select}
-              onChange={(e) => load(example(blueprint.shape.topic.parse(e.target.value)))}
+              onChange={(e) => official(blueprint.shape.topic.parse(e.target.value))}
             >
               <option value="" disabled>
                 —
               </option>
-              {blueprint.shape.topic.options.map((k) => (
+              {blueprint.shape.topic.options.filter(k=>t(k).toLowerCase().includes(search.toLowerCase())).map((k) => (
                 <option key={k} value={k}>
                   {t(k)}
                 </option>
@@ -190,7 +207,7 @@ export function Blueprints({
               <option disabled value="">
                 —
               </option>
-              {data.records.map((r) => (
+              {data.records.filter(r=>[r.definition.name,r.definition.description,t(r.definition.topic)].join(" ").toLowerCase().includes(search.toLowerCase())).map((r) => (
                 <option key={r.id + '-' + r.revision} value={r.id + '-' + r.revision}>
                   {r.definition.name} · v{r.revision}
                 </option>
@@ -210,8 +227,14 @@ export function Blueprints({
                 e.target.value = '';
                 if (!file) return;
                 try {
-                  if (file.size > 8192) return warn(true);
-                  const item = blueprintExport.parse(JSON.parse(await file.text()));
+                  if (file.size > 65536) return warn(true);
+                  const value=JSON.parse(await file.text());
+                  if(value?.payload){
+                    const item=await inspectPackage(value);
+                    load(item.local);identify(item.packageId);inspect(item);
+                    return;
+                  }
+                  const item = blueprintExport.parse(value);
                   const base = example(item.topic, item.steps.length);
                   load({
                     ...base,
@@ -239,6 +262,36 @@ export function Blueprints({
               {t('export')}
             </a>
           )}
+          {parsed.success&&<details className="w-full min-w-0">
+            <summary>{t('inspect')}</summary>
+            <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify({...parsed.data,steps:parsed.data.steps.map(({skill,...fields})=>({...fields,skillVersion:skill?.version}))},null,2)}</pre>
+            <Button variant="outline" onClick={async()=>{
+              try {
+                const item=await reviewedPackage(parsed.data,series,active?.revision??1);
+                const link=document.createElement('a');
+                link.download='blueprint-v2.json';
+                link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(item));
+                link.click();
+              } catch {warn(true);}
+            }}>{t('confirmExport')}</Button>
+          </details>}
+          {active&&<details className="w-full min-w-0">
+            <summary>{t('compare')}</summary>
+            {data.records.filter(r=>r.id===active.id).map(r=><div key={r.revision} className="grid gap-2">
+              <strong>v{r.revision} · {r.definition.name} · {t('cap')} {r.definition.cap} · {all('Team.quorum')} {r.definition.quorum??1}</strong>
+              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(r.definition,null,2)}</pre>
+              {r.revision!==latest?.revision&&<Button variant="outline" onClick={()=>load(r.definition,latest)}>{t('restore')}</Button>}
+            </div>)}
+            {latest&&<Button variant="outline" onClick={()=>{
+              if(confirm(all('Flow.archive')+' · '+latest.definition.name))flow.run({action:'archiveBlueprint',id:latest.id,revision:latest.revision},()=>load(example('documents')));
+            }}>{all('Flow.archive')}</Button>}
+          </details>}
+          {incoming&&<section className="grid w-full min-w-0 gap-2 rounded-xl border p-3">
+            <strong>{t('version')} · {incoming.revision} · Overdot ≥ {incoming.minimum}</strong>
+            <p>{t('safety')}</p>
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(incoming.local,null,2)}</pre>
+            {!mappedSkills&&<p role="alert">{t('dependencies')} · {incoming.requirements.map((n,i)=>n?(i+1)+' → v'+n:'').filter(Boolean).join(', ')}</p>}
+          </section>}
           {active && (
             <Button variant="outline" onClick={() => load(draft)}>
               {t('duplicate')}
@@ -246,6 +299,7 @@ export function Blueprints({
           )}
         </div>
         <p className="text-xs text-muted-foreground">{t('privacy')}</p>
+        {!!input&&!active&&<p>{t('exampleData')} · {input}</p>}
         {invalid && <p role="alert">{all('Errors.invalid')}</p>}
         <label>
           {t('name')}
@@ -542,7 +596,7 @@ export function Blueprints({
             {all('Fields.remove')}
           </Button>
           <Button
-            disabled={flow.pending || !parsed.success || saved}
+            disabled={flow.pending || !parsed.success || saved || !mappedSkills || !!active&&!!latest&&active.revision<latest.revision}
             onClick={() => {
               if (!parsed.success) return;
               const revision = active?.revision ?? 0;
@@ -554,7 +608,7 @@ export function Blueprints({
                   id: active?.id ?? crypto.randomUUID(),
                   revision,
                 },
-                (id) => load(parsed.data, { id, definition: parsed.data, revision: revision + 1 }),
+                (id) => {load(parsed.data, { id, definition: parsed.data, revision: revision + 1 });fill(input);},
               );
             }}
           >

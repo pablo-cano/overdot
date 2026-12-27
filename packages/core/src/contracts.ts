@@ -2,7 +2,7 @@ import {condition} from './conditions';
 export * from './conditions';
 export * from "./device";
 export * from "./v1";
-import {saveBlueprint,useBlueprint} from "./blueprint";
+import {archiveBlueprint,saveBlueprint,useBlueprint} from "./blueprint";
 export * from "./blueprint";
 export * from "./model-advice";
 export * from "./field-review";
@@ -55,7 +55,7 @@ export const createAgentSchema = z.strictObject({
   reasoningEffort: z.enum(reasoningEfforts).optional(),
 });
 export const flowAction=z.discriminatedUnion('action',[
- saveBlueprint,useBlueprint,
+ archiveBlueprint,saveBlueprint,useBlueprint,
  z.strictObject({action:z.literal('reviewSkill'),id:idSchema,previous:idSchema,agent:idSchema,revision:z.int().positive(),skill:skillDefinitionSchema.nullable()}),
  z.strictObject({action:z.literal('parallel'),id:idSchema,objective:safeText(2000).refine(v=>!!v),project:idSchema.optional(),
     branches:z.array(z.strictObject({agent:idSchema,role:safeText(1000).refine(v=>!!v)})).min(2).max(4)}),

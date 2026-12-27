@@ -283,6 +283,12 @@ export async function startFlow(
       const id = command.id;
       const team=actor!==owner;
       if(!await lockWorkspaceManager(tx,owner,actor))return 'forbidden' as const;
+      if(command.action==='archiveBlueprint'){
+        const removed=await tx.execute(sql`update workflow_blueprint b set archived=true
+          where owner_id=${owner} and id=${id} and not archived
+          and (select max(revision) from workflow_blueprint where owner_id=${owner} and id=${id})=${command.revision}`);
+        return removed.rowCount?{id}:'revisionConflict' as const;
+      }
       if(command.action==='escalate'){
         if(!team)return 'forbidden' as const;
         const changed=await tx.execute(sql`update work_chain set escalated_by=${actor} where owner_id=${owner} and id=${id} and revision=${command.revision} and status in ('waiting','failed') and escalated_by is null`);
