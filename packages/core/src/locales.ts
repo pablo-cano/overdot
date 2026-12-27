@@ -25,3 +25,11 @@ export function isTimeZone(value: string): boolean {
     return false;
   }
 }
+
+export function countWords(text: string, locale: Locale): number {
+  let words = 0;
+  for (const part of new Intl.Segmenter(locale, { granularity: 'word' }).segment(text)) {
+    if (part.isWordLike) words++;
+  }
+  return words;
+}

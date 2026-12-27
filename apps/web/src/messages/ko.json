@@ -1,4 +1,13 @@
 {
+  "StartHere": {
+    "ask": "질문하기",
+    "report": "보고서 작성",
+    "explore": "예시 둘러보기",
+    "words": "단어 수",
+    "open": "계속",
+    "reset": "다시 시작",
+    "choose": "목표 선택"
+  },
   "Branch": {
     "condition": "이전 결과 검사",
     "and": "모두",

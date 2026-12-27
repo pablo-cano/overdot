@@ -1,0 +1,54 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {useLocale,useTranslations} from 'next-intl';
+import {countWords,localeSchema,reviewValues} from '@overdot/core';
+import {Button} from '../ui/button';
+import {Textarea} from '../ui/fields';
+import {useDotView} from '../dot/view';
+
+export function FirstGoal({storage,close}:{storage:string;close:()=>void}){
+  const t=useTranslations();
+  const locale=localeSchema.parse(useLocale());
+  const view=useDotView();
+  const [goal,choose]=useState('');
+  const [text,write]=useState(t('Workspace.example'));
+  const [invoice,edit]=useState('INV-17\nEUR: 121.00');
+  const choices=[
+    ['ask',t('StartHere.ask'),'','Workspace.example'],
+    ['documents',t('Blueprint.documents'),'/workspace/projects','Blueprint.documentsPrompt'],
+    ['tasks',t('Welcome.tasks'),'/workspace/automations','Welcome.tasksText'],
+    ['report',t('StartHere.report'),'/workspace/store#blueprints','Blueprint.periodicPrompt'],
+    ['files',t('Welcome.files'),'/workspace/projects','Welcome.filesText'],
+    ['team',t('Welcome.chat'),'/workspace/agents','Welcome.chatText'],
+    ['examples',t('StartHere.explore'),'/workspace/atlas','Lab.intro'],
+  ] as const;
+  const item=choices.find(([id])=>id===goal);
+  useEffect(()=>{try{choose(localStorage.getItem(storage)??'');}catch{}},[storage]);
+  function select(id:string){
+    choose(id);
+    try{localStorage.setItem(storage,id);}catch{}
+  }
+  const field=reviewValues(invoice,[{label:'EUR',kind:'amount',column:1,minimum:'',checked:false,correction:''}],false)[0]!;
+  return <section className="grid min-w-0 gap-3 text-left text-sm">
+    <label>{t('StartHere.choose')}
+      <select className="mt-1 block w-full min-w-0 rounded-lg border bg-background p-2" value={goal} onChange={e=>select(e.target.value)}>
+        <option value="">—</option>
+        {choices.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+      </select>
+    </label>
+    {item&&<>
+      <p>{t(item[3])}</p>
+      {(goal==='documents'||goal==='ask')&&<div className="grid gap-1 rounded-xl bg-sidebar p-3">
+        <label>{t('Welcome.demo')}
+          <Textarea maxLength={500} value={goal==='ask'?text:invoice} onChange={e=>goal==='ask'?write(e.target.value):edit(e.target.value)}/>
+        </label>
+        <output aria-live="polite">{goal==='ask'?t('StartHere.words')+' · '+countWords(text,locale):
+          field.issue?t(`Fields.${field.issue}`):t('Fields.extracted')+' · '+field.value+' EUR'}</output>
+      </div>}
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={()=>{close();if(item[2])view.open(item[2]);}}>{t('StartHere.open')}</Button>
+        <Button variant="ghost" onClick={()=>{select('');write(t('Workspace.example'));edit('INV-17\nEUR: 121.00');}}>{t('StartHere.reset')}</Button>
+      </div>
+    </>}
+  </section>;
+}

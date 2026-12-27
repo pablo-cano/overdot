@@ -78,6 +78,7 @@ export function Blueprints({
       }),
     };
   }
+  useEffect(()=>{if(location.hash==="#blueprints")document.querySelector("#blueprints")?.setAttribute("open","");},[]);
   const [origin, link] = useState(data.sources.find((r) => r.id === source)?.id);
   const restored = data.records.find(r => initial === r.id + '-' + r.revision);
   const [active, choose] = useState<RecordRow | undefined>(restored);
@@ -112,6 +113,7 @@ export function Blueprints({
     inspect(undefined);identify(crypto.randomUUID());
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
+    url.hash='blueprints';
     if(item) url.searchParams.set('template',item.id+'-'+item.revision);
     else url.searchParams.delete('template');
     history.replaceState(null,'',url);

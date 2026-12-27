@@ -49,3 +49,7 @@ Save and bind the plan, enter input and expand the local simulation. Supply each
 The default v1 export still contains only structure. Open the instruction preview to review every field before confirming a v2 export. Keep the package private until you have removed identifying details. The SHA-256 digest detects changes, not author identity. A package carries a separate exchange ID and required skill revision numbers. Verify the local skills yourself. Only manual integration data is supported. Import creates a draft. Saving, mapping agents and starting work are separate actions.
 
 Compare stored definitions before restoring a prior version as a draft on the latest revision. Migration 0075 lets managers archive all local revisions. This prevents new launches while running chains retain their pinned definitions and task history.
+
+## 0.9.26 · First goal
+
+In a personal workspace without configured models, open the setup assistant. Choose a question to try the local word counter, or document analysis to change the amount on a sample invoice. Neither example sends text to a model. Other goals lead to projects, recurring work, reports, team setup or Atlas. Skip and reopen to resume the selected goal in this browser. Reset clears that choice. Example edits are temporary. Switching views continues to use the same conversation and composer.

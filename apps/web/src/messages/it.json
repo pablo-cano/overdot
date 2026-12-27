@@ -1,4 +1,13 @@
 {
+  "StartHere": {
+    "ask": "Fai una domanda",
+    "report": "Prepara un rapporto",
+    "explore": "Esplora gli esempi",
+    "words": "Numero di parole",
+    "open": "Continua",
+    "reset": "Ricomincia",
+    "choose": "Scegli un obiettivo"
+  },
   "Branch": {
     "condition": "Verifica risultato precedente",
     "and": "Tutte",

@@ -1,7 +1,7 @@
 import { readProgress } from './progress';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Agent, OpenAIProvider, Runner, assistant, tool, user, type Model, type ModelSettings } from '@openai/agents';
-import {suggestionSchema,type Suggestion,periodChoice,type PeriodChoice,runtimeText, type ArtifactContext, type DocumentFormat, type DocumentRequest, type DocumentReceipt, type Collaborator, type DelegatedResult, type Delegation, type KnowledgeReference, type Locale, type ModelUsage, type ResearchSource, type SearchEvidence, type ReasoningEffort, type TaskFailure, type ToolArguments, type ToolOutput, delegationSchema, deterministicSearchQuery, documentFromResult, documentReceiptSchema, filenameSchema, artifactFormatFromName, documentRequestSchema, documentTableSchema, documentToolSchema, executionLimits, limits, searchQueryInput, toolArgumentsSchema, toolOutputSchema } from '@overdot/core';
+import {countWords,suggestionSchema,type Suggestion,periodChoice,type PeriodChoice,runtimeText, type ArtifactContext, type DocumentFormat, type DocumentRequest, type DocumentReceipt, type Collaborator, type DelegatedResult, type Delegation, type KnowledgeReference, type Locale, type ModelUsage, type ResearchSource, type SearchEvidence, type ReasoningEffort, type TaskFailure, type ToolArguments, type ToolOutput, delegationSchema, deterministicSearchQuery, documentFromResult, documentReceiptSchema, filenameSchema, artifactFormatFromName, documentRequestSchema, documentTableSchema, documentToolSchema, executionLimits, limits, searchQueryInput, toolArgumentsSchema, toolOutputSchema } from '@overdot/core';
 import { atlasReply, atlasStep, acceptsImages, mediaLimits, type SkillRevision, type VisualInput } from '@overdot/core';
 import OpenAI from 'openai';
 import { APICallError } from 'ai';
@@ -49,13 +49,7 @@ type DelegationReceipt = z.infer<typeof delegationReceipt>;
 export type RunEvent = { type: 'text'; delta: string } | { type: 'wordCount'; words: number } | { type: 'catalog'; result: ToolOutput };
 export type AgentRuntime = (input: RunInput, signal: AbortSignal) => AsyncIterable<RunEvent>;
 
-export function countWords(text: string, locale: Locale): number {
-  let words = 0;
-  for (const part of new Intl.Segmenter(locale, { granularity: 'word' }).segment(text)) {
-    if (part.isWordLike) words++;
-  }
-  return words;
-}
+export {countWords} from '@overdot/core';
 
 const documentConfirmation = (locale: Locale, result: DocumentReceipt) => `\n\n${runtimeText[locale].document}: ${result.filename}`;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import {FirstGoal} from './first-goal';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, KeyRound, LoaderCircle, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -113,6 +114,7 @@ export function FirstModel({ personal, account, operator, setup, desktop }: {
               step === 'key' ? t('Welcome.keyText') : step === 'ready' ? t('Welcome.consent') :
               t(desktop ? 'Welcome.local' : 'Welcome.host')}
           </p>
+          {personal && step==='welcome' && <FirstGoal storage={key+'.goal'} close={()=>change(false)}/> }
           {personal && step==='welcome' && <Button asChild variant="outline" className="h-auto min-h-12 rounded-full whitespace-normal">
             <Link href="/workspace/atlas" onClick={()=>change(false)}>{t('Lab.try')}<ArrowRight/></Link>
           </Button>}

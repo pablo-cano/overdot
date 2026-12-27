@@ -56,6 +56,21 @@ await withTestDatabase(async ({ db, rows }) => {
     const [{ id: agent }] = await repo.listAgents();
     const permit = (m) => m.provider === 'deterministic';
     const run = (command) => startFlow(db, owner, command, 'en', permit);
+    const started=performance.now();
+    await page.goto(origin+'/workspace');
+    const welcome=page.locator('[data-welcome="welcome"]');
+    await welcome.locator('select').selectOption('documents');
+    await welcome.locator('output').filter({hasText:'121'}).waitFor();
+    console.log('First local extraction, one choice, ms',Math.round(performance.now()-started));
+    await welcome.locator('textarea').fill('EUR: 123.00');
+    await welcome.locator('output').filter({hasText:'123'}).waitFor();
+    await welcome.locator('[data-welcome=skip]').click();
+    await page.locator('[data-welcome=reopen]').click();
+    assert.equal(await welcome.locator('select').inputValue(),'documents');
+    await welcome.locator('select').selectOption('ask');
+    await welcome.locator('textarea').fill('Two words');
+    await welcome.locator('output').filter({hasText:'2'}).waitFor();
+    await page.keyboard.press('Escape');
     const template = uuid(),
       id = uuid();
     const save = async (revision) =>
@@ -100,7 +115,7 @@ await withTestDatabase(async ({ db, rows }) => {
     );
     await page.goto(origin + '/workspace/store');
     const studio = page.locator('#blueprints');
-    await studio.locator('summary').click();
+    await studio.locator(':scope > summary').click();
     const select = studio.locator('select').nth(2);
     await select.selectOption(template + '-2');
     await studio.locator('input[type=number][required]').fill('123');
@@ -141,7 +156,7 @@ await withTestDatabase(async ({ db, rows }) => {
     await select.selectOption(template + '-2');
     assert.equal(await office.count(), 0);
     const launch = studio.locator('div.bg-sidebar').last();
-    await launch.locator('textarea').fill('Invoice');
+    await launch.locator('textarea').first().fill('Invoice');
     await launch.locator('input[required]').fill('42');
     await launch.locator('input[type=checkbox]').check();
     let submissions = 0;
