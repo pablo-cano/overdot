@@ -275,8 +275,9 @@ await withTestDatabase(async ({ db, root, rows }) => {
   assert.ok(await advanceFlow(db,()=>[]));
   const resumed=await snapshot(nextRun.id);
   assert.equal(resumed.status,'running');
-  const [reused]=await rows('select a.event_data=b.event_data same,b.objective from task a,task b where a.id=$1 and b.id=$2',[blocked.id,resumed.task]);
+  const [reused]=await rows(`select (a.event_data-'execution')=(b.event_data-'execution') same,b.event_data->'execution'->>'recovery' recovery,b.objective from task a,task b where a.id=$1 and b.id=$2`,[blocked.id,resumed.task]);
   assert.ok(reused.same);
+  assert.equal(reused.recovery,'alternative');
   assert.match(reused.objective,/original December/);
   await execute();
   await advanceFlow(db, () => []);
