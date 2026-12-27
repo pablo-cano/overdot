@@ -55,6 +55,14 @@ export default async function MonitorPage() {
       {t('Monitor.process').split(' · ').map((title,i)=><div className="rounded-xl border p-3" key={title}>
         <dt>{title}</dt><dd className="tabular-nums">{[seconds(telemetry.cpu), ...[telemetry.rss,telemetry.size].map(n=>(n/1048576).toFixed(1)+' MiB'),telemetry.slots][i]}</dd>
       </div>)}
+      <div className="rounded-xl border p-3"><dt>{t('Monitor.heap')}</dt><dd>{(telemetry.heap/1048576).toFixed(1)} MiB</dd></div>
+      {!telemetry.workers.length&&<div><dt>{t('Monitor.worker')}</dt><dd>—</dd></div>}
+      {telemetry.workers.map((worker,i)=><div className="rounded-xl border p-3 tabular-nums" key={i}>
+        <dt>{t('Monitor.worker')} {i+1} · {seconds(worker.age)}</dt>
+        <dd>{t('Trends.active')} {worker.active}/{worker.capacity} · CPU {seconds(worker.cpu)}</dd>
+        <dd>RSS {(worker.rss/1048576).toFixed(1)} MiB · {t('Monitor.workerHeap')} {(worker.heap/1048576).toFixed(1)} MiB</dd>
+        <dd>{t('Monitor.lag')} {worker.lag===null?'—':worker.lag.toFixed(1)+' ms'}</dd>
+      </div>)}
     </dl>}
     <section data-week="" className="grid gap-3 rounded-xl border p-4">
       <h2 className="font-semibold">{t('Trends.weekly')}</h2>

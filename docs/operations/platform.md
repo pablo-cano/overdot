@@ -168,3 +168,9 @@ The default selection limit is four. Choose up to twelve distinct cases, one to 
 Use plain terms, `@exact 17`, `@regex ^[0-9][0-9]$`, `@json {"equals":{"closed":17}}` or a numeric `@trial` rule. The regular expression subset has a 120-character limit, no repetition operators, groups, alternation or backreferences. Forbidden terms still apply. Simulated tool traces belong in skill trials. An independent workflow verdict and a human decision are separate from these deterministic checks.
 
 Stop Web and Worker, verify a paired backup and apply migrations 0071–0074 together when upgrading from 0.9.13. Existing case history remains readable without a suite budget. Restart both services on the same revision. To roll back, stop the new services and restore the old backup on the old build in a fresh environment.
+
+## 0.9.29 · Worker samples
+
+Personal installation operators can inspect up to 32 recent processes on Monitor. Every 12 seconds the Worker reports cumulative process CPU seconds, heap and resident bytes, the p95 event loop interval at 50 ms resolution, active task slots and configured local capacity. Slots exclude conversations and separate services. Samples older than 45 seconds disappear. Missing timing data shows a dash. Process ordering is local to this view. The next report prunes rows older than five minutes.
+
+Deterministic background tasks skip the animated text delay. Conversations retain progressive delivery. External providers, task leases, final checkpoint and review policies are unchanged. No inference speedup is implied.

@@ -45,3 +45,13 @@ export async function currentServiceObservations(db:Database){
   const {rows}=await db.execute<ReadinessObservation & {observedAt:Date|string}>(sql`select service,state,credential,detail,observed_at as "observedAt" from service_observation where observed_at>statement_timestamp()-interval '45 seconds'`);
   return rows.map(({observedAt,...record})=>({...readinessObservation.parse(record),observedAt:new Date(observedAt)}));
 }
+
+export async function sampleWorker(db:Database,s:{instance:string;cpu:number;rss:number;heap:number;active:number;capacity:number;lag:number|null}){
+  await db.execute(sql`with expired as (
+    delete from worker_sample where observed_at<statement_timestamp()-interval '5 minutes' and instance<>${s.instance}
+  )
+  insert into worker_sample(instance,cpu,rss,heap,lag,active,capacity)
+  values(${s.instance},${s.cpu},${s.rss},${s.heap},${s.lag},${s.active},${s.capacity})
+  on conflict(instance) do update set observed_at=statement_timestamp(),cpu=excluded.cpu,rss=excluded.rss,
+    heap=excluded.heap,lag=excluded.lag,active=excluded.active,capacity=excluded.capacity`);
+}

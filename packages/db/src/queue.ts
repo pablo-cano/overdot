@@ -113,7 +113,7 @@ export { artifactRepository, collectArtifacts, type DocumentSubject } from './ar
 export { localArtifactStore } from './artifact-store';
 export { mediaQueue, type MediaJob, type MediaQueue } from './media';
 export { realtimeRepository, type RealtimeClaim, type RealtimeRepository } from './realtime';
-export { publishServiceObservations } from './operations';
+export { sampleWorker, publishServiceObservations } from './operations';
 export { observeInstallationWorker } from './platform';
 export { discoveryQueue, type DiscoveryQueue, type DiscoverySubject } from './discovery';
 export { integrationDiscovery } from './tool-work';

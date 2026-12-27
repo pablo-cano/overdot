@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { adapterEndpoint, bindAdapter, type AdapterProvider } from './provider-adapters';
 
 export type RunInput = {
+  background?:boolean;
   eventData?:Record<string,unknown>|null;
   prompt: string;
   locale: Locale;
@@ -130,7 +131,8 @@ export const deterministicRuntime: AgentRuntime = async function* (input, signal
   yield { type: 'wordCount', words: countWords(input.prompt, locale) };
   const replies = coordinating ? [t.coord + ' ', t.queued + ' ', t.separate] : [t.intro + ' ', t.count + ' ', t.recorded];
   for (const delta of replies) {
-    await delay(240, undefined, { signal });
+    if (!input.background) await delay(240, undefined, { signal });
+    signal.throwIfAborted();
     yield { type: 'text', delta };
   }
   if (input.document) {

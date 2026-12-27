@@ -545,6 +545,10 @@
     "inspect": "Review suggestion"
   },
   "Monitor": {
+    "worker": "Worker · sample age",
+    "heap": "Web heap",
+    "workerHeap": "Heap",
+    "lag": "Event loop interval p95",
     "quiet": "No recent event. Check the Worker before intervening.",
     "dependency": "Dependencies are still pending. Inspect the child tasks.",
     "stopped": "An unchanged read stopped this attempt. Try another source.",

@@ -545,6 +545,10 @@
     "inspect": "Revisar sugerencia"
   },
   "Monitor": {
+    "worker": "Worker · antigüedad de la muestra",
+    "heap": "Memoria dinámica web",
+    "workerHeap": "Memoria dinámica",
+    "lag": "Intervalo del bucle de eventos p95",
     "quiet": "No hay eventos recientes. Comprueba el Worker antes de intervenir.",
     "dependency": "Siguen pendientes las dependencias. Revisa las subtareas.",
     "stopped": "Una lectura sin cambios detuvo el intento. Prueba otra fuente.",

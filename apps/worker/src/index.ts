@@ -49,13 +49,14 @@ try {
     const storage = configuredStore();
     const documents = storage ? documentWorker(connection.db, storage) : undefined;
     const visuals=storage?visualInputs(connection.db,storage):undefined;
+    const occupancy={active:0,capacity:limits.local};
     await Promise.all([
       ...(supervised ? [serviceHeartbeat(connection.db, shutdown.signal)] : []),
       ...(fenced?[recordReadiness(connection.db,directory,shutdown.signal)]:[]),
       realtimeWorker(connection.db,shutdown.signal),
-      runServiceObservation(connection.db,shutdown.signal),
+      runServiceObservation(connection.db,shutdown.signal,occupancy),
       runWorker(turnQueue(connection.db), shutdown.signal, resolve, discover, documents, visuals),
-      runTaskWorker(taskQueue(connection.db, 1000, limits), shutdown.signal, 8_000, resolve, limits.local, webResearchEnabled() ? fetchResearch : undefined, discover, documents, visuals,readForTask(connection.db)),
+      runTaskWorker(taskQueue(connection.db, 1000, limits), shutdown.signal, 8_000, resolve, limits.local, webResearchEnabled() ? fetchResearch : undefined, discover, documents, visuals,readForTask(connection.db),occupancy),
       checkConnectors(connection.db,shutdown.signal),
       studioJobs(connection.db,shutdown.signal),
       liveWorker(connection.db,shutdown.signal),

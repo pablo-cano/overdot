@@ -545,6 +545,10 @@
     "inspect": "Vorschlag prüfen"
   },
   "Monitor": {
+    "worker": "Worker · Alter der Messung",
+    "heap": "Web-Heap",
+    "workerHeap": "Heap",
+    "lag": "Ereignisschleifenintervall p95",
     "quiet": "Kein neues Ereignis. Prüfe zuerst den Worker.",
     "dependency": "Abhängigkeiten sind noch offen. Prüfe die Unteraufgaben.",
     "stopped": "Ein unveränderter Abruf stoppte den Versuch. Probiere eine andere Quelle.",

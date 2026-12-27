@@ -149,6 +149,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
         return {accepted:true};
       }:undefined;
       const result = await collectAgentResult(selectedRuntime, {
+        background:true,
         suggestLesson,
         readConnection,dynamicRange:task.connectorPin?.dynamic,
         ...task,simulateTools:prepared.simulateTools,eventData:prepared.eventData, references: prepared.references, attachments: prepared.attachments, visuals, research, searchWeb, document, readCatalog, proposeReview, collaboration,
@@ -170,7 +171,7 @@ export async function executeTask(queue: TaskQueue, task: ClaimedTask, shutdown:
   if (state) console.info(JSON.stringify({ event: 'task_attempt_settled', taskId: task.id, attempt: task.number, state }));
 }
 
-export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, leaseMs = 8_000, resolve: RuntimeResolver = runtimeFor, slots: number = defaultTaskCapacity.local, fetchSource?: ResearchFetch, discover?: DiscoverForRun, documents?: DocumentForRun, visualInputs?:VisualForRun,remote?:(task:ClaimedTask,signal:AbortSignal)=>Promise<{reading:string}>) {
+export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, leaseMs = 8_000, resolve: RuntimeResolver = runtimeFor, slots: number = defaultTaskCapacity.local, fetchSource?: ResearchFetch, discover?: DiscoverForRun, documents?: DocumentForRun, visualInputs?:VisualForRun,remote?:(task:ClaimedTask,signal:AbortSignal)=>Promise<{reading:string}>,occupancy?:{active:number}) {
   const active = new Set<Promise<void>>();
   let waitingForSlot: AbortController | undefined;
   let sweepAt = 0;
@@ -193,9 +194,11 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
           .catch(() => console.error(JSON.stringify({ event: 'worker_task_settlement_unavailable' })))
           .finally(() => {
             active.delete(execution);
+            if(occupancy)occupancy.active=active.size;
             waitingForSlot?.abort();
           });
         active.add(execution);
+        if(occupancy)occupancy.active=active.size;
         continue;
       }
     } catch {
@@ -205,7 +208,7 @@ export async function runTaskWorker(queue: TaskQueue, shutdown: AbortSignal, lea
     if (active.size >= slots) {
       waitingForSlot = new AbortController();
       const signal = AbortSignal.any([shutdown, waitingForSlot.signal]);
-      await delay(120, undefined, { signal }).catch(() => undefined);
+      await delay(Math.max(1,sweepAt-Date.now()), undefined, { signal }).catch(() => undefined);
       waitingForSlot = undefined;
     } else {
       await delay(active.size ? 120 : idleMs, undefined, { signal: shutdown }).catch(() => undefined);

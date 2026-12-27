@@ -2,7 +2,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { GenerationProvider, ReadinessObservation, ReadinessService } from '@overdot/core';
 import { artifactStorageEnabled, databaseUrl, deploymentPolicy, realtimeConfig, transcriptionEnabled, webSearchEnabled } from '@overdot/core/config';
 import type { Database } from '@overdot/db';
-import { publishServiceObservations } from '@overdot/db/queue';
+import {randomUUID} from 'node:crypto';
+import {monitorEventLoopDelay} from 'node:perf_hooks';
+import { sampleWorker,publishServiceObservations } from '@overdot/db/queue';
 import { observeGitHubConfiguration } from './github-client';
 import { configuredTranscription } from './media-worker';
 import { generationCredential } from './provider-credentials';
@@ -35,9 +37,22 @@ export async function inspectServices(db:Database){
   await publishServiceObservations(db,observations);
 }
 
-export async function runServiceObservation(db:Database,signal:AbortSignal){
+export async function runServiceObservation(db:Database,signal:AbortSignal,slots:{active:number;capacity:number}){
+  const instance=randomUUID();
+  const latency=monitorEventLoopDelay({resolution:50});
+  latency.enable();
+  try{
   while(!signal.aborted){
     try{await inspectServices(db);}catch{console.warn(JSON.stringify({event:'service_observations_unavailable'}));}
+    try{
+      const {rss,heapUsed}=process.memoryUsage(),cpu=process.cpuUsage();
+      const lag=latency.count?latency.percentile(95)/1e6:null;
+      latency.reset();
+      await sampleWorker(db,{instance,rss,heap:heapUsed,cpu:(cpu.user+cpu.system)/1e6,lag,...slots});
+    }catch{console.warn(JSON.stringify({event:'worker_sample_unavailable'}));}
     await delay(12000,undefined,{signal}).catch(()=>undefined);
+  }
+  }finally{
+    latency.disable();
   }
 }

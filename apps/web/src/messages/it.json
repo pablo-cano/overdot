@@ -545,6 +545,10 @@
     "inspect": "Esamina suggerimento"
   },
   "Monitor": {
+    "worker": "Worker · età del campione",
+    "heap": "Heap web",
+    "workerHeap": "Heap",
+    "lag": "Intervallo del ciclo degli eventi p95",
     "quiet": "Nessun evento recente. Controlla il Worker prima di intervenire.",
     "dependency": "Dipendenze in attesa. Controlla le attività secondarie.",
     "stopped": "Una lettura invariata ha interrotto il tentativo. Prova un’altra fonte.",

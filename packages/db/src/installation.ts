@@ -37,7 +37,7 @@ async function inspect(client: Client) {
   if (!db.operators || !db.journal) throw new SetupFailure('incompatible');
   const history = await client.query('SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY id');
   const entries = migrations();
-  const previous = history.rows.length >= 55 && history.rows.length < entries.length && entries.length <= 77;
+  const previous = history.rows.length >= 55 && history.rows.length < entries.length && entries.length <= 78;
   if ((!previous && history.rows.length !== entries.length) || entries.slice(0,history.rows.length).some((entry,i) =>
     entry.hash !== history.rows[i].hash || entry.folderMillis !== Number(history.rows[i].created_at)))
     throw new SetupFailure('revision');
@@ -74,7 +74,7 @@ async function protectTables(client:Client, upgrade=false) {
   const roles = (await client.query("SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')")).rows;
   const recipients = ['PUBLIC', ...roles.map(row => row.rolname)].join(',');
   if(upgrade){
-    await client.query('REVOKE ALL ON TABLE public.account_view, public.conversation_start, public.dot_dictation, public.dot_transcription_service FROM '+recipients);
+    await client.query('REVOKE ALL ON TABLE public.account_view, public.conversation_start, public.dot_dictation, public.dot_transcription_service, public.worker_sample FROM '+recipients);
     return;
   }
   for (const type of ['TABLES', 'SEQUENCES', 'FUNCTIONS'])

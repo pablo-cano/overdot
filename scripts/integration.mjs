@@ -49,6 +49,13 @@ await withTestDatabase(async ({ db, root, rows, interruptConnections }) => {
   assert.deepEqual(week.slice(boundary - 1, boundary + 1).map(d => [d.done, d.peak]), [[0, 2], [3, 2]]);
   assert.ok((await monitor(db, other, true, false)).week.every(d => d.peak === 0 && d.done === 0));
   console.log('UTC midnight, equal boundaries, overlapping work and isolated peaks passed');
+  const {sampleWorker}=await import('@overdot/db/queue');
+  const instance=randomUUID();
+  for(const active of [2,1])await sampleWorker(db,{instance,cpu:1,heap:23,rss:50,lag:null,active,capacity:3});
+  assert.equal((await monitor(db,owner,true,true)).telemetry.workers[0].active,1);
+  assert.equal((await monitor(db,owner,true,false)).telemetry,undefined);
+  await rows("update worker_sample set observed_at=now()-interval '1 minute'");
+  assert.equal((await monitor(db,owner,true,true)).telemetry.workers.length,0);
 
   const [{ id: independentAgent }] = await rows("insert into agent(owner_id,name) values ($1,'Independent') returning id", [owner]);
   const chain = randomUUID();

@@ -72,8 +72,11 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
     select pg_database_size(current_database())::float8 as size,
       greatest(0,current_setting('max_connections')::int-count(*))::int slots
       from pg_stat_activity where backend_type='client backend'`)).rows[0]:undefined;
+  const workers=system?(await db.execute<{cpu:number;rss:number;heap:number;lag:number|null;age:number;active:number;capacity:number}>(sql`
+    select cpu,rss::float8,heap::float8,lag,active,capacity,extract(epoch from statement_timestamp()-observed_at)::float8 age
+    from worker_sample where observed_at>statement_timestamp()-interval '45 seconds' order by instance limit 32`)).rows:[];
   const cpu=process.cpuUsage();
-  const telemetry=system?{...system,rss:process.memoryUsage().rss,cpu:(cpu.user+cpu.system)/1e6}:undefined;
+  const telemetry=system?{...system,workers,heap:process.memoryUsage().heapUsed,rss:process.memoryUsage().rss,cpu:(cpu.user+cpu.system)/1e6}:undefined;
   return {telemetry,pulse:pulse ?? undefined,week:week.map(day=>({...day,active})),queue,rows:rows.map(row=>{
     const time=receipt(row,row.now);
     const age=(date:string|null)=>date && Date.parse(row.now)>=Date.parse(date)?Date.parse(row.now)-Date.parse(date):null;

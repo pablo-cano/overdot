@@ -545,6 +545,10 @@
     "inspect": "Examiner la suggestion"
   },
   "Monitor": {
+    "worker": "Worker · âge de la mesure",
+    "heap": "Tas web",
+    "workerHeap": "Tas",
+    "lag": "Intervalle de la boucle d’événements p95",
     "quiet": "Aucun événement récent. Vérifiez le Worker avant d’intervenir.",
     "dependency": "Dépendances en attente. Vérifiez les sous-tâches.",
     "stopped": "Une lecture inchangée a arrêté la tentative. Essayez une autre source.",
