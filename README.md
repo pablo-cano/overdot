@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.9.23/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.9.30/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.9.23"><strong>Downloads · 0.9.23 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.9.30"><strong>Downloads · 0.9.30 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -38,9 +38,11 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
-## Source preview · 0.9.30
+## Community 0.9.30 · Preview
 
 In [Studio](docs/operations/workflows.md), compare exact text or JSON fields and simulate a workflow locally before starting it. Independent checks use the executed instruction. Review every field before exporting instructions. In [Learning](docs/agent-behavior.md), try an editable case from repeated corrections. Operators can inspect recent Worker samples in [Monitor](docs/operations/platform.md). Read the [upgrade and rollback instructions](docs/deployment/verification.md) before migrating.
+
+[Release notes](https://github.com/pablo-cano/overdot/releases/tag/v0.9.30) · [Invoice walkthrough](https://overdot.dev/news/conditional-invoices) · [Portable workflows](https://overdot.dev/store#blueprints)
 
 ### Previous preview · 0.9.23
 
@@ -96,7 +98,7 @@ Chat and tasks share the project’s request limit. When only one request remain
 
 If an independent review needs another attempt, open the recovered task in **Office**. Follow its source to the result chosen for that step. The task board counts all matches and loads the six most recent cards per column.
 
-**Upgrading to 0.9.23?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately. An upgrade from 0.9.13 applies migrations 0071 through 0074. Restore the earlier backup with the original build to roll back.
+**Upgrading to 0.9.30?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately. An upgrade from 0.9.23 applies migrations 0075 through 0077. Restore the earlier backup with the original build to roll back.
 
 [Tasks](https://overdot.dev/docs/tasks) · [Protected actions](https://overdot.dev/docs/approvals) · [System monitor](https://overdot.dev/docs/monitor) · [Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
 
@@ -132,13 +134,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.9.23/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.9.30/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.9.23) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Upgrading from 0.9.13 applies migrations 0071–0074. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.9.30) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. Upgrading from 0.9.23 applies migrations 0075–0077. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.9.23/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.9.23/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.9.30/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.9.30/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
