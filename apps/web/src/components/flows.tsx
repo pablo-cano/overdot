@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
+  matchesStep,
   createAgentSchema,
   resourceIdSchema,
   taskSnapshotSchema,
@@ -351,7 +352,8 @@ export function FlowCard({ chain: c }: { chain: Chain }) {
   const step = c.plan[c.position + 1];
   const target = { task: c.task, id: c.id, revision: c.revision };
   const reviewing = c.status === 'waiting';
-  const next = step && (!step.when || c.reply?.toLowerCase().includes(step.when.toLowerCase()) ? step.prompt : step.otherwise);
+  const hit = step && c.reply && matchesStep(step,c.reply);
+  const next = step && hit!==undefined && (hit ? step.prompt : step.otherwise);
   return (
     <article id={'flow-' + c.id} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4 text-sm [overflow-wrap:anywhere]">
        {c.coordinator&&<p>{t('Team.lead')} · {c.captain} · {t('Team.votes')} {c.reviewers.length}/{c.quorum} {c.reviewers.join(', ')}</p>}

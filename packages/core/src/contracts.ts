@@ -1,3 +1,5 @@
+import {condition} from './conditions';
+export * from './conditions';
 export * from "./device";
 export * from "./v1";
 import {saveBlueprint,useBlueprint} from "./blueprint";
@@ -69,7 +71,7 @@ export const flowAction=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('retry'),id:idSchema,task:idSchema}),
  z.strictObject({action:z.literal('recover'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),objective:promptSchema}),
  z.strictObject({action:z.literal('fork'),id:idSchema,original:idSchema,revision:z.int().nonnegative(),step:z.int().min(2).max(8),objective:promptSchema,input:safeText(1200).optional(),confirm:z.literal(true)}),
- z.strictObject({action:z.literal('chain'),quorum:z.union([z.literal(1),z.literal(2)]).optional(),includeKnowledge:z.boolean().optional(),reviewId:idSchema.optional(),id:idSchema,agent:idSchema,conversationId:idSchema.optional(),requestCap:z.int().min(1).max(48).optional(),steps:z.array(z.strictObject({prompt:promptSchema,alternative:promptSchema.optional(),executor:idSchema.optional(),source:z.int().min(1).max(7).optional(),independent:z.boolean().optional(),expect:safeText(120).optional(),when:safeText(120).optional(),otherwise:promptSchema.optional(),review:z.boolean()})).min(2).max(8)}),
+ z.strictObject({action:z.literal('chain'),quorum:z.union([z.literal(1),z.literal(2)]).optional(),includeKnowledge:z.boolean().optional(),reviewId:idSchema.optional(),id:idSchema,agent:idSchema,conversationId:idSchema.optional(),requestCap:z.int().min(1).max(48).optional(),steps:z.array(z.strictObject({prompt:promptSchema,alternative:promptSchema.optional(),executor:idSchema.optional(),source:z.int().min(1).max(7).optional(),independent:z.boolean().optional(),expect:safeText(120).optional(),condition:condition.optional(),when:safeText(120).optional(),otherwise:promptSchema.optional(),review:z.boolean()})).min(2).max(8)}),
  z.strictObject({action:z.literal('supervise'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),held:z.boolean(),direction:safeText(limits.prompt)}),
  z.strictObject({action:z.literal('escalate'),id:idSchema,revision:z.int().nonnegative()}),
  z.strictObject({action:z.literal('decision'),id:idSchema,task:idSchema,revision:z.int().nonnegative(),approve:z.boolean()})

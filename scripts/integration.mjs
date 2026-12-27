@@ -93,6 +93,35 @@ await withTestDatabase(async ({ db, root, rows, interruptConnections }) => {
   assert.equal((await snapshot()).status, 'done');
   assert.equal(await queue.claim(8000), undefined);
   console.log('Recovered independent review kept its selected input and executed once');
+  for (const direction of ['', 'Obtain a signed receipt']) {
+    const id = randomUUID();
+    const otherwise = 'Request additional documentation';
+    const prompt = 'Prepare the report';
+    assert.deepEqual(await post({action:'chain',agent,id,steps:[
+      steps[0],{prompt,when:'VALIDATED',otherwise,review:false},
+      {prompt:'Review',review:false,expect:'@review',independent:true,executor:independentAgent},
+    ]}),{id});
+    await execute();
+    if (direction) {
+      const [run] = await rows('select revision,current_task as task from work_chain where id=$1',[id]);
+      assert.deepEqual(await post({action:'supervise',id,...run,direction,held:false}),{id});
+    }
+    assert.ok(await advanceFlow(db,()=>[]));
+    const task = await execute();
+    assert.ok(await advanceFlow(db,()=>[]));
+    const review = await queue.claim(8000);
+    const {eventData} = await queue.prepare(review);
+    const [actual] = await rows('select objective,reply from task join task_attempt on task.id=task_id where task.id=$1',[task]);
+    assert.equal(actual.objective,direction || otherwise);
+    assert.equal(eventData.verification.objective,actual.objective);
+    assert.equal(eventData.verification.planned,prompt);
+    assert.equal(eventData.verification.task,task);
+    assert.equal(eventData.previousResult,actual.reply);
+    assert.equal(eventData.verification.branch,'otherwise');
+    assert.equal(eventData.verification.supervised,!!direction);
+    await queue.settle(review,'tool_unavailable');
+    assert.ok(await advanceFlow(db,()=>[]));
+  }
 
   for(const verdict of ['correct','accept']){
     const id=randomUUID();

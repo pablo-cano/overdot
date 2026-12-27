@@ -4,7 +4,7 @@ import {tasks} from './schema';
 import {saveTemplate,templateChain,matchesSkill} from './blueprints';
 import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
-import { acceptsResult,validCriterion,suitableLesson } from '@overdot/core';
+import { matchesStep, acceptsResult,validCriterion,suitableLesson } from '@overdot/core';
 import { freshSources } from './knowledge';
 import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
@@ -76,6 +76,8 @@ const candidate = sql`select w.id,(select result from device_review d where d.ch
 async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['receipts'][number]['result']> {
   if (run.state !== 'completed' || !run.reply?.trim()) return 'failed';
   const expected = run.plan[run.position]?.expect;
+  if(expected==='@review' && !(await tx.execute(sql`select from task where id=${run.task} and owner_id=${run.owner}
+    and event_data->'verification'->>'complete'='true'`)).rowCount)return 'failed';
   if (expected && !acceptsResult(run.reply,expected,run.plan[run.position]?.independent)) return 'mismatch';
   const repeat = await tx.execute(sql`
     select 1 from work_chain w cross join lateral jsonb_array_elements_text(w.history) h
@@ -88,7 +90,29 @@ async function verifyResult(tx: TaskTransaction, run: Chain): Promise<Chain['rec
   return expected ? 'checked' : 'recorded';
 }
 
-async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number]) {
+async function evidence(tx: TaskTransaction, run: Chain, index: number, task: string) {
+  const planned = run.plan[index - 1]!;
+  const [record] = (await tx.execute<{
+    task: string; objective: string; attempt: number; reply: string; execution: Record<string, unknown> | null;
+    document: string | null; page: number | null; fields: unknown; complete: boolean;
+  }>(sql`select t.id task,t.objective,a.number attempt,a.reply,t.event_data->'execution' execution,
+    t.event_data->>'document' document,t.event_data->'page' page,t.event_data->'fields' fields,
+    a.checkpoint_at is not null and length(a.reply)<=4000 and
+      coalesce(t.event_data->>'truncated','false')='false' complete
+    from task t join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    where t.owner_id=${run.owner} and t.id=${task} and t.state='completed' and a.state='completed'
+      and t.agent_id=${planned.executor??run.agent}`)).rows;
+  if (!record?.reply?.trim() || !record.complete || !await freshSources(tx,run.owner,task)) return;
+  const {reply,execution,...source} = record;
+  return {reply, verification:{
+    ...source, step:index, planned:planned.prompt, criterion:planned.expect??null,
+    chain:run.id, blueprintRevision:run.blueprintRevision,
+    branch:record.objective===planned.prompt?'primary':record.objective===planned.otherwise?'otherwise':'modified',
+    ...execution,
+  }};
+}
+
+async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number], hit: boolean) {
   const agentId = step.executor ?? run.agent;
   if(run.blueprint){
     const [template]=(await tx.execute<{definition:import('@overdot/core').Blueprint}>(sql`select definition from workflow_blueprint where owner_id=${run.owner} and id=${run.blueprint} and revision=${run.blueprintRevision}`)).rows;
@@ -96,15 +120,27 @@ async function handoff(tx: TaskTransaction, run: Chain, step: Plan[number]) {
     if(!required||!await matchesSkill(tx,run.owner,agentId,required.skill))return;
   }
   if (step.independent && run.plan.slice(0,run.position+1).some(s => (s.executor ?? run.agent) === agentId)) return;
-  if (!step.source || step.source === run.position+1) return { agentId, eventData: { previousResult: Array.from(run.reply).slice(0,4000).join('') } };
-  const [input] = (await tx.execute<{ text:string }>(sql`
-    select left(a.reply,4000) as text from work_chain w
-    join task t on t.owner_id=w.owner_id and t.id=(w.history->>${step.source-1}::int)::uuid
-    join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
-    where w.id=${run.id} and w.owner_id=${run.owner} and t.state='completed'`)).rows;
-  if (input?.text) return { agentId, eventData: { sourceStep: step.source, sourceResult: input.text } };
+  const index = step.source ?? run.position+1;
+  const previous = index === run.position+1;
+  const task = previous ? run.task : (await tx.execute<{id:string}>(sql`
+    select history->>${index-1}::int id from work_chain where id=${run.id} and owner_id=${run.owner}`)).rows[0]?.id;
+  if (!task) return;
+  const review = step.independent && step.expect==='@review';
+  const proof = review ? await evidence(tx,run,index,task) : undefined;
+  if (review && !proof) return;
+  const reply = proof?.reply ?? (previous ? run.reply : (await tx.execute<{reply:string}>(sql`
+    select a.reply from task t join task_attempt a on a.task_id=t.id and a.number=t.attempt_count
+    where t.id=${task} and t.owner_id=${run.owner} and t.state='completed'`)).rows[0]?.reply);
+  if (!reply) return;
+  const chars=Array.from(reply);
+  const text=chars.slice(0,4000).join('');
+  return {agentId,eventData:{
+    ...(previous?{previousResult:text}:{sourceStep:index,sourceResult:text}),
+    ...(chars.length>4000?{truncated:true}:{}),
+    ...(proof?{verification:proof.verification}:{}),
+    execution:{sourceTask:task,revision:run.revision,branch:hit?'primary':'otherwise',supervised:!!run.direction},
+  }};
 }
-
 async function recordStep(tx: TaskTransaction, owner: string, id: string, task: string, kind: string, result?: string) {
   await tx.execute(sql`insert into workflow_history(chain_id,revision,owner_id,task_id,step,kind,result,next_task,source_task,reviewer)
     select id,revision,owner_id,${task},position+case when current_task=${task} or ${kind}='recovered' then 1 else 0 end,
@@ -125,16 +161,12 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
   if (approval === false) status = 'stopped';
   else if (['mismatch','loop','failed'].includes(receipt.result)) status = 'failed';
   else if (step) {
-    const hit = !step.when || run.reply.toLowerCase().includes(step.when.toLowerCase());
-    const objective = hit ? step.prompt : step.otherwise;
+    const hit = matchesStep(step,run.reply);
+    const objective = hit===undefined ? undefined : hit ? step.prompt : step.otherwise;
     if (!objective) status = 'stopped';
     else if (step.review && approval !== true) status = 'waiting';
     else {
-      const input = !run.coordinator || await lockWorkspaceManager(tx,run.owner,run.coordinator) ? await handoff(tx, run, step) : undefined;
-      if(input&&step.independent&&step.expect==='@review'){
-        const source=run.plan[(step.source??run.position+1)-1];
-        Object.assign(input.eventData,{verification:{objective:source?.prompt,criterion:source?.expect??null}});
-      }
+      const input = !run.coordinator || await lockWorkspaceManager(tx,run.owner,run.coordinator) ? await handoff(tx, run, step, !!hit) : undefined;
       const atlas = await atlasHandoff(tx,run);
       const next = input && atlas!==false && await enqueueTask(
         tx,
@@ -171,6 +203,9 @@ async function advance(tx: TaskTransaction, run: Chain, permit: ModelPermission,
   }
   if (status==='done') await freezeRecipe(tx,run.owner,run.id);
 }
+function repaired(data:Record<string,unknown>|null,run:Chain,recovery:string){
+  return {...data,execution:{...data?.execution as object,revision:run.revision,recovery,replaces:run.task}};
+}
 async function recoveryAllowed(tx:TaskTransaction,failed:typeof tasks.$inferSelect,run:Chain){
   const limits=await taskLimits(tx,failed);
   if(run.recoveries>=limits.recoveries||limits.rows.some(rule=>rule.scope==='task'&&Object.keys(rule.limits).length))return false;
@@ -201,7 +236,7 @@ async function recoverAlternative(tx:TaskTransaction,run:Chain,objective:string,
   try{
     await tx.transaction(async nested=>{
       const retry=await enqueueTask(nested,run.owner,{...chatLink(run),agentId:failed.agentId,requestId:randomUUID(),
-        locale:run.locale,objective,eventData:failed.eventData??undefined},permit,isolated);
+        locale:run.locale,objective,eventData:repaired(failed.eventData,run,"alternative")},permit,isolated);
       if('error' in retry)throw new Denied(retry.error);
       if(failed.deadlineAt)await nested.update(tasks).set({deadlineAt:failed.deadlineAt}).where(eq(tasks.id,retry.id));
       const same=await nested.execute(sql`select from task a join task b on b.owner_id=a.owner_id
@@ -347,7 +382,7 @@ export async function startFlow(
         if(!await freshPrefix(tx,owner,id))return 'revisionConflict' as const;
         const retry = await enqueueTask(tx, owner, {
           ...chatLink(run),agentId: run.executor, requestId: randomUUID(), locale:run.locale, objective: action.objective,
-          eventData: run.input ?? undefined,
+          eventData: repaired(run.input,run,"manual"),
         }, permit, isolated);
         if ('error' in retry) return retry.error;
         if(failed.deadlineAt)await tx.update(tasks).set({deadlineAt:failed.deadlineAt}).where(eq(tasks.id,retry.id));
@@ -437,7 +472,7 @@ export async function startFlow(
           and w.status in ('done','failed','stopped') and not exists(select from atlas_run r where r.id=w.id)
           for update of w) q join work_chain w on w.id=q.id`)).rows;
         const index=action.step-1;
-        if(!original||original.history.length<index||!original.plan[index]||original.conversationId)return 'revisionConflict' as const;
+        if(!original||original.history.length<index||!original.plan[index]||original.conversationId||original.coordinator||original.status==='stopped')return 'revisionConflict' as const;
         const history=original.history.slice(0,index);
         const plan=original.plan.map((step,n)=>n<index?step:{...step,review:true});
         const chosen=plan[index]!;
@@ -475,10 +510,14 @@ export async function startFlow(
           const [template]=(await tx.execute<{definition:import('@overdot/core').Blueprint}>(sql`select definition from workflow_blueprint where owner_id=${owner} and id=${original.blueprint} and revision=${original.blueprintRevision}`)).rows;
           if(!template||!await matchesSkill(tx,owner,chosen.executor??original.agent,template.definition.steps[index]?.skill))return 'revisionConflict' as const;
         }
+        const proof = chosen.expect==='@review'?await evidence(tx,original,source,history[source-1]!):undefined;
+        if(chosen.expect==='@review'&&!proof)return 'revisionConflict' as const;
         const previous=chosen.prompt;
-        plan[index]={...chosen,prompt:action.objective,when:undefined,otherwise:undefined};
+        plan[index]={...chosen,prompt:action.objective,condition:undefined,when:undefined,otherwise:undefined};
         const task=await enqueueTask(tx,owner,{...chatLink(original),agentId:chosen.executor??original.agent,locale:original.locale,
-          requestId:id,objective:action.objective,eventData:{sourceStep:source,sourceResult:input,...(action.input?{additionalInput:action.input}:{})}},permit,isolated);
+          requestId:id,objective:action.objective,eventData:{sourceStep:source,sourceResult:input,
+            execution:{branch:'fork',revision:original.revision,sourceTask:history[source-1],planned:previous},
+            ...(proof?{verification:proof.verification}:{}),...(action.input?{additionalInput:action.input}:{})}},permit,isolated);
         if('error' in task)return task.error;
         await tx.execute(sql`insert into work_chain(id,owner_id,agent_id,plan,current_task,status,request_cap,history,position,receipts,replay_of,replay_step,previous_prompt,blueprint_id,blueprint_revision)
           values(${id},${owner},${original.agent},${JSON.stringify(plan)}::jsonb,${task.id},'running',${original.requestCap},
@@ -544,10 +583,11 @@ export async function startFlow(
         return { id };
       }
       if (action.action === 'chain') {
-        if(action.conversationId && action.steps.some((step,i)=>step.alternative||step.executor||step.source||step.independent||step.when||step.otherwise||step.expect||step.review!==(i>0)))return 'invalid' as const;
+        if(action.conversationId && action.steps.some((step,i)=>step.alternative||step.executor||step.source||step.independent||step.condition||step.when||step.otherwise||step.expect||step.review!==(i>0)))return 'invalid' as const;
         const used = new Set<string>();
         for (const [index, step] of action.steps.entries()) {
           const executor = step.executor ?? action.agent;
+          if(step.condition && (!index || step.when) || step.otherwise && !step.when && !step.condition)return 'invalid' as const;
           if(step.expect&&!validCriterion(step.expect,step.independent))return 'invalid' as const;
           if ((step.source && step.source > index) || (!index && executor !== action.agent)) return 'invalid' as const;
           if (step.independent && (index === 0 || used.has(executor))) return 'invalid' as const;

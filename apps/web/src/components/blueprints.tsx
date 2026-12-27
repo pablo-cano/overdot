@@ -1,4 +1,5 @@
 'use client';
+import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -115,6 +116,18 @@ export function Blueprints({
     set({ ...draft, steps: draft.steps.map((s, i) => (i === n ? { ...s, ...change } : s)) });
     allow(false);
   };
+  function move(delta:number){
+    const steps=draft.steps.slice();
+    const target=selected+delta;
+    const current=steps[selected];
+    if(!current||!steps[target])return;
+    steps[selected]=steps[target]!;
+    steps[target]=current;
+    set({...draft,steps});
+    selectStep(target);
+    assign([]);
+    allow(false);
+  }
   const saved = !!active && JSON.stringify(active.definition) === JSON.stringify(draft);
   const parsed = blueprint.safeParse(draft);
   const preview = blueprintSteps(draft, mapped, input, values);
@@ -351,6 +364,7 @@ export function Blueprints({
                       {all('Learn.skill')} · v{s.skill.version}
                     </span>
                   )}
+                  {s.condition&&<span>{all('Branch.condition')} · {all(`Branch.${s.condition.mode}`)} → {s.otherwise??all('Flow.stopped')}</span>}
                   {s.when && (
                     <span>
                       {all('Flow.when')} · {s.when}
@@ -440,7 +454,8 @@ export function Blueprints({
               </label>}
               {!!i && (
                 <>
-                  <label>
+                  {!s.when&&<BranchEditor value={s.condition} change={condition=>patch(i,{condition,...(!condition&&{otherwise:undefined})})}/>}
+                  {!s.condition&&<label>
                     {all('Flow.when')}
                     <Input
                       value={s.when ?? ''}
@@ -452,8 +467,8 @@ export function Blueprints({
                         })
                       }
                     />
-                  </label>
-                  {s.when && (
+                  </label>}
+                  {(s.when||s.condition) && (
                     <label>
                       {all('Flow.otherwise')}
                       <Input
@@ -509,6 +524,9 @@ export function Blueprints({
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
+          {[-1,1].map(delta=><Button variant="outline" key={delta}
+            disabled={selected<1||selected+delta<1||!draft.steps[selected+delta]||draft.steps.some(s=>s.source!==undefined)}
+            onClick={()=>move(delta)}>{all('Branch.move')} {delta<0?'↑':'↓'}</Button>)}
           <Button
             variant="outline"
             disabled={draft.steps.length >= 8}
@@ -519,7 +537,7 @@ export function Blueprints({
           <Button
             variant="outline"
             disabled={draft.steps.length <= 2}
-            onClick={() => set({ ...draft, steps: draft.steps.slice(0, -1) })}
+            onClick={() => {selectStep(0);assign([]);allow(false);set({ ...draft, steps: draft.steps.slice(0, -1) });}}
           >
             {all('Fields.remove')}
           </Button>
@@ -590,6 +608,7 @@ export function Blueprints({
                 />
               </label>
             ))}
+            <Simulation key={active.id+active.revision+JSON.stringify(values)+input} steps={preview} draft={draft} ready={validAgents&&!!agents.length&&!!input.trim()}/>
             {(!preview || !validAgents) && <p role="status">{all('Errors.invalid')}</p>}
             {(preview ?? draft.steps).map((s, i) => (
               <label key={i} className="break-all">

@@ -1,4 +1,31 @@
 {
+  "Branch": {
+    "condition": "이전 결과 검사",
+    "and": "모두",
+    "or": "하나 이상",
+    "path": "JSON 경로 (전체 텍스트는 빈칸)",
+    "simulation": "로컬 시뮬레이션 · 요청 및 작업 없음",
+    "output": "예시 결과",
+    "start": "시작",
+    "end": "종료",
+    "move": "단계 이동",
+    "operator": "연산자",
+    "type": "유형",
+    "boolean": "불리언",
+    "contains": "포함",
+    "notContains": "포함하지 않음",
+    "equals": "같음",
+    "notEquals": "다름",
+    "startsWith": "시작 문자열",
+    "endsWith": "끝 문자열",
+    "greaterThan": "초과",
+    "greaterThanOrEqual": "이상",
+    "lessThan": "미만",
+    "lessThanOrEqual": "이하",
+    "exists": "존재함",
+    "isEmpty": "비어 있음",
+    "booleanEquals": "불리언 일치"
+  },
   "IntegrationsLog": {
     "summary": "작업 {count}건 · 오류 {errors}건"
   },

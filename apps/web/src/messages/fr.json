@@ -1,4 +1,31 @@
 {
+  "Branch": {
+    "condition": "Tester le résultat précédent",
+    "and": "Toutes",
+    "or": "Au moins une",
+    "path": "Chemin JSON ou vide pour tout le texte",
+    "simulation": "Simulation locale · sans requêtes ni actions",
+    "output": "Résultat exemple",
+    "start": "Début",
+    "end": "Fin",
+    "move": "Déplacer une étape",
+    "operator": "Opérateur",
+    "type": "Type",
+    "boolean": "Booléen",
+    "contains": "Contient",
+    "notContains": "Ne contient pas",
+    "equals": "Égal à",
+    "notEquals": "Différent de",
+    "startsWith": "Commence par",
+    "endsWith": "Finit par",
+    "greaterThan": "Supérieur à",
+    "greaterThanOrEqual": "Au moins",
+    "lessThan": "Inférieur à",
+    "lessThanOrEqual": "Au plus",
+    "exists": "Existe",
+    "isEmpty": "Vide",
+    "booleanEquals": "Booléen égal à"
+  },
   "IntegrationsLog": {
     "summary": "{count} opérations · {errors} erreurs"
   },

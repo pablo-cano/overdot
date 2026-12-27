@@ -87,7 +87,7 @@ export async function blueprintView(db: Database, owner: string) {
     }>(sql`select w.id,w.plan,w.request_cap "requestCap" from work_chain w
  join task t on t.owner_id=w.owner_id and t.id=w.current_task
  where w.owner_id=${owner} and w.status='done' and t.conversation_id is null and not exists(select from atlas_run r where r.id=w.id)
- and not exists(select from jsonb_array_elements(w.plan) item where item ?| array['when','otherwise'])
+ and not exists(select from jsonb_array_elements(w.plan) item where item ?| array['when','otherwise','condition'])
  order by w.created_at desc limit 16`)
   ).rows;
   const reviews = (

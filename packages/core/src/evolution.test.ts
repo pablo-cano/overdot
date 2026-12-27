@@ -209,3 +209,21 @@ test('Portable criteria validate before import and never attach provenance or ex
   assert.ok(studioTool.safeParse(run).success);
   for(const patch of [{requestCap:0},{requestCap:49},{parallelism:5},{cases:[...run.cases,item()]}])assert.ok(!studioTool.safeParse({...run,...patch}).success);
 });
+
+import {matchesStep,type Condition} from './conditions';
+
+test('Invoice paths, unknown inputs and unchanged legacy matching',()=>{
+  const status:Condition={mode:'and',rules:[{type:'text',path:'',op:'equals',value:'VALIDATED'}]};
+  assert.equal(matchesStep({condition:status},'NOT VALIDATED'),false);
+  assert.equal(matchesStep({when:'validated'},'NOT VALIDATED'),true);
+  assert.equal(matchesStep({condition:status},'VALIDATED',true),undefined);
+  const condition:Condition={mode:'and',rules:[
+    {type:'number',path:'bill.amount',op:'greaterThan',value:'0'},
+    {type:'boolean',path:'ok',op:'booleanEquals',value:'true'},
+  ]};
+  for(const input of ['{}','{','{"bill":{"amount":null},"ok":true}','{"bill":{"amount":"2"},"ok":true}'])
+    assert.equal(matchesStep({condition},input),undefined);
+  assert.equal(matchesStep({condition},'{"bill":{"amount":2},"ok":true}'),true);
+  assert.equal(matchesStep({condition},'{"bill":{"amount":2},"ok":false}'),false);
+  assert.equal(matchesStep({condition:{...condition,mode:'or'}},'{"bill":{"amount":2},"ok":false}'),true);
+});

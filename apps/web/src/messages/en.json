@@ -1,4 +1,31 @@
 {
+  "Branch": {
+    "condition": "Test previous result",
+    "and": "All",
+    "or": "Any",
+    "path": "JSON path or blank for full text",
+    "simulation": "Local simulation · no requests or actions",
+    "output": "Sample result",
+    "start": "Start",
+    "end": "End",
+    "move": "Move step",
+    "operator": "Operator",
+    "type": "Type",
+    "boolean": "Boolean",
+    "contains": "Contains",
+    "notContains": "Does not contain",
+    "equals": "Equals",
+    "notEquals": "Differs from",
+    "startsWith": "Starts with",
+    "endsWith": "Ends with",
+    "greaterThan": "Greater than",
+    "greaterThanOrEqual": "At least",
+    "lessThan": "Less than",
+    "lessThanOrEqual": "At most",
+    "exists": "Exists",
+    "isEmpty": "Empty",
+    "booleanEquals": "Boolean equals"
+  },
   "IntegrationsLog": {
     "summary": "{count} operations · {errors} errors"
   },

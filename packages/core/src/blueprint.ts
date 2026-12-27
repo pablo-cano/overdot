@@ -1,3 +1,4 @@
+import {condition} from './conditions';
 import {validCriterion} from './verification';
 import { z } from 'zod';
 import { suitableLesson } from './learning';
@@ -19,6 +20,7 @@ export const parameterValues = z.array(z.string().max(200).refine(suitableLesson
 const basic = z.strictObject({ quorum: z.union([z.literal(1), z.literal(2)]).optional(), parameters, topic, format, cap: z.int().min(1).max(48) });
 const step = shape.extend({
   alternative: plain(1200).optional(),
+  condition:condition.optional(),
   when: plain(120).optional(),
   otherwise: plain(1200).optional(),
   role: plain(60),
@@ -37,8 +39,8 @@ export const blueprint = basic
   .refine((d) =>
     d.steps.every(
       (s, i) =>
-        validCriterion(s.expect,s.independent) && (i > 0 || !s.when) &&
-        (!s.otherwise || s.when) &&
+        validCriterion(s.expect,s.independent) && (i > 0 || (!s.when && !s.condition)) && !(s.when && s.condition) &&
+        (!s.otherwise || s.when || s.condition) &&
         [...(s.prompt + ' ' + (s.otherwise ?? '') + ' ' + (s.alternative ?? '')).matchAll(/\$value(\d+)/g)].every(
           (m) => Number(m[1]) >= 1 && Number(m[1]) <= (d.parameters?.length ?? 0) && m[1]?.length === 1,
         ),
@@ -103,6 +105,7 @@ export function blueprintSteps(template: Blueprint, agents: string[], input: str
   return template.steps.map((s, i) => ({
     prompt: `${s.role} · ${render(s.prompt)} [${template.format}]`,
     alternative:s.alternative?render(s.alternative):undefined,
+    condition:s.condition,
     when: s.when,
     otherwise: s.otherwise ? render(s.otherwise) : undefined,
     executor: agents[i]!,
