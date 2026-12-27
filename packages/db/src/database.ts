@@ -45,7 +45,7 @@ export async function assertDatabaseReady(db: Database) {
   await db.execute(sql`select task_attempt.document_pages, skill_trial.simulation, mcp_effect.reconciled_at, mcp_effect.reconciled_by
     from task_attempt, skill_trial, mcp_effect limit 0`);
   await db.execute(sql`select field_review.digest, learning_case.sample, case_execution.profile, project.reference_policy,
-    conversation_turn.selection, task_attempt.selection, work_chain.replay_step, work_chain.blueprint_revision, workflow_blueprint.definition, workflow_blueprint.archived
+    conversation_turn.selection, task_attempt.selection, work_chain.replay_step, work_chain.blueprint_revision, workflow_blueprint.definition
     from field_review, learning_case, case_execution, project, conversation_turn, task_attempt, work_chain, workflow_blueprint limit 0`);
   await db.execute(sql`select account_view.simple, conversation_start.request_id, dot_dictation.state, dot_transcription_service.available_until
     from account_view, conversation_start, dot_dictation, dot_transcription_service limit 0`);
@@ -56,4 +56,5 @@ export async function assertDatabaseReady(db: Database) {
   await db.execute(sql`select rule_history.version,rule_origin.task_id from rule_history,rule_origin limit 0`);
   await db.execute(sql`select model_route from task limit 0`);
   await db.execute(sql`select requests,request_cap,parallelism from evaluation_budget limit 0`);
+  await db.execute(sql`select archived from workflow_blueprint limit 0`);
 }
