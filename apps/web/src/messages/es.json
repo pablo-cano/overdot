@@ -530,6 +530,12 @@
     "perspective": "La perspectiva cambia la altura aparente. Compara las fracciones."
   },
   "Signals": {
+    "threshold": "Mínimo de tareas distintas",
+    "repeated": "{agent} falló la misma comprobación en {count} tareas. Revisa el primer y el último resultado.",
+    "draft": "Crear borrador con esta corrección",
+    "technical": "Fallos técnicos",
+    "cancelled": "Canceladas",
+    "requests": "Solicitudes",
     "title": "Sugerencias de aprendizaje",
     "enable": "Activar sugerencias",
     "disable": "Desactivar sugerencias",

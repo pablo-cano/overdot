@@ -530,6 +530,12 @@
     "perspective": "La prospettiva cambia l’altezza apparente. Confronta le frazioni."
   },
   "Signals": {
+    "threshold": "Numero minimo di attività distinte",
+    "repeated": "{agent} ha fallito lo stesso controllo in {count} attività. Verifica il primo e l’ultimo risultato.",
+    "draft": "Prepara un caso da questa correzione",
+    "technical": "Errori tecnici",
+    "cancelled": "Annullate",
+    "requests": "Richieste",
     "title": "Suggerimenti di apprendimento",
     "enable": "Attiva suggerimenti",
     "disable": "Disattiva suggerimenti",

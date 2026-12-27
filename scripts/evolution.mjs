@@ -357,4 +357,23 @@ await withTestDatabase(async ({ db, root, rows }) => {
   }
   assert.equal(await route(()=>false),undefined);
   console.log('Scoped model selection on synthetic pairs passed');
+  const {captureRule}=await import('../packages/db/src/practice.ts');
+  assert.equal(await change({action:'settings',enabled:true}),null);
+  const signals=(threshold,enabled=true)=>launch(owner,{action:'signals',id:randomUUID(),threshold,enabled});
+  await signals(3);
+  for(const amount of ['1090 EUR','1090 EUR']){
+    const [{id}]=await rows(`insert into task(owner_id,request_id,agent_id,provider,instructions,locale,title,objective,state,attempt_count,finished_at)
+      values($1,gen_random_uuid(),$2,'deterministic','','en','Bill','Read total','completed',1,now()) returning id`,[owner,agent]);
+    await db.transaction(tx=>captureRule(tx,id,'task','Invoice total: '+amount));
+    await db.transaction(tx=>captureRule(tx,id,'task','Invoice total: '+amount));
+  }
+  assert.equal((await library()).patterns.length,0);
+  await signals(2);
+  const [pattern]=(await library()).patterns;
+  assert.equal(pattern.hits,2);
+  assert.equal(pattern.expected,'1090 EUR');
+  assert.equal((await caseLibrary(db,other)).patterns.length,0);
+  await signals(2,false);
+  assert.equal((await library()).patterns.length,0);
+  console.log('Two distinct invoice corrections, opt-in and threshold passed');
 });

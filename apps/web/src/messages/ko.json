@@ -530,6 +530,12 @@
     "perspective": "원근에 따라 높이가 달라 보입니다. 분수로 비교하세요."
   },
   "Signals": {
+    "threshold": "최소 개별 작업 수",
+    "repeated": "{agent} 에이전트가 작업 {count}개에서 동일한 검사를 통과하지 못했습니다. 처음과 마지막 결과를 확인하세요.",
+    "draft": "이 수정 사항으로 사례 초안 작성",
+    "technical": "기술적 오류",
+    "cancelled": "취소됨",
+    "requests": "요청",
     "title": "학습 제안",
     "enable": "제안 켜기",
     "disable": "제안 끄기",

@@ -533,6 +533,13 @@
       "when": 1797942000000,
       "tag": "0075_blueprint_archive",
       "breakpoints": false
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797942060000,
+      "tag": "0076_learning_threshold",
+      "breakpoints": false
     }
   ]
 }

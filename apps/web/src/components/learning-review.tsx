@@ -20,13 +20,16 @@ export function LearningReview({data,compact=false}:{data:Awaited<ReturnType<typ
       <p className="leading-6 text-muted-foreground">{t('Signals.help')}</p>
       <Button variant="outline" aria-pressed={data.enabled} disabled={pending} className="h-auto min-h-10 justify-self-start whitespace-normal"
         onClick={()=>run({action:'signals',id:crypto.randomUUID(),enabled:!data.enabled})}>{t(data.enabled?'Signals.disable':'Signals.enable')}</Button>
+      {data.enabled&&<label>{t('Signals.threshold')} <select value={data.threshold} disabled={pending}
+        className="rounded-lg border bg-background p-2" onChange={e=>run({action:'signals',id:crypto.randomUUID(),enabled:true,threshold:Number(e.target.value)})}>
+        {[2,3,4,5].map(n=><option key={n}>{n}</option>)}</select></label>}
       {saved&&<p role="status">{t('Adopt.saved')} · <Link className="underline" href="/workspace/agents">{t('Learn.assign')}</Link></p>}
       {error}
     </>}
     {data.review && <Link className="font-medium underline" href="/workspace/atlas">Atlas · {t('Flow.waiting')}</Link>}
     {data.enabled && data.suggestions.length===0 && !data.review && <p>{t('Signals.clear')}</p>}
     {data.suggestions.map(({task,previous,name,agent,expected,revision})=><div key={task} className="grid gap-2 border-t pt-3">
-      <p>{t('Signals.miss',{agent:name??t('Agents.defaultName')})}</p>
+      <p>{t('Signals.repeated',{agent:name??t('Agents.defaultName'),count:data.threshold})}</p>
       <div className="flex flex-wrap gap-3 text-xs">
         {[previous,task].map((id,i)=><Link key={id} prefetch={false} className="underline" href={'/workspace/tasks/'+id+'#history'}>{t('Playback.receipt')} {i+1}</Link>)}
         <a className="font-semibold underline" href={'/workspace/practice#proposal-'+task}>{t('Signals.inspect')}</a>

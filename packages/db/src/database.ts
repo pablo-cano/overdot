@@ -57,4 +57,5 @@ export async function assertDatabaseReady(db: Database) {
   await db.execute(sql`select model_route from task limit 0`);
   await db.execute(sql`select requests,request_cap,parallelism from evaluation_budget limit 0`);
   await db.execute(sql`select archived from workflow_blueprint limit 0`);
+  await db.execute(sql`select threshold,correction from learning_preference,rule_origin limit 0`);
 }

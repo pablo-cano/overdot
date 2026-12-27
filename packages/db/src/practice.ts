@@ -44,14 +44,14 @@ async function consolidate(tx: TaskTransaction, owner: string, form: Proposal, s
       await tx.execute<{id:string}>(sql`insert into memory_rule(owner_id,agent_id,project_id,topic,title,pending,skill_id)
  select ${owner},${agent ?? null},${project ?? null},${topic},${title},${value},${skill ?? null}
  where (select count(*) from memory_rule where owner_id=${owner})<200 returning id`);
-    if(source&&result.rows[0])await tx.execute(sql`insert into rule_origin(rule_id,task_id) values(${result.rows[0].id},${source})`);
+    if(source&&result.rows[0])await tx.execute(sql`insert into rule_origin(rule_id,task_id,correction) values(${result.rows[0].id},${source},sha256(convert_to(${value},'UTF8')))`);
     return result.rowCount ? null : 'busy';
   }
   const same = normalizeRule(old.pending ?? '') === normalizeRule(value);
   if (old.body && normalizeRule(old.body) === normalizeRule(value)) return null;
   if(source){
     if(old.pending&&!same&&old.alternative&&normalizeRule(old.alternative)!==normalizeRule(value))return 'revisionConflict';
-    const inserted=await tx.execute(sql`insert into rule_origin(rule_id,task_id) values(${old.id},${source}) on conflict do nothing`);
+    const inserted=await tx.execute(sql`insert into rule_origin(rule_id,task_id,correction) values(${old.id},${source},sha256(convert_to(${value},'UTF8'))) on conflict do nothing`);
     if(!inserted.rowCount)return null;
   }
   if (old.pending && !same) {

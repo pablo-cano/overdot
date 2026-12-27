@@ -60,7 +60,7 @@ export const flowAction=z.discriminatedUnion('action',[
  z.strictObject({action:z.literal('parallel'),id:idSchema,objective:safeText(2000).refine(v=>!!v),project:idSchema.optional(),
     branches:z.array(z.strictObject({agent:idSchema,role:safeText(1000).refine(v=>!!v)})).min(2).max(4)}),
  z.strictObject({action:z.literal('closeGroup'),incomplete:z.literal(true).optional(),id:idSchema,review:safeText(1200).refine(v=>!!v)}),
- z.strictObject({action:z.literal('signals'),id:idSchema,enabled:z.boolean()}),
+ z.strictObject({action:z.literal('signals'),id:idSchema,enabled:z.boolean(),threshold:z.int().min(2).max(5).optional()}),
  z.strictObject({action:z.literal('atlas'),id:idSchema,previous:idSchema.nullable(),definition:atlasDefinition.optional(),input:atlasInput,recipe:idSchema.optional(),confirmed:z.literal(true)}),
  z.strictObject({action:z.literal('removeAtlas'),id:idSchema}),
  z.strictObject({action:z.literal('compare'),skillControl:z.literal(true).optional(),id:idSchema,agent:idSchema,other:idSchema,objective:promptSchema,expected:safeText(160).refine(Boolean)}),

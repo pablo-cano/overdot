@@ -313,11 +313,11 @@ export async function startFlow(
         return result.rowCount?{id}:'revisionConflict' as const;
       }
       if(action.action==='reviewSkill'){
-        const allowed=await tx.execute(sql`select 1 from learning_preference where owner_id=${owner} and enabled for share`);
+        const allowed=await tx.execute<{threshold:number}>(sql`select threshold from learning_preference where owner_id=${owner} and enabled for share`);
         if(!allowed.rowCount)return 'revisionConflict' as const;
         const live=await tx.execute(sql`select 1 from agent where owner_id=${owner} and id=${action.agent} and profile_revision=${action.revision} for share`);
         if(!live.rowCount)return 'revisionConflict' as const;
-        const match=repeatedMisses(await evaluations(tx,owner)).find(r=>r.task===id&&r.previous===action.previous&&r.agent===action.agent);
+        const match=repeatedMisses(await evaluations(tx,owner),allowed.rows[0]!.threshold).find(r=>r.task===id&&r.previous===action.previous&&r.agent===action.agent);
         if(!match)return 'revisionConflict' as const;
         let skillId:string|null=null;
         if(action.skill){
@@ -332,8 +332,8 @@ export async function startFlow(
         return {id};
       }
       if (action.action==='signals') {
-        await tx.execute(sql`insert into learning_preference(owner_id,enabled) values(${owner},${action.enabled})
-          on conflict(owner_id) do update set enabled=excluded.enabled`);
+        await tx.execute(sql`insert into learning_preference(owner_id,enabled,threshold) values(${owner},${action.enabled},${action.threshold??2})
+          on conflict(owner_id) do update set enabled=excluded.enabled,threshold=coalesce(${action.threshold??null}::int,learning_preference.threshold)`);
         return {id};
       }
       if (action.action==='atlas') {
@@ -715,7 +715,7 @@ export async function evaluations(db:Pick<Database,'execute'>, owner:string) {
     order by e.created_at desc,e.id,(e.first_task=t.id) desc`)).rows;
 }
 
-export function repeatedMisses(results:Awaited<ReturnType<typeof evaluations>>){
+export function repeatedMisses(results:Awaited<ReturnType<typeof evaluations>>,threshold=2){
   const suggestions:{task:string;previous:string;agent:string;name:string|null;revision:number;expected:string}[]=[];
   const latest=new Map<string,typeof results>();
   for(const row of results){
@@ -725,7 +725,7 @@ export function repeatedMisses(results:Awaited<ReturnType<typeof evaluations>>){
     history.push(row);
     latest.set(key,history);
     const first=history[0];
-    if(history.length===2&&row.matched===false&&first?.matched===false&&!first.reviewed)
+    if(history.length===threshold&&first&&!first.reviewed&&history.every(r=>r.matched===false)&&new Set(history.map(r=>r.task)).size===threshold)
       suggestions.push({task:first.task,previous:row.task,agent:first.agent,name:first.name,revision:first.revision,expected:first.expected});
   }
   return suggestions;

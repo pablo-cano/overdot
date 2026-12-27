@@ -46,3 +46,9 @@ A tool callback prevents provider fallback even before the first streamed token.
 In Learning inspect approved rule versions and the task links behind corrections. A repeated correction from the same task cannot add another hit for that rule. Proposing an older version does not replace the active rule. Approve the proposal to create a fresh version or dismiss it. Changing a version invalidates the corresponding memory vector. Forgetting the rule removes its version history and correction links. The original task follows its own retention controls.
 
 Migration 0072 starts with the currently approved text. Earlier versions cannot be reconstructed. The view shows up to eight earlier versions and twelve recent task origins. Project notes, skills and evaluation cases retain their own revision histories.
+
+## 0.9.27 · Repeated corrections
+
+In a personal workspace enable memory capture and Learning suggestions. Set a threshold from two to five distinct tasks. Corrections such as `Invoice total: 1090 EUR` must match a pending proposal, agent and project. A competing value suppresses the case suggestion. Review the prompt, replace the proposed evidence with supporting facts and save the case explicitly. Compare revisions using the same inputs before assigning a skill. No proposal changes an assignment.
+
+Migration 0076 records a digest on new correction links. Existing links remain visible without contributing inferred matches. Forgetting the rule removes the links. The batch summary counts confirmed passes over graded cases and reports cancellations and technical failures separately.

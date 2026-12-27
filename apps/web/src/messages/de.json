@@ -530,6 +530,12 @@
     "perspective": "Die Perspektive verändert die scheinbare Höhe. Vergleiche die Brüche."
   },
   "Signals": {
+    "threshold": "Mindestanzahl verschiedener Aufgaben",
+    "repeated": "{agent} hat dieselbe Prüfung bei {count} Aufgaben nicht bestanden. Erstes und letztes Ergebnis prüfen.",
+    "draft": "Fall aus dieser Korrektur entwerfen",
+    "technical": "Technische Fehler",
+    "cancelled": "Abgebrochen",
+    "requests": "Anfragen",
     "title": "Lernvorschläge",
     "enable": "Vorschläge aktivieren",
     "disable": "Vorschläge deaktivieren",

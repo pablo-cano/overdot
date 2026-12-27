@@ -166,5 +166,15 @@ export async function caseLibrary(db: Database, owner: string) {
   const originals = (
     await db.execute<Source>(sql`select * from (${sources(owner)}) src order by created_at desc limit 24`)
   ).rows;
-  return { records, originals, history: await caseHistory(db, owner) };
+  const patterns=(await db.execute<{agent:string;project:string|null;category:string;expected:string;prompt:string;task:string;hits:number}>(sql`
+    select t.agent_id agent,t.project_id project,r.title category,r.pending expected,
+      (array_agg(left(t.objective,1200) order by o.recorded_at desc))[1] prompt,
+      (array_agg(t.id order by o.recorded_at desc))[1] task,count(distinct t.id)::int hits
+    from learning_preference p join memory_rule r using(owner_id)
+    join rule_origin o on o.rule_id=r.id join task t on t.owner_id=r.owner_id and t.id=o.task_id
+    where p.owner_id=${owner} and p.enabled and t.state='completed' and sha256(convert_to(r.pending,'UTF8'))=o.correction
+      and r.alternative is null and r.pending is not null and length(r.pending)<=300
+    group by t.agent_id,t.project_id,r.id,r.title,r.pending,p.threshold
+    having count(distinct t.id)>=p.threshold order by max(o.recorded_at) desc limit 12`)).rows;
+  return { patterns, records, originals, history: await caseHistory(db, owner) };
 }

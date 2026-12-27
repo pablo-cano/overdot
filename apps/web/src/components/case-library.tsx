@@ -87,6 +87,12 @@ export function CaseLibrary({
       </summary>
       <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-2">
         <section className="grid min-w-0 content-start gap-3">
+          {data.patterns.map(row=><div key={row.task} className="grid gap-2 rounded-xl border p-3 [overflow-wrap:anywhere]">
+            <a className="underline" href={'/workspace/tasks/'+row.task}>{row.category} · ×{row.hits} · {row.expected}</a>
+            <Button variant="outline" onClick={()=>set({...empty,agent:row.agent,project:row.project,
+              sample:{...empty.sample,category:row.category,prompt:row.prompt,expected:row.expected,evidence:row.expected,
+                source:{lane:'task',id:row.task}}})}>{all('Signals.draft')}</Button>
+          </div>)}
           <Button variant="outline" onClick={() => picker.current?.click()}>
             {t('importCase')}
           </Button>
@@ -384,7 +390,10 @@ export function CaseLibrary({
               </Button>
               <p>
                 {t('latest')} · {suites[0]?.slice(0, 8)} · {t('pass')} {latest.filter((r) => r.pass).length}/
-                {latest.length}
+                {latest.filter(r=>r.pass!==null).length}
+                {' · '}{all('Signals.technical')} {latest.filter(r=>r.state==='failed').length}
+                {' · '}{all('Signals.cancelled')} {latest.filter(r=>r.state==='cancelled').length}
+                {' · '}{all('Signals.requests')} {latest.reduce((sum,r)=>sum+r.requests,0)}
               </p>
               <div className="flex flex-wrap gap-3">
                 {(['regressed', 'improved', 'unknown'] as const).map((key) => (

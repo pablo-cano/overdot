@@ -530,6 +530,12 @@
     "perspective": "Perspective changes apparent height. Use the fractions to compare."
   },
   "Signals": {
+    "threshold": "Minimum distinct tasks",
+    "repeated": "{agent} missed the same check in {count} tasks. Inspect the first and last results.",
+    "draft": "Draft a case from this correction",
+    "technical": "Technical failures",
+    "cancelled": "Cancelled",
+    "requests": "Requests",
     "title": "Learning suggestions",
     "enable": "Enable suggestions",
     "disable": "Disable suggestions",

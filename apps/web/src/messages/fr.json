@@ -530,6 +530,12 @@
     "perspective": "La perspective modifie la hauteur apparente. Comparez les fractions."
   },
   "Signals": {
+    "threshold": "Nombre minimal de tâches distinctes",
+    "repeated": "{agent} a échoué au même contrôle sur {count} tâches. Vérifiez le premier et le dernier résultat.",
+    "draft": "Préparer un cas à partir de cette correction",
+    "technical": "Erreurs techniques",
+    "cancelled": "Annulées",
+    "requests": "Requêtes",
     "title": "Suggestions d’apprentissage",
     "enable": "Activer les suggestions",
     "disable": "Désactiver les suggestions",
