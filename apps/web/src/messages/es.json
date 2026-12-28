@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "results": "Cargar respuestas registradas",
+    "compareRuns": "Comparar dos ejecuciones",
     "recoveryHint": "Conserva los resultados anteriores y reintenta solo este paso. La nueva solicitud puede tener coste.",
     "stepHint": "Guarda e inicia esta revisión. Revisa el resultado y la próxima instrucción en Tareas antes de continuar.",
     "stepMode": "Pausar para revisar antes de cada traspaso",

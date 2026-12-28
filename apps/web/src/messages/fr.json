@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "results": "Charger les réponses enregistrées",
+    "compareRuns": "Comparer deux exécutions",
     "recoveryHint": "Conservez les résultats précédents et relancez uniquement cette étape. La nouvelle requête peut être facturée.",
     "stepHint": "Enregistrez et lancez cette révision. Vérifiez le résultat et l’instruction suivante dans Tâches avant de poursuivre.",
     "stepMode": "Suspendre avant chaque transfert pour vérification",

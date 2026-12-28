@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "results": "Carica risposte registrate",
+    "compareRuns": "Confronta due esecuzioni",
     "recoveryHint": "Conserva i risultati precedenti e riprova solo questo passaggio. La nuova richiesta può avere un costo.",
     "stepHint": "Salva e avvia la revisione. Controlla il risultato e la prossima istruzione in Attività prima di proseguire.",
     "stepMode": "Sospendi per revisione prima di ogni passaggio",

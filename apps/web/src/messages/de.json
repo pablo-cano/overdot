@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "results": "Gespeicherte Antworten laden",
+    "compareRuns": "Zwei Läufe vergleichen",
     "recoveryHint": "Bisherige Ergebnisse bleiben erhalten. Nur dieser Schritt wird wiederholt. Die neue Anfrage kann Kosten verursachen.",
     "stepHint": "Speichere und starte diese Revision. Prüfe das Ergebnis und die nächste Anweisung in Aufgaben, bevor du fortfährst.",
     "stepMode": "Vor jeder Übergabe zur Prüfung pausieren",

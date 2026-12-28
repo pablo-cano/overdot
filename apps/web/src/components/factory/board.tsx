@@ -19,6 +19,7 @@ export function Board({runs,agents}:{runs:Run[];agents:Staff}){
   return <section data-board="" className="grid min-w-0 gap-3 rounded-xl border bg-sidebar p-3">
     <h3 className="flex items-center gap-2 text-base font-semibold"><Columns3 size={18}/>{t('Factory.board')} · {visible.length}</h3>
     <p className="text-xs text-muted-foreground">{t('Factory.recent')}</p>
+    {runs.length>1&&<Comparison runs={runs}/>}
     <input type="search" aria-label={t('Common.searchOptions')} placeholder={t('Common.searchOptions')} className="min-w-0 rounded-lg border bg-background p-2" value={filter} onChange={e=>search(e.target.value)}/>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {lanes.map((lane,i)=>{
@@ -82,4 +83,55 @@ function Recovery({item}:{item:Run}){
     {invalid&&<p role="alert">{t('Errors.invalid')}</p>}
     {error}
   </details>;
+}
+
+function Comparison({runs}:{runs:Run[]}){
+  const t=useTranslations();
+  const [first,select]=useState(runs[0]!.id);
+  const a=runs.find(r=>r.id===first)??runs[0]!;
+  const [second,choose]=useState('');
+  const others=runs.filter(r=>r.id!==a.id&&r.blueprint===a.blueprint);
+  const b=others.find(r=>r.id===second)??others[0];
+  return <details className="min-w-0 rounded-xl border bg-card p-3">
+    <summary className="cursor-pointer font-semibold">{t('Factory.compareRuns')}</summary>
+    <div className="my-3 grid min-w-0 gap-3 sm:grid-cols-2">
+      {([runs,others] as const).map((options,i)=><label key={i}>{t(i?'Factory.after':'Factory.before')}
+        <select className="block w-full min-w-0 rounded-lg border bg-background p-2" value={i?b?.id??'':a.id} onChange={e=>(i?choose:select)(e.target.value)}>
+          {options.map(r=><option key={r.id} value={r.id}>{r.title} · v{r.revision} · {r.id.slice(0,8)} · {t(`Flow.${r.status}`)}</option>)}
+        </select>
+      </label>)}
+    </div>
+    {b?<Pair key={a.task+b.task+a.state+b.state} runs={[a,b]}/>:<p>{t('Factory.compareRuns')} · 1/2</p>}
+  </details>;
+}
+
+function Pair({runs}:{runs:[Run,Run]}){
+  const t=useTranslations();
+  const [replies,show]=useState<Record<string,string>>({});
+  const [loading,busy]=useState(false);
+  const [failed,warn]=useState(false);
+  return <>
+    <Button variant="outline" disabled={loading} onClick={async()=>{
+      busy(true);warn(false);show({});
+      try{
+        const results=await Promise.all(runs.map(async r=>{
+          const task=await snapshot(r.task);
+          return [r.task,task.attempts.at(-1)?.reply??''] as const;
+        }));
+        show(Object.fromEntries(results));
+      }catch{warn(true);}finally{busy(false);}
+    }}>{t('Factory.results')}</Button>
+    {failed&&<p role="alert">{t('Errors.invalid')}</p>}
+    <div className="mt-3 grid min-w-0 gap-3 sm:grid-cols-2">
+      {runs.map(r=><section key={r.id} className="grid min-w-0 content-start gap-2 rounded-lg bg-muted p-3">
+        <a className="underline" href={'/workspace/tasks/'+r.task}>{r.position+1} · {r.role} · {t(`Flow.${r.status}`)}</a>
+        <span>{t('Playback.requests')} · {r.requests}/{r.cap}</span>
+        {r.trail.map(entry=><a key={entry.task} className="text-xs underline" href={'/workspace/tasks/'+entry.task}>
+          {entry.step} · {entry.result==='failed'?t('Flow.failed'):t(`Factory.${entry.result}`)}
+          {entry.branch==='otherwise'?' · '+t('Factory.alternate'):entry.branch==='primary'?' · '+t('Factory.normal'):''}
+        </a>)}
+        {Object.hasOwn(replies,r.task)&&<pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all">{replies[r.task]||'—'}</pre>}
+      </section>)}
+    </div>
+  </>;
 }
