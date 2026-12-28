@@ -33,7 +33,13 @@
     "choose": "Beispiel wählen",
     "exercise": "Welchen Wert würdest du prüfen?",
     "tryMatch": "Übereinstimmung testen",
-    "tryMismatch": "Abweichung testen"
+    "tryMismatch": "Abweichung testen",
+    "route": "Übergabe verfolgen",
+    "reads": "Liest von",
+    "feeds": "Übergibt an",
+    "match": "Wenn wahr",
+    "miss": "Wenn falsch",
+    "tests": "Prüft Schritt"
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

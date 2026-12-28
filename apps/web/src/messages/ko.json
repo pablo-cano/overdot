@@ -33,7 +33,13 @@
     "choose": "사례 선택",
     "exercise": "어떤 숫자를 확인하시겠어요?",
     "tryMatch": "일치 시험",
-    "tryMismatch": "불일치 시험"
+    "tryMismatch": "불일치 시험",
+    "route": "인계 경로 보기",
+    "reads": "입력 출처",
+    "feeds": "전달 대상",
+    "match": "참인 경우",
+    "miss": "거짓인 경우",
+    "tests": "검사 단계"
   },
   "StartHere": {
     "ask": "질문하기",

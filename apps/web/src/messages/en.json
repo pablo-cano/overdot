@@ -33,7 +33,13 @@
     "choose": "Choose a case",
     "exercise": "Which number would you trust?",
     "tryMatch": "Try a match",
-    "tryMismatch": "Try a mismatch"
+    "tryMismatch": "Try a mismatch",
+    "route": "Follow the handoff",
+    "reads": "Reads from",
+    "feeds": "Sends to",
+    "match": "If true",
+    "miss": "If false",
+    "tests": "Tests step"
   },
   "StartHere": {
     "ask": "Ask a question",

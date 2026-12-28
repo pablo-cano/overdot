@@ -33,7 +33,13 @@
     "choose": "Choisir un cas",
     "exercise": "Quel nombre vérifieriez-vous ?",
     "tryMatch": "Tester une concordance",
-    "tryMismatch": "Tester un écart"
+    "tryMismatch": "Tester un écart",
+    "route": "Suivre le transfert",
+    "reads": "Reçoit de",
+    "feeds": "Transmet à",
+    "match": "Si vrai",
+    "miss": "Si faux",
+    "tests": "Teste l’étape"
   },
   "StartHere": {
     "ask": "Poser une question",

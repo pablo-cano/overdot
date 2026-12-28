@@ -1,4 +1,5 @@
 'use client';
+import {RouteMap} from './factory/route-map';
 import {WorkOrder} from './factory/brief';
 import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
@@ -443,6 +444,7 @@ export function Blueprints({
               </li>
             ))}
           </ol>
+          <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
           {active && saved && live && (
             <div className="grid gap-2" aria-live="polite">
               <AtlasSteps

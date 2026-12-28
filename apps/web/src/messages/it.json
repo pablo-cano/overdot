@@ -33,7 +33,13 @@
     "choose": "Scegli un caso",
     "exercise": "Quale cifra controlleresti?",
     "tryMatch": "Prova una corrispondenza",
-    "tryMismatch": "Prova una differenza"
+    "tryMismatch": "Prova una differenza",
+    "route": "Segui il passaggio",
+    "reads": "Riceve da",
+    "feeds": "Passa a",
+    "match": "Se vero",
+    "miss": "Se falso",
+    "tests": "Valuta il passaggio"
   },
   "StartHere": {
     "ask": "Fai una domanda",
