@@ -70,7 +70,13 @@
     "assign": "Suggérer des agents",
     "staff": "Qui traite chaque étape ?",
     "staffHint": "Selon les compétences attribuées et l’indépendance du réviseur. Vérifiez les accès aux modèles et les coûts avant de lancer.",
-    "unassigned": "Aucune suggestion. Vérifiez les affectations manuellement."
+    "unassigned": "Aucune suggestion. Vérifiez les affectations manuellement.",
+    "trail": "Historique d’exécution",
+    "checked": "Contrôle réussi",
+    "recorded": "Résultat enregistré",
+    "mismatch": "Échec du contrôle",
+    "loop": "Résultat répété",
+    "held": "En pause"
   },
   "StartHere": {
     "ask": "Poser une question",

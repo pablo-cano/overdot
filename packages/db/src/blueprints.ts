@@ -105,8 +105,19 @@ export async function blueprintView(db: Database, owner: string) {
       status: 'running' | 'waiting' | 'done' | 'failed' | 'stopped';
       task: string;
       state: string;
+      requests:number;
+      cap:number;
+      held:boolean;
+      blocked:boolean;
+      trail:{task:string;step:number;result:'checked'|'recorded'|'mismatch'|'loop'|'failed';branch:string|null}[];
     }>(
-      sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task where w.owner_id=${owner} and w.blueprint_id is not null order by (w.status in ('running','waiting')) desc,w.created_at desc limit 64`,
+      sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state,
+      w.requests,w.request_cap cap,w.held,w.blocked,
+      coalesce((select jsonb_agg(jsonb_build_object('task',a.id,'step',entry->'step','result',entry->>'result',
+        'branch',a.event_data->'execution'->>'branch') order by n)
+        from jsonb_array_elements(w.receipts) with ordinality as r(entry,n)
+        join task a on a.owner_id=w.owner_id and a.id=(entry->>'task')::uuid),'[]'::jsonb) trail
+      from work_chain w join task t on t.owner_id=w.owner_id and t.id=w.current_task where w.owner_id=${owner} and w.blueprint_id is not null order by (w.status in ('running','waiting')) desc,w.created_at desc limit 64`,
     )
   ).rows;
   const assignments=(await db.execute<{agent:string;skill:string;version:number}>(sql`

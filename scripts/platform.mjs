@@ -384,6 +384,9 @@ await withTestDatabase(async ({ db, rows, root, url }) => {
       assert.equal((await sdk.workflows.get(workflow)).state, 'done');
       assert.ok((await sdk.tasks.result(second.id)).result);
       const item = (await blueprintView(db, owner)).runs.find((r) => r.id === workflow);
+      assert.equal(item.trail.at(-1)?.task,second.id);
+      assert.deepEqual(item.trail.map(e=>e.step),[1,2]);
+      assert.ok(item.trail.every(e=>!('objective' in e)&&!('reply' in e)));
       if (amount === '10') {
         const { studioTools, caseLibrary, platformActivity, taskRepository } = await import(
           '@overdot/db/workspace'

@@ -70,7 +70,13 @@
     "assign": "Suggerisci agenti",
     "staff": "Chi si occupa di ogni passaggio?",
     "staffHint": "In base alle competenze assegnate e all’indipendenza del revisore. Verifica accesso ai modelli e costi prima di avviare.",
-    "unassigned": "Nessun suggerimento. Controlla le assegnazioni manualmente."
+    "unassigned": "Nessun suggerimento. Controlla le assegnazioni manualmente.",
+    "trail": "Cronologia di esecuzione",
+    "checked": "Verifica superata",
+    "recorded": "Risultato registrato",
+    "mismatch": "Verifica non superata",
+    "loop": "Risultato ripetuto",
+    "held": "In pausa"
   },
   "StartHere": {
     "ask": "Fai una domanda",

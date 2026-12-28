@@ -70,7 +70,13 @@
     "assign": "Suggest agents",
     "staff": "Who handles each step?",
     "staffHint": "Based on assigned skills and reviewer independence. Verify model access and costs before launch.",
-    "unassigned": "No suggestion. Check assignments manually."
+    "unassigned": "No suggestion. Check assignments manually.",
+    "trail": "Run history",
+    "checked": "Check passed",
+    "recorded": "Result recorded",
+    "mismatch": "Check failed",
+    "loop": "Repeated result",
+    "held": "Paused"
   },
   "StartHere": {
     "ask": "Ask a question",

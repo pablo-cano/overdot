@@ -70,7 +70,13 @@
     "assign": "Sugerir agentes",
     "staff": "¿Quién se ocupa de cada paso?",
     "staffHint": "Según las habilidades asignadas y la independencia del revisor. Comprueba el acceso al modelo y el coste antes de iniciar.",
-    "unassigned": "Sin sugerencia. Revisa las asignaciones manualmente."
+    "unassigned": "Sin sugerencia. Revisa las asignaciones manualmente.",
+    "trail": "Historial de ejecución",
+    "checked": "Comprobación superada",
+    "recorded": "Resultado registrado",
+    "mismatch": "Comprobación fallida",
+    "loop": "Resultado repetido",
+    "held": "En pausa"
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

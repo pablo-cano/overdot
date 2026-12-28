@@ -1,4 +1,5 @@
 'use client';
+import {Trail} from './factory/trail';
 import {Changes} from './factory/changes';
 import {RouteLab} from './factory/lab';
 import {Criterion} from './factory/criterion';
@@ -469,6 +470,7 @@ export function Blueprints({
                   <a className="underline" href={'/workspace/tasks/' + r.task}>
                     {all('Approvals.openTask')}
                   </a>
+                  <Trail run={r} steps={draft.steps}/>
                 </div>
               ))}
             </div>

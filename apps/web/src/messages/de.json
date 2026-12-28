@@ -70,7 +70,13 @@
     "assign": "Agenten vorschlagen",
     "staff": "Wer übernimmt welchen Schritt?",
     "staffHint": "Nach Fähigkeiten und unabhängiger Prüfung. Modellzugriff und Kosten vor dem Start prüfen.",
-    "unassigned": "Kein Vorschlag. Zuweisungen manuell prüfen."
+    "unassigned": "Kein Vorschlag. Zuweisungen manuell prüfen.",
+    "trail": "Ausführungsverlauf",
+    "checked": "Prüfung bestanden",
+    "recorded": "Ergebnis erfasst",
+    "mismatch": "Prüfung fehlgeschlagen",
+    "loop": "Wiederholtes Ergebnis",
+    "held": "Pausiert"
   },
   "StartHere": {
     "ask": "Eine Frage stellen",
