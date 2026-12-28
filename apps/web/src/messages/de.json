@@ -61,7 +61,12 @@
     "exportTests": "Tests herunterladen",
     "importTests": "Tests importieren",
     "replaceTests": "Diese Beispiele durch die importierten Tests ersetzen?",
-    "shareTests": "Die Datei enthält Beispielantworten und erwartete Pfade. Private Daten entfernen. Tests vor dem Laden eines anderen Entwurfs separat speichern."
+    "shareTests": "Die Datei enthält Beispielantworten und erwartete Pfade. Private Daten entfernen. Tests vor dem Laden eines anderen Entwurfs separat speichern.",
+    "diff": "Änderungen zur gewählten Version",
+    "before": "Gespeichert",
+    "after": "Entwurf",
+    "same": "Keine Änderungen",
+    "risk": "Neue Grenzen oder Freigaberegeln prüfen."
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

@@ -61,7 +61,12 @@
     "exportTests": "Télécharger les tests",
     "importTests": "Importer des tests",
     "replaceTests": "Remplacer ces exemples par les tests importés ?",
-    "shareTests": "Le fichier contient les réponses et chemins attendus. Retirez les données privées. Enregistrez les tests à part avant de changer de brouillon."
+    "shareTests": "Le fichier contient les réponses et chemins attendus. Retirez les données privées. Enregistrez les tests à part avant de changer de brouillon.",
+    "diff": "Changements depuis la version sélectionnée",
+    "before": "Enregistré",
+    "after": "Brouillon",
+    "same": "Aucun changement",
+    "risk": "Vérifiez les nouveaux plafonds ou les règles d’approbation."
   },
   "StartHere": {
     "ask": "Poser une question",

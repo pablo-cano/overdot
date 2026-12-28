@@ -323,3 +323,15 @@ test('Test files carry sample replies only and bound every row',()=>{
   for(const rows of [[],Array(13).fill(row),[{...row,reply:' '}],[{...row,reply:'a'.repeat(4001)}],
     [{...row,expected:'authorize'}],[{...row,agent:'someone'}]])assert.equal(valid(rows),false);
 });
+
+import {comparePlans} from './factory';
+test('The draft comparison highlights changing approval and spend controls',()=>{
+  const base=buildProcess({name:'Test',goal:'Check',target:'57',topic:'documents',
+    inspect:'Read',repair:'Fix',confirm:'Explain',report:'Report',roles:['A','B','C']})!;
+  const draft=structuredClone(base);
+  assert.deepEqual(comparePlans(base,draft),[]);
+  draft.cap++;
+  draft.steps[1]!.review=false;
+  draft.steps[2]!.prompt='Rewrite';
+  assert.deepEqual(comparePlans(base,draft).map(c=>[c.key,c.risk]),[['cap',true],['review',true],['prompt',false]]);
+});

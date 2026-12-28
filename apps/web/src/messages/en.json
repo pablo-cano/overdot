@@ -61,7 +61,12 @@
     "exportTests": "Download tests",
     "importTests": "Import tests",
     "replaceTests": "Replace these examples with the imported tests?",
-    "shareTests": "This file includes sample replies and expected routes. Remove private data first. Save tests separately before loading another draft."
+    "shareTests": "This file includes sample replies and expected routes. Remove private data first. Save tests separately before loading another draft.",
+    "diff": "Changes from the selected version",
+    "before": "Saved",
+    "after": "Draft",
+    "same": "No changes",
+    "risk": "Review the new limits or approval rules."
   },
   "StartHere": {
     "ask": "Ask a question",

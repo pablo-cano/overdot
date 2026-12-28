@@ -61,7 +61,12 @@
     "exportTests": "Scarica test",
     "importTests": "Importa test",
     "replaceTests": "Sostituire questi esempi con i test importati?",
-    "shareTests": "Il file contiene risposte di esempio e percorsi previsti. Rimuovi i dati privati. Salva i test a parte prima di caricare altre bozze."
+    "shareTests": "Il file contiene risposte di esempio e percorsi previsti. Rimuovi i dati privati. Salva i test a parte prima di caricare altre bozze.",
+    "diff": "Modifiche rispetto alla versione selezionata",
+    "before": "Salvato",
+    "after": "Bozza",
+    "same": "Nessuna modifica",
+    "risk": "Verifica i nuovi limiti o le regole di approvazione."
   },
   "StartHere": {
     "ask": "Fai una domanda",

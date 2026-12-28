@@ -61,7 +61,12 @@
     "exportTests": "Descargar pruebas",
     "importTests": "Importar pruebas",
     "replaceTests": "¿Sustituir estos ejemplos por las pruebas importadas?",
-    "shareTests": "El archivo incluye respuestas de ejemplo y rutas esperadas. Elimina los datos privados. Guarda las pruebas por separado antes de cargar otro borrador."
+    "shareTests": "El archivo incluye respuestas de ejemplo y rutas esperadas. Elimina los datos privados. Guarda las pruebas por separado antes de cargar otro borrador.",
+    "diff": "Cambios respecto a la versión seleccionada",
+    "before": "Guardado",
+    "after": "Borrador",
+    "same": "Sin cambios",
+    "risk": "Revisa los nuevos límites o las reglas de aprobación."
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

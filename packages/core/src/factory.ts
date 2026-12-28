@@ -45,3 +45,20 @@ export const scenarioFile=z.strictObject({
   })).min(1).max(12),
 });
 export const caseBytes=256*1024;
+
+export function comparePlans(base:Blueprint,next:Blueprint){
+  const changes:{index:number;key:keyof Blueprint|keyof Blueprint['steps'][number];before:string;after:string;risk:boolean}[]=[];
+  const encode=(v:unknown):string=>v===undefined?'—':typeof v==='object'&&v!==null&&!Array.isArray(v)
+    ?JSON.stringify(Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))),null,2):JSON.stringify(v);
+  for(const key of ['name','description','topic','format','cap','quorum','parameters'] as const){
+    const before=encode(base[key]),after=encode(next[key]);
+    if(before!==after)changes.push({index:-1,key,before,after,risk:key==='cap'||key==='quorum'});
+  }
+  for(let i=0;i<Math.max(base.steps.length,next.steps.length);i++){
+    for(const key of ['role','prompt','review','source','independent','manual','alternative','condition','when','otherwise','expect','skill'] as const){
+      const before=encode(base.steps[i]?.[key]),after=encode(next.steps[i]?.[key]);
+      if(before!==after)changes.push({index:i,key,before,after,risk:['review','independent','manual','skill'].includes(key)});
+    }
+  }
+  return changes;
+}

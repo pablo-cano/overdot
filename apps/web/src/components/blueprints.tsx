@@ -1,4 +1,5 @@
 'use client';
+import {Changes} from './factory/changes';
 import {RouteLab} from './factory/lab';
 import {Criterion} from './factory/criterion';
 import {RouteMap} from './factory/route-map';
@@ -295,6 +296,7 @@ export function Blueprints({
             <summary>{t('compare')}</summary>
             {data.records.filter(r=>r.id===active.id).map(r=><div key={r.revision} className="grid gap-2">
               <strong>v{r.revision} · {r.definition.name} · {t('cap')} {r.definition.cap} · {all('Team.quorum')} {r.definition.quorum??1}</strong>
+              <Changes base={r.definition} revision={r.revision} draft={draft}/>
               <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(r.definition,null,2)}</pre>
               {r.revision!==latest?.revision&&<Button variant="outline" onClick={()=>load(r.definition,latest)}>{t('restore')}</Button>}
             </div>)}
@@ -634,6 +636,7 @@ export function Blueprints({
             {all('Common.save')} · v{(active?.revision ?? 0) + 1}
           </Button>
         </div>
+        {active&&!saved&&<Changes base={active.definition} revision={active.revision} draft={draft}/>}
         {!parsed.success && <p role="status">{all('Errors.invalid')}</p>}
         {active && saved && (
           <div className="grid min-w-0 gap-3 rounded-xl border bg-sidebar p-4">
