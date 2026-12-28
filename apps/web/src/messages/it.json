@@ -1,5 +1,12 @@
 {
   "Factory": {
+    "localHint": "Usa dati fittizi. Chi usa questo profilo del browser può leggere le copie locali. Salva prima il flusso.",
+    "leaveCases": "Scartare i casi di prova non salvati?",
+    "storedCases": "Salvati su questo dispositivo",
+    "unsavedCases": "Casi non salvati",
+    "examples": "Casi di esempio",
+    "clearCases": "Elimina copia locale",
+    "localCases": "Salva casi su questo dispositivo",
     "acceptRoute": "Usa questi casi qui",
     "changedRoute": "Il passaggio precedente è cambiato. Verifica questi casi prima di contarli.",
     "amountHelp": "Verifica tutta la riga. Inserisci nella correzione l’importo completo e la valuta.",

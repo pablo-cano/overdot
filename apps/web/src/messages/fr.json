@@ -1,5 +1,12 @@
 {
   "Factory": {
+    "localHint": "Utilisez des données fictives. Toute personne utilisant ce profil du navigateur peut lire les copies locales. Enregistrez le processus d’abord.",
+    "leaveCases": "Abandonner les cas de test non enregistrés ?",
+    "storedCases": "Enregistrés sur cet appareil",
+    "unsavedCases": "Cas non enregistrés",
+    "examples": "Exemples",
+    "clearCases": "Supprimer la copie locale",
+    "localCases": "Enregistrer les cas sur cet appareil",
     "acceptRoute": "Utiliser ces cas ici",
     "changedRoute": "L’étape précédente a changé. Vérifiez ces cas avant de les compter.",
     "amountHelp": "Vérifiez la ligne entière. Saisissez le montant complet et sa devise dans la correction.",

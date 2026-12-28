@@ -1,5 +1,12 @@
 {
   "Factory": {
+    "localHint": "Use synthetic data. Anyone using this browser profile can read local copies. Save the workflow first.",
+    "leaveCases": "Discard unsaved test cases?",
+    "storedCases": "Saved on this device",
+    "unsavedCases": "Unsaved cases",
+    "examples": "Demo cases",
+    "clearCases": "Delete local copy",
+    "localCases": "Save cases on this device",
     "acceptRoute": "Use these cases here",
     "changedRoute": "The preceding step changed. Review these cases before counting them.",
     "amountHelp": "Check the full line. Enter the complete amount and its currency in the correction field.",

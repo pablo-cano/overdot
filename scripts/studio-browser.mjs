@@ -138,6 +138,10 @@ await withTestDatabase(async ({ db, rows }) => {
     await studio.getByRole('button',{name:'Save · v1'}).click();
     await studio.locator('[data-staff]').waitFor();
     assert.equal((await rows('select count(*)::int n from task'))[0].n,1);
+    await lab.getByRole('button',{name:'Save cases on this device'}).click();
+    await page.reload();
+    await lab.getByText('Saved on this device',{exact:false}).waitFor({state:'attached'});
+    assert.equal(await lab.locator('textarea').first().inputValue(),'{"result":79}');
     await studio.locator('#process-name').fill('Revised');
     await studio.locator('[data-changes]').last().locator('summary').click();
     assert.match(await studio.locator('[data-changes]').last().innerText(),/Revised/);

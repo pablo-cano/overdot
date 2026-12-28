@@ -1,21 +1,63 @@
 'use client';
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {FlaskConical} from 'lucide-react';
 import {scenarioFile,caseBytes,inspectRoute,starterCases,type Blueprint,type Scenario} from '@overdot/core';
 import {Button} from '../ui/button';
 import {Textarea} from '../ui/fields';
 
-export function RouteLab({draft,index,predecessor}:{draft:Blueprint;index:number;predecessor:string}){
+export function RouteLab({draft,index,predecessor,storage,identity}:{storage?:string;identity:string;draft:Blueprint;index:number;predecessor:string}){
   const t=useTranslations();
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
   const [accepted,accept]=useState(predecessor);
   const changed=accepted!==predecessor;
-  const [cases,set]=useState<Scenario[]>(()=>starterCases(step));
+  const [cases,replace]=useState<Scenario[]>(()=>starterCases(step));
   const [invalid,warn]=useState(false);
   const [reading,busy]=useState(false);
   const file={version:1,cases};
+  const [edited,edit]=useState(false);
+  const [stored,remember]=useState('');
+  function set(next:Scenario[]){
+    replace(next);
+    edit(true);
+  }
+  useEffect(()=>{
+    if(!storage||edited||changed)return;
+    try{
+      const data=localStorage.getItem(storage);
+      if(!data)return;
+      if(new Blob([data]).size>caseBytes)throw new Error();
+      const saved=scenarioFile.parse(JSON.parse(data));
+      replace(saved.cases);
+      remember(storage);
+    }catch{warn(true);}
+  },[storage,edited,changed]);
+  const dirty=edited||!!stored&&stored!==storage;
+  useEffect(()=>{
+    if(!dirty)return;
+    function leave(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}
+    window.addEventListener('beforeunload',leave);
+    return ()=>window.removeEventListener('beforeunload',leave);
+  },[dirty]);
+  function persist(remove=false){
+    if(!storage||changed)return;
+    try{
+      if(remove){
+        if(!confirm(t('Factory.clearCases')+'?'))return;
+        localStorage.removeItem(storage);
+        remember('');
+        edit(true);
+      }else{
+        const data=JSON.stringify(scenarioFile.parse(file));
+        if(new Blob([data]).size>caseBytes)throw new Error();
+        localStorage.setItem(storage,data);
+        remember(storage);
+        edit(false);
+      }
+      warn(false);
+    }catch{warn(true);}
+  }
   function download(){
     const blob=new Blob([JSON.stringify(file,null,2)],{type:'application/json'});
     if(blob.size>caseBytes||!scenarioFile.safeParse(file).success)return warn(true);
@@ -31,10 +73,10 @@ export function RouteLab({draft,index,predecessor}:{draft:Blueprint;index:number
   function update(n:number,patch:Partial<Scenario>){
     set(cases.map((c,i)=>i===n?{...c,...patch}:c));
   }
-  return <section tabIndex={-1} data-lab={index} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
+  return <section tabIndex={-1} data-lab={index} data-unsaved={dirty?identity:undefined} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-center gap-2">
       <FlaskConical size={18}/><h4 className="me-auto font-semibold">{t('Factory.lab')} · {index} → {index+1}</h4>
-      <output className="font-medium tabular-nums">{t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
+      <output className="font-medium tabular-nums">{t(dirty?'Factory.unsavedCases':stored?'Factory.storedCases':'Factory.examples')} · {t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
     </div>
     {changed&&<div role="status" className="rounded-lg bg-amber-500/15 p-3">{t('Factory.changedRoute')}
       <Button variant="outline" onClick={()=>accept(predecessor)}>{t('Factory.acceptRoute')}</Button></div>}
@@ -68,6 +110,11 @@ export function RouteLab({draft,index,predecessor}:{draft:Blueprint;index:number
           }catch{warn(true);}finally{busy(false);}
         }}/>
       </label>
+    </div>
+    <p className="text-xs text-muted-foreground">{t('Factory.localHint')}</p>
+    <div className="flex flex-wrap gap-2">
+      <Button variant="outline" disabled={!storage||changed||!scenarioFile.safeParse(file).success} onClick={()=>persist()}>{t('Factory.localCases')}</Button>
+      {storage&&stored===storage&&<Button variant="ghost" disabled={changed} onClick={()=>persist(true)}>{t('Factory.clearCases')}</Button>}
     </div>
     {invalid&&<p role="alert">{t('Errors.invalid')}</p>}
   </section>;

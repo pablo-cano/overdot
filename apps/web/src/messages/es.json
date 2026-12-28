@@ -1,5 +1,12 @@
 {
   "Factory": {
+    "localHint": "Usa datos ficticios. Quien use este perfil del navegador podrá leer las copias locales. Guarda primero el flujo.",
+    "leaveCases": "¿Descartar los casos de prueba sin guardar?",
+    "storedCases": "Guardados en este dispositivo",
+    "unsavedCases": "Casos sin guardar",
+    "examples": "Casos de ejemplo",
+    "clearCases": "Borrar copia local",
+    "localCases": "Guardar casos en este dispositivo",
     "acceptRoute": "Usar estos casos aquí",
     "changedRoute": "Ha cambiado el paso anterior. Revisa estos casos antes de contarlos.",
     "amountHelp": "Revisa la línea completa. Escribe el importe completo y su moneda en la corrección.",

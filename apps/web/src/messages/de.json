@@ -1,5 +1,12 @@
 {
   "Factory": {
+    "localHint": "Nutze Testdaten. Wer dieses Browserprofil verwendet, kann lokale Kopien lesen. Speichere zuerst den Ablauf.",
+    "leaveCases": "Ungespeicherte Testfälle verwerfen?",
+    "storedCases": "Auf diesem Gerät gespeichert",
+    "unsavedCases": "Ungespeicherte Fälle",
+    "examples": "Beispielfälle",
+    "clearCases": "Lokale Kopie löschen",
+    "localCases": "Fälle auf diesem Gerät speichern",
     "acceptRoute": "Diese Fälle hier verwenden",
     "changedRoute": "Der vorherige Schritt hat sich geändert. Prüfe diese Fälle vor der Auswertung.",
     "amountHelp": "Prüfe die ganze Zeile. Gib den vollständigen Betrag mit Währung als Korrektur ein.",

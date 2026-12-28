@@ -60,7 +60,7 @@ export function Blueprints({
       Object.assign(item.steps[2]!,{independent:true,expect:'@review'});
     }
     const sample={documents:'INV-17 · 2026-12-01 · 100 + 21 = 121 EUR',research:'A → 19/20 · B → 18/20',periodic:'W48 → 14/20 · W49 → 17/20',support:'INV-17 · 121 EUR × 2 ?',software:'function total(net, tax) { return net - tax }'};
-    load(item);
+    if(!load(item))return;
     fill(sample[topic]);
   }
   function from(id?: string) {
@@ -94,6 +94,10 @@ export function Blueprints({
   const restored = data.records.find(r => initial === r.id + '-' + r.revision);
   const [active, choose] = useState<RecordRow | undefined>(restored);
   const [draft, set] = useState<Blueprint>(() => restored?.definition ?? from(source));
+  function discardCases(key?:string){
+    const edited=Array.from(document.querySelectorAll<HTMLElement>('#blueprints [data-unsaved]')).some(el=>!key||el.dataset.unsaved===key);
+    return !edited||confirm(all('Factory.leaveCases'));
+  }
   const [keys,track]=useState(()=>draft.steps.map(()=>crypto.randomUUID()));
   const [created, finish] = useState('');
   const [invalid, warn] = useState(false);
@@ -122,6 +126,7 @@ export function Blueprints({
   const latest=data.records.filter(r=>r.id===active?.id).sort((a,b)=>b.revision-a.revision)[0];
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
+    if(!keepTests&&!discardCases())return false;
     inspect(undefined);if(!keepTests){identify(crypto.randomUUID());track(spec.steps.map(()=>crypto.randomUUID()));}
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
@@ -141,6 +146,7 @@ export function Blueprints({
     assign([]);
     finish('');
     request(crypto.randomUUID());
+    return true;
   }
   const patch = (n: number, change: Partial<Blueprint['steps'][number]>) => {
     set({ ...draft, steps: draft.steps.map((s, i) => (i === n ? { ...s, ...change } : s)) });
@@ -184,7 +190,7 @@ export function Blueprints({
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         <WorkOrder apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
-          load(plan); fill(sample); selectStep(1);
+          if(!load(plan))return; fill(sample); selectStep(1);
           document.querySelector<HTMLInputElement>('#process-name')?.focus();
         }}/>
         <p className="text-muted-foreground">{t('safety')}</p>
@@ -259,7 +265,7 @@ export function Blueprints({
                   const value=JSON.parse(await file.text());
                   if(value?.payload){
                     const item=await inspectPackage(value);
-                    load(item.local);identify(item.packageId);inspect(item);
+                    if(!load(item.local))return;identify(item.packageId);inspect(item);
                     return;
                   }
                   const item = blueprintExport.parse(value);
@@ -462,7 +468,7 @@ export function Blueprints({
             ))}
           </ol>
           <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
-          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
+          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab identity={keys[i]!} storage={active&&saved?'overdot:lab:1:'+active.id+':'+active.revision+':'+i:undefined} predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
           {active && saved && live && (
             <div className="grid gap-2" aria-live="polite">
               <AtlasSteps
@@ -626,7 +632,7 @@ export function Blueprints({
           <Button
             variant="outline"
             disabled={!!incoming||draft.steps.length <= 2}
-            onClick={() => {track(keys.slice(0,-1));selectStep(0);assign([]);allow(false);set({ ...draft, steps: draft.steps.slice(0, -1) });}}
+            onClick={() => {if(!discardCases(keys.at(-1)))return;track(keys.slice(0,-1));selectStep(0);assign([]);allow(false);set({ ...draft, steps: draft.steps.slice(0, -1) });}}
           >
             {all('Fields.remove')} · {draft.steps.at(-1)?.role}
           </Button>
