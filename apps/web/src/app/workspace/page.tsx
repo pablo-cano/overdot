@@ -1,4 +1,6 @@
 import { HomeSurface,AdvancedOnly } from '@/components/dot/view';
+import { mayManage } from '@overdot/core';
+import { decisionView, publicationRepository, toolWorkRepository } from '@overdot/db/workspace';
 import { LearningReview } from '@/components/learning-review';
 import { learningSignals } from '@overdot/db/workspace';
 import {Notices,Opportunities} from '@/components/studio-tools';
@@ -26,7 +28,7 @@ export default async function WorkspacePage({
 }: {
   searchParams: Promise<{ agent?: string; q?: string; day?: string; view?:string }>;
 }) {
-  const { repository, models, ownerId, scope, operator } = await requireWorkspace();
+  const { repository, models, ownerId, scope, invalidSelection, operator } = await requireWorkspace();
   const [{ agent, q, day, view }, agents, t, setup, prefs] = await Promise.all([
     searchParams,
     repository.listAgents(),
@@ -54,6 +56,10 @@ export default async function WorkspacePage({
   const items = selected||simple
     ? []
     : await projectRepository(getDatabase(), ownerId).resume(term.data, day || undefined, prefs.timeZone ?? 'UTC');
+  const home=!simple&&!filtered&&!selected&&!invalidSelection;
+  const pending=home&&scope.actorId===ownerId?await Promise.all([
+    decisionView(getDatabase(),ownerId),toolWorkRepository(getDatabase(),ownerId).list(),publicationRepository(getDatabase(),ownerId).list()
+  ]).then(([inbox,tools,publications])=>inbox.decisions.length+tools.filter(row=>row.state==='pending').length+publications.filter(row=>row.state==='pending').length):0;
   const icons = { projects: Folder, tasks: ListTodo, conversations: MessageCircle };
   const date = new Intl.DateTimeFormat(prefs.locale, { dateStyle: 'medium', timeZone: prefs.timeZone ?? 'UTC' });
   const name = selected?.name ?? t('Agents.defaultName');
@@ -87,6 +93,12 @@ export default async function WorkspacePage({
           </p>
         )}
       </header>
+      {home&&<nav aria-label={t('Workspace.resume')} className="mb-4 flex flex-wrap justify-center gap-2 text-sm">
+        {!!pending&&<Link className="rounded-xl bg-primary px-3 py-2 text-primary-foreground" href="/workspace/approvals">{t('Supervision.inbox')} · {pending}</Link>}
+        {!!items.length&&<a className="rounded-xl border px-3 py-2" href="#home-resume">{t('Workspace.resume')}</a>}
+        {mayManage(scope)&&<Link className="rounded-xl border px-3 py-2" href="/workspace/factory">{t('Workspace.factory')}</Link>}
+        <Link className="rounded-xl border px-3 py-2" href="/workspace/tasks?view=office">{t('Office.title')}</Link>
+      </nav>}
       {!selected && !filtered && scope.role==='personal' && !deploymentPolicy().commercial && <div className="mb-3 text-center">
         <Button asChild variant="outline" className="rounded-full"><Link href="/workspace/atlas">{t('Lab.try')}</Link></Button>
       </div>}
