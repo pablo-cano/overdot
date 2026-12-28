@@ -66,7 +66,11 @@
     "before": "Saved",
     "after": "Draft",
     "same": "No changes",
-    "risk": "Review the new limits or approval rules."
+    "risk": "Review the new limits or approval rules.",
+    "assign": "Suggest agents",
+    "staff": "Who handles each step?",
+    "staffHint": "Based on assigned skills and reviewer independence. Verify model access and costs before launch.",
+    "unassigned": "No suggestion. Check assignments manually."
   },
   "StartHere": {
     "ask": "Ask a question",

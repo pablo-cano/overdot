@@ -8,7 +8,7 @@ import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { reviewedPackage,inspectPackage,blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
+import { suggestAgents,reviewedPackage,inspectPackage,blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
 import type { blueprintView } from '@overdot/db/workspace';
 import { Button } from './ui/button';
 import { Input, Textarea } from './ui/fields';
@@ -159,8 +159,11 @@ export function Blueprints({
   const parsed = blueprint.safeParse(draft);
   const preview = blueprintSteps(draft, mapped, input, values);
   const params = draft.parameters ?? [];
-  const validAgents = draft.steps.every((s, i) => !!mapped[i]&&(!s.independent || !mapped.slice(0, i).includes(mapped[i]!))&&
-    (!s.skill||data.assignments.some(a=>a.agent===mapped[i]&&a.skill===s.skill?.id&&a.version===s.skill.version)));
+  const eligible=draft.steps.map(({skill})=>agents.filter(agent=>!skill||data.assignments.some(a=>
+    a.agent===agent.id&&a.skill===skill.id&&a.version===skill.version)).map(a=>a.id));
+  const assignments=draft.steps.map((s,i)=>eligible[i]!.includes(mapped[i]!)&&(!s.independent||!mapped.slice(0,i).includes(mapped[i]!)));
+  const validAgents=assignments.every(Boolean);
+  const proposal=suggestAgents(draft.steps,eligible);
   return (
     <details
       id="blueprints"
@@ -638,6 +641,21 @@ export function Blueprints({
         </div>
         {active&&!saved&&<Changes base={active.definition} revision={active.revision} draft={draft}/>}
         {!parsed.success && <p role="status">{all('Errors.invalid')}</p>}
+        {active&&saved&&<section data-staff="" className="grid min-w-0 gap-3 rounded-xl border p-4">
+          <h4 className="font-semibold">{all('Factory.staff')}</h4>
+          <p className="text-xs text-muted-foreground">{all('Factory.staffHint')}</p>
+          <ol className="grid gap-2 sm:grid-cols-2">
+            {draft.steps.map((step,i)=><li className="grid gap-1 rounded-lg bg-muted p-3" key={i}>
+              <strong>{i+1} · {step.role}</strong>
+              <span>{assignments[i]?'✓':'!'} {agents.find(a=>a.id===mapped[i])?.name??'—'}</span>
+              {step.independent&&<span>{t('independent')}</span>}
+              {step.skill&&<span>{skills.find(s=>s.id===step.skill?.id)?.name??all('Learn.skill')} · v{step.skill.version}</span>}
+            </li>)}
+          </ol>
+          {proposal?<Button variant="outline" onClick={()=>{assign(proposal);allow(false);}}>
+            {all('Factory.assign')} · {proposal.map(id=>agents.find(a=>a.id===id)?.name).join(' → ')}
+          </Button>:<p>{all('Factory.unassigned')}</p>}
+        </section>}
         {active && saved && (
           <div className="grid min-w-0 gap-3 rounded-xl border bg-sidebar p-4">
             <label>

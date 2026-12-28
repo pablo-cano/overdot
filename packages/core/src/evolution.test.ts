@@ -335,3 +335,12 @@ test('The draft comparison highlights changing approval and spend controls',()=>
   draft.steps[2]!.prompt='Rewrite';
   assert.deepEqual(comparePlans(base,draft).map(c=>[c.key,c.risk]),[['cap',true],['review',true],['prompt',false]]);
 });
+
+import {suggestAgents} from './factory';
+test('Suggest an independent reviewer without losing a required skill',()=>{
+  const step={role:'Check',prompt:'Compare',expect:'',review:true,manual:false,independent:false};
+  const steps=[step,{...step,independent:true}];
+  assert.deepEqual(suggestAgents(steps,[['a'],['a','b']]),['a','b']);
+  assert.equal(suggestAgents(steps,[['a'],['a']]),undefined);
+  assert.equal(suggestAgents(steps,[[],['a']]),undefined);
+});

@@ -62,3 +62,18 @@ export function comparePlans(base:Blueprint,next:Blueprint){
   }
   return changes;
 }
+
+export function suggestAgents(steps:Blueprint['steps'],eligible:string[][]){
+  const result=steps.map(()=>''), reserved=new Set<string>();
+  for(let i=steps.length-1;i>=0;i--){
+    const candidates=eligible[i]?.filter(id=>!reserved.has(id))??[];
+    const step=steps[i]!;
+    const agent=step.independent
+      ? candidates.find(id=>eligible.slice(0,i).every(list=>list.some(a=>a!==id&&!reserved.has(a))))
+      : candidates.find(id=>!result.includes(id))??candidates[0];
+    if(!agent)return;
+    result[i]=agent;
+    if(step.independent)reserved.add(agent);
+  }
+  return result;
+}

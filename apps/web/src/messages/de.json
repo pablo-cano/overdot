@@ -66,7 +66,11 @@
     "before": "Gespeichert",
     "after": "Entwurf",
     "same": "Keine Änderungen",
-    "risk": "Neue Grenzen oder Freigaberegeln prüfen."
+    "risk": "Neue Grenzen oder Freigaberegeln prüfen.",
+    "assign": "Agenten vorschlagen",
+    "staff": "Wer übernimmt welchen Schritt?",
+    "staffHint": "Nach Fähigkeiten und unabhängiger Prüfung. Modellzugriff und Kosten vor dem Start prüfen.",
+    "unassigned": "Kein Vorschlag. Zuweisungen manuell prüfen."
   },
   "StartHere": {
     "ask": "Eine Frage stellen",
