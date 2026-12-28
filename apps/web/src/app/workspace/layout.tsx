@@ -29,7 +29,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const platformAvailable = !!platform && (!!await platform.role() || await platform.claimAvailable());
   const workspace = scope.organizationId ?? 'personal';
   const initials = user.name.trim().split(/\s+/u).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join('').toLocaleUpperCase(locale);
-  const flags={operator, organizations:policy.organizations,coding:policy.localCoding,platform:platformAvailable};
+  const flags={factory:!invalidSelection&&mayManage(scope),operator, organizations:policy.organizations,coding:policy.localCoding,platform:platformAvailable};
   const content = (
     <WorkspaceSessionProvider key={`${user.id}:${workspace}:${invalidSelection}`}>
       <WorkspaceAlerts actor={user.id} workspace={workspace} />

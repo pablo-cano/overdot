@@ -1894,6 +1894,7 @@
     }
   },
   "Workspace": {
+    "factory": "Software factory",
     "map": "Context map",
     "pages": "Pages",
     "practice": "Learning",

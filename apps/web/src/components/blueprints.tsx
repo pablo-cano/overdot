@@ -21,13 +21,13 @@ const select = 'block w-full min-w-0 rounded-lg border bg-background p-2';
 type View = Awaited<ReturnType<typeof blueprintView>>;
 type RecordRow = View['records'][number];
 export function Blueprints({
-  team, initial,
+  team, initial, standalone,
   data,
   agents,
   skills,
   source,
 }: {
-  initial?:string; team:boolean;
+  initial?:string; standalone?:boolean; team:boolean;
   data: View;
   agents: { id: string; name: string }[];
   skills: { id: string; version: number; name: string }[];
@@ -180,7 +180,7 @@ export function Blueprints({
   return (
     <details
       id="blueprints"
-      open={!!source || !!restored}
+      open={standalone||!!source||!!restored}
       className="mx-auto mt-5 w-full min-w-0 max-w-260 rounded-2xl border bg-card p-3 text-sm sm:p-5 [&_label]:min-w-0 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-10 [&_select]:max-w-full [overflow-wrap:anywhere]"
     >
       <summary className="cursor-pointer text-lg font-semibold">

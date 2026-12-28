@@ -2086,6 +2086,7 @@
     }
   },
   "Workspace": {
+    "factory": "Fabbrica software",
     "map": "Mappa del contesto",
     "pages": "Pagine",
     "practice": "Apprendimento",

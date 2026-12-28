@@ -3,6 +3,7 @@
 import type { Provider } from '@overdot/core';
 import type { AgentAppearance } from '@overdot/core/appearance';
 import {
+  Factory,
   Bell,
   ArrowUpCircle,
   ChevronRight,
@@ -60,10 +61,11 @@ export type AgentLink = {
   appearance?: AgentAppearance | null;
 };
 export type ProjectLink = { id: string; name: string; members?: string[] };
-export type NavigationFlags = { operator: boolean; organizations: boolean; coding: boolean; platform: boolean };
+export type NavigationFlags = { factory?: boolean; operator: boolean; organizations: boolean; coding: boolean; platform: boolean };
 
-export function workspaceDestinations({ operator, organizations, coding, platform }: NavigationFlags) {
+export function workspaceDestinations({ factory, operator, organizations, coding, platform }: NavigationFlags) {
   return [
+    ...(factory?[{href:'/workspace/factory',label:'factory',icon:Factory} as const]:[]),
     ...navigation,
     ...(coding ? [{ href: '/workspace/coding', label: 'coding', icon: Code2 } as const] : []),
     ...(organizations ? [{ href: '/workspace/organizations', label: 'organizations', icon: UsersRound } as const] : []),
