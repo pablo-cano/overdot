@@ -314,3 +314,12 @@ test('Sample replies check the route independently of approval and execution',()
   assert.equal(inspectRoute({...step!,otherwise:undefined},cases[1]!.reply,first!),'stopped');
   assert.equal(inspectRoute(step!,cases[0]!.reply,{...first!,expect:'@exact 57'}),'blocked');
 });
+
+import {scenarioFile} from './factory';
+test('Test files carry sample replies only and bound every row',()=>{
+  const row={reply:'{"amount":42}',expected:'primary'};
+  const valid=(cases:unknown[])=>scenarioFile.safeParse({version:1,cases}).success;
+  assert.ok(valid([row]));
+  for(const rows of [[],Array(13).fill(row),[{...row,reply:' '}],[{...row,reply:'a'.repeat(4001)}],
+    [{...row,expected:'authorize'}],[{...row,agent:'someone'}]])assert.equal(valid(rows),false);
+});

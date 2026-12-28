@@ -57,7 +57,11 @@
     "expected": "Percorso previsto",
     "observed": "Percorso ottenuto",
     "addCase": "Aggiungi test",
-    "cases": "Casi corrispondenti"
+    "cases": "Casi corrispondenti",
+    "exportTests": "Scarica test",
+    "importTests": "Importa test",
+    "replaceTests": "Sostituire questi esempi con i test importati?",
+    "shareTests": "Il file contiene risposte di esempio e percorsi previsti. Rimuovi i dati privati. Salva i test a parte prima di caricare altre bozze."
   },
   "StartHere": {
     "ask": "Fai una domanda",

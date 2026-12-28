@@ -57,7 +57,11 @@
     "expected": "Expected route",
     "observed": "Observed route",
     "addCase": "Add test",
-    "cases": "Matching cases"
+    "cases": "Matching cases",
+    "exportTests": "Download tests",
+    "importTests": "Import tests",
+    "replaceTests": "Replace these examples with the imported tests?",
+    "shareTests": "This file includes sample replies and expected routes. Remove private data first. Save tests separately before loading another draft."
   },
   "StartHere": {
     "ask": "Ask a question",

@@ -57,7 +57,11 @@
     "expected": "Chemin attendu",
     "observed": "Chemin obtenu",
     "addCase": "Ajouter un test",
-    "cases": "Cas concordants"
+    "cases": "Cas concordants",
+    "exportTests": "Télécharger les tests",
+    "importTests": "Importer des tests",
+    "replaceTests": "Remplacer ces exemples par les tests importés ?",
+    "shareTests": "Le fichier contient les réponses et chemins attendus. Retirez les données privées. Enregistrez les tests à part avant de changer de brouillon."
   },
   "StartHere": {
     "ask": "Poser une question",

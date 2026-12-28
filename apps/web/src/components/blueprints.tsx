@@ -117,8 +117,8 @@ export function Blueprints({
   const [search,filter]=useState('');
   const latest=data.records.filter(r=>r.id===active?.id).sort((a,b)=>b.revision-a.revision)[0];
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
-  function load(spec: Blueprint, item?: RecordRow, original?: string) {
-    inspect(undefined);identify(crypto.randomUUID());
+  function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
+    inspect(undefined);if(!keepTests)identify(crypto.randomUUID());
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
     url.hash='blueprints';
@@ -627,7 +627,7 @@ export function Blueprints({
                   id: active?.id ?? crypto.randomUUID(),
                   revision,
                 },
-                (id) => {load(parsed.data, { id, definition: parsed.data, revision: revision + 1 });fill(input);},
+                (id) => {load(parsed.data, { id, definition: parsed.data, revision: revision + 1 },undefined,true);fill(input);selectStep(selected);},
               );
             }}
           >

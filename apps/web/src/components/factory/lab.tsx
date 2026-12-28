@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {FlaskConical} from 'lucide-react';
-import {inspectRoute,starterCases,type Blueprint,type Scenario} from '@overdot/core';
+import {scenarioFile,caseBytes,inspectRoute,starterCases,type Blueprint,type Scenario} from '@overdot/core';
 import {Button} from '../ui/button';
 import {Textarea} from '../ui/fields';
 
@@ -11,6 +11,18 @@ export function RouteLab({draft,index}:{draft:Blueprint;index:number}){
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
   const [cases,set]=useState<Scenario[]>(()=>starterCases(step));
+  const [invalid,warn]=useState(false);
+  const [reading,busy]=useState(false);
+  const file={version:1,cases};
+  function download(){
+    const blob=new Blob([JSON.stringify(file,null,2)],{type:'application/json'});
+    if(blob.size>caseBytes||!scenarioFile.safeParse(file).success)return warn(true);
+    const link=document.createElement('a');
+    link.download='overdot-tests-'+(index+1)+'.json';
+    link.href=URL.createObjectURL(blob);
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
   const outcomes=cases.map(c=>c.reply.trim()?inspectRoute(step,c.reply,prior):null);
   const hits=cases.filter((c,i)=>outcomes[i]===c.expected).length;
   const labels={primary:t('Factory.normal'),otherwise:t('Factory.alternate'),blocked:t('Factory.blocked'),stopped:t('Flow.stopped')};
@@ -36,5 +48,23 @@ export function RouteLab({draft,index}:{draft:Blueprint;index:number}){
       </div>;
     })}
     <Button className="justify-self-start" variant="outline" disabled={cases.length>=12} onClick={()=>set([...cases,{reply:'',expected:'primary'}])}>+ {t('Factory.addCase')}</Button>
+    <p className="text-xs text-muted-foreground">{t('Factory.shareTests')}</p>
+    <div className="flex min-w-0 flex-wrap items-end gap-3">
+      <Button variant="outline" onClick={download} disabled={!scenarioFile.safeParse(file).success}>{t('Factory.exportTests')}</Button>
+      <label>{t('Factory.importTests')}
+        <input type="file" className="block w-full max-w-full" accept=".json" disabled={reading} onChange={async e=>{
+          const selected=e.target.files?.[0];
+          e.target.value='';
+          if(!selected)return;
+          warn(false);busy(true);
+          try{
+            if(selected.size>caseBytes)return warn(true);
+            const incoming=scenarioFile.parse(JSON.parse(await selected.text()));
+            if(confirm(t('Factory.replaceTests')))set(incoming.cases);
+          }catch{warn(true);}finally{busy(false);}
+        }}/>
+      </label>
+    </div>
+    {invalid&&<p role="alert">{t('Errors.invalid')}</p>}
   </section>;
 }

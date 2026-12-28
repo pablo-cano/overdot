@@ -1,3 +1,4 @@
+import {z} from 'zod';
 import {blueprint,type Blueprint} from './blueprint';
 import {matchesStep} from './conditions';
 import {acceptsResult} from './verification';
@@ -35,3 +36,12 @@ export function starterCases(step:Blueprint['steps'][number]):Scenario[]{
     {reply:'{}',expected:'blocked'},
   ];
 }
+
+export const scenarioFile=z.strictObject({
+  version:z.literal(1),
+  cases:z.array(z.strictObject({
+    reply:z.string().min(1).max(4000).refine(v=>!!v.trim()&&!v.includes('\0')),
+    expected:z.enum(['primary','otherwise','blocked','stopped']),
+  })).min(1).max(12),
+});
+export const caseBytes=256*1024;

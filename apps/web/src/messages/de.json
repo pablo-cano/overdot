@@ -57,7 +57,11 @@
     "expected": "Erwarteter Pfad",
     "observed": "Beobachteter Pfad",
     "addCase": "Test hinzufügen",
-    "cases": "Übereinstimmende Fälle"
+    "cases": "Übereinstimmende Fälle",
+    "exportTests": "Tests herunterladen",
+    "importTests": "Tests importieren",
+    "replaceTests": "Diese Beispiele durch die importierten Tests ersetzen?",
+    "shareTests": "Die Datei enthält Beispielantworten und erwartete Pfade. Private Daten entfernen. Tests vor dem Laden eines anderen Entwurfs separat speichern."
   },
   "StartHere": {
     "ask": "Eine Frage stellen",
