@@ -1,4 +1,5 @@
 'use client';
+import {WorkOrder} from './factory/brief';
 import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -166,6 +167,11 @@ export function Blueprints({
         {t('title')} · {data.records.length}
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
+        <WorkOrder apply={(plan,sample)=>{
+          if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
+          load(plan); fill(sample);
+          document.querySelector<HTMLInputElement>('#process-name')?.focus();
+        }}/>
         <p className="text-muted-foreground">{t('safety')}</p>
         <label>{all('Common.searchOptions')}<Input value={search} onChange={e=>filter(e.target.value)}/></label>
         <div className="grid gap-3 md:grid-cols-3">
@@ -310,7 +316,7 @@ export function Blueprints({
         {invalid && <p role="alert">{all('Errors.invalid')}</p>}
         <label>
           {t('name')}
-          <Input value={draft.name} maxLength={80} onChange={(e) => set({ ...draft, name: e.target.value })} />
+          <Input id="process-name" value={draft.name} maxLength={80} onChange={(e) => set({ ...draft, name: e.target.value })} />
         </label>
         <label>
           {t('description')}

@@ -339,3 +339,5 @@ export const taskPolicy = z.strictObject({
 export type TaskPolicy=z.infer<typeof taskPolicy>;
 
 export * from './progress-signal';
+
+export * from './factory';

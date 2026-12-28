@@ -289,3 +289,17 @@ test('Minimums survive grouped amounts, pasted corrections and explicit currenci
     assert.equal(rows[1]?.issue,unit==='EUR'?null:'rule');
   }
 });
+
+import {buildProcess,inspectRoute,type Brief} from './factory';
+test('Work orders isolate the expected result and pause before a proposed repair',()=>{
+  const b:Brief={name:'Tax',topic:'software',goal:'Check tax',target:'121',roles:['Read','Compare','Review'],
+    inspect:'Trace',confirm:'Explain',repair:'Correct',report:'Report'};
+  const process=buildProcess(b)!;
+  assert.ok(process);
+  const [first,second,last]=process.steps;
+  assert.ok(!first!.prompt.includes('121'));
+  assert.ok(second!.review && last!.review);
+  for(const [sample,result] of [['{"result":121}','primary'],['{"result":79}','otherwise'],['{"result":"121"}','blocked'],['{}','blocked']] as const)
+    assert.equal(inspectRoute(second!,sample,first!),result);
+  for(const target of ['','1e20','--1','Infinity'])assert.equal(buildProcess({...b,target}),undefined);
+});
