@@ -1,3 +1,7 @@
+import {useFlow} from '../flows';
+import {Button} from '../ui/button';
+import {Textarea} from '../ui/fields';
+import {taskSnapshotSchema} from '@overdot/core';
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {Columns3} from 'lucide-react';
@@ -41,9 +45,41 @@ export function Board({runs,agents}:{runs:Run[];agents:Staff}){
             <span className="text-xs">{t('Playback.requests')} · {run.requests}/{run.cap}</span>
             {run.status==='waiting'&&<a className="rounded-lg bg-amber-500/15 p-2 font-semibold underline" href={'/workspace/tasks?view=office#flow-'+run.id}>{t('Blueprint.review')} · {run.position+2}</a>}
             <a className="underline" href={'/workspace/tasks/'+run.task}>{t('Approvals.openTask')}</a>
+            {run.recovery!==null&&<Recovery key={run.task} item={run}/>}
           </article>)}
         </section>;
       })}
     </div>
   </section>;
+}
+
+async function snapshot(id:string){
+  const res=await fetch('/api/tasks/'+id,{cache:'no-store'});
+  if(!res.ok)throw new Error();
+  const task=taskSnapshotSchema.parse(await res.json());
+  if(task.id!==id)throw new Error();
+  return task;
+}
+
+function Recovery({item}:{item:Run}){
+  const {pending,run,error}=useFlow();
+  const t=useTranslations();
+  const [objective,edit]=useState<string>();
+  const [invalid,warn]=useState(false);
+  return <details>
+    <summary className="cursor-pointer font-semibold">{t('Reliability.revise')}</summary>
+    <p className="my-2 text-xs">{t('Factory.recoveryHint')}</p>
+    {objective===undefined?<Button variant="outline" onClick={async()=>{
+      try{edit((await snapshot(item.task)).objective);warn(false);}catch{warn(true);}
+    }}>{t('Tasks.objective')}</Button>:<form className="grid gap-2" onSubmit={event=>{
+      event.preventDefault();
+      if(item.recovery===null||!objective.trim()||!confirm(t('Factory.recoveryHint')))return;
+      run({action:'recover',id:item.id,task:item.task,revision:item.recovery,objective});
+    }}>
+      <label>{t('Tasks.objective')}<Textarea required maxLength={4000} value={objective} onChange={e=>edit(e.target.value)}/></label>
+      <Button disabled={pending||!objective.trim()}>{t('Reliability.recover')}</Button>
+    </form>}
+    {invalid&&<p role="alert">{t('Errors.invalid')}</p>}
+    {error}
+  </details>;
 }

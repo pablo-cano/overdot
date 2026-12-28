@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "recoveryHint": "Keep previous results and retry only this step. A new request may incur charges.",
     "stepHint": "Save and start this revision. Review the result and the next instruction in Tasks before continuing.",
     "stepMode": "Pause for review before every handoff",
     "recent": "Up to 64 runs, active work first. Open a card to review the next action.",

@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "recoveryHint": "Conservez les résultats précédents et relancez uniquement cette étape. La nouvelle requête peut être facturée.",
     "stepHint": "Enregistrez et lancez cette révision. Vérifiez le résultat et l’instruction suivante dans Tâches avant de poursuivre.",
     "stepMode": "Suspendre avant chaque transfert pour vérification",
     "recent": "Jusqu’à 64 exécutions, les actives en premier. Ouvrez une carte pour examiner la suite.",

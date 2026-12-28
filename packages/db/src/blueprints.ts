@@ -100,6 +100,7 @@ export async function blueprintView(db: Database, owner: string) {
     await db.execute<{
       id: string;
       blueprint: string;
+      recovery:number|null;
       title:string;
       role:string;
       agent:string;
@@ -116,6 +117,8 @@ export async function blueprintView(db: Database, owner: string) {
       trail:{task:string;step:number;result:'checked'|'recorded'|'mismatch'|'loop'|'failed';branch:string|null}[];
     }>(
       sql`select w.id,w.blueprint_id blueprint,w.blueprint_revision revision,w.position,w.status,w.current_task task,t.state,
+      case when w.status='failed' and w.coordinator is null and t.rehearsal and w.recoveries<2
+        and w.requests<w.request_cap and w.receipts->-1->>'task'=t.id::text then w.revision end recovery,
       w.requests,w.request_cap cap,w.held,w.blocked,t.agent_id agent,jsonb_array_length(w.plan) total,
       b.definition->>'name' title,b.definition->'steps'->w.position->>'role' role,
       coalesce((select jsonb_agg(jsonb_build_object('task',a.id,'step',entry->'step','result',entry->>'result',
