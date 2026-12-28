@@ -3,7 +3,7 @@ import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import {
-  reviewValues,
+  reviewValues, validReviewAmounts,
   reviewInput,
   reviewField,
   resourceIdSchema,
@@ -48,6 +48,7 @@ export function FieldReview({
   const router = useRouter();
   const input = { file, project, page, digest, name, fields };
   const values = reviewValues(text, fields, ocr);
+  const count = values.filter(v=>v.state==="validated"||v.state==="corrected").length;
   const ready = values.every((v) => ['validated', 'corrected'].includes(v.state));
   function save() {
     const data = reviewInput.safeParse({ ...input, id: crypto.randomUUID() });
@@ -102,6 +103,22 @@ export function FieldReview({
           {t('name')}
           <Input value={name} onChange={(e) => title(e.target.value)} maxLength={64} />
         </label>
+        {fields.length===1 && !fields[0]?.label && !fields[0]?.correction && (
+          <Button variant="outline" type="button" onClick={()=>{
+            const base=all('Factory.base');
+            if(!name)title(all('Factory.invoice'));
+            set([{...fresh,label:base,kind:'amount'}, {...fresh,label:all('Factory.total'),kind:'amount',minimum:base}]);
+          }}>{all('Factory.invoice')} · {all('Factory.total')} ≥ {all('Factory.base')}</Button>
+        )}
+        <div className="grid gap-2 rounded-xl bg-muted p-3" role="status">
+          <strong>{all('Factory.verified')} · {count}/{values.length}</strong>
+          <div className="flex gap-1" aria-hidden>{values.map((v,i)=>
+            <span key={i} className={'h-2 flex-1 rounded-full '+(v.issue?'bg-danger':v.checked?'bg-primary':'bg-muted-foreground/30')}/>
+          )}</div>
+          {values.map((v,i)=>v.minimum&&<p key={i} className="tabular-nums">
+            {v.issue?'!':'✓'} {v.label} ({v.value||'—'}) ≥ {v.minimum} ({values.find(b=>b.label===v.minimum)?.value||'—'})
+          </p>)}
+        </div>
         {values.map((row, i) => {
           const edit = (patch: Partial<ReviewField>) =>
             set(
@@ -242,6 +259,7 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
   const flow = useFlow();
   const all = useTranslations();
   const [include, share] = useState(false);
+  const safe = validReviewAmounts(record.fields);
   const canShare = agents.some((a) => a.id === agent && a.knowledge);
   const [requestId] = useState(() => crypto.randomUUID());
   const [done, finish] = useState('');
@@ -251,6 +269,7 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
         {record.name} · {record.page}
       </summary>
       <div className="mt-3 grid min-w-0 gap-2">
+        {!safe&&<p role="alert">{all("Factory.recheck")}</p>}
         {record.fields.map((f) => (
           <p className="break-all" key={f.label}>
             {f.label} · {f.value} · {t(f.state)}
@@ -304,7 +323,7 @@ function Saved({ record, agents }: { record: FieldTools['records'][number]; agen
           <Button
             type="button"
             className="h-auto whitespace-normal"
-            disabled={!agent || !first.trim() || !next.trim() || flow.pending}
+            disabled={!safe || !agent || !first.trim() || !next.trim() || flow.pending}
             onClick={() =>
               flow.run(
                 {

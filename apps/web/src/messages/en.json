@@ -1,4 +1,11 @@
 {
+  "Factory": {
+    "invoice": "Check an invoice",
+    "base": "Subtotal",
+    "total": "Total",
+    "recheck": "Check the minimum and currencies before reusing this review.",
+    "verified": "Checked fields"
+  },
   "StartHere": {
     "ask": "Ask a question",
     "report": "Prepare a report",

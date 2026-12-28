@@ -1,4 +1,11 @@
 {
+  "Factory": {
+    "invoice": "Comprobar una factura",
+    "base": "Subtotal",
+    "total": "Total",
+    "recheck": "Comprueba el mínimo y las monedas antes de reutilizar esta revisión.",
+    "verified": "Campos cotejados"
+  },
   "StartHere": {
     "ask": "Hacer una pregunta",
     "report": "Preparar un informe",

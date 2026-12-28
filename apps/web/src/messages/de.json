@@ -1,4 +1,11 @@
 {
+  "Factory": {
+    "invoice": "Rechnung prüfen",
+    "base": "Zwischensumme",
+    "total": "Gesamt",
+    "recheck": "Vor der Wiederverwendung Mindestbetrag und Währungen prüfen.",
+    "verified": "Geprüfte Felder"
+  },
   "StartHere": {
     "ask": "Eine Frage stellen",
     "report": "Bericht erstellen",

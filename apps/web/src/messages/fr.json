@@ -1,4 +1,11 @@
 {
+  "Factory": {
+    "invoice": "Vérifier une facture",
+    "base": "Sous-total",
+    "total": "Total",
+    "recheck": "Vérifiez le minimum et les devises avant de réutiliser cette vérification.",
+    "verified": "Champs vérifiés"
+  },
   "StartHere": {
     "ask": "Poser une question",
     "report": "Préparer un rapport",

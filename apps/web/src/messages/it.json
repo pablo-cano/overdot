@@ -1,4 +1,11 @@
 {
+  "Factory": {
+    "invoice": "Verifica una fattura",
+    "base": "Subtotale",
+    "total": "Totale",
+    "recheck": "Verifica il minimo e le valute prima di riutilizzare questa revisione.",
+    "verified": "Campi verificati"
+  },
   "StartHere": {
     "ask": "Fai una domanda",
     "report": "Prepara un rapporto",

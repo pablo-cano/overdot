@@ -1,4 +1,11 @@
 {
+  "Factory": {
+    "invoice": "청구서 확인",
+    "base": "소계",
+    "total": "합계",
+    "recheck": "재사용하기 전에 최솟값과 통화를 확인하세요.",
+    "verified": "확인한 항목"
+  },
   "StartHere": {
     "ask": "질문하기",
     "report": "보고서 작성",
