@@ -1,5 +1,14 @@
 {
   "Factory": {
+    "phasedetailsStep": "Editar paso",
+    "phaseunsavedPlan": "Borrador",
+    "phasependingSave": "Guarda el diseño para continuar",
+    "phasefull": "Todas las fases",
+    "phasemonitor": "Supervisar",
+    "phaselaunch": "Ejecutar",
+    "phasetesting": "Probar",
+    "phasestaffing": "Asignar",
+    "phasedesign": "Diseñar",
     "exportDraft": "Exportar borrador",
     "conflict": "Otra pestaña cambió la copia. Recupera la última copia o exporta tus cambios antes de continuar.",
     "draftError": "No se puede acceder a la copia local. Sigue editando o copia el texto antes de salir.",

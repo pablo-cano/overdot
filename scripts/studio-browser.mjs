@@ -218,6 +218,7 @@ await withTestDatabase(async ({ db, rows }) => {
     await launch.locator('a[href*="#flow-"]').click();
     await page.waitForURL('**/workspace/tasks#flow-*');
     await page.goto(origin + '/workspace/factory');
+    await page.locator('[data-phase="monitor"]').click();
     const board=page.locator('[data-board]');
     await board.locator('article').first().waitFor();
     assert.equal(await board.locator('article').count(),2);
@@ -227,6 +228,8 @@ await withTestDatabase(async ({ db, rows }) => {
     assert.equal(await board.locator('pre').count(),2);
     await page.locator('[data-performance] summary').click();
     await page.locator('[data-performance] output').first().waitFor();
+    await page.locator('[data-phase="design"]').click();
+    await page.locator('[data-templates] > summary').click();
     await page.locator('[data-library] summary').click();
     assert.equal(await page.locator('[data-library] article').count(),2);
     await page.setViewportSize({width:390,height:844});

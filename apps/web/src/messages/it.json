@@ -1,5 +1,14 @@
 {
   "Factory": {
+    "phasedetailsStep": "Modifica passaggio",
+    "phaseunsavedPlan": "Bozza",
+    "phasependingSave": "Salva il progetto per continuare",
+    "phasefull": "Tutte le fasi",
+    "phasemonitor": "Monitorare",
+    "phaselaunch": "Eseguire",
+    "phasetesting": "Provare",
+    "phasestaffing": "Assegnare",
+    "phasedesign": "Progettare",
     "exportDraft": "Esporta bozza",
     "conflict": "Un’altra scheda ha modificato la copia. Ripristina la più recente o esporta le modifiche.",
     "draftError": "Copia locale non disponibile. Continua o copia il testo prima di uscire.",

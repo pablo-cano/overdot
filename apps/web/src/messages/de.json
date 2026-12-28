@@ -1,5 +1,14 @@
 {
   "Factory": {
+    "phasedetailsStep": "Schritt bearbeiten",
+    "phaseunsavedPlan": "Entwurf",
+    "phasependingSave": "Zum Fortfahren den Entwurf speichern",
+    "phasefull": "Alle Phasen",
+    "phasemonitor": "Überwachen",
+    "phaselaunch": "Ausführen",
+    "phasetesting": "Testen",
+    "phasestaffing": "Zuweisen",
+    "phasedesign": "Entwerfen",
     "exportDraft": "Entwurf exportieren",
     "conflict": "Ein anderer Tab hat die Kopie geändert. Neueste Kopie laden oder Änderungen exportieren.",
     "draftError": "Lokale Kopie nicht verfügbar. Vor dem Verlassen den Text kopieren.",

@@ -209,6 +209,15 @@ export function Blueprints({
   ];
   const passed=checks.filter(check=>check.ok).length;
   const proposal=suggestAgents(draft.steps,eligible);
+  const phases=['design','staffing','testing','launch','monitor','full'] as const;
+  type Phase=typeof phases[number];
+  const [phase,show]=useState<Phase>(standalone?'design':'full');
+  const visible=(...items:Phase[])=>phase==='full'||items.includes(phase)?'contents':'hidden';
+  function changePhase(next:Phase){
+    if(next==='testing'&&!selected)selectStep(1);
+    show(next);
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-phase="'+next+'"]')?.focus());
+  }
   return (
     <details
       id="blueprints"
@@ -220,13 +229,31 @@ export function Blueprints({
         <span className="ms-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium">{all('Factory.title')}</span>
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
+        {standalone&&<header className="grid gap-3">
+          <div className="flex flex-wrap gap-1 rounded-xl bg-sidebar p-1" role="group" aria-label={all('Factory.title')}>
+            {phases.map((item,i)=><button type="button" className="min-h-11 grow rounded-lg px-2 text-sm font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground" key={item}
+              data-phase={item} aria-pressed={phase===item} onClick={()=>changePhase(item)}>
+              {i<5&&(i+1)+' · '}{all(`Factory.phase${item}`)}
+            </button>)}
+          </div>
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 [overflow-wrap:anywhere]">
+            <strong>{draft.name}</strong>
+            <span>{saved?'✓ v'+active?.revision:all('Factory.phaseunsavedPlan')}</span>
+          </div>
+          {!saved&&(phase==='staffing'||phase==='launch')&&<Button variant="outline" onClick={()=>changePhase('design')}>{all('Factory.phasependingSave')} →</Button>}
+        </header>}
+        <div className={visible('monitor')}>
         {standalone&&<Board runs={data.runs} agents={agents}/>}
         {standalone&&<Performance rows={data.metrics} agents={agents}/>}
+        </div>
+        <div className={visible('design')}>
         <WorkOrder standalone={standalone} apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
           if(!load(plan))return; fill(sample); selectStep(1);
           document.querySelector<HTMLInputElement>('#process-name')?.focus();
         }}/>
+        </div>
+        <div className={visible('testing')}>
         <section data-quality="" className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
           <h3 className="font-semibold">{all('Factory.quality')} · {passed}/{checks.length}</h3>
           <div className="flex gap-1" aria-hidden>{checks.map((check,i)=><span key={i} className={'h-2 flex-1 rounded-full '+(check.ok?'bg-teal-500':'bg-amber-500')}/>)}</div>
@@ -246,6 +273,11 @@ export function Blueprints({
             ...checks.map(c=>(c.ok?'✓ ':'○ ')+c.label)
           ].join('\n'))}>{all('Factory.qualitySheet')}</a>
         </section>
+        </div>
+        <div className={visible('design')}>
+        <details open={phase==='full'} className="min-w-0 rounded-xl border p-3" data-templates="">
+          <summary className="cursor-pointer font-semibold">{t('title')}</summary>
+          <div className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         <p className="text-muted-foreground">{t('safety')}</p>
         <label>{all('Common.searchOptions')}<Input value={search} onChange={e=>filter(e.target.value)}/></label>
         {standalone&&<details className="min-w-0 rounded-xl border p-3" data-library="">
@@ -409,6 +441,8 @@ export function Blueprints({
             </Button>
           )}
         </div>
+          </div>
+        </details>
         <p className="text-xs text-muted-foreground">{t('privacy')}</p>
         {!!input&&!active&&<p>{t('exampleData')} · {input}</p>}
         {invalid && <p role="alert">{all('Errors.invalid')}</p>}
@@ -417,7 +451,7 @@ export function Blueprints({
           <Input id="process-name" value={draft.name} maxLength={80} onChange={(e) => set({ ...draft, name: e.target.value })} />
 
         </label>
-          {selected>0&&<button type="button" className="mt-1 underline" onClick={()=>document.querySelector<HTMLElement>('[data-lab="'+selected+'"]')?.focus()}>{all('Factory.openLab')} ↓</button>}
+          {selected>0&&<button type="button" className="mt-1 underline" onClick={()=>{if(standalone)show('testing');requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-lab="'+selected+'"]')?.focus())}}>{all('Factory.openLab')} ↓</button>}
         <label>
           {t('description')}
           <Textarea
@@ -449,8 +483,11 @@ export function Blueprints({
             </select>
           </label>
         </div>
-        <section className="grid gap-3 rounded-xl border bg-sidebar p-4">
+        </div>
+        <section className={phase==='monitor'||phase==='design'||phase==='testing'||phase==='full'?'grid min-w-0 gap-3 rounded-xl border bg-sidebar p-4':'hidden'}>
+        <div className={visible('design','testing')}>
           <h3 className="font-semibold">Studio · {t('steps')}</h3>
+          <details open={phase==='full'}><summary className="cursor-pointer">$value · {t('format')}</summary><div className="mt-3 grid gap-2">
           <p className="text-muted-foreground">{all('StudioPlan.inputs')}</p>
           {params.map((p, i) => (
             <div className="flex flex-wrap items-center gap-3" key={i}>
@@ -512,6 +549,7 @@ export function Blueprints({
               </Button>
             )}
           </div>
+          </div></details>
           <ol className="grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {draft.steps.map((s, i) => (
               <li className="min-w-0" key={i}>
@@ -543,6 +581,8 @@ export function Blueprints({
               </li>
             ))}
           </ol>
+        </div>
+        <div className={visible('design')}>
           <div className="rounded-xl border p-3">
             <Button variant="outline" disabled={!!incoming||draft.steps.slice(1).every(s=>s.review||s.manual)}
               onClick={()=>{set({...draft,steps:draft.steps.map((s,i)=>i?{...s,review:true}:s)});allow(false);}}>
@@ -550,8 +590,12 @@ export function Blueprints({
             </Button>
             <p className="mt-2 text-xs text-muted-foreground">{all('Factory.stepHint')}</p>
           </div>
+        </div>
+        <div className={visible('testing')}>
           <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
           {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab report={report} identity={keys[i]!} storage={active&&saved?'overdot:lab:1:'+active.id+':'+active.revision+':'+i:undefined} predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
+        </div>
+        <div className={visible('monitor')}>
           {active && saved && live && (
             <div className="grid gap-2" aria-live="polite">
               <AtlasSteps
@@ -573,8 +617,13 @@ export function Blueprints({
               ))}
             </div>
           )}
+        </div>
         </section>
 
+        <div className={visible('design')}>
+        <details open={phase==='full'} className="min-w-0 rounded-xl border p-3">
+          <summary className="cursor-pointer font-semibold">{all('Factory.phasedetailsStep')} · {selected+1} · {draft.steps[selected]?.role}</summary>
+          <div className="mt-3 grid gap-3">
         {(team || draft.quorum === 2) && <label>
           <input type="checkbox" checked={draft.quorum===2} onChange={e=>{allow(false);set({...draft,quorum:e.target.checked?2:1});}}/> {all('Team.quorum')}
         </label>}
@@ -719,6 +768,9 @@ export function Blueprints({
           >
             {all('Fields.remove')} · {draft.steps.at(-1)?.role}
           </Button>
+        </div></div></details></div>
+        <div className={visible('design','testing')}>
+        <div className="flex flex-wrap gap-2">
           <Button
             disabled={flow.pending || !parsed.success || saved || !mappedSkills || !!active&&!!latest&&active.revision<latest.revision}
             onClick={() => {
@@ -748,6 +800,8 @@ export function Blueprints({
         {parsed.success&&<ReviewSheet draft={parsed.data} team={team}/>}
         {active&&!saved&&<Changes base={active.definition} revision={active.revision} draft={draft}/>}
         {!parsed.success && <p role="status">{all('Errors.invalid')}</p>}
+        </div>
+        <div className={visible('staffing')}>
         {active&&saved&&<section data-staff="" className="grid min-w-0 gap-3 rounded-xl border p-4">
           <h4 className="font-semibold">{all('Factory.staff')}</h4>
           <p className="text-xs text-muted-foreground">{all('Factory.staffHint')}</p>
@@ -755,6 +809,10 @@ export function Blueprints({
             {draft.steps.map((step,i)=><li className="grid gap-1 rounded-lg bg-muted p-3" key={i}>
               <strong>{i+1} · {step.role}</strong>
               <span>{assignments[i]?'✓':'!'} {agents.find(a=>a.id===mapped[i])?.name??'—'}</span>
+              {standalone&&phase!=='full'&&<select aria-label={step.role} className={select} value={mapped[i]} onChange={event=>{
+                allow(false);
+                assign(mapped.map((a,n)=>i===n?event.target.value:a));
+              }}>{agents.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select>}
               <span className="text-xs">{all('Factory.eligible')} · {eligible[i]!.length}</span>
               {step.independent&&<span>{t('independent')}</span>}
               {step.skill&&<span>{skills.find(s=>s.id===step.skill?.id)?.name??all('Learn.skill')} · v{step.skill.version}</span>}
@@ -764,6 +822,8 @@ export function Blueprints({
             {all('Factory.assign')} · {proposal.map(id=>agents.find(a=>a.id===id)?.name).join(' → ')}
           </Button>:<p>{all('Factory.unassigned')}</p>}
         </section>}
+        </div>
+        <div className={visible('launch')}>
         {active && saved && (
           <div className="grid min-w-0 gap-3 rounded-xl border bg-sidebar p-4">
             <label>
@@ -867,6 +927,7 @@ export function Blueprints({
             )}
           </div>
         )}
+        </div>
         {flow.error}
       </fieldset>
     </details>

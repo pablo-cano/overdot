@@ -1,5 +1,14 @@
 {
   "Factory": {
+    "phasedetailsStep": "Edit step",
+    "phaseunsavedPlan": "Draft",
+    "phasependingSave": "Save the design to continue",
+    "phasefull": "All phases",
+    "phasemonitor": "Monitor",
+    "phaselaunch": "Run",
+    "phasetesting": "Test",
+    "phasestaffing": "Assign",
+    "phasedesign": "Design",
     "exportDraft": "Export draft",
     "conflict": "Another tab changed this copy. Restore the latest copy or export your edits before continuing.",
     "draftError": "Cannot access the local copy. Keep editing or copy the text before leaving.",

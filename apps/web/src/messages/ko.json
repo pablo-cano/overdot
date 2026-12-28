@@ -1,5 +1,14 @@
 {
   "Factory": {
+    "phasedetailsStep": "단계 수정",
+    "phaseunsavedPlan": "초안",
+    "phasependingSave": "계속하려면 설계를 저장하세요",
+    "phasefull": "전체 단계",
+    "phasemonitor": "모니터링",
+    "phaselaunch": "실행",
+    "phasetesting": "테스트",
+    "phasestaffing": "배정",
+    "phasedesign": "설계",
     "exportDraft": "초안 내보내기",
     "conflict": "다른 탭에서 사본을 변경했습니다. 최신 사본을 복원하거나 편집 내용을 내보내세요.",
     "draftError": "로컬 사본을 사용할 수 없습니다. 편집을 계속하거나 나가기 전에 텍스트를 복사하세요.",
