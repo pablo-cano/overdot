@@ -4,7 +4,9 @@
     "base": "Subtotale",
     "total": "Totale",
     "recheck": "Verifica il minimo e le valute prima di riutilizzare questa revisione.",
-    "verified": "Campi verificati"
+    "verified": "Campi verificati",
+    "tail": "Quanto sono durate le attività più lente?",
+    "tailHint": "Confronta la mediana con il tempo di completamento del 95% o del 99% delle attività, attese incluse."
   },
   "StartHere": {
     "ask": "Fai una domanda",

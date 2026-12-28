@@ -4,7 +4,9 @@
     "base": "Subtotal",
     "total": "Total",
     "recheck": "Check the minimum and currencies before reusing this review.",
-    "verified": "Checked fields"
+    "verified": "Checked fields",
+    "tail": "How long did the slowest tasks take?",
+    "tailHint": "Compare the median with the time by which 95% or 99% of tasks finished, including waits."
   },
   "StartHere": {
     "ask": "Ask a question",

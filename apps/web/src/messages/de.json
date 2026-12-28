@@ -4,7 +4,9 @@
     "base": "Zwischensumme",
     "total": "Gesamt",
     "recheck": "Vor der Wiederverwendung Mindestbetrag und Währungen prüfen.",
-    "verified": "Geprüfte Felder"
+    "verified": "Geprüfte Felder",
+    "tail": "Wie lange dauerten die langsamsten Aufgaben?",
+    "tailHint": "Vergleiche den Median mit der Dauer, in der 95 % oder 99 % der Aufgaben inklusive Wartezeit fertig waren."
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

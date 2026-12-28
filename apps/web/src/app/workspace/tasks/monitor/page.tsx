@@ -1,3 +1,4 @@
+import {Latency} from '@/components/tasks/latency';
 import {ModelAdvice} from '@/components/model-advice';
 import {mayManage} from '@overdot/core';
 import {platformActivity,modelRecords} from '@overdot/db/workspace';
@@ -64,6 +65,7 @@ export default async function MonitorPage() {
         <dd>{t('Monitor.lag')} {worker.lag===null?'—':worker.lag.toFixed(1)+' ms'}</dd>
       </div>)}
     </dl>}
+    {week.some(d=>d.done>0)&&<Latency days={week}/>}
     <section data-week="" className="grid gap-3 rounded-xl border p-4">
       <h2 className="font-semibold">{t('Trends.weekly')}</h2>
       <p className="text-xs leading-relaxed text-muted-foreground">{t('Trends.info')}</p>

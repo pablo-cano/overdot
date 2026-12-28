@@ -58,12 +58,14 @@ export async function monitor(db:Database,owner:string,personal:boolean,operator
       from task_attempt a join task t on t.id=a.task_id where t.owner_id=${owner}
         and (a.finished_at is null or a.finished_at>=(select min(lo) from bounds))
     ), edges as (
-      select d,e.instant,e.delta from bounds b join spans s on s.start_at<b.hi and s.stop_at>b.lo and s.stop_at>s.start_at
-      cross join lateral (values(greatest(s.start_at,b.lo),1),(least(s.stop_at,b.hi),-1)) e(instant,delta)
+      select e.instant,e.delta from spans s
+      cross join lateral (values(s.start_at,1),(s.stop_at,-1)) e(instant,delta)
+      where s.stop_at>s.start_at
+      union all select lo,0 from bounds
     ), peaks as (
-      select d,sum(delta) over(partition by d order by instant) slots from edges
+      select instant,sum(delta) over(order by instant range unbounded preceding) slots from edges
     ), daily as (
-      select d,max(slots)::int peak from peaks group by d
+      select (instant at time zone 'UTC')::date d,max(slots)::int peak from peaks group by 1
     )
     select d::text as "day",coalesce(done,0) done,coalesce(failed,0) failed,latency[1] median,latency[2] p95,latency[3] p99,
       coalesce(daily.peak,0) peak

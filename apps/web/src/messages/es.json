@@ -4,7 +4,9 @@
     "base": "Subtotal",
     "total": "Total",
     "recheck": "Comprueba el mínimo y las monedas antes de reutilizar esta revisión.",
-    "verified": "Campos cotejados"
+    "verified": "Campos cotejados",
+    "tail": "¿Cuánto tardaron las tareas más lentas?",
+    "tailHint": "Compara la mediana con el tiempo en que terminó el 95 % o el 99 % de las tareas, incluidas las esperas."
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

@@ -4,7 +4,9 @@
     "base": "Sous-total",
     "total": "Total",
     "recheck": "Vérifiez le minimum et les devises avant de réutiliser cette vérification.",
-    "verified": "Champs vérifiés"
+    "verified": "Champs vérifiés",
+    "tail": "Combien de temps ont pris les tâches les plus lentes ?",
+    "tailHint": "Comparez la médiane au délai de réalisation de 95 % ou 99 % des tâches, attente comprise."
   },
   "StartHere": {
     "ask": "Poser une question",
