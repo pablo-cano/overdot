@@ -10,12 +10,14 @@ export function FirstGoal({storage,close}:{storage:string;close:()=>void}){
   const t=useTranslations();
   const locale=localeSchema.parse(useLocale());
   const view=useDotView();
+  const [result,tryValue]=useState(79);
   const [goal,choose]=useState('');
   const [text,write]=useState(t('Workspace.example'));
   const [invoice,edit]=useState('INV-17\nEUR: 121.00');
   const choices=[
     ['ask',t('StartHere.ask'),'','Workspace.example'],
     ['documents',t('Blueprint.documents'),'/workspace/projects','Blueprint.documentsPrompt'],
+    ['factory',t('Factory.tryIt'),'/workspace/store#blueprints','Factory.intro'],
     ['tasks',t('Welcome.tasks'),'/workspace/automations','Welcome.tasksText'],
     ['report',t('StartHere.report'),'/workspace/store#blueprints','Blueprint.periodicPrompt'],
     ['files',t('Welcome.files'),'/workspace/projects','Welcome.filesText'],
@@ -38,6 +40,13 @@ export function FirstGoal({storage,close}:{storage:string;close:()=>void}){
     </label>
     {item&&<>
       <p>{t(item[3])}</p>
+      {goal==='factory'&&<div className="grid gap-2 rounded-xl border bg-sidebar p-3">
+        <code>100 + 21 → {result}</code>
+        <div className="flex gap-2">
+          {[79,121].map(n=><Button variant={n===result?'default':'outline'} aria-pressed={n===result} key={n} onClick={()=>tryValue(n)}>{n}</Button>)}
+        </div>
+        <output>{result===121?t('Factory.proof'):t('Factory.fix')}</output>
+      </div>}
       {(goal==='documents'||goal==='ask')&&<div className="grid gap-1 rounded-xl bg-sidebar p-3">
         <label>{t('Welcome.demo')}
           <Textarea maxLength={500} value={goal==='ask'?text:invoice} onChange={e=>goal==='ask'?write(e.target.value):edit(e.target.value)}/>
@@ -47,7 +56,7 @@ export function FirstGoal({storage,close}:{storage:string;close:()=>void}){
       </div>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={()=>{close();if(item[2])view.open(item[2]);}}>{t('StartHere.open')}</Button>
-        <Button variant="ghost" onClick={()=>{select('');write(t('Workspace.example'));edit('INV-17\nEUR: 121.00');}}>{t('StartHere.reset')}</Button>
+        <Button variant="ghost" onClick={()=>{select('');tryValue(79);write(t('Workspace.example'));edit('INV-17\nEUR: 121.00');}}>{t('StartHere.reset')}</Button>
       </div>
     </>}
   </section>;

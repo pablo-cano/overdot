@@ -76,7 +76,9 @@
     "recorded": "Result recorded",
     "mismatch": "Check failed",
     "loop": "Repeated result",
-    "held": "Paused"
+    "held": "Paused",
+    "tryIt": "Try the workflow factory",
+    "intro": "A checkout subtracts 21 from 100 instead of adding it. Try 79 and 121 to see what the reviewer receives."
   },
   "StartHere": {
     "ask": "Ask a question",

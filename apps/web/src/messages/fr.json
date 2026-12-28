@@ -76,7 +76,9 @@
     "recorded": "Résultat enregistré",
     "mismatch": "Échec du contrôle",
     "loop": "Résultat répété",
-    "held": "En pause"
+    "held": "En pause",
+    "tryIt": "Essayer la fabrique de processus",
+    "intro": "Une caisse soustrait 21 à 100 au lieu de les additionner. Essayez 79 et 121 pour voir ce que reçoit le réviseur."
   },
   "StartHere": {
     "ask": "Poser une question",

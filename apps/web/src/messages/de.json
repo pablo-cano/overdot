@@ -76,7 +76,9 @@
     "recorded": "Ergebnis erfasst",
     "mismatch": "Prüfung fehlgeschlagen",
     "loop": "Wiederholtes Ergebnis",
-    "held": "Pausiert"
+    "held": "Pausiert",
+    "tryIt": "Prozesswerkstatt ausprobieren",
+    "intro": "Eine Kasse zieht 21 von 100 ab, statt sie zu addieren. Probiere 79 und 121 und sieh, was zur Prüfung vorliegt."
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

@@ -76,7 +76,9 @@
     "recorded": "Resultado registrado",
     "mismatch": "Comprobación fallida",
     "loop": "Resultado repetido",
-    "held": "En pausa"
+    "held": "En pausa",
+    "tryIt": "Probar la fábrica de procesos",
+    "intro": "Una caja resta 21 a 100 en vez de sumarlos. Prueba 79 y 121 para ver qué recibe quien revisa."
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

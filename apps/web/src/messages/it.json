@@ -76,7 +76,9 @@
     "recorded": "Risultato registrato",
     "mismatch": "Verifica non superata",
     "loop": "Risultato ripetuto",
-    "held": "In pausa"
+    "held": "In pausa",
+    "tryIt": "Prova l’officina dei processi",
+    "intro": "Una cassa sottrae 21 da 100 invece di sommarli. Prova 79 e 121 per vedere cosa riceve il revisore."
   },
   "StartHere": {
     "ask": "Fai una domanda",

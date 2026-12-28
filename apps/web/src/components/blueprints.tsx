@@ -173,6 +173,7 @@ export function Blueprints({
     >
       <summary className="cursor-pointer text-lg font-semibold">
         {t('title')} · {data.records.length}
+        <span className="ms-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium">{all('Factory.title')}</span>
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         <WorkOrder apply={(plan,sample)=>{

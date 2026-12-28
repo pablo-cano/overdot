@@ -21,6 +21,7 @@ const capabilities = {
 } as const;
 
 export async function PortalTour({ variant }: { variant: keyof typeof galleries }) {
+  const factory = await getTranslations('Factory');
   const [t, site, docs, locale, session] = await Promise.all([
     getTranslations('Tour'),
     getTranslations('Site'),
@@ -97,6 +98,18 @@ export async function PortalTour({ variant }: { variant: keyof typeof galleries 
             );
           })}
         </Tabs>
+        <section className="mt-14 grid items-center gap-6 rounded-3xl border bg-card p-6 sm:grid-cols-2 sm:p-10">
+          <div className="grid gap-4">
+            <h2 className="text-3xl font-semibold tracking-tight">{factory('title')}</h2>
+            <p>{factory('intro')}</p>
+            <Link className="underline" href={session?'/workspace/store#blueprints':'/docs/store'}>{factory('tryIt')} ↗</Link>
+          </div>
+          <div className="grid gap-2">
+            <code className="rounded-xl bg-muted p-4">total(100, 21)</code>
+            <div className="rounded-xl bg-amber-500/10 p-4">79 → {factory('otherwise')}</div>
+            <div className="rounded-xl bg-teal-500/10 p-4">121 → {factory('primary')}</div>
+          </div>
+        </section>
         <FeatureGallery local={local} />
         <section className="mt-20 sm:mt-28">
           <h2 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
