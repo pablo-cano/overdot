@@ -25,7 +25,15 @@
     "proof": "Explain the match and suggest an edge case.",
     "fix": "Explain the discrepancy. Propose a correction and a regression test. Apply nothing.",
     "summary": "Write a review note with the evidence, proposed changes and outstanding checks.",
-    "replace": "Replace the current draft and its input?"
+    "replace": "Replace the current draft and its input?",
+    "receipts": "Receipt total",
+    "receiptsGoal": "Read the printed total. It should equal the sum of both lines.",
+    "tickets": "Closed tickets",
+    "ticketsGoal": "Count the closed tickets marked ✓. A colleague reported three.",
+    "choose": "Choose a case",
+    "exercise": "Which number would you trust?",
+    "tryMatch": "Try a match",
+    "tryMismatch": "Try a mismatch"
   },
   "StartHere": {
     "ask": "Ask a question",

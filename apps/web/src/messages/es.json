@@ -25,7 +25,15 @@
     "proof": "Explica la coincidencia y propone un caso límite.",
     "fix": "Explica la diferencia. Propón una corrección y una prueba de regresión. No apliques cambios.",
     "summary": "Redacta una nota de revisión con las evidencias, cambios propuestos y comprobaciones pendientes.",
-    "replace": "¿Sustituir el borrador actual y su entrada?"
+    "replace": "¿Sustituir el borrador actual y su entrada?",
+    "receipts": "Total del recibo",
+    "receiptsGoal": "Lee el total impreso. Debe ser la suma de las dos líneas.",
+    "tickets": "Tiques cerrados",
+    "ticketsGoal": "Cuenta los tiques cerrados con ✓. Un compañero dice que son tres.",
+    "choose": "Elige un caso",
+    "exercise": "¿Qué cifra comprobarías?",
+    "tryMatch": "Probar coincidencia",
+    "tryMismatch": "Probar diferencia"
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

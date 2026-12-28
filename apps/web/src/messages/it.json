@@ -25,7 +25,15 @@
     "proof": "Spiega la corrispondenza e proponi un caso limite.",
     "fix": "Spiega la differenza. Proponi una correzione e un test di regressione senza applicare modifiche.",
     "summary": "Scrivi una nota con prove, modifiche proposte e verifiche da fare.",
-    "replace": "Sostituire la bozza attuale e i dati?"
+    "replace": "Sostituire la bozza attuale e i dati?",
+    "receipts": "Totale ricevuta",
+    "receiptsGoal": "Leggi il totale stampato. Deve essere la somma delle due righe.",
+    "tickets": "Ticket chiusi",
+    "ticketsGoal": "Conta i ticket chiusi con ✓. Un collega ne indica tre.",
+    "choose": "Scegli un caso",
+    "exercise": "Quale cifra controlleresti?",
+    "tryMatch": "Prova una corrispondenza",
+    "tryMismatch": "Prova una differenza"
   },
   "StartHere": {
     "ask": "Fai una domanda",

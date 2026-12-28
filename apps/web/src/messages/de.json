@@ -25,7 +25,15 @@
     "proof": "Übereinstimmung erklären und einen Grenzfall vorschlagen.",
     "fix": "Abweichung erläutern, Korrektur und Regressionstest vorschlagen. Nichts ändern.",
     "summary": "Prüfbericht mit Belegen, Änderungsvorschlägen und offenen Prüfungen erstellen.",
-    "replace": "Aktuellen Entwurf und Eingabe ersetzen?"
+    "replace": "Aktuellen Entwurf und Eingabe ersetzen?",
+    "receipts": "Belegsumme",
+    "receiptsGoal": "Lies den gedruckten Gesamtbetrag. Er soll der Summe beider Zeilen entsprechen.",
+    "tickets": "Geschlossene Tickets",
+    "ticketsGoal": "Zähle die mit ✓ geschlossenen Tickets. Ein Kollege meldet drei.",
+    "choose": "Beispiel wählen",
+    "exercise": "Welchen Wert würdest du prüfen?",
+    "tryMatch": "Übereinstimmung testen",
+    "tryMismatch": "Abweichung testen"
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

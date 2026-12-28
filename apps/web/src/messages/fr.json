@@ -25,7 +25,15 @@
     "proof": "Explique la concordance et propose un cas limite.",
     "fix": "Explique l’écart. Propose une correction et un test de régression sans rien modifier.",
     "summary": "Rédige une note de revue avec les preuves, les modifications proposées et les vérifications restantes.",
-    "replace": "Remplacer le brouillon actuel et ses données ?"
+    "replace": "Remplacer le brouillon actuel et ses données ?",
+    "receipts": "Total du reçu",
+    "receiptsGoal": "Lis le total imprimé. Il doit correspondre à la somme des deux lignes.",
+    "tickets": "Tickets clôturés",
+    "ticketsGoal": "Compte les tickets clôturés marqués ✓. Un collègue en annonce trois.",
+    "choose": "Choisir un cas",
+    "exercise": "Quel nombre vérifieriez-vous ?",
+    "tryMatch": "Tester une concordance",
+    "tryMismatch": "Tester un écart"
   },
   "StartHere": {
     "ask": "Poser une question",
