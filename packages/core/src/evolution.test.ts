@@ -271,3 +271,21 @@ test('Synthetic label benchmark checks contradictory and ambiguous evidence',()=
     if(issue)assert.equal(row.state,'pending');
   }
 });
+
+import {validReviewAmounts} from './field-review';
+test('Minimums survive grouped amounts, pasted corrections and explicit currencies',()=>{
+  const base:ReviewField={label:'Base',kind:'amount',column:1,minimum:'',checked:true,correction:''};
+  for(const sep of [' ', '\u00a0', '\u202f', '.']){
+    const number=(n:number)=>[n,'000','000,00 €'].join(sep);
+    for(const n of [1,2,3])for(const correction of ['',number(n)]){
+      const fields=reviewValues('Base: '+number(2)+'\nTotal: '+number(correction?3:n),
+        [base,{...base,label:'Total',minimum:'Base',correction}],false);
+      assert.equal(fields[1]?.issue,n<2?'rule':null);
+      assert.equal(validReviewAmounts(fields),n>=2);
+    }
+  }
+  for(const unit of ['EUR','USD','₩']){
+    const rows=reviewValues('Base: 99 €\nTotal: 100 '+unit,[base,{...base,label:'Total',minimum:'Base'}],false);
+    assert.equal(rows[1]?.issue,unit==='EUR'?null:'rule');
+  }
+});

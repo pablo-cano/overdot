@@ -41,7 +41,7 @@ export const reviewInput = z
 export type ReviewInput = z.infer<typeof reviewInput>;
 
 function decimal(text: string) {
-  const amount=text.replace(/\u2212/gu,'-').replace(/\u202f/gu,' ');
+  const amount=text.replace(/\u2212/gu,'-').replace(/[\u00a0\u202f]/gu,' ');
   const accounting=amount.startsWith('(')&&amount.endsWith(')');
   const unsigned=accounting?amount.slice(1,-1).trim():amount;
   const currencies=unsigned.match(/EUR|USD|GBP|KRW|[€$£₩]/giu);
@@ -52,7 +52,25 @@ function decimal(text: string) {
   if(accounting&&/^[+-]/.test(clean))return;
   const separators=clean.match(/[., ](?=\d{3}(?:[., ]|$))/gu);
   if(separators&&new Set(separators).size>1)return;
-  return (accounting?-1:1)*Number(clean.replace(/[., \u00a0](?=\d{3}(?:[., ]|$))/gu, '').replace(',', '.'));
+  const value = (accounting?-1:1)*Number(clean.replace(/[., \u00a0](?=\d{3}(?:[., ]|$))/gu, '').replace(',', '.'));
+  return Number.isFinite(value) ? value : undefined;
+}
+function currency(text:string) {
+  const match = text.match(/EUR|USD|GBP|KRW|[€$£₩]/iu)?.[0]?.toUpperCase();
+  const units:Record<string,string> = {'€':'EUR','$':'USD','£':'GBP','₩':'KRW'};
+  return match && (units[match] ?? match);
+}
+export function meetsMinimum(value:string, base:string) {
+  const amount=decimal(value), minimum=decimal(base);
+  const a=currency(value), b=currency(base);
+  return amount!==undefined && minimum!==undefined && (!a || !b || a===b) && amount>=minimum;
+}
+export function validReviewAmounts(fields:ReviewedValues) {
+  return fields.every(row=>{
+    if(row.kind!=='amount')return true;
+    const base=fields.find(f=>f.label===row.minimum);
+    return decimal(row.value)!==undefined && (!row.minimum || (base?.kind==='amount' && meetsMinimum(row.value,base.value)));
+  });
 }
 function valid(value: string, kind: ReviewField['kind']) {
   if (!value || value.length > 160) return false;
@@ -97,7 +115,7 @@ export function reviewValues(text: string, fields: ReviewField[], ocr: boolean) 
     const issue =
       row.issue ||
       (row.minimum &&
-      (!other || other.issue || decimal(other.value) === undefined || decimal(row.value)! < decimal(other.value)!)
+      (!other || other.issue || !meetsMinimum(row.value,other.value))
         ? 'rule'
         : null);
     const state = issue

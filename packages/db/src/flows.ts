@@ -2,6 +2,7 @@ import {lockWorkspaceManager} from './workspace-authority';
 import {taskLimits} from './governance';
 import {tasks} from './schema';
 import {saveTemplate,templateChain,matchesSkill} from './blueprints';
+import {validReviewAmounts} from '@overdot/core';
 import {fieldReviews} from './field-review';
 import { skillRepository } from './skills';
 import { matchesStep, acceptsResult,validCriterion,suitableLesson } from '@overdot/core';
@@ -107,7 +108,7 @@ async function evidence(tx: TaskTransaction, run: Chain, index: number, task: st
   if (!record?.reply?.trim() || !record.complete || !await freshSources(tx,run.owner,task)) return;
   if(record.reviewId){
     const [review]=await fieldReviews(tx,run.owner,{id:record.reviewId});
-    if(!review||review.digest!==record.document||review.page!==record.page)return;
+    if(!review||!validReviewAmounts(review.fields)||review.digest!==record.document||review.page!==record.page)return;
   }
   const {reply,execution,...source} = record;
   return {reply, verification:{
@@ -512,7 +513,10 @@ export async function startFlow(
                 where s.owner_id=t.owner_id and s.agent_id=g.id and s.enabled),'[]'::jsonb)
             for share of t,g,a`)).rows;
           if(!old||!await freshSources(tx,owner,taskId))return 'revisionConflict' as const;
-          if(old.review&&!(await fieldReviews(tx,owner,{id:old.review})).length)return 'revisionConflict' as const;
+          if(old.review){
+            const [review]=await fieldReviews(tx,owner,{id:old.review});
+            if(!review||!validReviewAmounts(review.fields))return 'revisionConflict' as const;
+          }
           receipts.push(receipt);
           if(n+1===source)input=old.reply;
         }
@@ -619,6 +623,7 @@ export async function startFlow(
         if(action.conversationId)return 'invalid' as const;
         const [record]=await fieldReviews(tx,owner,{id:action.reviewId});
         if(!record)return 'notFound' as const;
+        if(!validReviewAmounts(record.fields))return 'revisionConflict' as const;
         thread={conversationId:null,projectId:record.project};
         eventData={reviewId:record.id,page:record.page,document:record.digest,fields:record.fields.map(({label,value,state})=>({label,value,state}))};
       }
