@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "stepHint": "Save and start this revision. Review the result and the next instruction in Tasks before continuing.",
+    "stepMode": "Pause for review before every handoff",
     "recent": "Up to 64 runs, active work first. Open a card to review the next action.",
     "board": "Run board",
     "eligible": "Eligible agents",

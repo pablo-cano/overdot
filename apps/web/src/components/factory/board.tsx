@@ -26,8 +26,20 @@ export function Board({runs,agents}:{runs:Run[];agents:Staff}){
             <a className="font-semibold underline" href={'/workspace/tasks?view=office#flow-'+run.id}>{run.title} · v{run.revision}</a>
             <span className="text-xs">{run.id.slice(0,8)} · {t(`Flow.${run.status}`)} {run.held&&t('Factory.held')}</span>
             <span>{run.position+1}/{run.total} · {run.role} · {people.get(run.agent)??'—'}</span>
-            <progress className="w-full accent-teal-600" aria-label={run.title} max={run.total} value={run.status==='done'?run.total:run.position}/>
+            <ol className="flex flex-wrap gap-1">
+              {Array.from({length:run.total},(_,i)=>{
+                const receipt=run.trail.findLast(r=>r.step===i+1);
+                const active=run.position===i;
+                const task=active?run.task:receipt?.task;
+                const label=t('Flow.step',{number:i+1});
+                return <li key={i} aria-current={active?'step':undefined} className={'rounded-md px-2 py-1 text-xs '+(active?'bg-primary text-primary-foreground':receipt?'bg-teal-500/15':'bg-muted')}>
+                  {task?<a href={'/workspace/tasks/'+task} aria-label={label} className="underline">{i+1}</a>:i+1}
+                </li>;
+              })}
+            </ol>
+            <progress className="w-full accent-teal-600" aria-label={run.title} max={run.total} value={run.status==='done'?run.total:run.status==='waiting'?run.position+1:run.position}/>
             <span className="text-xs">{t('Playback.requests')} · {run.requests}/{run.cap}</span>
+            {run.status==='waiting'&&<a className="rounded-lg bg-amber-500/15 p-2 font-semibold underline" href={'/workspace/tasks?view=office#flow-'+run.id}>{t('Blueprint.review')} · {run.position+2}</a>}
             <a className="underline" href={'/workspace/tasks/'+run.task}>{t('Approvals.openTask')}</a>
           </article>)}
         </section>;

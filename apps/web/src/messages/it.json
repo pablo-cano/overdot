@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "stepHint": "Salva e avvia la revisione. Controlla il risultato e la prossima istruzione in Attività prima di proseguire.",
+    "stepMode": "Sospendi per revisione prima di ogni passaggio",
     "recent": "Fino a 64 esecuzioni, prima quelle attive. Apri una scheda per verificare il prossimo passo.",
     "board": "Bacheca esecuzioni",
     "eligible": "Agenti idonei",

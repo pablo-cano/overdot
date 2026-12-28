@@ -471,6 +471,13 @@ export function Blueprints({
               </li>
             ))}
           </ol>
+          <div className="rounded-xl border p-3">
+            <Button variant="outline" disabled={!!incoming||draft.steps.slice(1).every(s=>s.review||s.manual)}
+              onClick={()=>{set({...draft,steps:draft.steps.map((s,i)=>i?{...s,review:true}:s)});allow(false);}}>
+              {all('Factory.stepMode')}
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">{all('Factory.stepHint')}</p>
+          </div>
           <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
           {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab identity={keys[i]!} storage={active&&saved?'overdot:lab:1:'+active.id+':'+active.revision+':'+i:undefined} predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
           {active && saved && live && (

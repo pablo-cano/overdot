@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "stepHint": "Guarda e inicia esta revisión. Revisa el resultado y la próxima instrucción en Tareas antes de continuar.",
+    "stepMode": "Pausar para revisar antes de cada traspaso",
     "recent": "Hasta 64 ejecuciones, primero las activas. Abre una tarjeta para revisar la siguiente acción.",
     "board": "Tablero de ejecuciones",
     "eligible": "Agentes compatibles",
