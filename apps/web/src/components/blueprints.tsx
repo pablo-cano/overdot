@@ -1,5 +1,6 @@
 'use client';
 import {ReviewSheet} from './factory/sheet';
+import {Board} from './factory/board';
 import {Trail} from './factory/trail';
 import {Changes} from './factory/changes';
 import {RouteLab} from './factory/lab';
@@ -107,7 +108,7 @@ export function Blueprints({
   const router = useRouter();
   const runs = data.runs.filter((r) => r.blueprint === active?.id && r.revision === active.revision);
   const live = runs.find((r) => r.id === created) ?? runs[0];
-  const running = runs.some(r=>r.status==='running'||r.status==='waiting');
+  const running = (standalone?data.runs:runs).some(r=>r.status==='running'||r.status==='waiting');
   useEffect(() => {
     if (!running) return;
     const refresh = () => { if (!document.hidden && document.querySelector('#blueprints[open]')) router.refresh(); };
@@ -188,6 +189,7 @@ export function Blueprints({
         <span className="ms-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium">{all('Factory.title')}</span>
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
+        {standalone&&<Board runs={data.runs} agents={agents}/>}
         <WorkOrder apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
           if(!load(plan))return; fill(sample); selectStep(1);

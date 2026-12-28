@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "recent": "Jusqu’à 64 exécutions, les actives en premier. Ouvrez une carte pour examiner la suite.",
+    "board": "Tableau des exécutions",
     "eligible": "Agents compatibles",
     "risksOnly": "Approbations, compétences et limites uniquement",
     "saveExport": "Enregistrez la révision avant d’exporter toutes ses instructions.",

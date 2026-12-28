@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "recent": "Hasta 64 ejecuciones, primero las activas. Abre una tarjeta para revisar la siguiente acción.",
+    "board": "Tablero de ejecuciones",
     "eligible": "Agentes compatibles",
     "risksOnly": "Solo aprobaciones, habilidades y límites",
     "saveExport": "Guarda la revisión antes de exportar sus instrucciones completas.",

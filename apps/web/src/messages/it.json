@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "recent": "Fino a 64 esecuzioni, prima quelle attive. Apri una scheda per verificare il prossimo passo.",
+    "board": "Bacheca esecuzioni",
     "eligible": "Agenti idonei",
     "risksOnly": "Solo approvazioni, competenze e limiti",
     "saveExport": "Salva la revisione prima di esportare tutte le istruzioni.",

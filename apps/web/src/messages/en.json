@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "recent": "Up to 64 runs, active work first. Open a card to review the next action.",
+    "board": "Run board",
     "eligible": "Eligible agents",
     "risksOnly": "Only approvals, skills and limits",
     "saveExport": "Save the revision before exporting its full instructions.",

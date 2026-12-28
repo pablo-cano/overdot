@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "recent": "Bis zu 64 Läufe, aktive zuerst. Öffne eine Karte für den nächsten Schritt.",
+    "board": "Ausführungsübersicht",
     "eligible": "Geeignete Agenten",
     "risksOnly": "Nur Freigaben, Fähigkeiten und Limits",
     "saveExport": "Speichere die Revision vor dem Export aller Anweisungen.",
