@@ -39,7 +39,17 @@
     "feeds": "Transmet à",
     "match": "Si vrai",
     "miss": "Si faux",
-    "tests": "Teste l’étape"
+    "tests": "Teste l’étape",
+    "builder": "Créer un contrôle",
+    "exact": "Texte exact",
+    "range": "Nombre dans un intervalle",
+    "key": "Champ JSON",
+    "use": "Appliquer ce contrôle",
+    "pass": "Réussi",
+    "fail": "Échec",
+    "currency": "Code de devise",
+    "lower": "Minimum",
+    "upper": "Maximum"
   },
   "StartHere": {
     "ask": "Poser une question",

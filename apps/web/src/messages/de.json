@@ -39,7 +39,17 @@
     "feeds": "Übergibt an",
     "match": "Wenn wahr",
     "miss": "Wenn falsch",
-    "tests": "Prüft Schritt"
+    "tests": "Prüft Schritt",
+    "builder": "Ergebnisprüfung erstellen",
+    "exact": "Genauer Text",
+    "range": "Zahlenbereich",
+    "key": "JSON-Feld",
+    "use": "Prüfung anwenden",
+    "pass": "Bestanden",
+    "fail": "Fehlgeschlagen",
+    "currency": "Währungscode",
+    "lower": "Minimum",
+    "upper": "Maximum"
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

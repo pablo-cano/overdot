@@ -39,7 +39,17 @@
     "feeds": "Passa a",
     "match": "Se vero",
     "miss": "Se falso",
-    "tests": "Valuta il passaggio"
+    "tests": "Valuta il passaggio",
+    "builder": "Crea una verifica",
+    "exact": "Testo esatto",
+    "range": "Numero in un intervallo",
+    "key": "Campo JSON",
+    "use": "Applica la verifica",
+    "pass": "Superata",
+    "fail": "Non superata",
+    "currency": "Codice valuta",
+    "lower": "Minimo",
+    "upper": "Massimo"
   },
   "StartHere": {
     "ask": "Fai una domanda",

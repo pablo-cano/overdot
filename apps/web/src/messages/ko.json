@@ -39,7 +39,17 @@
     "feeds": "전달 대상",
     "match": "참인 경우",
     "miss": "거짓인 경우",
-    "tests": "검사 단계"
+    "tests": "검사 단계",
+    "builder": "결과 검사 만들기",
+    "exact": "문자열 일치",
+    "range": "숫자 범위",
+    "key": "JSON 필드",
+    "use": "검사 적용",
+    "pass": "통과",
+    "fail": "실패",
+    "currency": "통화 코드",
+    "lower": "최솟값",
+    "upper": "최댓값"
   },
   "StartHere": {
     "ask": "질문하기",

@@ -39,7 +39,17 @@
     "feeds": "Entrega a",
     "match": "Si se cumple",
     "miss": "Si no se cumple",
-    "tests": "Evalúa el paso"
+    "tests": "Evalúa el paso",
+    "builder": "Crear una comprobación",
+    "exact": "Texto exacto",
+    "range": "Número en un intervalo",
+    "key": "Campo JSON",
+    "use": "Aplicar esta comprobación",
+    "pass": "Superada",
+    "fail": "Fallida",
+    "currency": "Código de moneda",
+    "lower": "Mínimo",
+    "upper": "Máximo"
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

@@ -1,4 +1,5 @@
 'use client';
+import {Criterion} from './factory/criterion';
 import {RouteMap} from './factory/route-map';
 import {WorkOrder} from './factory/brief';
 import {BranchEditor,Simulation} from './branch-editor';
@@ -518,6 +519,7 @@ export function Blueprints({
                 {all('CaseBook.expected')}
                 <Input value={s.expect} maxLength={120} onChange={(e) => patch(i, { expect: e.target.value })} />
               </label>
+              <Criterion key={series+i} apply={expect=>patch(i,{expect})}/>
               {!team&&<label>{all('Reliability.alternative')}
                 <Textarea maxLength={1200} value={s.alternative??''} onChange={e=>patch(i,{alternative:e.target.value||undefined})}/>
               </label>}

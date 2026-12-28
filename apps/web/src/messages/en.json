@@ -39,7 +39,17 @@
     "feeds": "Sends to",
     "match": "If true",
     "miss": "If false",
-    "tests": "Tests step"
+    "tests": "Tests step",
+    "builder": "Build a result check",
+    "exact": "Exact text",
+    "range": "Number in range",
+    "key": "JSON field",
+    "use": "Apply this check",
+    "pass": "Pass",
+    "fail": "Fail",
+    "currency": "Currency code",
+    "lower": "Minimum",
+    "upper": "Maximum"
   },
   "StartHere": {
     "ask": "Ask a question",
