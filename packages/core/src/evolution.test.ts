@@ -359,3 +359,12 @@ test('Resolve adjacent currency cells and split thousands before saving or reusi
   assert.equal(reviewValues('Base: 1    200 EUR\nTotal: 400 EUR',[base,total],false)[0]?.issue,'ambiguous');
   assert.equal(validReviewAmounts(reviewValues('Base: Item | 123 EUR | 5%',[{...base,column:2}],false)),true);
 });
+
+import {portableId} from './factory';
+test('Saved package identity survives reloads and separates independent copies',async()=>{
+  const id=crypto.randomUUID();
+  const result=await portableId(id);
+  assert.notEqual(result,id);
+  assert.equal(await portableId(id),result);
+  assert.notEqual(await portableId(crypto.randomUUID()),result);
+});

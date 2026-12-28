@@ -10,7 +10,7 @@ import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { suggestAgents,reviewedPackage,inspectPackage,blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
+import { portableId,suggestAgents,reviewedPackage,inspectPackage,blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
 import type { blueprintView } from '@overdot/db/workspace';
 import { Button } from './ui/button';
 import { Input, Textarea } from './ui/fields';
@@ -121,13 +121,13 @@ export function Blueprints({
   const [consent, allow] = useState(false);
   const mapped = draft.steps.map((_, n) => bindings[n] ?? agents[0]?.id ?? '');
   const [incoming,inspect]=useState<Awaited<ReturnType<typeof inspectPackage>>>();
-  const [series,identify]=useState(()=>crypto.randomUUID() as string);
+
   const [search,filter]=useState('');
   const latest=data.records.filter(r=>r.id===active?.id).sort((a,b)=>b.revision-a.revision)[0];
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
     if(!keepTests&&!discardCases())return false;
-    inspect(undefined);if(!keepTests){identify(crypto.randomUUID());track(spec.steps.map(()=>crypto.randomUUID()));}
+    inspect(undefined);if(!keepTests){track(spec.steps.map(()=>crypto.randomUUID()));}
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
     url.hash='blueprints';
@@ -265,7 +265,7 @@ export function Blueprints({
                   const value=JSON.parse(await file.text());
                   if(value?.payload){
                     const item=await inspectPackage(value);
-                    if(!load(item.local))return;identify(item.packageId);inspect(item);
+                    if(!load(item.local))return;inspect(item);
                     return;
                   }
                   const item = blueprintExport.parse(value);
@@ -299,9 +299,11 @@ export function Blueprints({
           {parsed.success&&<details className="w-full min-w-0">
             <summary>{t('inspect')}</summary>
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all">{JSON.stringify({...parsed.data,steps:parsed.data.steps.map(({skill,...fields})=>({...fields,skillVersion:skill?.version}))},null,2)}</pre>
-            <Button variant="outline" onClick={async()=>{
+            {!saved&&<p>{all('Factory.saveExport')}</p>}
+            <Button variant="outline" disabled={!saved} onClick={async()=>{
+              if(!active||!saved)return;
               try {
-                const item=await reviewedPackage(parsed.data,series,active?.revision??1);
+                const item=await reviewedPackage(parsed.data,await portableId(active.id),active.revision);
                 const link=document.createElement('a');
                 link.download='blueprint-v2.json';
                 link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(item));

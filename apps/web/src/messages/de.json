@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "risksOnly": "Nur Freigaben, Fähigkeiten und Limits",
+    "saveExport": "Speichere die Revision vor dem Export aller Anweisungen.",
     "localHint": "Nutze Testdaten. Wer dieses Browserprofil verwendet, kann lokale Kopien lesen. Speichere zuerst den Ablauf.",
     "leaveCases": "Ungespeicherte Testfälle verwerfen?",
     "storedCases": "Auf diesem Gerät gespeichert",

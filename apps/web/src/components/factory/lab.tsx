@@ -33,7 +33,7 @@ export function RouteLab({draft,index,predecessor,storage,identity}:{storage?:st
       remember(storage);
     }catch{warn(true);}
   },[storage,edited,changed]);
-  const dirty=edited||!!stored&&stored!==storage;
+  const dirty=edited;
   useEffect(()=>{
     if(!dirty)return;
     function leave(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}
@@ -76,7 +76,7 @@ export function RouteLab({draft,index,predecessor,storage,identity}:{storage?:st
   return <section tabIndex={-1} data-lab={index} data-unsaved={dirty?identity:undefined} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-center gap-2">
       <FlaskConical size={18}/><h4 className="me-auto font-semibold">{t('Factory.lab')} · {index} → {index+1}</h4>
-      <output className="font-medium tabular-nums">{t(dirty?'Factory.unsavedCases':stored?'Factory.storedCases':'Factory.examples')} · {t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
+      <output className="font-medium tabular-nums">{t(dirty?'Factory.unsavedCases':stored&&stored===storage?'Factory.storedCases':stored?'Factory.unsavedCases':'Factory.examples')} · {t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
     </div>
     {changed&&<div role="status" className="rounded-lg bg-amber-500/15 p-3">{t('Factory.changedRoute')}
       <Button variant="outline" onClick={()=>accept(predecessor)}>{t('Factory.acceptRoute')}</Button></div>}

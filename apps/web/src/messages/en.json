@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "risksOnly": "Only approvals, skills and limits",
+    "saveExport": "Save the revision before exporting its full instructions.",
     "localHint": "Use synthetic data. Anyone using this browser profile can read local copies. Save the workflow first.",
     "leaveCases": "Discard unsaved test cases?",
     "storedCases": "Saved on this device",
