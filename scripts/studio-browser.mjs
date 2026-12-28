@@ -124,6 +124,11 @@ await withTestDatabase(async ({ db, rows }) => {
     assert.match(await lab.locator('output').first().innerText(),/3\/3/);
     await lab.locator('textarea').first().fill('{"result":79}');
     assert.match(await lab.locator('output').first().innerText(),/2\/3/);
+    await page.locator('a[href="/workspace/projects"]:visible').first().click();
+    await page.waitForURL('**/workspace/projects');
+    await page.goBack();
+    await lab.locator('output').first().filter({hasText:'2/3'}).waitFor();
+    assert.equal(await lab.locator('textarea').first().inputValue(),'{"result":79}');
     const download=page.waitForEvent('download');
     await lab.getByRole('button',{name:'Download tests'}).click();
     const savedTests=await (await download).path();

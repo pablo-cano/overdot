@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import {useWorkspaceSession} from '../workspace-session';
 import {useTranslations} from 'next-intl';
 import {FlaskConical} from 'lucide-react';
 import {scenarioFile,caseBytes,inspectRoute,starterCases,type Blueprint,type Scenario} from '@overdot/core';
@@ -10,13 +11,16 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
   const t=useTranslations();
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
-  const [accepted,accept]=useState(predecessor);
+  const {drafts}=useWorkspaceSession();
+  const token='cases:'+identity;
+  const [resume]=useState(()=>drafts.get(token) as {cases:Scenario[];accepted:string}|undefined);
+  const [accepted,accept]=useState(resume?.accepted??predecessor);
   const changed=accepted!==predecessor;
-  const [cases,replace]=useState<Scenario[]>(()=>starterCases(step));
+  const [cases,replace]=useState<Scenario[]>(()=>resume?.cases??starterCases(step));
   const [invalid,warn]=useState(false);
   const [reading,busy]=useState(false);
   const file={version:1,cases};
-  const [edited,edit]=useState(false);
+  const [edited,edit]=useState(!!resume);
   const [stored,remember]=useState('');
   function set(next:Scenario[]){
     replace(next);
@@ -34,6 +38,10 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
     }catch{warn(true);}
   },[storage,edited,changed]);
   const dirty=edited;
+  useEffect(()=>{
+    if(dirty)drafts.set(token,{cases,accepted});
+    else drafts.delete(token);
+  },[drafts,token,dirty,cases,accepted]);
   useEffect(()=>{
     if(!dirty)return;
     function leave(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}

@@ -1,4 +1,5 @@
 'use client';
+import {useWorkspaceSession} from './workspace-session';
 import {ReviewSheet} from './factory/sheet';
 import {Board,Performance} from './factory/board';
 import {Trail} from './factory/trail';
@@ -92,22 +93,33 @@ export function Blueprints({
   }
   useEffect(()=>{if(location.hash==="#blueprints")document.querySelector("#blueprints")?.setAttribute("open","");},[]);
   const [origin, link] = useState(data.sources.find((r) => r.id === source)?.id);
+  const {drafts}=useWorkspaceSession();
+  const slot=(row?:RecordRow)=>'editor:'+JSON.stringify([standalone??false,source,row?.id,row?.revision]);
   const restored = data.records.find(r => initial === r.id + '-' + r.revision);
+  const [resume]=useState(()=>drafts.get(slot(restored)) as {keys:string[];draft:Blueprint;selected:number;input:string;origin?:string}|undefined);
   const [active, choose] = useState<RecordRow | undefined>(restored);
-  const [draft, set] = useState<Blueprint>(() => restored?.definition ?? from(source));
+  const [draft, set] = useState<Blueprint>(() => resume?.draft ?? restored?.definition ?? from(source));
   function discardCases(key?:string){
     const edited=Array.from(document.querySelectorAll<HTMLElement>('#blueprints [data-unsaved]')).some(el=>!key||el.dataset.unsaved===key);
     return !edited||confirm(all('Factory.leaveCases'));
   }
-  const [keys,track]=useState(()=>draft.steps.map(()=>crypto.randomUUID()));
+  const [keys,track]=useState(()=>resume?.keys??draft.steps.map(()=>crypto.randomUUID()));
   const [scores,record]=useState<Record<string,string>>({});
   const report=useCallback((key:string,summary:string)=>record(previous=>
     previous[key]===summary?previous:{...previous,[key]:summary}),[]);
   const [created, finish] = useState('');
   const [invalid, warn] = useState(false);
-  const [input, fill] = useState('');
+  const [input, fill] = useState(resume?.input??'');
   const [values, setValues] = useState<string[]>([]);
-  const [selected, selectStep] = useState(0);
+  const [selected, selectStep] = useState(resume?.selected??0);
+  useEffect(()=>{
+    if(resume?.origin)link(resume.origin);
+  },[resume]);
+  useEffect(()=>{
+    if(incoming)return;
+    const token=slot(active);
+    drafts.set(token,{keys,draft,selected,input,origin});
+  });
   const router = useRouter();
   const runs = data.runs.filter((r) => r.blueprint === active?.id && r.revision === active.revision);
   const live = runs.find((r) => r.id === created) ?? runs[0];
@@ -133,6 +145,8 @@ export function Blueprints({
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
     if(!keepTests&&!discardCases())return false;
+    drafts.delete(slot(active));
+    if(!keepTests)for(const key of keys)drafts.delete('cases:'+key);
     inspect(undefined);if(!keepTests){record({});track(spec.steps.map(()=>crypto.randomUUID()));}
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
