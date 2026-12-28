@@ -115,7 +115,7 @@ export function FirstModel({ projects,personal, account, operator, setup, deskto
               t(desktop ? 'Welcome.local' : 'Welcome.host')}
           </p>
           {personal&&step==='welcome'&&<div data-first-paths="" className="grid gap-3 text-start">
-            <Link href="/workspace/atlas" onClick={()=>change(false)} className="flex items-center gap-3 rounded-2xl bg-teal-800 p-4 text-white hover:bg-teal-900 focus-visible:ring-2">
+            <Link href="/workspace/atlas?sample=weekly" onClick={()=>change(false)} className="flex items-center gap-3 rounded-2xl bg-teal-800 p-4 text-white hover:bg-teal-900 focus-visible:ring-2">
               <ChartColumn className="shrink-0"/><span className="grid gap-1"><strong>{t('StartHere.preview')}</strong>
               <span className="text-sm text-teal-50">{t('StartHere.previewHint')}</span></span><ArrowRight className="ms-auto shrink-0"/>
             </Link>

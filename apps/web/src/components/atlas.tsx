@@ -34,9 +34,9 @@ function Comparison({input,d}:{input:AtlasInput;d?:AtlasDefinition|null}) {
 }
 
 type Runs=Awaited<ReturnType<typeof atlasView>>;
-export function Atlas({runs}:{runs:Runs}) {
+export function Atlas({runs,guided}:{runs:Runs;guided?:boolean}) {
   const t=useTranslations('Own');
-  const [selected,select]=useState(runs[0]?.definition?runs[0].project:'sample');
+  const [selected,select]=useState(!guided&&runs[0]?.definition?runs[0].project:'sample');
   const groups=runs.filter((r,i)=>r.definition&&runs.findIndex(v=>v.project===r.project)===i);
   const own=selected!=='sample';
   const subset=runs.filter(r=>own?r.project===selected:!r.definition);
@@ -45,7 +45,7 @@ export function Atlas({runs}:{runs:Runs}) {
       {[['sample',t('sample')],...groups.map(g=>[g.project,g.definition!.metric+' · '+g.definition!.period+' #'+g.version]),['new',t('start')]].map(([key,title])=>
         <Button data-series={key} type="button" className="h-auto min-h-9 max-w-full whitespace-normal [overflow-wrap:anywhere]" key={key} variant={selected===key?'default':'outline'} aria-pressed={selected===key} onClick={()=>select(key!)}>{title}</Button>)}
     </nav>
-    <ComparisonSeries key={selected} runs={subset} own={own}/>
+    <ComparisonSeries guided={guided} key={selected} runs={subset} own={own}/>
   </div>;
 }
 
@@ -62,7 +62,7 @@ function ReportProgress({current}:{current?:Runs[number]}) {
   </section>;
 }
 
-function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
+function ComparisonSeries({runs,own,guided}:{runs:Runs;own:boolean;guided?:boolean}) {
   const t=useTranslations();
   const router=useRouter();
   const current=runs[0];
@@ -89,6 +89,18 @@ function ComparisonSeries({runs,own}:{runs:Runs;own:boolean}) {
       <h1 className="text-3xl font-semibold tracking-tight">{own?current?.definition?.metric??t('Own.start'):t('Lab.title')}</h1>
       <p className="leading-6 text-muted-foreground">{own?t('Own.manual'):t('Lab.intro')}</p>
     </header>
+    {guided&&!own&&<section data-weekly="" className="grid gap-3 rounded-2xl bg-teal-50 p-4 text-teal-950 dark:bg-teal-950 dark:text-teal-50">
+      <strong>{t('StartHere.preview')}</strong>
+      {!current||preview?<><p>{t('StartHere.correction')}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" className="text-foreground" aria-pressed={text===csv(example)} onClick={()=>edit(csv(example))}>B · 15/24</Button>
+          <Button type="button" variant="outline" className="text-foreground" aria-pressed={text===csv([21,24,22,24])} onClick={()=>edit(csv([21,24,22,24]))}>B · 22/24</Button>
+          {input&&<output aria-live="polite">{compareAtlas(input,locale).leader==='='?t('Lab.tie'):t('Lab.lead',{market:compareAtlas(input,locale).leader,delta:compareAtlas(input,locale).delta})}</output>}
+        </div></>:<div className="grid gap-2">
+          <span>{t('Lab.source')} · A {current.input.slice(0,2).join('/')} · B {current.input.slice(2).join('/')}</span>
+          {current.status==='done'&&current.file&&<a className="font-semibold underline" href={'/api/files/'+current.file}>{t('AtlasProgress.ready')} · PDF</a>}
+        </div>}
+    </section>}
     {error}
     {!current?.blocked && current?.status!=='failed' && current?.status!=='stopped' &&
       <ReportProgress current={preview?undefined:current}/>}

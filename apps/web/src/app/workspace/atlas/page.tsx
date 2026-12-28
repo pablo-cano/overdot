@@ -4,9 +4,9 @@ import { notFound } from 'next/navigation';
 import { getDatabase, requireWorkspace } from '@/server/context';
 import { Atlas } from '@/components/atlas';
 
-export default async function AtlasPage() {
+export default async function AtlasPage({searchParams}:{searchParams:Promise<{sample?:string}>}) {
   const {scope,ownerId,invalidSelection}=await requireWorkspace();
   if (scope.role!=='personal'||ownerId!==scope.actorId||invalidSelection||deploymentPolicy().commercial) notFound();
   const runs=await atlasView(getDatabase(),ownerId);
-  return <Atlas key={runs[0]?.id ?? 'new'} runs={runs}/>;
+  return <Atlas guided={(await searchParams).sample==='weekly'} key={runs[0]?.id ?? 'new'} runs={runs}/>;
 }
