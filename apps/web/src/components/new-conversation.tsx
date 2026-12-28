@@ -1,4 +1,5 @@
 'use client';
+import {LocalDraft} from './local-draft';
 
 import { ArrowUp, CornerDownRight, Paperclip } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -130,6 +131,10 @@ export function NewConversation({
     router.refresh();
   }
 
+  const recovery=<LocalDraft slot={draftKey} value={prompt} disabled={pending} restore={value=>{
+    if(value.length>limits.prompt)return false;
+    updateDraft(current=>({...current,prompt:value}));return true;
+  }}/>;
   if(simple&&!projectId&&selected){
     return <div className="dot-start">
       <Personalize agent={selected}/>
@@ -138,6 +143,7 @@ export function NewConversation({
         disabled={!permitsModel(selected,models)} locked={pending} pending={pending} error={error} send={submit}
         files={files} attachments={attachmentIds} attach={setAttachments}
         documents={documents&&!searchWeb} dictation={dictation} file={draft.local} choose={attachmentIds.length?undefined:local=>{setError(undefined);updateDraft(d=>({...d,agentId,local,attempt:undefined}));}}/>
+      {recovery}
       {selected.provider==='deterministic'&&<div className="mt-4 max-w-md text-center text-sm text-muted-foreground"><p>{t('Workspace.demoHint')}</p>{setup}</div>}
       {searchWeb&&<ResearchConsent checked onChange={setSearchWeb} disabled={pending}/>}
       {documentFormat&&<Button variant="ghost" type="button" onClick={()=>setDocumentFormat(undefined)}>{documentFormat.toUpperCase()} ×</Button>}
@@ -280,6 +286,7 @@ export function NewConversation({
           </p>
         )}
       </form>
+      {recovery}
       <p className="mx-auto mt-3 max-w-prose text-center text-xs leading-5 text-muted-foreground">
         {t(
           selected?.provider === 'openai'

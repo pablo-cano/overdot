@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "draftError": "Copia locale non disponibile. Continua o copia il testo prima di uscire.",
+    "replaceDraft": "Sostituire il contenuto con questa bozza?",
+    "restoreDraft": "Ripristina bozza",
+    "draftHint": "Copia per sette giorni, leggibile da chi usa questo profilo del browser. Evita dati sensibili e allegati.",
+    "deviceDraft": "Bozza locale",
     "qualitySheet": "Scarica la lista di controllo",
     "ownCases": "Casi personalizzati salvati per transizione",
     "checklist": "Preparazione del solo flusso. Gli esempi sono esclusi. Controlla separatamente risultati reali, permessi e costi.",

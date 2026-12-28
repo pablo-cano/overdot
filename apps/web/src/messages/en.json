@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "draftError": "Cannot access the local copy. Keep editing or copy the text before leaving.",
+    "replaceDraft": "Replace the current content with this draft?",
+    "restoreDraft": "Restore draft",
+    "draftHint": "Save a copy for seven days. Anyone using this browser profile can read it. Exclude sensitive data and attachments.",
+    "deviceDraft": "Local draft",
     "qualitySheet": "Download checklist",
     "ownCases": "Saved custom cases by transition",
     "checklist": "Readiness for this workflow only. Demo cases do not count. Check real results, permissions and costs separately.",

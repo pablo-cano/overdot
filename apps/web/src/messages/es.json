@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "draftError": "No se puede acceder a la copia local. Sigue editando o copia el texto antes de salir.",
+    "replaceDraft": "¿Sustituir el contenido actual por este borrador?",
+    "restoreDraft": "Recuperar borrador",
+    "draftHint": "Guarda una copia durante siete días. Cualquiera que use este perfil del navegador puede leerla. Evita datos privados y adjuntos.",
+    "deviceDraft": "Borrador local",
     "qualitySheet": "Descargar lista de control",
     "ownCases": "Casos propios guardados por transición",
     "checklist": "Preparación de este flujo. Los ejemplos no cuentan. Comprueba por separado resultados reales, permisos y costes.",

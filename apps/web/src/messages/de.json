@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "draftError": "Lokale Kopie nicht verfügbar. Vor dem Verlassen den Text kopieren.",
+    "replaceDraft": "Aktuellen Inhalt durch diesen Entwurf ersetzen?",
+    "restoreDraft": "Entwurf laden",
+    "draftHint": "Kopie für sieben Tage. Alle mit diesem Browserprofil können sie lesen. Sensible Daten und Anhänge weglassen.",
+    "deviceDraft": "Lokaler Entwurf",
     "qualitySheet": "Checkliste herunterladen",
     "ownCases": "Eigene gespeicherte Fälle je Übergang",
     "checklist": "Nur für diesen Ablauf. Beispiele zählen nicht. Prüfe echte Ergebnisse, Rechte und Kosten separat.",

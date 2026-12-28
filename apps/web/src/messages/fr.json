@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "draftError": "Copie locale inaccessible. Continuez ou copiez le texte avant de quitter.",
+    "replaceDraft": "Remplacer le contenu actuel par ce brouillon ?",
+    "restoreDraft": "Restaurer le brouillon",
+    "draftHint": "Copie conservée sept jours, lisible par toute personne utilisant ce profil. Évitez les données sensibles et les pièces jointes.",
+    "deviceDraft": "Brouillon local",
     "qualitySheet": "Télécharger la liste de contrôle",
     "ownCases": "Cas personnalisés enregistrés par transition",
     "checklist": "Préparation de ce processus uniquement. Les exemples sont exclus. Vérifiez séparément les résultats réels, droits et coûts.",

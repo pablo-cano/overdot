@@ -31,7 +31,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const initials = user.name.trim().split(/\s+/u).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join('').toLocaleUpperCase(locale);
   const flags={factory:!invalidSelection&&mayManage(scope),operator, organizations:policy.organizations,coding:policy.localCoding,platform:platformAvailable};
   const content = (
-    <WorkspaceSessionProvider key={`${user.id}:${workspace}:${invalidSelection}`}>
+    <WorkspaceSessionProvider scope={user.id+":"+workspace} key={`${user.id}:${workspace}:${invalidSelection}`}>
       <WorkspaceAlerts actor={user.id} workspace={workspace} />
       <AgentActivity initial={activity}>
       <DotProvider initial={simple} personal={!invalidSelection&&scope.role==='personal'} community={!policy.commercial} desktop={desktopCommunity()} manage={mayManage(scope)} flags={flags} workspace={scope.name??t('personal')}>

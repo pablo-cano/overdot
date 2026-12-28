@@ -1,4 +1,5 @@
 'use client';
+import {LocalDraft} from './local-draft';
 
 import { languageOptions } from '@overdot/core';
 
@@ -63,6 +64,10 @@ export function SettingsForm({ preferences }: { preferences: Preferences }) {
         </Combobox>
         <p id="timezone-hint" className="text-xs leading-5 text-muted-foreground sm:col-span-2">{t('Settings.timeZoneHint')}</p>
       </PreferenceRow>
+      <LocalDraft slot="preferences:zone" value={timeZone} disabled={pending} restore={value=>{
+        if(!timeZones.includes(value))return false;
+        setTimeZone(value);return true;
+      }}/>
       <Button type="submit" disabled={pending} className="w-fit">{t(pending ? 'Settings.saving' : 'Settings.save')}</Button>
       {status === 'saved' && <p role="status" className="text-sm text-brand-accent">{t('Settings.saved')}</p>}
       {status && status !== 'saved' && <p role="alert" className="text-sm text-danger">{t(status === 'unexpected' ? 'Errors.unexpected' : 'Settings.timeZoneInvalid')}</p>}

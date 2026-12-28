@@ -1,4 +1,5 @@
 'use client';
+import {LocalDraft} from './local-draft';
 import { TurnCost } from './dot/consumption';
 import { Recall } from './tasks/lessons';
 import { useDotView } from './dot/view';
@@ -380,6 +381,10 @@ export function Conversation({ personal,id, title, initial, agent, before, older
             {snapshotInterruption && <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>{t(snapshotInterruption.manual ? 'Chat.streamLost' : 'StudioChat.reconnecting')}</span>{snapshotInterruption.manual && <Button type="button" size="sm" variant="outline" onClick={() => { setInterruption(undefined); setReconnection((value) => value + 1); }}>{t('Chat.reconnect')}</Button>}
             </div>}
+            {!before&&!composerDisabled&&<LocalDraft slot={'reply:'+id} value={draft.prompt} disabled={locked} restore={value=>{
+              if(value.length>limits.prompt)return false;
+              updateDraft(d=>({...d,prompt:value}));return true;
+            }}/>}
             {!before&&simple&&<>
               <DotComposer withoutMemory={draft.withoutMemory} changeMemory={withoutMemory=>updateDraft(d=>({...d,withoutMemory}))} models={models} previous={previous?.prompt} conversation={id} files={choices} format={draft.format} changeFormat={format=>updateDraft(d=>({...d,format}))}
                 attachments={attachments} attach={attachments=>updateDraft(d=>({...d,attachments}))} agent={model} scopeKey={'reply:'+id} project={project?.id} zone={configuredTimeZone} input={textarea} text={draft.prompt}

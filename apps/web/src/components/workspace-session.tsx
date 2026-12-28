@@ -18,13 +18,14 @@ function remember<T>(map: Map<string, T>, key: string, value: T, limit: number) 
 }
 
 const WorkspaceSession = createContext<{
+  scope:string;
   drafts: Map<string, unknown>;
   positions: Map<string, ScrollPosition>;
   pins: ConversationLink[];
   togglePin: (thread: ConversationLink) => void;
 } | null>(null);
 
-export function WorkspaceSessionProvider({ children }: { children: ReactNode }) {
+export function WorkspaceSessionProvider({ children,scope }: { scope:string;children: ReactNode }) {
   const [drafts] = useState(() => new Map<string, unknown>());
   const [positions] = useState(() => new Map<string, ScrollPosition>());
   const [pins, setPins] = useState<ConversationLink[]>([]);
@@ -33,7 +34,7 @@ export function WorkspaceSessionProvider({ children }: { children: ReactNode }) 
       ? current.filter(({ id }) => id !== thread.id)
       : [thread, ...current].slice(0, maxPins));
   }
-  return <WorkspaceSession.Provider value={{ drafts, positions, pins, togglePin }}>{children}</WorkspaceSession.Provider>;
+  return <WorkspaceSession.Provider value={{ scope,drafts, positions, pins, togglePin }}>{children}</WorkspaceSession.Provider>;
 }
 
 export function useWorkspaceSession() {

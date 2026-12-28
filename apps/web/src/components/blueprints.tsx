@@ -1,4 +1,5 @@
 'use client';
+import {LocalDraft} from './local-draft';
 import {useWorkspaceSession} from './workspace-session';
 import {ReviewSheet} from './factory/sheet';
 import {Board,Performance} from './factory/board';
@@ -211,7 +212,7 @@ export function Blueprints({
   return (
     <details
       id="blueprints"
-      open={standalone||!!source||!!restored}
+      open={standalone||!!source||!!restored||!!resume}
       className="mx-auto mt-5 w-full min-w-0 max-w-260 rounded-2xl border bg-card p-3 text-sm sm:p-5 [&_label]:min-w-0 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-10 [&_select]:max-w-full [overflow-wrap:anywhere]"
     >
       <summary className="cursor-pointer text-lg font-semibold">
@@ -738,6 +739,12 @@ export function Blueprints({
             {all('Common.save')} · v{(active?.revision ?? 0) + 1}
           </Button>
         </div>
+        {!incoming&&<LocalDraft slot={slot(active)} value={JSON.stringify(draft)} restore={value=>{
+          const restored=blueprint.safeParse(JSON.parse(value));
+          if(!restored.success||!discardCases())return false;
+          set(restored.data);track(restored.data.steps.map(()=>crypto.randomUUID()));record({});assign([]);allow(false);selectStep(0);
+          return true;
+        }}/>}
         {parsed.success&&<ReviewSheet draft={parsed.data} team={team}/>}
         {active&&!saved&&<Changes base={active.definition} revision={active.revision} draft={draft}/>}
         {!parsed.success && <p role="status">{all('Errors.invalid')}</p>}

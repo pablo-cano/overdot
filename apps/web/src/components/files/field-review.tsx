@@ -1,4 +1,5 @@
 'use client';
+import {LocalDraft} from '../local-draft';
 import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -67,6 +68,12 @@ export function FieldReview({
       <summary className="cursor-pointer font-semibold">{t('title')}</summary>
       <div className="mt-4 grid min-w-0 gap-4">
         <p className="text-muted-foreground">{t('hint')}</p>
+        <LocalDraft slot={['review',project,file,digest,page].join(':')} value={JSON.stringify({name,fields})} disabled={busy} restore={value=>{
+          const saved=JSON.parse(value);
+          const data=reviewInput.safeParse({file,project,page,digest,id:crypto.randomUUID(),name:saved.name,fields:saved.fields});
+          if(!data.success)return false;
+          title(data.data.name);set(data.data.fields.map(field=>({...field,checked:false})));return true;
+        }}/>
         <a className="underline" href={'/workspace/map?project=' + project}>
           {all('Workspace.map')} ↗
         </a>

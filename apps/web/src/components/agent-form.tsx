@@ -1,4 +1,5 @@
 'use client';
+import {LocalDraft} from './local-draft';
 
 import { ArrowRight, Save } from 'lucide-react';
 import Link from 'next/link';
@@ -196,6 +197,10 @@ export function AgentForm({
                 {t('Agents.length', { count: values.instructions.length, limit: limits.instructions })}
               </p>
             </div>
+            <LocalDraft slot={'instructions:'+(agent?.id??'new')} value={values.instructions} disabled={pending} restore={value=>{
+              if(value.length>limits.instructions)return false;
+              change({instructions:value});return true;
+            }}/>
             {invalidInstructions && (
               <p id="instructions-error" className="text-sm text-danger">
                 {t('Agents.instructionsInvalid')}
