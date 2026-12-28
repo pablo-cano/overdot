@@ -11,6 +11,7 @@ Start with the row for the requested change. Paths are relative to the repositor
 | Hosting or topology | [Deployment options](deployment/INDEX.md) and [components](deployment/architecture.md) | `compose.yaml`, `deployment/community/start.sh` |
 | Home, sign-in or recovery | [Access](deployment/access.md) | `apps/web/src/app`, `apps/web/src/server` |
 | Agent behavior, memory or tools | [Instruction ownership](agent-behavior.md) | `packages/agents/src/runtime.ts`, `apps/worker/src` |
+| Rehearse a workflow | [Studio exercises, route tests and review sheets](operations/workflows.md#rehearse-a-workflow) | `packages/core/src/factory.ts`, `apps/web/src/components/factory` |
 | Reviewed workflows | [Documents, Learning, context and replay](operations/workflows.md) | `packages/db/src/flows.ts`, `apps/web/src/components/blueprints.tsx` |
 | Platform | [Teams and integrations](operations/platform.md) | `packages/db/src/governance.ts` |
 | Store import or publication | [Install](operations/community.md#install-official-templates) or [moderate](operations/community.md#store-moderation) | `apps/web/src/components/storefront.tsx`, `packages/db/src/studio.ts` |

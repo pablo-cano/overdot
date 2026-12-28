@@ -1,6 +1,24 @@
-# Reviewed workflows in the 0.9.6 preview
+# Reviewed workflows
 
-The personal workspace owner can try the following sequence in Advanced. Simple keeps its existing conversation and attachment controls. A provider may charge for a run. Inspect the selected agent and the data you will share before starting. These controls are available in the [0.9.6 preview](https://github.com/pablo-cano/overdot/releases/tag/v0.9.6). If you are upgrading from 0.8.12, save a backup first.
+## Rehearse a workflow
+
+The 0.10.14 development source adds a workflow factory. Open **Advanced → Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
+
+1. For the checkout, keep 121 as the expected total. Try 79 to see the correction route. Create the draft and inspect the three roles. The first step must return JSON with a numeric `result`. The next instruction depends on that value. A final step reports the outcome. Both transitions require approval.
+2. Follow the map from the original input to the consumers of each result. Try an exact match, required value, number, date or currency in the rule editor. Inspect which result is being checked before changing the condition.
+3. In the route lab, compare the expected and observed outcome for each example. With the original checkout, `{"result":121}` takes the main route, `{"result":79}` asks for a correction and `{}` fails the required output check. A valid mismatch with no alternative stops the workflow. A matching test means the route behaved as expected, even when the expected outcome was a block.
+4. Save the draft, compare it with a revision and review changes to approvals, request limits, skills and instructions. Check any suggested local agents manually. A suitable assignment may require an independent reviewer. Download the text review sheet to read the instructions and checks together. Inspect the text for private information before sharing it.
+5. Starting a run sends work to the configured agents and may incur charges. Check what each agent can access. Inspect the recorded steps, selected branch, requests and pending decisions before continuing. A failed result needs attention even when a rehearsal passed.
+
+Keep up to 12 examples per transition. Export them before leaving the editor. The test file contains replies and expected routes, separate from the workflow and assignments. Use synthetic data. The version 1 JSON file accepts up to 256 KiB and nonblank replies up to 4,000 characters. Allowed expectations are `primary`, `otherwise`, `blocked` and `stopped`.
+
+```json
+{"version":1,"cases":[{"reply":"{\"result\":79}","expected":"otherwise"},{"reply":"{}","expected":"blocked"}]}
+```
+
+## Review an invoice
+
+In the 0.10 series, use the invoice preset, check the subtotal and total comparison and follow the field counter. Grouped amounts copied from a PDF may contain nonbreaking spaces. Confirm the currency against the source. A total below its minimum or amounts with conflicting explicit currencies need correction before handoff. Recheck older saved documents before starting another run.
 
 ## Check a document
 

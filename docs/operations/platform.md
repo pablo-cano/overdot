@@ -178,3 +178,9 @@ Deterministic background tasks skip the animated text delay. Conversations retai
 ## 0.9.30 · Client compatibility
 
 API v1 and both TypeScript SDK entry points keep their existing contracts. A workflow installation uses a local template ID and revision. A portable package ID cannot launch a workflow. Archived templates no longer appear in discovery. Keep the existing request ID when reconnecting and check the returned task before submitting any new work. See API v1 above.
+
+## 0.10.3 · Compare slow tasks
+
+Open Monitor and switch between p95 and p99 for the last seven UTC days. The inner bar marks the median. The outer bar shows the selected percentile on a common scale for that week. Times run from task creation to completion, including queue time. Failed tasks are counted separately. A dash means there were no completions that day. Small samples can put p99 close to the slowest task.
+
+Peak concurrency counts attempts active at the same instant, including attempts spanning midnight. An attempt ending as another starts does not add a second slot. Compare queue waits, active requests and Worker samples before adjusting limits.

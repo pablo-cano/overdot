@@ -1,4 +1,5 @@
 'use client';
+import {ReviewSheet} from './factory/sheet';
 import {Trail} from './factory/trail';
 import {Changes} from './factory/changes';
 import {RouteLab} from './factory/lab';
@@ -327,7 +328,9 @@ export function Blueprints({
         <label>
           {t('name')}
           <Input id="process-name" value={draft.name} maxLength={80} onChange={(e) => set({ ...draft, name: e.target.value })} />
+
         </label>
+          {selected>0&&<button type="button" className="mt-1 underline" onClick={()=>document.querySelector<HTMLElement>('[data-lab="'+selected+'"]')?.focus()}>{all('Factory.openLab')} ↓</button>}
         <label>
           {t('description')}
           <Textarea
@@ -642,6 +645,7 @@ export function Blueprints({
             {all('Common.save')} · v{(active?.revision ?? 0) + 1}
           </Button>
         </div>
+        {parsed.success&&<ReviewSheet draft={parsed.data} team={team}/>}
         {active&&!saved&&<Changes base={active.definition} revision={active.revision} draft={draft}/>}
         {!parsed.success && <p role="status">{all('Errors.invalid')}</p>}
         {active&&saved&&<section data-staff="" className="grid min-w-0 gap-3 rounded-xl border p-4">

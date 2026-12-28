@@ -29,7 +29,7 @@ export function RouteLab({draft,index}:{draft:Blueprint;index:number}){
   function update(n:number,patch:Partial<Scenario>){
     set(cases.map((c,i)=>i===n?{...c,...patch}:c));
   }
-  return <section data-lab={index} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
+  return <section tabIndex={-1} data-lab={index} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-center gap-2">
       <FlaskConical size={18}/><h4 className="me-auto font-semibold">{t('Factory.lab')} · {index} → {index+1}</h4>
       <output className="font-medium tabular-nums">{t('Factory.cases')} · {hits}/{cases.length}</output>
@@ -51,8 +51,8 @@ export function RouteLab({draft,index}:{draft:Blueprint;index:number}){
     <p className="text-xs text-muted-foreground">{t('Factory.shareTests')}</p>
     <div className="flex min-w-0 flex-wrap items-end gap-3">
       <Button variant="outline" onClick={download} disabled={!scenarioFile.safeParse(file).success}>{t('Factory.exportTests')}</Button>
-      <label>{t('Factory.importTests')}
-        <input type="file" className="block w-full max-w-full" accept=".json" disabled={reading} onChange={async e=>{
+      <label className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border px-4 font-semibold hover:bg-accent focus-within:ring-2 focus-within:ring-primary">{t('Factory.importTests')}
+        <input type="file" className="sr-only" accept=".json" disabled={reading} onChange={async e=>{
           const selected=e.target.files?.[0];
           e.target.value='';
           if(!selected)return;

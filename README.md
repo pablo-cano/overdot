@@ -38,6 +38,16 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
+## Try the workflow factory · 0.10.14 source
+
+A checkout adds 21 in tax to 100 and returns **79**. What should happen next? In **Advanced → Store → Process blueprints**, open the checkout exercise. Switch the reported value to **121** and watch the route change. Create a draft to see who checks the result, who can ask for a fix and where you approve the next step.
+
+![Checkout exercise with editable input, expected result and the selected route](apps/web/public/guide/en/factory.jpg)
+
+Try a receipt or a support queue next. [Rehearse the routes](docs/operations/workflows.md#rehearse-a-workflow), compare revisions and download a review sheet. The rehearsal uses replies you supply. It runs locally without executing the sample code or calling a model. Starting a real run can incur provider charges.
+
+These features are in the development source. The installer above still points to the published preview.
+
 ## Community 0.9.30 · Preview
 
 In [Studio](docs/operations/workflows.md), compare exact text or JSON fields and simulate a workflow locally before starting it. Independent checks use the executed instruction. Review every field before exporting instructions. In [Learning](docs/agent-behavior.md), try an editable case from repeated corrections. Operators can inspect recent Worker samples in [Monitor](docs/operations/platform.md). Read the [upgrade and rollback instructions](docs/deployment/verification.md) before migrating.

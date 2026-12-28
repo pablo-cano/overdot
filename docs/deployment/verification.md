@@ -1,5 +1,11 @@
 # Acceptance and publication
 
+## Workflow factory in the 0.10.14 source
+
+Run `node --import tsx scripts/evolution.mjs` to exercise a saved three-step checkout with controlled replies. Check both branches, two approvals, a malformed result and the recorded history. After building, run `node --import tsx scripts/studio-browser.mjs` with Chrome available. Rehearsal, test file round trips and draft comparison must leave the task count unchanged.
+
+The 0.9.30 database already has the required migrations. Run `node --import tsx scripts/upgrade.mjs` to check reuse of that populated schema, older upgrades, retained records and queued work. Keep a backup made with the original version. To roll back, stop the new processes and restore that backup with the original version in a separate location. Verify the restored history before resuming work.
+
 ## Desktop archive compatibility
 
 Run `node --test deployment/desktop/archive.test.cjs` on Linux and Windows in Community checks. Run it locally on a Mac when qualifying that platform. The fixture uses disposable profiles, a file spanning several chunks and different source and destination database settings. It checks same-platform recovery, interrupted replacement, platform mismatch and preserved local configuration. These filesystem checks complement the packaged application tests.

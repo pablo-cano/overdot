@@ -9,12 +9,12 @@ export type Brief={
 };
 
 export function buildProcess(b:Brief){
-  if(!/^-?\d+(?:\.\d+)?$/.test(b.target)||Math.abs(Number(b.target))>Number.MAX_SAFE_INTEGER)return;
+  if(!b.goal.trim()||!/^-?\d+(?:\.\d+)?$/.test(b.target)||Math.abs(Number(b.target))>Number.MAX_SAFE_INTEGER)return;
   const steps=b.roles.map((role,i)=>({
     role,review:i!==0,manual:false,independent:false,
-    prompt:[b.goal+'\n'+b.inspect+'\n$input',b.confirm,b.report+'\n$input'][i],
+    prompt:[b.goal+'\n'+b.inspect+'\n$input',b.goal+'\n'+b.confirm+'\n$input',b.report+'\n$input'][i],
     expect:i===0?'@json {"types":{"result":"number"}}':'',
-    ...(i===1?{condition:{mode:'and',rules:[{path:'result',type:'number',op:'equals',value:b.target}]},otherwise:b.repair}:{}),
+    ...(i===1?{condition:{mode:'and',rules:[{path:'result',type:'number',op:'equals',value:b.target}]},otherwise:b.goal+'\n'+b.repair+'\n$input'}:{}),
   }));
   return blueprint.safeParse({name:b.name,description:b.goal,cap:6,format:'text',topic:b.topic,steps}).data;
 }
@@ -48,8 +48,8 @@ export const caseBytes=256*1024;
 
 export function comparePlans(base:Blueprint,next:Blueprint){
   const changes:{index:number;key:keyof Blueprint|keyof Blueprint['steps'][number];before:string;after:string;risk:boolean}[]=[];
-  const encode=(v:unknown):string=>v===undefined?'—':typeof v==='object'&&v!==null&&!Array.isArray(v)
-    ?JSON.stringify(Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))),null,2):JSON.stringify(v);
+  const encode=(v:unknown):string=>v===undefined?'—':JSON.stringify(v,(_,item)=>
+    item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item,2);
   for(const key of ['name','description','topic','format','cap','quorum','parameters'] as const){
     const before=encode(base[key]),after=encode(next[key]);
     if(before!==after)changes.push({index:-1,key,before,after,risk:key==='cap'||key==='quorum'});

@@ -22,7 +22,7 @@ export const chapters = {
   learning: ['memory', 'import', 'consolidation', 'corrections', 'skills', 'trials', 'evaluations', 'signals'],
   web: ['research', 'browser', 'vault', 'computer', 'connections', 'api', 'approvals'],
   routines: ['automations', 'events', 'pages'],
-  collaboration: ['documents', 'voice', 'teams', 'store', 'github', 'coding'],
+  collaboration: ['documents', 'voice', 'teams', 'store', 'factory', 'github', 'coding'],
   system: ['community', 'installation', 'pwa', 'providers', 'cloud', 'beta'],
 } as const;
 export type Chapter = keyof typeof chapters;
@@ -69,6 +69,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   documents: { path: '/workspace/projects', shots: ['files', 'composer', 'reports'] },
   voice: { path: '/workspace/conversations', shots: ['attachment', 'voice', 'chat'] },
   teams: { path: '/workspace/organizations', shots: ['teams', 'project', 'delegate'] },
+  factory: { path: '/workspace/store', shots: ['factory','routes'] },
   store: { path: '/workspace/store', shots: ['store', 'branch'] },
   github: { path: '/workspace/github', shots: ['github', 'project-git'] },
   coding: { path: '/workspace/coding', shots: ['coding'] },
@@ -127,7 +128,9 @@ export const related: Partial<Record<Topic, Topic[]>> = {
   replay: ['activity', 'supervision', 'consumption'],
   plan: ['agents', 'tasks', 'office'],
   consumption: ['settings', 'replay', 'plan'],
-  supervision: ['tasks', 'approvals', 'evaluations'],
+  supervision: ['tasks', 'approvals', 'evaluations', 'factory'],
+  factory: ['store', 'supervision', 'evaluations', 'coding'],
+  store: ['factory', 'skills', 'agents'],
   evaluations: ['agents', 'trials', 'supervision'],
   tasks: ['office', 'supervision', 'approvals', 'skills', 'automations'],
   activity: ['replay', 'tasks', 'approvals', 'events'],

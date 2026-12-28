@@ -336,6 +336,41 @@ await withTestDatabase(async ({ db, root, rows }) => {
   await advanceFlow(db,()=>[]);
   assert.equal((await snapshot(repairId)).status,'done');
   console.log('Manual repair after a local count preserved the first step');
+  const {buildProcess}=await import('@overdot/core');
+  const spec=buildProcess({name:'Tax',topic:'software',goal:'Check the price',target:'121',
+    roles:['Calculate','Review','Report'],inspect:'Read',confirm:'Explain',repair:'Propose repair',report:'Summarize'});
+  const factory=randomUUID();
+  assert.deepEqual(await launch(owner,{action:'saveBlueprint',definition:spec,id:factory,revision:0}),{id:factory});
+  for(const [sample,path] of [['{"result":79}','otherwise'],['{"result":121}','primary'],['{}',null]]){
+    const run=randomUUID();
+    assert.deepEqual(await launch(owner,{...nextRun,template:factory,agents:[agent,agent,agent],input:'total(100,21)',id:run}),{id:run});
+    await execute(async()=>async function*(){yield {type:'text',delta:sample}});
+    await advanceFlow(db,()=>[]);
+    const check=await snapshot(run);
+    assert.equal(check.status,path?'waiting':'failed');
+    assert.equal(await queue.claim(8000),undefined);
+    if(!path)continue;
+    const approve=s=>({action:'decision',id:run,task:s.task,revision:s.revision,approve:true});
+    assert.deepEqual(await launch(owner,approve(check)),{id:run});
+    assert.equal(await launch(owner,approve(check)),'revisionConflict');
+    const current=await execute(async()=>async function*(){yield {type:'text',delta:'Review result'}});
+    const [task]=await rows('select objective,event_data from task where id=$1',[current]);
+    assert.match(task.objective,path==='otherwise'?/Propose repair/:/Explain/);
+    assert.match(task.objective,/total\(100,21\)/);
+    assert.equal(task.event_data.execution.branch,path);
+    await advanceFlow(db,()=>[]);
+    const report=await snapshot(run);
+    assert.equal(report.status,'waiting');
+    assert.equal(await queue.claim(8000),undefined);
+    assert.deepEqual(await launch(owner,approve(report)),{id:run});
+    await execute(async()=>async function*(){yield {type:'text',delta:'Proposed only'}});
+    await advanceFlow(db,()=>[]);
+    const status=(await blueprintView(db,owner)).runs.find(r=>r.id===run);
+    assert.equal(status.status,'done');
+    assert.equal(status.trail[1].branch,path);
+    assert.ok(!(await blueprintView(db,other)).runs.some(r=>r.id===run));
+  }
+  console.log('Factory handoff, two approval points, malformed result and scoped trail passed');
   const {routeText}=await import('../packages/db/src/routing.ts');
   const {policies}=await import('@overdot/db/workspace');
   const primary='gpt-5.4-mini',candidate='gpt-5.4-nano';

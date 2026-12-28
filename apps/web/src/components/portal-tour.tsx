@@ -102,7 +102,7 @@ export async function PortalTour({ variant }: { variant: keyof typeof galleries 
           <div className="grid gap-4">
             <h2 className="text-3xl font-semibold tracking-tight">{factory('title')}</h2>
             <p>{factory('intro')}</p>
-            <Link className="underline" href={session?'/workspace/store#blueprints':'/docs/store'}>{factory('tryIt')} ↗</Link>
+            <Link className="underline" href={session?'/workspace/store#blueprints':'/docs/factory'}>{factory('tryIt')} ↗</Link>
           </div>
           <div className="grid gap-2">
             <code className="rounded-xl bg-muted p-4">total(100, 21)</code>
