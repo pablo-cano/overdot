@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "acceptRoute": "Use these cases here",
+    "changedRoute": "The preceding step changed. Review these cases before counting them.",
     "amountHelp": "Check the full line. Enter the complete amount and its currency in the correction field.",
     "invoice": "Check an invoice",
     "base": "Subtotal",

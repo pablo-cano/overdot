@@ -94,6 +94,7 @@ export function Blueprints({
   const restored = data.records.find(r => initial === r.id + '-' + r.revision);
   const [active, choose] = useState<RecordRow | undefined>(restored);
   const [draft, set] = useState<Blueprint>(() => restored?.definition ?? from(source));
+  const [keys,track]=useState(()=>draft.steps.map(()=>crypto.randomUUID()));
   const [created, finish] = useState('');
   const [invalid, warn] = useState(false);
   const [input, fill] = useState('');
@@ -121,7 +122,7 @@ export function Blueprints({
   const latest=data.records.filter(r=>r.id===active?.id).sort((a,b)=>b.revision-a.revision)[0];
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
-    inspect(undefined);if(!keepTests)identify(crypto.randomUUID());
+    inspect(undefined);if(!keepTests){identify(crypto.randomUUID());track(spec.steps.map(()=>crypto.randomUUID()));}
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
     url.hash='blueprints';
@@ -152,6 +153,10 @@ export function Blueprints({
     if(!current||!steps[target])return;
     steps[selected]=steps[target]!;
     steps[target]=current;
+    const order=keys.slice();
+    order[selected]=keys[target]!;
+    order[target]=keys[selected]!;
+    track(order);
     set({...draft,steps});
     selectStep(target);
     assign([]);
@@ -457,7 +462,7 @@ export function Blueprints({
             ))}
           </ol>
           <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
-          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={series+i}><RouteLab draft={draft} index={i}/></div>)}
+          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
           {active && saved && live && (
             <div className="grid gap-2" aria-live="polite">
               <AtlasSteps
@@ -532,7 +537,7 @@ export function Blueprints({
                 {all('CaseBook.expected')}
                 <Input value={s.expect} maxLength={120} onChange={(e) => patch(i, { expect: e.target.value })} />
               </label>
-              <Criterion key={series+i} apply={expect=>patch(i,{expect})}/>
+              <Criterion key={keys[i]} apply={expect=>patch(i,{expect})}/>
               {!team&&<label>{all('Reliability.alternative')}
                 <Textarea maxLength={1200} value={s.alternative??''} onChange={e=>patch(i,{alternative:e.target.value||undefined})}/>
               </label>}
@@ -614,16 +619,16 @@ export function Blueprints({
           <Button
             variant="outline"
             disabled={draft.steps.length >= 8}
-            onClick={() => set({ ...draft, steps: [...draft.steps, example(draft.topic).steps[1]!] })}
+            onClick={() => {track([...keys,crypto.randomUUID()]);set({ ...draft, steps: [...draft.steps, example(draft.topic).steps[1]!] });}}
           >
             {t('add')}
           </Button>
           <Button
             variant="outline"
             disabled={!!incoming||draft.steps.length <= 2}
-            onClick={() => {selectStep(0);assign([]);allow(false);set({ ...draft, steps: draft.steps.slice(0, -1) });}}
+            onClick={() => {track(keys.slice(0,-1));selectStep(0);assign([]);allow(false);set({ ...draft, steps: draft.steps.slice(0, -1) });}}
           >
-            {all('Fields.remove')}
+            {all('Fields.remove')} · {draft.steps.at(-1)?.role}
           </Button>
           <Button
             disabled={flow.pending || !parsed.success || saved || !mappedSkills || !!active&&!!latest&&active.revision<latest.revision}

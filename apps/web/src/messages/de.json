@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "acceptRoute": "Diese Fälle hier verwenden",
+    "changedRoute": "Der vorherige Schritt hat sich geändert. Prüfe diese Fälle vor der Auswertung.",
     "amountHelp": "Prüfe die ganze Zeile. Gib den vollständigen Betrag mit Währung als Korrektur ein.",
     "invoice": "Rechnung prüfen",
     "base": "Zwischensumme",

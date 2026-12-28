@@ -6,10 +6,12 @@ import {scenarioFile,caseBytes,inspectRoute,starterCases,type Blueprint,type Sce
 import {Button} from '../ui/button';
 import {Textarea} from '../ui/fields';
 
-export function RouteLab({draft,index}:{draft:Blueprint;index:number}){
+export function RouteLab({draft,index,predecessor}:{draft:Blueprint;index:number;predecessor:string}){
   const t=useTranslations();
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
+  const [accepted,accept]=useState(predecessor);
+  const changed=accepted!==predecessor;
   const [cases,set]=useState<Scenario[]>(()=>starterCases(step));
   const [invalid,warn]=useState(false);
   const [reading,busy]=useState(false);
@@ -32,10 +34,12 @@ export function RouteLab({draft,index}:{draft:Blueprint;index:number}){
   return <section tabIndex={-1} data-lab={index} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-center gap-2">
       <FlaskConical size={18}/><h4 className="me-auto font-semibold">{t('Factory.lab')} · {index} → {index+1}</h4>
-      <output className="font-medium tabular-nums">{t('Factory.cases')} · {hits}/{cases.length}</output>
+      <output className="font-medium tabular-nums">{t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
     </div>
+    {changed&&<div role="status" className="rounded-lg bg-amber-500/15 p-3">{t('Factory.changedRoute')}
+      <Button variant="outline" onClick={()=>accept(predecessor)}>{t('Factory.acceptRoute')}</Button></div>}
     <p className="text-xs text-muted-foreground">{t('Factory.labHelp')}</p>
-    <div className="flex gap-1" aria-hidden>{cases.map((c,i)=><span key={i} className={'h-2 flex-1 rounded-full '+(!outcomes[i]?'bg-muted':outcomes[i]===c.expected?'bg-teal-500':'bg-amber-500')}/>)}</div>
+    <div className="flex gap-1" aria-hidden>{cases.map((c,i)=><span key={i} className={'h-2 flex-1 rounded-full '+(changed||!outcomes[i]?'bg-muted':outcomes[i]===c.expected?'bg-teal-500':'bg-amber-500')}/>)}</div>
     {cases.map(({reply,expected},i)=>{
       const result=outcomes[i];
       return <div key={i} className="grid min-w-0 items-center gap-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto]">

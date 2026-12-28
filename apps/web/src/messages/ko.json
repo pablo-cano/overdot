@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "acceptRoute": "이 단계에서 사례 사용",
+    "changedRoute": "이전 단계가 변경되었습니다. 집계 전에 사례를 검토하세요.",
     "amountHelp": "전체 행을 확인하고 수정란에 전체 금액과 통화를 입력하세요.",
     "invoice": "청구서 확인",
     "base": "소계",

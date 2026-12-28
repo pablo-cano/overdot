@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "acceptRoute": "Usa questi casi qui",
+    "changedRoute": "Il passaggio precedente è cambiato. Verifica questi casi prima di contarli.",
     "amountHelp": "Verifica tutta la riga. Inserisci nella correzione l’importo completo e la valuta.",
     "invoice": "Verifica una fattura",
     "base": "Subtotale",
