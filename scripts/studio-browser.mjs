@@ -34,7 +34,8 @@ await withTestDatabase(async ({ db, rows }) => {
       executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/google-chrome',
       chromiumSandbox: true,
     });
-    const page = await browser.newPage({ locale: 'en-US' });
+    const context = await browser.newContext({ locale: 'en-US' });
+    const page = await context.newPage();
     page.setDefaultTimeout(12000);
     const errors = [];
     page.on('pageerror', (e) => {
@@ -65,6 +66,12 @@ await withTestDatabase(async ({ db, rows }) => {
     console.log('First local extraction, one choice, ms',Math.round(performance.now()-started));
     await welcome.locator('textarea').fill('EUR: 123.00');
     await welcome.locator('output').filter({hasText:'123'}).waitFor();
+    await welcome.locator('textarea').fill('EUR: 987,65');
+    await welcome.getByRole('button',{name:'Continue',exact:true}).click();
+    const invoice=welcome.locator('[data-first-invoice]');
+    assert.match(await invoice.locator('output').innerText(),/987,65/);
+    await invoice.locator('input[type=checkbox]').check();
+    await invoice.locator('a[download]').waitFor();
     await welcome.locator('[data-welcome=skip]').click();
     await page.locator('[data-welcome=reopen]').click();
     await welcome.locator('summary').click();
@@ -74,6 +81,38 @@ await withTestDatabase(async ({ db, rows }) => {
     await welcome.locator('output').filter({hasText:'2'}).waitFor();
     await welcome.getByRole('button',{name:'Continue',exact:true}).click();
     assert.equal(await page.locator('#new-prompt').inputValue(),'Two words');
+    assert.equal((await rows('select count(*)::int n from task'))[0].n,0);
+    const copies=page.locator('[data-local-draft]').first();
+    const other=await page.context().newPage();
+    await other.goto(origin+'/workspace');
+    const remote=other.locator('[data-local-draft]').first();
+    await remote.locator('summary').click();
+    await other.locator('#new-prompt').fill('Second tab');
+    await copies.locator('summary').click();
+    await copies.locator('button').first().click();
+    await remote.locator('[role=alert]').waitFor();
+    await remote.locator('button').first().click();
+    assert.equal(await other.locator('#new-prompt').inputValue(),'Second tab');
+    await remote.locator('a[download]').waitFor();
+    other.once('dialog',d=>d.accept());
+    await remote.locator('button').nth(1).click();
+    assert.equal(await other.locator('#new-prompt').inputValue(),'Two words');
+    await other.close();
+    await page.reload();
+    await copies.locator('summary').click();
+    await copies.locator('button').nth(1).click();
+    assert.equal(await page.locator('#new-prompt').inputValue(),'Two words');
+    page.once('dialog',d=>d.accept());
+    await copies.locator('button').last().click();
+    await copies.locator('button').nth(1).waitFor({state:'detached'});
+    await page.evaluate(()=>{Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError');};});
+    await copies.locator('button').first().click();
+    await copies.locator('a[download]').waitFor();
+    assert.equal(await page.locator('#new-prompt').inputValue(),'Two words');
+    await page.goto(origin+'/workspace/atlas?sample=weekly');
+    const sample=page.locator('[data-weekly]');
+    await sample.locator('button').last().press('Enter');
+    assert.match(await sample.locator('output').innerText(),/B/);
     assert.equal((await rows('select count(*)::int n from task'))[0].n,0);
     const template = uuid(),
       id = uuid();
@@ -218,7 +257,12 @@ await withTestDatabase(async ({ db, rows }) => {
     await launch.locator('a[href*="#flow-"]').click();
     await page.waitForURL('**/workspace/tasks#flow-*');
     await page.goto(origin + '/workspace/factory');
-    await page.locator('[data-phase="monitor"]').click();
+    const controls=studio.locator('button:visible,input:visible,select:visible,textarea:visible,summary:visible,a:visible');
+    await factory.locator('[data-create-order]').click();
+    for(const phase of ['design','staffing','testing','launch','monitor']){
+      await page.locator('[data-phase="'+phase+'"]').press('Enter');
+      assert.ok(await controls.count()<=25,phase);
+    }
     const board=page.locator('[data-board]');
     await board.locator('article').first().waitFor();
     assert.equal(await board.locator('article').count(),2);

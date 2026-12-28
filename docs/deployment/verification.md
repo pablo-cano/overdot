@@ -1,12 +1,18 @@
 # Acceptance and publication
 
-## Software Factory in the 0.10.28 preview
+## First session in the 0.11.12 preview
+
+Use an isolated account without provider credentials. Check the word count, carry a question into chat, restore a device copy after reload and simulate full storage. In two tabs, save different values in reverse order. Verify that the losing tab can export its work. Open a sample invoice and cancel before saving. Use the weekly comparison to switch the lead from A to B. The browser test checks the task count before starting real work.
+
+Use reduced motion, keyboard navigation and 320, 390 and 1366 pixel viewports. Repeat with all six locales and both themes. For the tax example, count visible controls in each phase, including navigation. The initial target is at most 25 per phase. Navigate to Projects with a 2/3 result and go back. Verify the reply and expected route before saving. Repeat on a populated installation.
+
+## Process factory
 
 Run `node --import tsx scripts/evolution.mjs` to exercise a saved three-step checkout with controlled replies. Check both branches, two approvals, a malformed result and the recorded history. After building, run `node --import tsx scripts/studio-browser.mjs` with Chrome available. Rehearsal, test file round trips and draft comparison must leave the task count unchanged.
 
 Use synthetic cases in a separate browser profile. Move the second step, check that its reply moves with it and review the new predecessor. Move it back. Save a failing case separately, reload and verify that the quality centre still reports 2/3. Compare two runs and check the recorded replies, board layout and permissions. Independent review and cost estimates require their own checks. Try a PDF with the amount and currency in separate columns and inspect the whole line before correcting it.
 
-The 0.10.14 and 0.9.30 databases already have the required migrations. Run `node --import tsx scripts/upgrade.mjs` to check reuse of that populated schema, older upgrades, retained records and queued work. Keep a backup made with the original version. To roll back, stop the new processes and restore that backup with the original version in a separate location. Verify the restored history before resuming work.
+The 0.10.28, 0.10.14 and 0.9.30 databases already have the required migrations. Run `node --import tsx scripts/upgrade.mjs` to check reuse of that populated schema, older upgrades, retained records and queued work. Keep a backup made with the original version. To roll back, stop the new processes and restore that backup with the original version in a separate location. Verify the restored history before resuming work.
 
 ## Desktop archive compatibility
 

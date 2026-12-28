@@ -7,6 +7,13 @@ import {numericReply,buildProcess,inspectRoute,type Blueprint} from '@overdot/co
 import {Button} from '../ui/button';
 import {Input,Textarea} from '../ui/fields';
 
+export function rehearse(t:ReturnType<typeof useTranslations<'Factory'>>,topic:Parameters<typeof buildProcess>[0]['topic'],name:string,goal:string,target:string,actual:string){
+  const plan=buildProcess({topic,name,goal,target,roles:[t('read'),t('check'),t('report')],
+    inspect:t('inspect'),confirm:t('proof')+' '+t('target')+' = '+target,repair:t('fix')+' '+t('target')+' = '+target,report:t('summary')});
+  const route=plan?inspectRoute(plan.steps[1]!, numericReply(actual)??'',plan.steps[0]!):'blocked';
+  return {plan,route} as const;
+}
+
 export function WorkOrder({standalone,apply}:{standalone?:boolean;apply:(plan:Blueprint,input:string)=>void}){
   const t=useTranslations('Factory'), all=useTranslations();
   const cases=[
@@ -27,9 +34,7 @@ export function WorkOrder({standalone,apply}:{standalone?:boolean;apply:(plan:Bl
   const [goal,describe]=useState<string>(item.goal);
   const [input,fill]=useState<string>(item.input);
   const [target,expect]=useState<string>(item.target),[actual,test]=useState<string>(initial==="121"?"121":item.actual);
-  const plan=buildProcess({topic:item.topic,name:item.name,goal,target,roles:[t('read'),t('check'),t('report')],
-    inspect:t('inspect'),confirm:t('proof')+' '+t('target')+' = '+target,repair:t('fix')+' '+t('target')+' = '+target,report:t('summary')});
-  const route=plan?inspectRoute(plan.steps[1]!, numericReply(actual)??'',plan.steps[0]!):'blocked';
+  const {plan,route}=rehearse(t,item.topic,item.name,goal,target,actual);
   return <section tabIndex={-1} data-factory="" className="grid min-w-0 overflow-hidden rounded-2xl border bg-card">
     <div className="flex items-start gap-3 bg-linear-to-br from-teal-500/10 via-sidebar to-sky-500/15 p-4 sm:p-6">
       <Factory aria-hidden className="size-10 shrink-0 rounded-xl bg-teal-800 p-2 text-white dark:bg-teal-300 dark:text-teal-950"/>

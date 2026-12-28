@@ -1,8 +1,26 @@
 # Reviewed workflows
 
+## Starting without a provider
+
+Use the weekly example in the personal welcome panel. Correct B from 15 to 22 out of 24, review the comparison and approve it to produce the report. The example uses synthetic records. PDF access depends on file storage. A live answer requires a configured model and an explicit send. Continuing a question only prepares the composer. For a sample invoice, put `EUR: 987,65` on a separate line, inspect the source, confirm the amount and download the text or save a project note. Creating a project is a separate action.
+
+## Five phases
+
+1. **Design** opens the work order. Create a draft or open a template. Expand a step to edit instructions, sources and rules.
+2. **Assign** shows eligible agents after saving. Check individual assignments even when using suggestions.
+3. **Test** opens a transition. Use the quality list to jump to a failing step. Save the definition and the local test cases separately.
+4. **Run** shows input, parameters, assignments and confirmation. Rehearsal does not authorize a live request.
+5. **Monitor** shows runs and comparisons. All phases opens the expanded editor used by Store links.
+
+## Recovering work
+
+Unsaved test cases follow this tab within the same workspace. Reopen the same editor and revision before closing the tab. Local case files persist until you remove them. A device draft is a separate opt-in snapshot for chat text, replies, agent instructions, time zone, a valid field review or a valid process definition. Save again after editing. Attachments, passwords and provider keys are outside these snapshots. A browser profile can expose stored text to other people using it. Avoid shared profiles. Copies expire after seven days and are removed on next access to that slot. Restore or delete in the original account and workspace.
+
+If another tab saved first, export your pending text or test file before loading the current version. When the browser refuses storage, leave the editor open while you export. A device draft does not replace a database backup.
+
 ## Rehearse a workflow
 
-Open **Advanced → Software factory** in Community 0.10.28. Managers can also open **Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
+Open **Advanced → Workflow factory** in Community 0.11.12. Managers can also open **Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
 
 1. For the checkout, keep 121 as the expected total. Try 79 to see the correction route. Create the draft and inspect the three roles. The first step must return JSON with a numeric `result`. The next instruction depends on that value. A final step reports the outcome. Both transitions require approval.
 2. Follow the map from the original input to the consumers of each result. Try an exact match, required value, number, date or currency in the rule editor. Inspect which result is being checked before changing the condition.

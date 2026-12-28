@@ -94,10 +94,12 @@ export function Blueprints({
   }
   useEffect(()=>{if(location.hash==="#blueprints")document.querySelector("#blueprints")?.setAttribute("open","");},[]);
   const [origin, link] = useState(data.sources.find((r) => r.id === source)?.id);
-  const {editors:drafts}=useWorkspaceSession();
+  const {editors:drafts,drafts:messages}=useWorkspaceSession();
   const slot=(row?:RecordRow)=>'editor:'+JSON.stringify([standalone??false,source,row?.id,row?.revision]);
-  const restored = data.records.find(r => initial === r.id + '-' + r.revision);
-  const [resume]=useState(()=>drafts.get(slot(restored)) as {keys:string[];draft:Blueprint;selected:number;input:string;origin?:string}|undefined);
+  const recent='recent:'+slot();
+  const requested=initial??drafts.get(recent);
+  const restored = data.records.find(r => requested === r.id + '-' + r.revision);
+  const [resume]=useState(()=>drafts.get(slot(restored)) as {keys:string[];draft:Blueprint;selected:number;input:string;origin?:string;phase:Phase;incoming?:Awaited<ReturnType<typeof inspectPackage>>}|undefined);
   const [active, choose] = useState<RecordRow | undefined>(restored);
   const [draft, set] = useState<Blueprint>(() => resume?.draft ?? restored?.definition ?? from(source));
   function discardCases(key?:string){
@@ -117,9 +119,11 @@ export function Blueprints({
     if(resume?.origin)link(resume.origin);
   },[resume]);
   useEffect(()=>{
-    if(incoming||exercise)return;
+    if(exercise)return;
+    if(active)drafts.set(recent,active.id+'-'+active.revision);
+    else drafts.delete(recent);
     const token=slot(active);
-    drafts.set(token,{keys,draft,selected,input,origin});
+    drafts.set(token,{keys,draft,selected,input,origin,phase,incoming});
   });
   const router = useRouter();
   const runs = data.runs.filter((r) => r.blueprint === active?.id && r.revision === active.revision);
@@ -137,7 +141,7 @@ export function Blueprints({
   const [launchId, request] = useState('');
   const [consent, allow] = useState(false);
   const mapped = draft.steps.map((_, n) => bindings[n] ?? agents[0]?.id ?? '');
-  const [incoming,inspect]=useState<Awaited<ReturnType<typeof inspectPackage>>>();
+  const [incoming,inspect]=useState<Awaited<ReturnType<typeof inspectPackage>>|undefined>(resume?.incoming);
 
   const [search,filter]=useState('');
   const library=data.records.filter(row=>!data.records.some(r=>r.id===row.id&&r.revision>row.revision))
@@ -212,8 +216,9 @@ export function Blueprints({
   const proposal=suggestAgents(draft.steps,eligible);
   const phases=['design','staffing','testing','launch','monitor','full'] as const;
   type Phase=typeof phases[number];
-  const [exercise,practice]=useState(standalone&&!resume&&!restored&&!source);
-  const [phase,show]=useState<Phase>(standalone?'design':'full');
+  const [welcomed]=useState(()=>standalone&&messages.has('first:tax'));
+  const [exercise,practice]=useState(welcomed||standalone&&!resume&&!restored&&!source);
+  const [phase,show]=useState<Phase>(welcomed?'design':resume?.phase??(standalone?'design':'full'));
   const visible=(...items:Phase[])=>phase==='full'||items.includes(phase)?'contents':'hidden';
   function changePhase(next:Phase){
     if(next==='testing'&&!selected)selectStep(1);

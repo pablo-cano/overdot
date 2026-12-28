@@ -6,12 +6,14 @@ import {Invoice,type Destinations} from './invoice';
 import {Button} from '../ui/button';
 import {Textarea} from '../ui/fields';
 import {useWorkspaceSession} from '../workspace-session';
+import {rehearse} from '../factory/brief';
 import {useDotView} from '../dot/view';
 
 export const PrepareMessage=createContext<(text:string)=>boolean>(()=>false);
 
 export function FirstGoal({storage,close,projects}:{projects:Destinations;storage:string;close:()=>void}){
   const t=useTranslations();
+  const factory=useTranslations('Factory');
   const locale=localeSchema.parse(useLocale());
   const view=useDotView();
   const {drafts}=useWorkspaceSession();
@@ -53,7 +55,7 @@ export function FirstGoal({storage,close,projects}:{projects:Destinations;storag
         <div className="flex gap-2">
           {[79,121].map(n=><Button variant={n===result?'default':'outline'} aria-pressed={n===result} key={n} onClick={()=>tryValue(n)}>{n}</Button>)}
         </div>
-        <output>{result===121?t('Factory.proof'):t('Factory.fix')}</output>
+        <output>{rehearse(factory,'software',factory('tax'),factory('taxGoal'),'121',String(result)).route==='primary'?t('Factory.proof'):t('Factory.fix')}</output>
       </div>}
       {(goal==='documents'||goal==='ask')&&<div className="grid gap-1 rounded-xl bg-sidebar p-3">
         <label>{t('Welcome.demo')}
