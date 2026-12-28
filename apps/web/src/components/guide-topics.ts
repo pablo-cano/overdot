@@ -86,6 +86,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
 
 type Placement = 'intro' | number;
 const illustrationSteps: Partial<Record<Topic, Placement[]>> = {
+  simple: ['intro', 1, 2, 3],
   visuals: [1, 2, 2],
   atlas: [2],
   reuse: [2,3],

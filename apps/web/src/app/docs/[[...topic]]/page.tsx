@@ -184,7 +184,11 @@ async function Guide({ topic }: { topic: Topic }) {
                       >
                         {i + 1}
                       </span>
-                      <p className="max-w-prose text-base leading-7">{t(`topic.${topic}.${step}`)}</p>
+                      <div className="min-w-0 max-w-prose space-y-3 text-base leading-7">
+                        {t(`topic.${topic}.${step}`).split('\n\n').map((paragraph, index) => (
+                          <p key={index}>{paragraph}</p>
+                        ))}
+                      </div>
                     </div>
                     <div className="min-w-0 sm:ml-11">
                       {i === (topic === 'events' || topic === 'installation' ? 1 : 0) && (
@@ -203,7 +207,9 @@ async function Guide({ topic }: { topic: Topic }) {
             <Info aria-hidden="true" className="mt-1 size-4 shrink-0" />
             <div>
               <h2 className="font-semibold">{t('book.tip')}</h2>
-              <p className="mt-1">{t(`topic.${topic}.limit`)}</p>
+              {t(`topic.${topic}.limit`).split('\n\n').map((paragraph, index) => (
+                <p key={index} className={index ? 'mt-3' : 'mt-1'}>{paragraph}</p>
+              ))}
             </div>
           </aside>
           {topic === 'store' && (
