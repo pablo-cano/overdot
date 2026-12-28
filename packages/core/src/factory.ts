@@ -8,8 +8,20 @@ export type Brief={
   roles:[string,string,string];inspect:string;confirm:string;repair:string;report:string;
 };
 
+export function numericReply(raw:string){
+  if(!/^-?\d+(?:\.\d+)?$/u.test(raw)||raw.length>120)return;
+  const result=Number(raw);
+  if(!Number.isFinite(result)||Math.abs(result)>Number.MAX_SAFE_INTEGER)return;
+  const normalize=(text:string)=>{
+    const [whole,part='']=text.replace(/^-/,'').split('.');
+    return whole!.replace(/^0+(?=\d)/,'')+'.'+part.replace(/0+$/,'');
+  };
+  if(normalize(raw)!==normalize(String(result)))return;
+  return JSON.stringify({result});
+}
+
 export function buildProcess(b:Brief){
-  if(!b.goal.trim()||!/^-?\d+(?:\.\d+)?$/.test(b.target)||Math.abs(Number(b.target))>Number.MAX_SAFE_INTEGER)return;
+  if(!b.goal.trim()||!numericReply(b.target))return;
   const steps=b.roles.map((role,i)=>({
     role,review:i!==0,manual:false,independent:false,
     prompt:[b.goal+'\n'+b.inspect+'\n$input',b.goal+'\n'+b.confirm+'\n$input',b.report+'\n$input'][i],
@@ -32,7 +44,7 @@ export function starterCases(step:Blueprint['steps'][number]):Scenario[]{
   const n=Number(rule.value);
   return [
     {reply:JSON.stringify({result:n}),expected:'primary'},
-    {reply:JSON.stringify({result:n===121?79:n===57?75:n===0?1:n-1}),expected:step.otherwise?'otherwise':'stopped'},
+    {reply:JSON.stringify({result:n===121?79:n===57?75:n===0?1:n<0?n+1:n-1}),expected:step.otherwise?'otherwise':'stopped'},
     {reply:'{}',expected:'blocked'},
   ];
 }

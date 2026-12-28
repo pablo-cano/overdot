@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {Factory,CodeXml,ReceiptText,TicketCheck,ArrowRight,GitBranch,ClipboardCheck} from 'lucide-react';
-import {buildProcess,inspectRoute,type Blueprint} from '@overdot/core';
+import {numericReply,buildProcess,inspectRoute,type Blueprint} from '@overdot/core';
 import {Button} from '../ui/button';
 import {Input,Textarea} from '../ui/fields';
 
@@ -20,7 +20,7 @@ export function WorkOrder({apply}:{apply:(plan:Blueprint,input:string)=>void}){
   const [target,expect]=useState<string>(item.target),[actual,test]=useState<string>(item.actual);
   const plan=buildProcess({topic:item.topic,name:item.name,goal,target,roles:[t('read'),t('check'),t('report')],
     inspect:t('inspect'),confirm:t('proof')+' '+t('target')+' = '+target,repair:t('fix')+' '+t('target')+' = '+target,report:t('summary')});
-  const route=plan?inspectRoute(plan.steps[1]!, '{"result":'+actual+'}',plan.steps[0]!):'blocked';
+  const route=plan?inspectRoute(plan.steps[1]!, numericReply(actual)??'',plan.steps[0]!):'blocked';
   return <section data-factory="" className="grid min-w-0 overflow-hidden rounded-2xl border bg-card">
     <div className="flex items-start gap-3 bg-linear-to-br from-teal-500/10 via-sidebar to-sky-500/15 p-4 sm:p-6">
       <Factory aria-hidden className="size-10 shrink-0 rounded-xl bg-teal-800 p-2 text-white dark:bg-teal-300 dark:text-teal-950"/>
@@ -63,6 +63,7 @@ export function WorkOrder({apply}:{apply:(plan:Blueprint,input:string)=>void}){
         </div>
         <output className={'grid gap-2 rounded-xl border p-3 '+(route==='primary'?'border-teal-600/50 bg-teal-500/10':route==='otherwise'?'border-amber-600/50 bg-amber-500/10':'bg-muted')} aria-live="polite">
           <strong className="flex items-center gap-2"><GitBranch className="size-4"/>{route==='stopped'?all('Flow.stopped'):t(route)}</strong>
+          {numericReply(actual)&&<code className="block break-all">{numericReply(actual)}</code>}
           {route==='otherwise'?t('fix'):route==='primary'?t('proof'):all('Errors.invalid')}
           <span className="flex items-center gap-2 text-xs text-muted-foreground"><ClipboardCheck className="size-4"/>{all('Blueprint.review')} × 2</span>
         </output>

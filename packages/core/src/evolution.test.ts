@@ -379,3 +379,11 @@ test('Try a second reviewer when the first one prevents a legal assignment',()=>
   }
   assert.equal(suggestAgents([read,check,check],[['a','b'],['a','b'],['a','b']]),undefined);
 });
+
+import {numericReply} from './factory';
+test('The simulator serializes decimals and leading zeroes exactly as the route lab',()=>{
+  assert.equal(numericReply('000121.00'),'{"result":121}');
+  assert.equal(numericReply('-000.75'),'{"result":-0.75}');
+  for(const value of ['','1.0000000000000001','9007199254740992','null','12e3'])
+    assert.equal(numericReply(value),undefined);
+});
