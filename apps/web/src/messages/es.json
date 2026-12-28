@@ -124,6 +124,9 @@
     "openLab": "Ir a las pruebas de rutas"
   },
   "StartHere": {
+    "previewHint": "Datos de ejemplo, una decisión y tu primer PDF. Sin clave de IA.",
+    "preview": "Probar un informe semanal",
+    "work": "Trabajar con mis datos",
     "ask": "Hacer una pregunta",
     "report": "Preparar un informe",
     "explore": "Explorar ejemplos",

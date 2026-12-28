@@ -124,6 +124,9 @@
     "openLab": "경로 테스트로 이동"
   },
   "StartHere": {
+    "previewHint": "예시 데이터로 검토를 거쳐 첫 PDF를 만드세요. AI 키가 필요하지 않습니다.",
+    "preview": "주간 보고서 체험하기",
+    "work": "내 데이터로 작업하기",
     "ask": "질문하기",
     "report": "보고서 작성",
     "explore": "예시 둘러보기",

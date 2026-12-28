@@ -2,7 +2,7 @@
 
 import {FirstGoal} from './first-goal';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, KeyRound, LoaderCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, KeyRound, LoaderCircle, Sparkles,ChartColumn,FolderOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { z } from 'zod';
@@ -98,7 +98,7 @@ export function FirstModel({ personal, account, operator, setup, desktop }: {
     <div className="my-3 text-center">
       <Button type="button" className="rounded-full" variant="outline" aria-haspopup="dialog" data-welcome="reopen"
         onClick={() => change(true)}><Sparkles className="text-violet-500" />{t('Welcome.guide')}</Button>
-      <ActionDialog external open={open} onOpenChange={change} busy={busy && step === 'ready'} label={t('Welcome.guide')}>
+      <ActionDialog external open={open} onOpenChange={change} busy={busy && step === 'ready'} label={t(step==='welcome'?'Welcome.welcome':'Welcome.guide')}>
         <div className="grid gap-4 text-center [overflow-wrap:anywhere]" data-welcome={step}>
           {operator && <div className="flex justify-center gap-1.5" aria-hidden="true">
             {steps.map((key, i) => <span key={key} className={'h-1 w-10 rounded-full ' + (i <= position ? 'bg-violet-500' : 'bg-sidebar')} />)}
@@ -107,19 +107,25 @@ export function FirstModel({ personal, account, operator, setup, desktop }: {
             <div className="[zoom:.88]"><Dots /></div>
           </div>
           <h2 tabIndex={-1} ref={heading} className="text-2xl leading-tight font-semibold tracking-tight text-balance outline-none">
-            {t(`Welcome.${step}`)}
+            {step==='welcome'?t('StartHere.choose'):t(`Welcome.${step}`)}
           </h2>
           <p className="text-sm leading-6 text-pretty text-muted-foreground">
             {step === 'welcome' ? t(operator || setup ? 'Welcome.intro' : 'Welcome.access') :
               step === 'key' ? t('Welcome.keyText') : step === 'ready' ? t('Welcome.consent') :
               t(desktop ? 'Welcome.local' : 'Welcome.host')}
           </p>
-          {personal && step==='welcome' && <FirstGoal storage={key+'.goal'} close={()=>change(false)}/> }
-          {personal && step==='welcome' && <Button asChild variant="outline" className="h-auto min-h-12 rounded-full whitespace-normal">
-            <Link href="/workspace/atlas" onClick={()=>change(false)}>{t('Lab.try')}<ArrowRight/></Link>
-          </Button>}
+          {personal&&step==='welcome'&&<div data-first-paths="" className="grid gap-3 text-start">
+            <Link href="/workspace/atlas" onClick={()=>change(false)} className="flex items-center gap-3 rounded-2xl bg-teal-800 p-4 text-white hover:bg-teal-900 focus-visible:ring-2">
+              <ChartColumn className="shrink-0"/><span className="grid gap-1"><strong>{t('StartHere.preview')}</strong>
+              <span className="text-sm text-teal-50">{t('StartHere.previewHint')}</span></span><ArrowRight className="ms-auto shrink-0"/>
+            </Link>
+            <details className="rounded-2xl border p-4 open:bg-sidebar/40">
+              <summary className="cursor-pointer font-semibold"><FolderOpen className="mx-2 inline size-5"/>{t('StartHere.work')}</summary>
+              <div className="mt-4"><FirstGoal storage={key+'.goal'} close={()=>change(false)}/></div>
+            </details>
+          </div>}
           {operator && step === 'welcome' && <>
-            <Button className="h-auto min-h-12 rounded-full whitespace-normal" onClick={() => next('key')}>
+            <Button variant="outline" className="h-auto min-h-12 rounded-2xl whitespace-normal" onClick={() => next('key')}>
               {t('Welcome.connect')}<ArrowRight />
             </Button>
             <Link href="/workspace/admin" className={linkStyle}>{t('Welcome.other')}</Link>

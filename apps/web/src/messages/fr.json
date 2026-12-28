@@ -124,6 +124,9 @@
     "openLab": "Accéder aux tests des chemins"
   },
   "StartHere": {
+    "previewHint": "Des données fictives, une décision et votre premier PDF. Sans clé IA.",
+    "preview": "Essayer un rapport hebdomadaire",
+    "work": "Utiliser mes données",
     "ask": "Poser une question",
     "report": "Préparer un rapport",
     "explore": "Explorer les exemples",

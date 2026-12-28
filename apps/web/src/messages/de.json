@@ -124,6 +124,9 @@
     "openLab": "Zu den Pfadtests"
   },
   "StartHere": {
+    "previewHint": "Beispieldaten, eine Entscheidung und das erste PDF. Ohne KI-Schlüssel.",
+    "preview": "Wochenbericht ausprobieren",
+    "work": "Mit eigenen Daten arbeiten",
     "ask": "Eine Frage stellen",
     "report": "Bericht erstellen",
     "explore": "Beispiele erkunden",

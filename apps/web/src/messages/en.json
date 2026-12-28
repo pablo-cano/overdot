@@ -124,6 +124,9 @@
     "openLab": "Jump to route tests"
   },
   "StartHere": {
+    "previewHint": "Sample data, a decision and your first PDF. No AI key needed.",
+    "preview": "Try a weekly report",
+    "work": "Work with my data",
     "ask": "Ask a question",
     "report": "Prepare a report",
     "explore": "Explore examples",

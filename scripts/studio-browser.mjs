@@ -59,6 +59,7 @@ await withTestDatabase(async ({ db, rows }) => {
     const started=performance.now();
     await page.goto(origin+'/workspace');
     const welcome=page.locator('[data-welcome="welcome"]');
+    await welcome.locator('summary').click();
     await welcome.locator('select').selectOption('documents');
     await welcome.locator('output').filter({hasText:'121'}).waitFor();
     console.log('First local extraction, one choice, ms',Math.round(performance.now()-started));
@@ -66,6 +67,7 @@ await withTestDatabase(async ({ db, rows }) => {
     await welcome.locator('output').filter({hasText:'123'}).waitFor();
     await welcome.locator('[data-welcome=skip]').click();
     await page.locator('[data-welcome=reopen]').click();
+    await welcome.locator('summary').click();
     assert.equal(await welcome.locator('select').inputValue(),'documents');
     await welcome.locator('select').selectOption('ask');
     await welcome.locator('textarea').fill('Two words');

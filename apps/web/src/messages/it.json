@@ -124,6 +124,9 @@
     "openLab": "Vai ai test dei percorsi"
   },
   "StartHere": {
+    "previewHint": "Dati di esempio, una decisione e il primo PDF. Senza chiave IA.",
+    "preview": "Prova un rapporto settimanale",
+    "work": "Usare i miei dati",
     "ask": "Fai una domanda",
     "report": "Prepara un rapporto",
     "explore": "Esplora gli esempi",
