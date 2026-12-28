@@ -9,7 +9,7 @@ import {RouteMap} from './factory/route-map';
 import {WorkOrder} from './factory/brief';
 import {BranchEditor,Simulation} from './branch-editor';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { portableId,suggestAgents,reviewedPackage,inspectPackage,blueprint, blueprintExport, blueprintSteps, portableBlueprint, type Blueprint } from '@overdot/core';
 import type { blueprintView } from '@overdot/db/workspace';
@@ -100,6 +100,9 @@ export function Blueprints({
     return !edited||confirm(all('Factory.leaveCases'));
   }
   const [keys,track]=useState(()=>draft.steps.map(()=>crypto.randomUUID()));
+  const [scores,record]=useState<Record<string,string>>({});
+  const report=useCallback((key:string,summary:string)=>record(previous=>
+    previous[key]===summary?previous:{...previous,[key]:summary}),[]);
   const [created, finish] = useState('');
   const [invalid, warn] = useState(false);
   const [input, fill] = useState('');
@@ -130,7 +133,7 @@ export function Blueprints({
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
     if(!keepTests&&!discardCases())return false;
-    inspect(undefined);if(!keepTests){track(spec.steps.map(()=>crypto.randomUUID()));}
+    inspect(undefined);if(!keepTests){record({});track(spec.steps.map(()=>crypto.randomUUID()));}
     const url = new URL(location.href);
     url.searchParams.delete('blueprint');
     url.hash='blueprints';
@@ -171,14 +174,25 @@ export function Blueprints({
     assign([]);
     allow(false);
   }
-  const saved = !!active && JSON.stringify(active.definition) === JSON.stringify(draft);
   const parsed = blueprint.safeParse(draft);
+  const saved = !!active && parsed.success && JSON.stringify(blueprint.safeParse(active.definition).data) === JSON.stringify(parsed.data);
   const preview = blueprintSteps(draft, mapped, input, values);
   const params = draft.parameters ?? [];
   const eligible=draft.steps.map(({skill})=>agents.filter(agent=>!skill||data.assignments.some(a=>
     a.agent===agent.id&&a.skill===skill.id&&a.version===skill.version)).map(a=>a.id));
   const assignments=draft.steps.map((s,i)=>eligible[i]!.includes(mapped[i]!)&&(!s.independent||!mapped.slice(0,i).includes(mapped[i]!)));
   const validAgents=assignments.every(Boolean);
+  const checks=[
+    {label:all('Common.save')+(active?' · v'+active.revision:''),ok:saved&&parsed.success},
+    {label:all('Factory.staff'),ok:saved&&validAgents&&agents.length>0&&mappedSkills},
+    {label:all('Factory.stepMode'),ok:draft.steps.slice(1).every(s=>s.review||s.manual)},
+    ...draft.steps.slice(1).map((step,i)=>{
+      const result=scores[keys[i+1]!]??'—';
+      const [passed,total]=result.split('/');
+      return {label:(i+1)+' → '+(i+2)+' · '+step.role+' · '+result,ok:saved&&!!total&&passed===total,index:i+1};
+    })
+  ];
+  const passed=checks.filter(check=>check.ok).length;
   const proposal=suggestAgents(draft.steps,eligible);
   return (
     <details
@@ -198,6 +212,25 @@ export function Blueprints({
           if(!load(plan))return; fill(sample); selectStep(1);
           document.querySelector<HTMLInputElement>('#process-name')?.focus();
         }}/>
+        <section data-quality="" className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
+          <h3 className="font-semibold">{all('Factory.quality')} · {passed}/{checks.length}</h3>
+          <div className="flex gap-1" aria-hidden>{checks.map((check,i)=><span key={i} className={'h-2 flex-1 rounded-full '+(check.ok?'bg-teal-500':'bg-amber-500')}/>)}</div>
+          <p className="text-xs text-muted-foreground">{all('Factory.checklist')}</p>
+          <ol className="grid gap-2">
+            {checks.map((check,i)=><li key={i}>
+              {i===3&&<h4 className="font-semibold">{all('Factory.ownCases')}</h4>}
+              {check.ok?'✓ ':'○ '}
+              {'index' in check?<button type="button" className="text-start underline" onClick={()=>{
+                selectStep(check.index);
+                requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-lab="'+check.index+'"]')?.focus());
+              }}>{check.label}</button>:check.label}
+            </li>)}
+          </ol>
+          <a className="justify-self-start underline" download="quality.txt" href={'data:text/plain;charset=utf-8,'+encodeURIComponent([
+            all('Factory.quality')+' · '+draft.name,all('Factory.checklist'),all('Factory.ownCases'),
+            ...checks.map(c=>(c.ok?'✓ ':'○ ')+c.label)
+          ].join('\n'))}>{all('Factory.qualitySheet')}</a>
+        </section>
         <p className="text-muted-foreground">{t('safety')}</p>
         <label>{all('Common.searchOptions')}<Input value={search} onChange={e=>filter(e.target.value)}/></label>
         {standalone&&<details className="min-w-0 rounded-xl border p-3" data-library="">
@@ -503,7 +536,7 @@ export function Blueprints({
             <p className="mt-2 text-xs text-muted-foreground">{all('Factory.stepHint')}</p>
           </div>
           <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
-          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab identity={keys[i]!} storage={active&&saved?'overdot:lab:1:'+active.id+':'+active.revision+':'+i:undefined} predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
+          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab report={report} identity={keys[i]!} storage={active&&saved?'overdot:lab:1:'+active.id+':'+active.revision+':'+i:undefined} predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
           {active && saved && live && (
             <div className="grid gap-2" aria-live="polite">
               <AtlasSteps

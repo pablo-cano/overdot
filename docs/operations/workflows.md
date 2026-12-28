@@ -2,7 +2,7 @@
 
 ## Rehearse a workflow
 
-The 0.10.14 preview adds a workflow factory. Open **Advanced → Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
+Open **Advanced → Software factory** in Community 0.10.28. Managers can also open **Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
 
 1. For the checkout, keep 121 as the expected total. Try 79 to see the correction route. Create the draft and inspect the three roles. The first step must return JSON with a numeric `result`. The next instruction depends on that value. A final step reports the outcome. Both transitions require approval.
 2. Follow the map from the original input to the consumers of each result. Try an exact match, required value, number, date or currency in the rule editor. Inspect which result is being checked before changing the condition.
@@ -10,15 +10,25 @@ The 0.10.14 preview adds a workflow factory. Open **Advanced → Store → Proce
 4. Save the draft, compare it with a revision and review changes to approvals, request limits, skills and instructions. Check any suggested local agents manually. A suitable assignment may require an independent reviewer. Download the text review sheet to read the instructions and checks together. Inspect the text for private information before sharing it.
 5. Starting a run sends work to the configured agents and may incur charges. Check what each agent can access. Inspect the recorded steps, selected branch, requests and pending decisions before continuing. A failed result needs attention even when a rehearsal passed.
 
-Keep up to 12 examples per transition. Export them before leaving the editor. The test file contains replies and expected routes, separate from the workflow and assignments. Use synthetic data. The version 1 JSON file accepts up to 256 KiB and nonblank replies up to 4,000 characters. Allowed expectations are `primary`, `otherwise`, `blocked` and `stopped`.
+Keep up to 12 cases per transition. Save the workflow first, then save custom cases explicitly on this device or download them. Browser storage is shared with anyone using this browser profile. Delete local copies when finished. When steps move, review the new input before accepting cases. The test file contains replies and expected routes, separate from the workflow and assignments. Use synthetic data. The version 1 JSON file accepts up to 256 KiB and nonblank replies up to 4,000 characters. Allowed expectations are `primary`, `otherwise`, `blocked` and `stopped`.
 
 ```json
 {"version":1,"cases":[{"reply":"{\"result\":79}","expected":"otherwise"},{"reply":"{}","expected":"blocked"}]}
 ```
 
+## Review a process before launch
+
+Use the process library to start a separate copy or open a saved revision. A copy needs its own assignments. Compare changes by role and filter changes to approvals, skills and limits. Inspect every field before exporting full instructions. Save the revision first. Repeated exports of that revision retain the same public package ID. A saved copy receives its own ID.
+
+Open the quality centre to find untested transitions. Click a transition to open the route lab. A demo score of 3/3 contributes no custom test coverage. Change a reply, save the cases separately, reload and verify that the failing result is still visible. Download the checklist for review. It includes the process name and roles. It cannot certify code, privileges or release readiness.
+
+Choose the option to pause before every handoff and save the revision. Review the agent list and request cap before launch. The board shows up to 64 recent runs with active work first. Open a numbered task to read its result and use Tasks for approval. Retrying an eligible failed step requires an explicit instruction and may incur charges. Limits, ownership, previous results and the current revision are checked again.
+
+Compare two runs of a process to inspect the recorded paths and request counts. Load the replies to view the current task in each run. For cost estimates, enter USD per million input and output tokens for each agent and model. The panel covers the tasks in recent runs. A dash means usage or prices are missing. Discounts and other provider charges can change the invoice.
+
 ## Review an invoice
 
-In the 0.10 series, use the invoice preset, check the subtotal and total comparison and follow the field counter. Grouped amounts copied from a PDF may contain nonbreaking spaces. Confirm the currency against the source. A total below its minimum or amounts with conflicting explicit currencies need correction before handoff. Recheck older saved documents before starting another run.
+When a currency or thousands group is in an adjacent column, compare the complete line with the PDF and enter the full amount and currency. Recreate older reviews flagged as ambiguous before reuse. Use the invoice preset, check the subtotal and total comparison and follow the field counter. Grouped amounts copied from a PDF may contain nonbreaking spaces. Confirm the currency against the source. A total below its minimum or amounts with conflicting explicit currencies need correction before handoff. Recheck older saved documents before starting another run.
 
 ## Check a document
 

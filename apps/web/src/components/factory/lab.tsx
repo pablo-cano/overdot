@@ -6,7 +6,7 @@ import {scenarioFile,caseBytes,inspectRoute,starterCases,type Blueprint,type Sce
 import {Button} from '../ui/button';
 import {Textarea} from '../ui/fields';
 
-export function RouteLab({draft,index,predecessor,storage,identity}:{storage?:string;identity:string;draft:Blueprint;index:number;predecessor:string}){
+export function RouteLab({draft,index,predecessor,storage,identity,report}:{report:(key:string,summary:string)=>void;storage?:string;identity:string;draft:Blueprint;index:number;predecessor:string}){
   const t=useTranslations();
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
@@ -69,6 +69,9 @@ export function RouteLab({draft,index,predecessor,storage,identity}:{storage?:st
   }
   const outcomes=cases.map(c=>c.reply.trim()?inspectRoute(step,c.reply,prior):null);
   const hits=cases.filter((c,i)=>outcomes[i]===c.expected).length;
+  const summary=storage&&storage===stored&&!changed&&!dirty&&JSON.stringify(cases)!==JSON.stringify(starterCases(step))
+    ?hits+'/'+cases.length:'—';
+  useEffect(()=>report(identity,summary),[identity,summary,report]);
   const labels={primary:t('Factory.normal'),otherwise:t('Factory.alternate'),blocked:t('Factory.blocked'),stopped:t('Flow.stopped')};
   function update(n:number,patch:Partial<Scenario>){
     set(cases.map((c,i)=>i===n?{...c,...patch}:c));

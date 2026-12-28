@@ -69,7 +69,7 @@ export const guides: Record<Topic, { path: string; shots: Screenshot[] }> = {
   documents: { path: '/workspace/projects', shots: ['files', 'composer', 'reports'] },
   voice: { path: '/workspace/conversations', shots: ['attachment', 'voice', 'chat'] },
   teams: { path: '/workspace/organizations', shots: ['teams', 'project', 'delegate'] },
-  factory: { path: '/workspace/store', shots: ['factory','routes'] },
+  factory: { path: '/workspace/factory', shots: ['factory','routes','quality'] },
   store: { path: '/workspace/store', shots: ['store', 'branch'] },
   github: { path: '/workspace/github', shots: ['github', 'project-git'] },
   coding: { path: '/workspace/coding', shots: ['coding'] },

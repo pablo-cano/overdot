@@ -87,7 +87,7 @@ function Recovery({item}:{item:Run}){
 
 function Comparison({runs}:{runs:Run[]}){
   const t=useTranslations();
-  const [first,select]=useState(runs[0]!.id);
+  const [first,select]=useState(()=>runs.find(r=>runs.some(other=>other.id!==r.id&&other.blueprint===r.blueprint))?.id??runs[0]!.id);
   const a=runs.find(r=>r.id===first)??runs[0]!;
   const [second,choose]=useState('');
   const others=runs.filter(r=>r.id!==a.id&&r.blueprint===a.blueprint);

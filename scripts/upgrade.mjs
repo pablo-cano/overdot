@@ -18,7 +18,7 @@ const contents = Buffer.from('Historical report');
 const hash = data => createHash('sha256').update(data).digest('hex');
 
 async function installPrevious(url, root, version) {
-  const factory = version === '0.9.30';
+  const factory = version === '0.9.30'||version === '0.10.14';
   const consolidated = version === '0.9.23';
   const current = version === '0.9.13';
   const platform = version === '0.9.6';
@@ -127,8 +127,8 @@ async function installPrevious(url, root, version) {
   }
 }
 
-for (const version of ['0.5.16','0.8.12','0.8.15','0.8.19','0.9.6','0.9.13','0.9.23','0.9.30','0.8.12 personal']) await withTestDatabase(async ({ db, root, rows }) => {
-  if(version==='0.9.30'){
+for (const version of ['0.5.16','0.8.12','0.8.15','0.8.19','0.9.6','0.9.13','0.9.23','0.9.30','0.10.14','0.8.12 personal']) await withTestDatabase(async ({ db, root, rows }) => {
+  if(version==='0.9.30'||version==='0.10.14'){
     assert.equal((await rows('select count(*)::int n from drizzle.__drizzle_migrations'))[0].n,78);
     assert.deepEqual(await rows('select revision,archived from workflow_blueprint'),[{revision:1,archived:true}]);
     assert.deepEqual(await rows('select capacity,active from worker_sample'),[{capacity:3,active:1}]);
@@ -149,5 +149,5 @@ for (const version of ['0.5.16','0.8.12','0.8.15','0.8.19','0.9.6','0.9.13','0.9
   await executeTask(queue, task, new AbortController().signal, 8000);
   const [result] = await rows('select owner_id, state, priority, order_revision from task where id=$1', [task.id]);
   assert.deepEqual(result, { owner_id: user, state: 'completed', priority: 0, order_revision: 0 });
-  console.log('Populated ' + version + (version==='0.9.30'?' schema reuse, history and Worker passed':' migration, failed upgrade rollback, history and Worker passed'));
+  console.log('Populated ' + version + (version==='0.9.30'||version==='0.10.14'?' schema reuse, history and Worker passed':' migration, failed upgrade rollback, history and Worker passed'));
 }, (url,root) => installPrevious(url,root,version));
