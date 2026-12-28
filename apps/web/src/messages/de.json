@@ -124,6 +124,8 @@
     "openLab": "Zu den Pfadtests"
   },
   "StartHere": {
+    "prepare": "Nachricht vorbereiten. Die lokale Demo zählt nur Wörter. Für Antworten eine KI verbinden.",
+    "question": "Was prüfe ich vor der Rechnungsfreigabe?",
     "previewHint": "Beispieldaten, eine Entscheidung und das erste PDF. Ohne KI-Schlüssel.",
     "preview": "Wochenbericht ausprobieren",
     "work": "Mit eigenen Daten arbeiten",

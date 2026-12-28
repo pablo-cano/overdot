@@ -72,7 +72,9 @@ await withTestDatabase(async ({ db, rows }) => {
     await welcome.locator('select').selectOption('ask');
     await welcome.locator('textarea').fill('Two words');
     await welcome.locator('output').filter({hasText:'2'}).waitFor();
-    await page.keyboard.press('Escape');
+    await welcome.getByRole('button',{name:'Continue',exact:true}).click();
+    assert.equal(await page.locator('#new-prompt').inputValue(),'Two words');
+    assert.equal((await rows('select count(*)::int n from task'))[0].n,0);
     const template = uuid(),
       id = uuid();
     const save = async (revision) =>

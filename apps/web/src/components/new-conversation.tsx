@@ -1,4 +1,5 @@
 'use client';
+import {PrepareMessage} from './welcome/first-goal';
 import {LocalDraft} from './local-draft';
 
 import { ArrowUp, CornerDownRight, Paperclip } from 'lucide-react';
@@ -131,6 +132,13 @@ export function NewConversation({
     router.refresh();
   }
 
+  const welcome=setup&&<PrepareMessage.Provider value={value=>{
+    if(pending||sending.current)return false;
+    if(prompt&&prompt!==value&&!confirm(t('Factory.replaceDraft')))return false;
+    updateDraft(current=>({...current,agentId,prompt:value}));
+    requestAnimationFrame(()=>promptRef.current?.focus());
+    return true;
+  }}>{setup}</PrepareMessage.Provider>;
   const recovery=<LocalDraft slot={draftKey} value={prompt} disabled={pending} restore={value=>{
     if(value.length>limits.prompt)return false;
     updateDraft(current=>({...current,prompt:value}));return true;
@@ -144,14 +152,14 @@ export function NewConversation({
         files={files} attachments={attachmentIds} attach={setAttachments}
         documents={documents&&!searchWeb} dictation={dictation} file={draft.local} choose={attachmentIds.length?undefined:local=>{setError(undefined);updateDraft(d=>({...d,agentId,local,attempt:undefined}));}}/>
       {recovery}
-      {selected.provider==='deterministic'&&<div className="mt-4 max-w-md text-center text-sm text-muted-foreground"><p>{t('Workspace.demoHint')}</p>{setup}</div>}
+      {selected.provider==='deterministic'&&<div className="mt-4 max-w-md text-center text-sm text-muted-foreground"><p>{t('Workspace.demoHint')}</p>{welcome}</div>}
       {searchWeb&&<ResearchConsent checked onChange={setSearchWeb} disabled={pending}/>}
       {documentFormat&&<Button variant="ghost" type="button" onClick={()=>setDocumentFormat(undefined)}>{documentFormat.toUpperCase()} ×</Button>}
     </div>;
   }
   return (
     <>
-      {setup}
+      {welcome}
       <form noValidate onSubmit={submit} className="composer p-2.5 sm:p-3">
         {draft.local&&<div className="flex items-center justify-between gap-2 p-2 text-sm"><span className="break-all">{draft.local.name}{selected&&selected.provider!=='deterministic'&&' · '+t('Dot.share',{provider:t(`Agents.${selected.provider}`)})}</span>
           <Button type="button" variant="ghost" disabled={pending} onClick={()=>{setError(undefined);updateDraft(d=>({...d,local:undefined,attempt:undefined}));}} aria-label={t('Files.detach',{file:draft.local.name})}>×</Button></div>}

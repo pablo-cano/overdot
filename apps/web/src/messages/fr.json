@@ -124,6 +124,8 @@
     "openLab": "Accéder aux tests des chemins"
   },
   "StartHere": {
+    "prepare": "Préparez votre message. La démo locale compte les mots. Connectez une IA pour obtenir une réponse.",
+    "question": "Que vérifier avant de valider une facture ?",
     "previewHint": "Des données fictives, une décision et votre premier PDF. Sans clé IA.",
     "preview": "Essayer un rapport hebdomadaire",
     "work": "Utiliser mes données",

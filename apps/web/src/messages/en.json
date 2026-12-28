@@ -124,6 +124,8 @@
     "openLab": "Jump to route tests"
   },
   "StartHere": {
+    "prepare": "Prepare a message. The local demo only counts words. Connect AI for an answer.",
+    "question": "What should I review before approving an invoice?",
     "previewHint": "Sample data, a decision and your first PDF. No AI key needed.",
     "preview": "Try a weekly report",
     "work": "Work with my data",
