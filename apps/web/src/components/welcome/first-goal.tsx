@@ -5,6 +5,7 @@ import {countWords,localeSchema,reviewValues} from '@overdot/core';
 import {Invoice,type Destinations} from './invoice';
 import {Button} from '../ui/button';
 import {Textarea} from '../ui/fields';
+import {useWorkspaceSession} from '../workspace-session';
 import {useDotView} from '../dot/view';
 
 export const PrepareMessage=createContext<(text:string)=>boolean>(()=>false);
@@ -13,6 +14,7 @@ export function FirstGoal({storage,close,projects}:{projects:Destinations;storag
   const t=useTranslations();
   const locale=localeSchema.parse(useLocale());
   const view=useDotView();
+  const {drafts}=useWorkspaceSession();
   const prepare=useContext(PrepareMessage);
   const [result,tryValue]=useState(79);
   const [review,show]=useState(false);
@@ -22,7 +24,7 @@ export function FirstGoal({storage,close,projects}:{projects:Destinations;storag
   const choices=[
     ['ask',t('StartHere.ask'),'','StartHere.prepare'],
     ['documents',t('Blueprint.documents'),'/workspace/projects','Blueprint.documentsPrompt'],
-    ['factory',t('Factory.tryIt'),'/workspace/store#blueprints','Factory.intro'],
+    ['factory',t('Factory.tryIt'),'/workspace/factory','Factory.intro'],
     ['tasks',t('Welcome.tasks'),'/workspace/automations','Welcome.tasksText'],
     ['report',t('StartHere.report'),'/workspace/store#blueprints','Blueprint.periodicPrompt'],
     ['files',t('Welcome.files'),'/workspace/projects','Welcome.filesText'],
@@ -61,7 +63,13 @@ export function FirstGoal({storage,close,projects}:{projects:Destinations;storag
           field.issue?t(`Fields.${field.issue}`):t('Fields.extracted')+' · '+field.value+' EUR'}</output>
       </div>}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={goal==='ask'&&!text.trim()} onClick={()=>{if(goal==='documents')return show(true);if(goal==='ask'&&!prepare(text))return;close();if(item[2])view.open(item[2]);}}>{t('StartHere.open')}</Button>
+        <Button disabled={goal==='ask'&&!text.trim()} onClick={()=>{
+          if(goal==='documents')return show(true);
+          if(goal==='ask'&&!prepare(text))return;
+          if(goal==='factory')drafts.set('first:tax',String(result));
+          close();
+          if(item[2])view.open(item[2]);
+        }}>{t('StartHere.open')}</Button>
         <Button variant="ghost" onClick={()=>{select('');tryValue(79);write(t('StartHere.question'));edit('INV-17 · 2026-12-01\nEUR: 121.00');}}>{t('StartHere.reset')}</Button>
       </div>
     </>}

@@ -222,7 +222,7 @@ export function Blueprints({
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         {standalone&&<Board runs={data.runs} agents={agents}/>}
         {standalone&&<Performance rows={data.metrics} agents={agents}/>}
-        <WorkOrder apply={(plan,sample)=>{
+        <WorkOrder standalone={standalone} apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
           if(!load(plan))return; fill(sample); selectStep(1);
           document.querySelector<HTMLInputElement>('#process-name')?.focus();

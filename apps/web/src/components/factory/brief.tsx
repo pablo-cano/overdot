@@ -1,27 +1,36 @@
 'use client';
-import {useState} from 'react';
+import {useWorkspaceSession} from '../workspace-session';
+import {useState,useEffect} from 'react';
 import {useTranslations} from 'next-intl';
 import {Factory,CodeXml,ReceiptText,TicketCheck,ArrowRight,GitBranch,ClipboardCheck} from 'lucide-react';
 import {numericReply,buildProcess,inspectRoute,type Blueprint} from '@overdot/core';
 import {Button} from '../ui/button';
 import {Input,Textarea} from '../ui/fields';
 
-export function WorkOrder({apply}:{apply:(plan:Blueprint,input:string)=>void}){
+export function WorkOrder({standalone,apply}:{standalone?:boolean;apply:(plan:Blueprint,input:string)=>void}){
   const t=useTranslations('Factory'), all=useTranslations();
   const cases=[
     {name:t('tax'),goal:t('taxGoal'),topic:'software',icon:CodeXml,input:'function total(price, tax) { return price - tax }',target:'121',actual:'79'},
     {name:t('receipts'),goal:t('receiptsGoal'),topic:'documents',icon:ReceiptText,input:'A  45 EUR\nB  12 EUR\n'+t('total')+'  75 EUR',target:'57',actual:'75'},
     {name:t('tickets'),goal:t('ticketsGoal'),topic:'support',icon:TicketCheck,input:'A-1 ✓   A-2 ○   A-3 ✓   A-4 ○',target:'3',actual:'2'}
   ] as const;
+  const {drafts}=useWorkspaceSession();
+  const [initial]=useState(()=>standalone?drafts.get('first:tax'):undefined);
+  useEffect(()=>{
+    if(initial){
+      drafts.delete('first:tax');
+      document.querySelector<HTMLElement>('[data-factory]')?.focus();
+    }
+  },[drafts,initial]);
   const [index,choose]=useState(0);
   const item=cases[index]!;
   const [goal,describe]=useState<string>(item.goal);
   const [input,fill]=useState<string>(item.input);
-  const [target,expect]=useState<string>(item.target),[actual,test]=useState<string>(item.actual);
+  const [target,expect]=useState<string>(item.target),[actual,test]=useState<string>(initial==="121"?"121":item.actual);
   const plan=buildProcess({topic:item.topic,name:item.name,goal,target,roles:[t('read'),t('check'),t('report')],
     inspect:t('inspect'),confirm:t('proof')+' '+t('target')+' = '+target,repair:t('fix')+' '+t('target')+' = '+target,report:t('summary')});
   const route=plan?inspectRoute(plan.steps[1]!, numericReply(actual)??'',plan.steps[0]!):'blocked';
-  return <section data-factory="" className="grid min-w-0 overflow-hidden rounded-2xl border bg-card">
+  return <section tabIndex={-1} data-factory="" className="grid min-w-0 overflow-hidden rounded-2xl border bg-card">
     <div className="flex items-start gap-3 bg-linear-to-br from-teal-500/10 via-sidebar to-sky-500/15 p-4 sm:p-6">
       <Factory aria-hidden className="size-10 shrink-0 rounded-xl bg-teal-800 p-2 text-white dark:bg-teal-300 dark:text-teal-950"/>
       <div className="grid gap-1">
