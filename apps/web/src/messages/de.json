@@ -124,6 +124,9 @@
     "openLab": "Zu den Pfadtests"
   },
   "StartHere": {
+    "download": "Text herunterladen",
+    "amount": "Eine Zeile in Euro verwenden, etwa EUR: 121,00.",
+    "saveNote": "Als Projektnotiz speichern",
     "prepare": "Nachricht vorbereiten. Die lokale Demo zählt nur Wörter. Für Antworten eine KI verbinden.",
     "question": "Was prüfe ich vor der Rechnungsfreigabe?",
     "previewHint": "Beispieldaten, eine Entscheidung und das erste PDF. Ohne KI-Schlüssel.",

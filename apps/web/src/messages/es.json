@@ -124,6 +124,9 @@
     "openLab": "Ir a las pruebas de rutas"
   },
   "StartHere": {
+    "download": "Descargar texto",
+    "amount": "Usa una sola línea en euros con un importe sencillo, por ejemplo EUR: 121,00.",
+    "saveNote": "Guardar como nota del proyecto",
     "prepare": "Prepara tu mensaje. La demo local solo cuenta palabras. Conecta la IA para obtener una respuesta.",
     "question": "¿Qué reviso antes de aprobar una factura?",
     "previewHint": "Datos de ejemplo, una decisión y tu primer PDF. Sin clave de IA.",

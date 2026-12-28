@@ -22,8 +22,8 @@ function remember(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch {}
 }
 
-export function FirstModel({ personal, account, operator, setup, desktop }: {
-  personal?:boolean; account: string; operator: boolean; setup: boolean; desktop: boolean;
+export function FirstModel({ projects,personal, account, operator, setup, desktop }: {
+  projects:import('./invoice').Destinations;personal?:boolean; account: string; operator: boolean; setup: boolean; desktop: boolean;
 }) {
   const t = useTranslations();
   const {simple}=useDotView();
@@ -121,7 +121,7 @@ export function FirstModel({ personal, account, operator, setup, desktop }: {
             </Link>
             <details className="rounded-2xl border p-4 open:bg-sidebar/40">
               <summary className="cursor-pointer font-semibold"><FolderOpen className="mx-2 inline size-5"/>{t('StartHere.work')}</summary>
-              <div className="mt-4"><FirstGoal storage={key+'.goal'} close={()=>change(false)}/></div>
+              <div className="mt-4"><FirstGoal projects={projects} storage={key+'.goal'} close={()=>change(false)}/></div>
             </details>
           </div>}
           {operator && step === 'welcome' && <>

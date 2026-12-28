@@ -124,6 +124,9 @@
     "openLab": "Accéder aux tests des chemins"
   },
   "StartHere": {
+    "download": "Télécharger le texte",
+    "amount": "Utilisez une seule ligne en euros, par exemple EUR: 121,00.",
+    "saveNote": "Enregistrer dans les notes du projet",
     "prepare": "Préparez votre message. La démo locale compte les mots. Connectez une IA pour obtenir une réponse.",
     "question": "Que vérifier avant de valider une facture ?",
     "previewHint": "Des données fictives, une décision et votre premier PDF. Sans clé IA.",

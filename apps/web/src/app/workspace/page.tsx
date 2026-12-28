@@ -58,7 +58,7 @@ export default async function WorkspacePage({
   const date = new Intl.DateTimeFormat(prefs.locale, { dateStyle: 'medium', timeZone: prefs.timeZone ?? 'UTC' });
   const name = selected?.name ?? t('Agents.defaultName');
   const guide=!filtered&&!models.length&&!deploymentPolicy().commercial?
-    <FirstModel personal={scope.role==='personal'} key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
+    <FirstModel projects={scope.role==='personal'?(await projectRepository(getDatabase(),ownerId).recent()).map(({id,name})=>({id,name})):[]} personal={scope.role==='personal'} key={ownerId} account={ownerId} operator={operator} setup={setup && !scope.organizationId}
       desktop={desktopCommunity() && process.env.OVERDOT_DESKTOP_TASKS === '1'} />:undefined;
   return (
     <HomeSurface
