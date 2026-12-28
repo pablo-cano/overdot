@@ -49,7 +49,15 @@
     "fail": "Échec",
     "currency": "Code de devise",
     "lower": "Minimum",
-    "upper": "Maximum"
+    "upper": "Maximum",
+    "lab": "Tester les chemins",
+    "labHelp": "Testez des réponses de l’étape précédente. Seuls son contrôle et cette branche sont évalués. Les exemples restent dans cet onglet.",
+    "normal": "Chemin principal",
+    "alternate": "Chemin alternatif",
+    "expected": "Chemin attendu",
+    "observed": "Chemin obtenu",
+    "addCase": "Ajouter un test",
+    "cases": "Cas concordants"
   },
   "StartHere": {
     "ask": "Poser une question",

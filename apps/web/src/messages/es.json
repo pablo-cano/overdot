@@ -49,7 +49,15 @@
     "fail": "Fallida",
     "currency": "Código de moneda",
     "lower": "Mínimo",
-    "upper": "Máximo"
+    "upper": "Máximo",
+    "lab": "Probar las rutas",
+    "labHelp": "Prueba respuestas del paso anterior. Solo se evalúan su comprobación y esta bifurcación. Las muestras se quedan en la pestaña.",
+    "normal": "Ruta principal",
+    "alternate": "Ruta alternativa",
+    "expected": "Ruta esperada",
+    "observed": "Ruta obtenida",
+    "addCase": "Añadir prueba",
+    "cases": "Casos que coinciden"
   },
   "StartHere": {
     "ask": "Hacer una pregunta",

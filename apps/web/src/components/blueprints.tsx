@@ -1,4 +1,5 @@
 'use client';
+import {RouteLab} from './factory/lab';
 import {Criterion} from './factory/criterion';
 import {RouteMap} from './factory/route-map';
 import {WorkOrder} from './factory/brief';
@@ -171,7 +172,7 @@ export function Blueprints({
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         <WorkOrder apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
-          load(plan); fill(sample);
+          load(plan); fill(sample); selectStep(1);
           document.querySelector<HTMLInputElement>('#process-name')?.focus();
         }}/>
         <p className="text-muted-foreground">{t('safety')}</p>
@@ -446,6 +447,7 @@ export function Blueprints({
             ))}
           </ol>
           <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
+          {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={series+i}><RouteLab draft={draft} index={i}/></div>)}
           {active && saved && live && (
             <div className="grid gap-2" aria-live="polite">
               <AtlasSteps

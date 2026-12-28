@@ -49,7 +49,15 @@
     "fail": "Fehlgeschlagen",
     "currency": "Währungscode",
     "lower": "Minimum",
-    "upper": "Maximum"
+    "upper": "Maximum",
+    "lab": "Pfade testen",
+    "labHelp": "Antworten des vorherigen Schritts testen. Nur dessen Prüfung und diese Verzweigung werden ausgewertet. Beispiele bleiben in diesem Tab.",
+    "normal": "Hauptpfad",
+    "alternate": "Alternativpfad",
+    "expected": "Erwarteter Pfad",
+    "observed": "Beobachteter Pfad",
+    "addCase": "Test hinzufügen",
+    "cases": "Übereinstimmende Fälle"
   },
   "StartHere": {
     "ask": "Eine Frage stellen",

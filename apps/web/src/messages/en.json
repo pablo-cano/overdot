@@ -49,7 +49,15 @@
     "fail": "Fail",
     "currency": "Currency code",
     "lower": "Minimum",
-    "upper": "Maximum"
+    "upper": "Maximum",
+    "lab": "Test the routes",
+    "labHelp": "Try replies from the preceding step. Only its check and this branch are evaluated. Samples stay in this tab.",
+    "normal": "Main path",
+    "alternate": "Alternative path",
+    "expected": "Expected route",
+    "observed": "Observed route",
+    "addCase": "Add test",
+    "cases": "Matching cases"
   },
   "StartHere": {
     "ask": "Ask a question",

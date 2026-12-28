@@ -49,7 +49,15 @@
     "fail": "Non superata",
     "currency": "Codice valuta",
     "lower": "Minimo",
-    "upper": "Massimo"
+    "upper": "Massimo",
+    "lab": "Prova i percorsi",
+    "labHelp": "Prova risposte del passaggio precedente. Si verificano solo il suo controllo e questo ramo. Gli esempi restano nella scheda.",
+    "normal": "Percorso principale",
+    "alternate": "Percorso alternativo",
+    "expected": "Percorso previsto",
+    "observed": "Percorso ottenuto",
+    "addCase": "Aggiungi test",
+    "cases": "Casi corrispondenti"
   },
   "StartHere": {
     "ask": "Fai una domanda",

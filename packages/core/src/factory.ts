@@ -23,3 +23,15 @@ export function inspectRoute(step:Blueprint['steps'][number],reply:string,prior:
   const hit=matchesStep(step,reply);
   return hit===undefined?'blocked':hit?'primary':step.otherwise?'otherwise':'stopped';
 }
+
+export type Scenario={reply:string;expected:ReturnType<typeof inspectRoute>};
+export function starterCases(step:Blueprint['steps'][number]):Scenario[]{
+  const rule=step.condition?.rules[0];
+  if(rule?.type!=='number'||rule.op!=='equals'||rule.path!=='result')return [{reply:'',expected:'primary'}];
+  const n=Number(rule.value);
+  return [
+    {reply:JSON.stringify({result:n}),expected:'primary'},
+    {reply:JSON.stringify({result:n===121?79:n===57?75:n===0?1:n-1}),expected:step.otherwise?'otherwise':'stopped'},
+    {reply:'{}',expected:'blocked'},
+  ];
+}

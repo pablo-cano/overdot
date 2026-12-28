@@ -49,7 +49,15 @@
     "fail": "실패",
     "currency": "통화 코드",
     "lower": "최솟값",
-    "upper": "최댓값"
+    "upper": "최댓값",
+    "lab": "경로 테스트",
+    "labHelp": "이전 단계의 응답을 시험합니다. 이전 단계의 검사와 이 분기만 평가합니다. 예시는 이 탭에만 남습니다.",
+    "normal": "기본 경로",
+    "alternate": "대체 경로",
+    "expected": "예상 경로",
+    "observed": "실제 경로",
+    "addCase": "테스트 추가",
+    "cases": "일치한 사례"
   },
   "StartHere": {
     "ask": "질문하기",

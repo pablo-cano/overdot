@@ -303,3 +303,14 @@ test('Work orders isolate the expected result and pause before a proposed repair
     assert.equal(inspectRoute(second!,sample,first!),result);
   for(const target of ['','1e20','--1','Infinity'])assert.equal(buildProcess({...b,target}),undefined);
 });
+
+import {starterCases} from './factory';
+test('Sample replies check the route independently of approval and execution',()=>{
+  const plan=buildProcess({name:'Test',goal:'Check',target:'57',topic:'documents',
+    inspect:'Read',repair:'Fix',confirm:'Explain',report:'Report',roles:['A','B','C']})!;
+  const [first,step]=plan.steps;
+  const cases=starterCases(step!);
+  assert.deepEqual(cases.map(c=>inspectRoute(step!,c.reply,first!)),['primary','otherwise','blocked']);
+  assert.equal(inspectRoute({...step!,otherwise:undefined},cases[1]!.reply,first!),'stopped');
+  assert.equal(inspectRoute(step!,cases[0]!.reply,{...first!,expect:'@exact 57'}),'blocked');
+});
