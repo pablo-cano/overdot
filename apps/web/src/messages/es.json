@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "eligible": "Agentes compatibles",
     "risksOnly": "Solo aprobaciones, habilidades y límites",
     "saveExport": "Guarda la revisión antes de exportar sus instrucciones completas.",
     "localHint": "Usa datos ficticios. Quien use este perfil del navegador podrá leer las copias locales. Guarda primero el flujo.",

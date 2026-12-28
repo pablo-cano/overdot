@@ -64,18 +64,26 @@ export function comparePlans(base:Blueprint,next:Blueprint){
 }
 
 export function suggestAgents(steps:Blueprint['steps'],eligible:string[][]){
+  if(!steps.length||steps.length>8)return;
+  const lists=steps.map((_,i)=>Array.from(new Set(eligible[i])).filter(Boolean).slice(0,steps.length));
   const result=steps.map(()=>''), reserved=new Set<string>();
-  for(let i=steps.length-1;i>=0;i--){
-    const candidates=eligible[i]?.filter(id=>!reserved.has(id))??[];
-    const step=steps[i]!;
-    const agent=step.independent
-      ? candidates.find(id=>eligible.slice(0,i).every(list=>list.some(a=>a!==id&&!reserved.has(a))))
-      : candidates.find(id=>!result.includes(id))??candidates[0];
-    if(!agent)return;
-    result[i]=agent;
-    if(step.independent)reserved.add(agent);
+  function search(i:number):boolean{
+    if(i<0)return true;
+    const choices=lists[i]!.filter(id=>!reserved.has(id));
+    if(!choices.length)return false;
+    if(!steps[i]!.independent){
+      result[i]=choices.find(id=>!result.slice(i+1).includes(id))??choices[0]!;
+      return search(i-1);
+    }
+    for(const id of choices){
+      reserved.add(id);
+      result[i]=id;
+      if(lists.slice(0,i).every(list=>list.some(a=>!reserved.has(a)))&&search(i-1))return true;
+      reserved.delete(id);
+    }
+    return false;
   }
-  return result;
+  return search(steps.length-1)?result:undefined;
 }
 
 export async function portableId(id:string){

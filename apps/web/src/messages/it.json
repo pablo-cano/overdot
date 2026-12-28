@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "eligible": "Agenti idonei",
     "risksOnly": "Solo approvazioni, competenze e limiti",
     "saveExport": "Salva la revisione prima di esportare tutte le istruzioni.",
     "localHint": "Usa dati fittizi. Chi usa questo profilo del browser può leggere le copie locali. Salva prima il flusso.",

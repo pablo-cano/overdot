@@ -368,3 +368,14 @@ test('Saved package identity survives reloads and separates independent copies',
   assert.equal(await portableId(id),result);
   assert.notEqual(await portableId(crypto.randomUUID()),result);
 });
+
+test('Try a second reviewer when the first one prevents a legal assignment',()=>{
+  const read={role:'Read',prompt:'Read',expect:'',review:false,manual:false,independent:false};
+  const check={...read,review:true,independent:true};
+  for(const last of [['a','c'],['c','a']]){
+    const choice=suggestAgents([read,check,check],[['a','b'],['a','b'],last])!;
+    assert.equal(choice[2],'c');
+    assert.equal(new Set(choice).size,3);
+  }
+  assert.equal(suggestAgents([read,check,check],[['a','b'],['a','b'],['a','b']]),undefined);
+});

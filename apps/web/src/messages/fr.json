@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "eligible": "Agents compatibles",
     "risksOnly": "Approbations, compétences et limites uniquement",
     "saveExport": "Enregistrez la révision avant d’exporter toutes ses instructions.",
     "localHint": "Utilisez des données fictives. Toute personne utilisant ce profil du navigateur peut lire les copies locales. Enregistrez le processus d’abord.",

@@ -668,6 +668,7 @@ export function Blueprints({
             {draft.steps.map((step,i)=><li className="grid gap-1 rounded-lg bg-muted p-3" key={i}>
               <strong>{i+1} · {step.role}</strong>
               <span>{assignments[i]?'✓':'!'} {agents.find(a=>a.id===mapped[i])?.name??'—'}</span>
+              <span className="text-xs">{all('Factory.eligible')} · {eligible[i]!.length}</span>
               {step.independent&&<span>{t('independent')}</span>}
               {step.skill&&<span>{skills.find(s=>s.id===step.skill?.id)?.name??all('Learn.skill')} · v{step.skill.version}</span>}
             </li>)}
