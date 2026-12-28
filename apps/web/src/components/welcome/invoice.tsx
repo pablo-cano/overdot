@@ -35,7 +35,7 @@ export function Invoice({source,projects,close,back}:{source:string;projects:Des
     close();
     view.open('/workspace/projects/'+project+'/knowledge/'+result.data.id);
   }
-  return <section data-first-invoice="" className="grid gap-3 text-start text-sm">
+  return <section data-first-invoice="" className="grid min-w-0 grid-cols-1 gap-3 text-start text-sm">
     <strong>{title}</strong>
     <pre className="whitespace-pre-wrap rounded-xl bg-sidebar p-3 [overflow-wrap:anywhere]">{source}</pre>
     {date&&<p>{t('Fields.date')} · {date}</p>}

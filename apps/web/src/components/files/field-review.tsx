@@ -68,7 +68,7 @@ export function FieldReview({
       <summary className="cursor-pointer font-semibold">{t('title')}</summary>
       <div className="mt-4 grid min-w-0 gap-4">
         <p className="text-muted-foreground">{t('hint')}</p>
-        <LocalDraft slot={['review',project,file,digest,page].join(':')} value={JSON.stringify({name,fields})} disabled={busy} restore={value=>{
+        <LocalDraft canSave={reviewInput.safeParse({...input,id:file}).success} slot={['review',project,file,digest,page].join(':')} value={JSON.stringify({name,fields})} disabled={busy} restore={value=>{
           const saved=JSON.parse(value);
           const data=reviewInput.safeParse({file,project,page,digest,id:crypto.randomUUID(),name:saved.name,fields:saved.fields});
           if(!data.success)return false;

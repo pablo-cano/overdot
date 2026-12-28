@@ -99,7 +99,7 @@ export function FirstModel({ projects,personal, account, operator, setup, deskto
       <Button type="button" className="rounded-full" variant="outline" aria-haspopup="dialog" data-welcome="reopen"
         onClick={() => change(true)}><Sparkles className="text-violet-500" />{t('Welcome.guide')}</Button>
       <ActionDialog external open={open} onOpenChange={change} busy={busy && step === 'ready'} label={t(step==='welcome'?'Welcome.welcome':'Welcome.guide')}>
-        <div className="grid gap-4 text-center [overflow-wrap:anywhere]" data-welcome={step}>
+        <div className="grid min-w-0 grid-cols-1 gap-4 text-center [&_button]:h-auto [&_button]:min-h-11 [&_button]:whitespace-normal [overflow-wrap:anywhere]" data-welcome={step}>
           {operator && <div className="flex justify-center gap-1.5" aria-hidden="true">
             {steps.map((key, i) => <span key={key} className={'h-1 w-10 rounded-full ' + (i <= position ? 'bg-violet-500' : 'bg-sidebar')} />)}
           </div>}
@@ -114,7 +114,7 @@ export function FirstModel({ projects,personal, account, operator, setup, deskto
               step === 'key' ? t('Welcome.keyText') : step === 'ready' ? t('Welcome.consent') :
               t(desktop ? 'Welcome.local' : 'Welcome.host')}
           </p>
-          {personal&&step==='welcome'&&<div data-first-paths="" className="grid gap-3 text-start">
+          {personal&&step==='welcome'&&<div data-first-paths="" className="grid min-w-0 grid-cols-1 gap-3 text-start">
             <Link href="/workspace/atlas?sample=weekly" onClick={()=>change(false)} className="flex items-center gap-3 rounded-2xl bg-teal-800 p-4 text-white hover:bg-teal-900 focus-visible:ring-2">
               <ChartColumn className="shrink-0"/><span className="grid gap-1"><strong>{t('StartHere.preview')}</strong>
               <span className="text-sm text-teal-50">{t('StartHere.previewHint')}</span></span><ArrowRight className="ms-auto shrink-0"/>

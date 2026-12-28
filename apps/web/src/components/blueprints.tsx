@@ -94,7 +94,7 @@ export function Blueprints({
   }
   useEffect(()=>{if(location.hash==="#blueprints")document.querySelector("#blueprints")?.setAttribute("open","");},[]);
   const [origin, link] = useState(data.sources.find((r) => r.id === source)?.id);
-  const {drafts}=useWorkspaceSession();
+  const {editors:drafts}=useWorkspaceSession();
   const slot=(row?:RecordRow)=>'editor:'+JSON.stringify([standalone??false,source,row?.id,row?.revision]);
   const restored = data.records.find(r => initial === r.id + '-' + r.revision);
   const [resume]=useState(()=>drafts.get(slot(restored)) as {keys:string[];draft:Blueprint;selected:number;input:string;origin?:string}|undefined);
@@ -117,7 +117,7 @@ export function Blueprints({
     if(resume?.origin)link(resume.origin);
   },[resume]);
   useEffect(()=>{
-    if(incoming)return;
+    if(incoming||exercise)return;
     const token=slot(active);
     drafts.set(token,{keys,draft,selected,input,origin});
   });
@@ -146,6 +146,7 @@ export function Blueprints({
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
     if(!keepTests&&!discardCases())return false;
+    practice(false);
     drafts.delete(slot(active));
     if(!keepTests)for(const key of keys)drafts.delete('cases:'+key);
     inspect(undefined);if(!keepTests){record({});track(spec.steps.map(()=>crypto.randomUUID()));}
@@ -211,10 +212,12 @@ export function Blueprints({
   const proposal=suggestAgents(draft.steps,eligible);
   const phases=['design','staffing','testing','launch','monitor','full'] as const;
   type Phase=typeof phases[number];
+  const [exercise,practice]=useState(standalone&&!resume&&!restored&&!source);
   const [phase,show]=useState<Phase>(standalone?'design':'full');
   const visible=(...items:Phase[])=>phase==='full'||items.includes(phase)?'contents':'hidden';
   function changePhase(next:Phase){
     if(next==='testing'&&!selected)selectStep(1);
+    if(next!=='design')practice(false);
     show(next);
     requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-phase="'+next+'"]')?.focus());
   }
@@ -229,7 +232,7 @@ export function Blueprints({
         <span className="ms-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium">{all('Factory.title')}</span>
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
-        {standalone&&<header className="grid gap-3">
+        {standalone&&<header data-phases="" className="grid gap-3">
           <div className="flex flex-wrap gap-1 rounded-xl bg-sidebar p-1" role="group" aria-label={all('Factory.title')}>
             {phases.map((item,i)=><button type="button" className="min-h-11 grow rounded-lg px-2 text-sm font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground" key={item}
               data-phase={item} aria-pressed={phase===item} onClick={()=>changePhase(item)}>
@@ -247,11 +250,13 @@ export function Blueprints({
         {standalone&&<Performance rows={data.metrics} agents={agents}/>}
         </div>
         <div className={visible('design')}>
+        {phase==='design'&&<button type="button" className="justify-self-start py-2 font-semibold underline" onClick={()=>practice(!exercise)}>{exercise?all('Factory.phasedesign')+' · '+draft.name:all('Factory.tryIt')} →</button>}
+        <div className={phase==='full'||exercise?'contents':'hidden'}>
         <WorkOrder standalone={standalone} apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
           if(!load(plan))return; fill(sample); selectStep(1);
-          document.querySelector<HTMLInputElement>('#process-name')?.focus();
-        }}/>
+          requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('#process-name')?.focus());
+        }}/></div>
         </div>
         <div className={visible('testing')}>
         <section data-quality="" className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
@@ -443,6 +448,7 @@ export function Blueprints({
         </div>
           </div>
         </details>
+        <div className={phase==='design'&&exercise?'hidden':'contents'}>
         <p className="text-xs text-muted-foreground">{t('privacy')}</p>
         {!!input&&!active&&<p>{t('exampleData')} · {input}</p>}
         {invalid && <p role="alert">{all('Errors.invalid')}</p>}
@@ -484,8 +490,9 @@ export function Blueprints({
           </label>
         </div>
         </div>
-        <section className={phase==='monitor'||phase==='design'||phase==='testing'||phase==='full'?'grid min-w-0 gap-3 rounded-xl border bg-sidebar p-4':'hidden'}>
-        <div className={visible('design','testing')}>
+        </div>
+        <section className={phase==='monitor'||phase==='design'&&!exercise||phase==='testing'||phase==='full'?'grid min-w-0 gap-3 rounded-xl border bg-sidebar p-4':'hidden'}>
+        <div className={visible('design')}>
           <h3 className="font-semibold">Studio · {t('steps')}</h3>
           <details open={phase==='full'}><summary className="cursor-pointer">$value · {t('format')}</summary><div className="mt-3 grid gap-2">
           <p className="text-muted-foreground">{all('StudioPlan.inputs')}</p>
@@ -592,7 +599,10 @@ export function Blueprints({
           </div>
         </div>
         <div className={visible('testing')}>
-          <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
+          <details data-map-options="" open={phase==='full'}>
+            <summary className="cursor-pointer font-semibold">{all('Factory.route')}</summary>
+            <RouteMap draft={draft} index={selected} select={selectStep} team={team}/>
+          </details>
           {draft.steps.map((_,i)=>i>0&&<div hidden={i!==selected} key={keys[i]}><RouteLab report={report} identity={keys[i]!} storage={active&&saved?'overdot:lab:1:'+active.id+':'+active.revision+':'+i:undefined} predecessor={keys[i-1]!} draft={draft} index={i}/></div>)}
         </div>
         <div className={visible('monitor')}>
@@ -620,7 +630,7 @@ export function Blueprints({
         </div>
         </section>
 
-        <div className={visible('design')}>
+        <div className={phase==='design'&&exercise?'hidden':visible('design')}>
         <details open={phase==='full'} className="min-w-0 rounded-xl border p-3">
           <summary className="cursor-pointer font-semibold">{all('Factory.phasedetailsStep')} · {selected+1} · {draft.steps[selected]?.role}</summary>
           <div className="mt-3 grid gap-3">
@@ -769,7 +779,7 @@ export function Blueprints({
             {all('Fields.remove')} · {draft.steps.at(-1)?.role}
           </Button>
         </div></div></details></div>
-        <div className={visible('design','testing')}>
+        <div className={phase==='design'&&exercise?'hidden':visible('design','testing')}>
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={flow.pending || !parsed.success || saved || !mappedSkills || !!active&&!!latest&&active.revision<latest.revision}
@@ -791,13 +801,15 @@ export function Blueprints({
             {all('Common.save')} · v{(active?.revision ?? 0) + 1}
           </Button>
         </div>
-        {!incoming&&<LocalDraft slot={slot(active)} value={JSON.stringify(draft)} restore={value=>{
+        <div className={visible('design')}>
+        {!incoming&&<LocalDraft canSave={parsed.success} slot={slot(active)} value={JSON.stringify(draft)} restore={value=>{
           const restored=blueprint.safeParse(JSON.parse(value));
           if(!restored.success||!discardCases())return false;
           set(restored.data);track(restored.data.steps.map(()=>crypto.randomUUID()));record({});assign([]);allow(false);selectStep(0);
           return true;
         }}/>}
         {parsed.success&&<ReviewSheet draft={parsed.data} team={team}/>}
+        </div>
         {active&&!saved&&<Changes base={active.definition} revision={active.revision} draft={draft}/>}
         {!parsed.success && <p role="status">{all('Errors.invalid')}</p>}
         </div>

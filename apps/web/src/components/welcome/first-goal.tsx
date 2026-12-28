@@ -39,7 +39,7 @@ export function FirstGoal({storage,close,projects}:{projects:Destinations;storag
   }
   const field=reviewValues(invoice,[{label:'EUR',kind:'amount',column:1,minimum:'',checked:false,correction:''}],false)[0]!;
   if(review)return <Invoice source={invoice} projects={projects} close={close} back={()=>show(false)}/>;
-  return <section className="grid min-w-0 gap-3 text-left text-sm">
+  return <section className="grid min-w-0 grid-cols-1 gap-3 text-left text-sm">
     <label>{t('StartHere.choose')}
       <select className="mt-1 block w-full min-w-0 rounded-lg border bg-background p-2" value={goal} onChange={e=>select(e.target.value)}>
         <option value="">—</option>

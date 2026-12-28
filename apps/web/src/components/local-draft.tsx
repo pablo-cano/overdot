@@ -23,7 +23,7 @@ function read(key:string){
   return null;
 }
 
-type Props={slot:string;value:string;restore:(value:string)=>boolean;disabled?:boolean};
+type Props={slot:string;value:string;restore:(value:string)=>boolean;canSave?:boolean;disabled?:boolean};
 
 export function LocalDraft(props:Props){
   const {scope}=useWorkspaceSession();
@@ -31,7 +31,7 @@ export function LocalDraft(props:Props){
   return <DraftCopy key={storage} {...props} storage={storage}/>;
 }
 
-function DraftCopy({storage,value,restore,disabled}:Props&{storage:string}){
+function DraftCopy({storage,value,restore,disabled,canSave=true}:Props&{storage:string}){
   const t=useTranslations();
   const locale=useLocale();
   const [copy,setCopy]=useState<z.infer<typeof entry>|null>(null);
@@ -46,7 +46,6 @@ function DraftCopy({storage,value,restore,disabled}:Props&{storage:string}){
   async function save(remove=false){
     try{
       await lockedCopy(storage,()=>{
-      if(remove&&error){localStorage.removeItem(storage);setCopy(null);fail(false);return;}
       if(JSON.stringify(read(storage))!==JSON.stringify(copy))return mismatch(true);
       const item=remove?null:entry.parse({time:Date.now(),value});
       if(item)localStorage.setItem(storage,JSON.stringify(item));
@@ -69,12 +68,12 @@ function DraftCopy({storage,value,restore,disabled}:Props&{storage:string}){
     }catch{fail(true);}
   }
   return <details data-local-draft="" className="min-w-0 text-start text-xs leading-5 text-muted-foreground">
-    <summary className="cursor-pointer py-1 font-medium">{t('Factory.deviceDraft')}{copy?' · '+new Date(copy.time).toLocaleString(locale):''}</summary>
+    <summary className="cursor-pointer py-2 font-medium [overflow-wrap:anywhere]" aria-live="polite">{conflict||error?'⚠ ':''}{t('Factory.deviceDraft')}{copy?' · '+new Date(copy.time).toLocaleString(locale):''}</summary>
     <p>{t('Factory.draftHint')}</p>
-    <div className="flex flex-wrap gap-2 py-2">
-      <Button type="button" size="sm" variant="outline" disabled={disabled||!value||copy?.value===value} onClick={()=>save()}>{t('Common.save')}</Button>
+    <div className="flex flex-wrap gap-2 py-2 [&_button]:h-auto [&_button]:min-h-10 [&_button]:max-w-full [&_button]:whitespace-normal">
+      <Button type="button" size="sm" variant="outline" disabled={!canSave||disabled||!value||copy?.value===value} onClick={()=>save()}>{t('Common.save')}</Button>
       {(copy||conflict)&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={recover}>{t('Factory.restoreDraft')}</Button>}
-      {(copy||error)&&<Button type="button" size="sm" variant="ghost" onClick={()=>{if(confirm(t('Factory.clearCases')+'?'))save(true);}}>{t('Factory.clearCases')}</Button>}
+      {copy&&<Button type="button" size="sm" variant="ghost" onClick={()=>{if(confirm(t('Factory.clearCases')+'?'))save(true);}}>{t('Factory.clearCases')}</Button>}
     </div>
     {conflict&&<p role="alert">{t('Factory.conflict')}</p>}
     {(error||conflict)&&<a download="overdot-draft.txt" className="underline" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(value.replace(/\p{Cs}/gu,"\uFFFD"))}>{t('Factory.exportDraft')}</a>}

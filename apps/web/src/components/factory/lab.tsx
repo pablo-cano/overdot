@@ -12,13 +12,13 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
   const t=useTranslations();
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
-  const {drafts,scope}=useWorkspaceSession();
+  const {editors:drafts,scope}=useWorkspaceSession();
   const legacy=scope.endsWith(':personal')?storage:undefined;
   storage=storage?storage+':'+scope:undefined;
-  const baseline=useRef<{key:string;data:string|null}|undefined>(undefined);
   const [conflict,mismatch]=useState(false);
   const token='cases:'+identity;
-  const [resume]=useState(()=>drafts.get(token) as {cases:Scenario[];accepted:string}|undefined);
+  const [resume]=useState(()=>drafts.get(token) as {cases:Scenario[];accepted:string;baseline?:{key:string;data:string|null}}|undefined);
+  const baseline=useRef(resume?.baseline);
   const [accepted,accept]=useState(resume?.accepted??predecessor);
   const changed=accepted!==predecessor;
   const [cases,replace]=useState<Scenario[]>(()=>resume?.cases??starterCases(step));
@@ -35,7 +35,10 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
     if(!storage||changed)return;
     try{
       const current=localStorage.getItem(storage);
-      if(baseline.current?.key===storage&&edited)return;
+      if(baseline.current?.key===storage&&edited){
+        if(baseline.current.data!==current)mismatch(true);
+        return;
+      }
       baseline.current={key:storage,data:current};
       if(edited)return;
       const data=current??(legacy?localStorage.getItem(legacy):null);
@@ -54,9 +57,9 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
   },[storage]);
   const dirty=edited;
   useEffect(()=>{
-    if(dirty)drafts.set(token,{cases,accepted});
+    if(dirty)drafts.set(token,{cases,accepted,baseline:baseline.current});
     else drafts.delete(token);
-  },[drafts,token,dirty,cases,accepted]);
+  },[drafts,token,dirty,cases,accepted,storage]);
   useEffect(()=>{
     if(!dirty)return;
     function leave(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}
@@ -110,7 +113,7 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
   return <section tabIndex={-1} data-lab={index} data-unsaved={dirty?identity:undefined} className="grid min-w-0 gap-3 rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-center gap-2">
       <FlaskConical size={18}/><h4 className="me-auto font-semibold">{t('Factory.lab')} · {index} → {index+1}</h4>
-      <output className="font-medium tabular-nums">{t(dirty?'Factory.unsavedCases':stored&&stored===storage?'Factory.storedCases':stored?'Factory.unsavedCases':'Factory.examples')} · {t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
+      <output aria-live="polite" className="font-medium tabular-nums">{t(dirty?'Factory.unsavedCases':stored&&stored===storage?'Factory.storedCases':stored?'Factory.unsavedCases':'Factory.examples')} · {t('Factory.cases')} · {changed?'—':hits}/{cases.length}</output>
     </div>
     {changed&&<div role="status" className="rounded-lg bg-amber-500/15 p-3">{t('Factory.changedRoute')}
       <Button variant="outline" onClick={()=>accept(predecessor)}>{t('Factory.acceptRoute')}</Button></div>}
