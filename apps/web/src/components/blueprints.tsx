@@ -1,6 +1,6 @@
 'use client';
 import {ReviewSheet} from './factory/sheet';
-import {Board} from './factory/board';
+import {Board,Performance} from './factory/board';
 import {Trail} from './factory/trail';
 import {Changes} from './factory/changes';
 import {RouteLab} from './factory/lab';
@@ -190,6 +190,7 @@ export function Blueprints({
       </summary>
       <fieldset disabled={flow.pending} className="mt-4 grid min-w-0 grid-cols-1 gap-4">
         {standalone&&<Board runs={data.runs} agents={agents}/>}
+        {standalone&&<Performance rows={data.metrics} agents={agents}/>}
         <WorkOrder apply={(plan,sample)=>{
           if((active||incoming||input||origin||JSON.stringify(draft)!==JSON.stringify(example('documents')))&&!confirm(all('Factory.replace')))return;
           if(!load(plan))return; fill(sample); selectStep(1);

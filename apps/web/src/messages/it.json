@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "priceOut": "Uscita",
+    "priceIn": "Ingresso",
+    "duration": "Attività completate · durata media in secondi",
+    "rates": "Inserisci USD per milione di token in ingresso e uscita. Stime senza sconti. Un trattino indica dati mancanti.",
+    "metrics": "Prestazioni e costi per agente",
     "results": "Carica risposte registrate",
     "compareRuns": "Confronta due esecuzioni",
     "recoveryHint": "Conserva i risultati precedenti e riprova solo questo passaggio. La nuova richiesta può avere un costo.",

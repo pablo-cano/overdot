@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "priceOut": "Sortie",
+    "priceIn": "Entrée",
+    "duration": "Tâches terminées · durée moyenne en secondes",
+    "rates": "Saisissez les tarifs en USD par million de jetons en entrée et en sortie. Estimations hors remises. Un tiret indique des données manquantes.",
+    "metrics": "Performance et coût par agent",
     "results": "Charger les réponses enregistrées",
     "compareRuns": "Comparer deux exécutions",
     "recoveryHint": "Conservez les résultats précédents et relancez uniquement cette étape. La nouvelle requête peut être facturée.",

@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "priceOut": "Output",
+    "priceIn": "Input",
+    "duration": "Completed tasks · mean seconds to finish",
+    "rates": "Enter USD per million input and output tokens. Estimates exclude discounts. A dash means missing data.",
+    "metrics": "Agent performance and cost",
     "results": "Load recorded replies",
     "compareRuns": "Compare two runs",
     "recoveryHint": "Keep previous results and retry only this step. A new request may incur charges.",

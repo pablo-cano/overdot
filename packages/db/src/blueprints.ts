@@ -132,5 +132,28 @@ export async function blueprintView(db: Database, owner: string) {
   ).rows;
   const assignments=(await db.execute<{agent:string;skill:string;version:number}>(sql`
     select agent_id agent,skill_id skill,revision version from agent_skill where owner_id=${owner} and enabled`)).rows;
-  return { records, sources, reviews, runs, assignments };
+  const ids=Array.from(new Set(runs.flatMap(r=>[r.task,...r.trail.map(e=>e.task)])));
+  const metrics=ids.length?(await db.execute<{
+    agent:string;provider:string;model:string|null;finished:number;seconds:number|null;
+    requests:number;input:number|null;output:number|null;
+  }>(sql`
+    with measured as (
+      select t.id,t.agent_id,t.provider,t.model,t.state,t.created_at,t.finished_at,
+        coalesce(sum(a.model_requests),0) calls,
+        bool_or(a.model_requests>0 and (a.usage->>'inputTokens' is null or a.usage->>'outputTokens' is null
+          or (a.model_requests>1 and coalesce((a.usage->>'calls')::int,0)<>a.model_requests))) incomplete,
+        sum((a.usage->>'inputTokens')::numeric) filter(where a.model_requests>0) tokens_in,
+        sum((a.usage->>'outputTokens')::numeric) filter(where a.model_requests>0) tokens_out
+      from task t left join task_attempt a on a.task_id=t.id
+      where t.owner_id=${owner} and t.id in (${sql.join(ids.map(id=>sql`${id}::uuid`),sql`,`)})
+      group by t.id
+    )
+    select agent_id agent,provider,model,count(*) filter(where state='completed')::int finished,
+      (avg(extract(epoch from finished_at-created_at)) filter(where state='completed'))::float8 seconds,
+      sum(calls)::int requests,
+      case when not bool_or(incomplete) then sum(tokens_in)::float8 end input,
+      case when not bool_or(incomplete) then sum(tokens_out)::float8 end output
+    from measured group by agent_id,provider,model order by requests desc,agent_id,provider,model
+  `)).rows:[];
+  return { records, sources, reviews, runs, assignments,metrics };
 }

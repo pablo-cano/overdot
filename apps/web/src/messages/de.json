@@ -1,5 +1,10 @@
 {
   "Factory": {
+    "priceOut": "Ausgabe",
+    "priceIn": "Eingabe",
+    "duration": "Erledigte Aufgaben · mittlere Dauer in Sekunden",
+    "rates": "USD pro Million Eingabe- und Ausgabetokens eingeben. Schätzungen ohne Rabatte. Ein Strich steht für fehlende Daten.",
+    "metrics": "Leistung und Kosten je Agent",
     "results": "Gespeicherte Antworten laden",
     "compareRuns": "Zwei Läufe vergleichen",
     "recoveryHint": "Bisherige Ergebnisse bleiben erhalten. Nur dieser Schritt wird wiederholt. Die neue Anfrage kann Kosten verursachen.",

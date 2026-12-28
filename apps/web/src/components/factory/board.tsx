@@ -135,3 +135,32 @@ function Pair({runs}:{runs:[Run,Run]}){
     </div>
   </>;
 }
+
+type Metric=Awaited<ReturnType<typeof blueprintView>>['metrics'][number];
+export function Performance({rows,agents}:{rows:Metric[];agents:Staff}){
+  const t=useTranslations();
+  return <details className="min-w-0 rounded-xl border p-3" data-performance="">
+    <summary className="cursor-pointer font-semibold">{t('Factory.metrics')} · {rows.length}</summary>
+    <p className="my-2 text-sm">{t('Factory.rates')}</p>
+    <div className="grid gap-3 md:grid-cols-2">
+      {rows.map(row=><Estimate key={JSON.stringify([row.agent,row.provider,row.model])} row={row} name={agents.find(a=>a.id===row.agent)?.name??'—'}/>)}
+    </div>
+  </details>;
+}
+function Estimate({row,name}:{row:Metric;name:string}){
+  const t=useTranslations();
+  const [rates,change]=useState(['','']);
+  const cost=row.input!==null&&row.output!==null&&rates.every(rate=>rate!==''&&Number.isFinite(Number(rate))&&Number(rate)>=0)
+    ?(row.input*Number(rates[0])+row.output*Number(rates[1]))/1e6:undefined;
+  return <section className="grid min-w-0 gap-2 rounded-xl bg-muted p-3">
+    <strong>{name} · {row.provider} · {row.model??'—'}</strong>
+    <span>{t('Factory.duration')} · {row.finished} / {row.seconds?.toFixed(2)??'—'}</span>
+    <span>{t('Playback.requests')} · {row.requests}</span>
+    <div className="grid grid-cols-2 gap-3">{rates.map((rate,i)=><label key={i}>
+      {t(i?'Factory.priceOut':'Factory.priceIn')} · {i?row.output??'—':row.input??'—'}
+      <input className="block w-full rounded-lg border bg-background p-2" value={rate} type="number" step="any" min="0"
+        onChange={e=>change(rates.map((v,n)=>n===i?e.target.value:v))}/>
+    </label>)}</div>
+    <output className="font-semibold tabular-nums">≈ USD {cost!==undefined&&Number.isFinite(cost)?cost.toFixed(6):'—'}</output>
+  </section>;
+}
