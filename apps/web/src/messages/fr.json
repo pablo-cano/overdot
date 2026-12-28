@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "exportDraft": "Exporter le brouillon",
+    "conflict": "Un autre onglet a modifié la copie. Restaurez la dernière copie ou exportez vos modifications.",
     "draftError": "Copie locale inaccessible. Continuez ou copiez le texte avant de quitter.",
     "replaceDraft": "Remplacer le contenu actuel par ce brouillon ?",
     "restoreDraft": "Restaurer le brouillon",

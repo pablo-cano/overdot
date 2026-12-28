@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {lockedCopy} from '../local-draft';
+import {useEffect,useRef,useState} from 'react';
 import {useWorkspaceSession} from '../workspace-session';
 import {useTranslations} from 'next-intl';
 import {FlaskConical} from 'lucide-react';
@@ -11,7 +12,11 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
   const t=useTranslations();
   const step=draft.steps[index]!;
   const prior=draft.steps[index-1]!;
-  const {drafts}=useWorkspaceSession();
+  const {drafts,scope}=useWorkspaceSession();
+  const legacy=scope.endsWith(':personal')?storage:undefined;
+  storage=storage?storage+':'+scope:undefined;
+  const baseline=useRef<{key:string;data:string|null}|undefined>(undefined);
+  const [conflict,mismatch]=useState(false);
   const token='cases:'+identity;
   const [resume]=useState(()=>drafts.get(token) as {cases:Scenario[];accepted:string}|undefined);
   const [accepted,accept]=useState(resume?.accepted??predecessor);
@@ -27,16 +32,26 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
     edit(true);
   }
   useEffect(()=>{
-    if(!storage||edited||changed)return;
+    if(!storage||changed)return;
     try{
-      const data=localStorage.getItem(storage);
+      const current=localStorage.getItem(storage);
+      if(baseline.current?.key===storage&&edited)return;
+      baseline.current={key:storage,data:current};
+      if(edited)return;
+      const data=current??(legacy?localStorage.getItem(legacy):null);
       if(!data)return;
       if(new Blob([data]).size>caseBytes)throw new Error();
       const saved=scenarioFile.parse(JSON.parse(data));
       replace(saved.cases);
       remember(storage);
     }catch{warn(true);}
-  },[storage,edited,changed]);
+  },[storage,legacy,edited,changed]);
+  useEffect(()=>{
+    if(!storage)return;
+    const listen=(e:StorageEvent)=>{if(e.key===storage||e.key===null)mismatch(true);};
+    window.addEventListener('storage',listen);
+    return ()=>window.removeEventListener('storage',listen);
+  },[storage]);
   const dirty=edited;
   useEffect(()=>{
     if(dirty)drafts.set(token,{cases,accepted});
@@ -48,12 +63,17 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
     window.addEventListener('beforeunload',leave);
     return ()=>window.removeEventListener('beforeunload',leave);
   },[dirty]);
-  function persist(remove=false){
-    if(!storage||changed)return;
+  async function persist(remove=false){
+    const key=storage;
+    if(!key||changed)return;
     try{
+      await lockedCopy(key,()=>{
+      const storage=key;
+      if(baseline.current?.key!==storage||baseline.current.data!==localStorage.getItem(storage))return mismatch(true);
       if(remove){
         if(!confirm(t('Factory.clearCases')+'?'))return;
         localStorage.removeItem(storage);
+        if(legacy)localStorage.removeItem(legacy);
         remember('');
         edit(true);
       }else{
@@ -63,7 +83,10 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
         remember(storage);
         edit(false);
       }
+      baseline.current={key:storage,data:localStorage.getItem(storage)};
+      mismatch(false);
       warn(false);
+      });
     }catch{warn(true);}
   }
   function download(){
@@ -77,7 +100,7 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
   }
   const outcomes=cases.map(c=>c.reply.trim()?inspectRoute(step,c.reply,prior):null);
   const hits=cases.filter((c,i)=>outcomes[i]===c.expected).length;
-  const summary=storage&&storage===stored&&!changed&&!dirty&&JSON.stringify(cases)!==JSON.stringify(starterCases(step))
+  const summary=!conflict&&storage&&storage===stored&&!changed&&!dirty&&JSON.stringify(cases)!==JSON.stringify(starterCases(step))
     ?hits+'/'+cases.length:'—';
   useEffect(()=>report(identity,summary),[identity,summary,report]);
   const labels={primary:t('Factory.normal'),otherwise:t('Factory.alternate'),blocked:t('Factory.blocked'),stopped:t('Flow.stopped')};
@@ -127,6 +150,14 @@ export function RouteLab({draft,index,predecessor,storage,identity,report}:{repo
       <Button variant="outline" disabled={!storage||changed||!scenarioFile.safeParse(file).success} onClick={()=>persist()}>{t('Factory.localCases')}</Button>
       {storage&&stored===storage&&<Button variant="ghost" disabled={changed} onClick={()=>persist(true)}>{t('Factory.clearCases')}</Button>}
     </div>
-    {invalid&&<p role="alert">{t('Errors.invalid')}</p>}
+    {conflict&&<div role="alert">{t('Factory.conflict')} <Button type="button" variant="outline" onClick={()=>{
+      if(!storage||!confirm(t('Factory.replaceDraft')))return;
+      try{
+        const data=localStorage.getItem(storage);
+        replace(data?scenarioFile.parse(JSON.parse(data)).cases:starterCases(step));
+        baseline.current={key:storage,data};edit(false);remember(data?storage:'');mismatch(false);
+      }catch{warn(true);}
+    }}>{t('Factory.restoreDraft')}</Button></div>}
+    {invalid&&<p role="alert">{t('Factory.draftError')}</p>}
   </section>;
 }

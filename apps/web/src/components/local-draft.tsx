@@ -9,6 +9,11 @@ import {useWorkspaceSession} from './workspace-session';
 const lifetime=7*86400000;
 const entry=z.strictObject({time:z.int().positive(),value:z.string().max(128000)});
 
+export async function lockedCopy(key:string,work:()=>void){
+  if(navigator.locks)await navigator.locks.request(key,work);
+  else work();
+}
+
 function read(key:string){
   const raw=localStorage.getItem(key);
   if(raw===null)return null;
@@ -30,25 +35,35 @@ function DraftCopy({storage,value,restore,disabled}:Props&{storage:string}){
   const t=useTranslations();
   const locale=useLocale();
   const [copy,setCopy]=useState<z.infer<typeof entry>|null>(null);
+  const [conflict,mismatch]=useState(false);
   const [error,fail]=useState(false);
   useEffect(()=>{
     try{setCopy(read(storage));}catch{fail(true);}
+    function changed(e:StorageEvent){if(e.key===storage||e.key===null)mismatch(true);}
+    window.addEventListener('storage',changed);
+    return ()=>window.removeEventListener('storage',changed);
   },[storage]);
-  function save(remove=false){
+  async function save(remove=false){
     try{
+      await lockedCopy(storage,()=>{
+      if(remove&&error){localStorage.removeItem(storage);setCopy(null);fail(false);return;}
+      if(JSON.stringify(read(storage))!==JSON.stringify(copy))return mismatch(true);
       const item=remove?null:entry.parse({time:Date.now(),value});
       if(item)localStorage.setItem(storage,JSON.stringify(item));
       else localStorage.removeItem(storage);
       setCopy(item);
+      mismatch(false);
       fail(false);
+      });
     }catch{fail(true);}
   }
   function recover(){
     try{
       const item=read(storage);
-      if(!item)throw Error();
+      if(!item){setCopy(null);mismatch(false);return;}
       if(value&&item.value!==value&&!confirm(t('Factory.replaceDraft')))return;
       if(!restore(item.value))throw Error();
+      mismatch(false);
       setCopy(item);
       fail(false);
     }catch{fail(true);}
@@ -58,9 +73,11 @@ function DraftCopy({storage,value,restore,disabled}:Props&{storage:string}){
     <p>{t('Factory.draftHint')}</p>
     <div className="flex flex-wrap gap-2 py-2">
       <Button type="button" size="sm" variant="outline" disabled={disabled||!value||copy?.value===value} onClick={()=>save()}>{t('Common.save')}</Button>
-      {copy&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={recover}>{t('Factory.restoreDraft')}</Button>}
+      {(copy||conflict)&&<Button type="button" size="sm" variant="outline" disabled={disabled} onClick={recover}>{t('Factory.restoreDraft')}</Button>}
       {(copy||error)&&<Button type="button" size="sm" variant="ghost" onClick={()=>{if(confirm(t('Factory.clearCases')+'?'))save(true);}}>{t('Factory.clearCases')}</Button>}
     </div>
+    {conflict&&<p role="alert">{t('Factory.conflict')}</p>}
+    {(error||conflict)&&<a download="overdot-draft.txt" className="underline" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(value.replace(/\p{Cs}/gu,"\uFFFD"))}>{t('Factory.exportDraft')}</a>}
     {error&&<p role="alert">{t('Factory.draftError')}</p>}
   </details>;
 }

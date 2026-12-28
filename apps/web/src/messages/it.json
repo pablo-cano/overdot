@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "exportDraft": "Esporta bozza",
+    "conflict": "Un’altra scheda ha modificato la copia. Ripristina la più recente o esporta le modifiche.",
     "draftError": "Copia locale non disponibile. Continua o copia il testo prima di uscire.",
     "replaceDraft": "Sostituire il contenuto con questa bozza?",
     "restoreDraft": "Ripristina bozza",

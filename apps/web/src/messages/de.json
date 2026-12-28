@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "exportDraft": "Entwurf exportieren",
+    "conflict": "Ein anderer Tab hat die Kopie geändert. Neueste Kopie laden oder Änderungen exportieren.",
     "draftError": "Lokale Kopie nicht verfügbar. Vor dem Verlassen den Text kopieren.",
     "replaceDraft": "Aktuellen Inhalt durch diesen Entwurf ersetzen?",
     "restoreDraft": "Entwurf laden",

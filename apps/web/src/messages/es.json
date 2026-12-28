@@ -1,5 +1,7 @@
 {
   "Factory": {
+    "exportDraft": "Exportar borrador",
+    "conflict": "Otra pestaña cambió la copia. Recupera la última copia o exporta tus cambios antes de continuar.",
     "draftError": "No se puede acceder a la copia local. Sigue editando o copia el texto antes de salir.",
     "replaceDraft": "¿Sustituir el contenido actual por este borrador?",
     "restoreDraft": "Recuperar borrador",
