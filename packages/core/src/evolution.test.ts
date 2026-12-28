@@ -344,3 +344,18 @@ test('Suggest an independent reviewer without losing a required skill',()=>{
   assert.equal(suggestAgents(steps,[['a'],['a']]),undefined);
   assert.equal(suggestAgents(steps,[[],['a']]),undefined);
 });
+
+test('Resolve adjacent currency cells and split thousands before saving or reusing an amount',()=>{
+  const base:ReviewField={label:'Base',kind:'amount',column:1,minimum:'',checked:true,correction:''};
+  const total={...base,label:'Total',minimum:'Base'};
+  for(const gap of ['  ','   ','|',';','\t']){
+    const text='Base: 100'+gap+'EUR\nTotal: 121'+gap+'USD';
+    const rows=reviewValues(text,[base,total],false);
+    assert.equal(rows[0]?.issue,'ambiguous');
+    assert.equal(validReviewAmounts(rows.map(r=>({...r,issue:null,amountReviewed:undefined}))),false);
+    assert.equal(reviewValues(text,[{...base,correction:'100 EUR'},{...total,correction:'121 USD'}],false)[1]?.issue,'rule');
+    assert.equal(validReviewAmounts(reviewValues(text.replace('USD','EUR'),[{...base,correction:'100 EUR'},{...total,correction:'121 EUR'}],false)),true);
+  }
+  assert.equal(reviewValues('Base: 1    200 EUR\nTotal: 400 EUR',[base,total],false)[0]?.issue,'ambiguous');
+  assert.equal(validReviewAmounts(reviewValues('Base: Item | 123 EUR | 5%',[{...base,column:2}],false)),true);
+});

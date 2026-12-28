@@ -184,8 +184,9 @@ export function FieldReview({
                   </select>
                 </label>
               )}
+              {row.kind==='amount'&&row.issue==='ambiguous'&&<p role="status">{all('Factory.amountHelp')}</p>}
               {row.evidence.map((e) => (
-                <p key={e.line} className="break-all text-xs text-muted-foreground">
+                <p key={e.line} className="whitespace-pre-wrap break-all text-xs text-muted-foreground">
                   {page} · {e.line} · {e.source}
                 </p>
               ))}

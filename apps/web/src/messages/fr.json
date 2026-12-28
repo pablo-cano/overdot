@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "amountHelp": "Vérifiez la ligne entière. Saisissez le montant complet et sa devise dans la correction.",
     "invoice": "Vérifier une facture",
     "base": "Sous-total",
     "total": "Total",

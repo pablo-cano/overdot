@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "amountHelp": "Verifica tutta la riga. Inserisci nella correzione l’importo completo e la valuta.",
     "invoice": "Verifica una fattura",
     "base": "Subtotale",
     "total": "Totale",

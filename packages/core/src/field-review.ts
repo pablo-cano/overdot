@@ -65,9 +65,26 @@ export function meetsMinimum(value:string, base:string) {
   const a=currency(value), b=currency(base);
   return amount!==undefined && minimum!==undefined && (!a || !b || a===b) && amount>=minimum;
 }
+function columns(line:string,label:string){
+  return line.trim().slice(label.trim().length).replace(/^[\s:：|;]+/u,'').split(/\s*[|;\t]\s*|\s{2,}/u);
+}
+function ambiguousAmount(line:string,field:ReviewField){
+  const cells=columns(line,field.label);
+  const position=field.column-1;
+  const left=cells[position-1]?.trim()??'', right=cells[position+1]?.trim()??'';
+  const unit=[left,right].some(v=>/^(?:[A-Z]{3}|[€$£₩])$/iu.test(v));
+  if(unit&&!currency(field.correction))return true;
+  if(field.correction)return false;
+  const selected=cells[position]?.trim()??'';
+  const grouped=(a:string,b:string)=>/^(?:(?:EUR|USD|GBP|KRW|[€$£₩])\s*)?[-+]?\d{1,3}$/iu.test(a)
+    && /^\d{3}(?:[.,]\d{1,2})?(?:\s*(?:EUR|USD|GBP|KRW|[€$£₩]))?$/iu.test(b);
+  return grouped(left,selected)||grouped(selected,right);
+}
 export function validReviewAmounts(fields:ReviewedValues) {
   return fields.every(row=>{
     if(row.kind!=='amount')return true;
+    if(row.issue || !row.evidence.length || (!row.amountReviewed && row.evidence.some(e=>ambiguousAmount(e.source,row))))return false;
+    if(!row.correction && (row.matches>row.evidence.length || row.evidence.some(e=>e.source.length>=320)) && !row.amountReviewed)return false;
     const base=fields.find(f=>f.label===row.minimum);
     return decimal(row.value)!==undefined && (!row.minimum || (base?.kind==='amount' && meetsMinimum(row.value,base.value)));
   });
@@ -87,16 +104,14 @@ function valid(value: string, kind: ReviewField['kind']) {
 export function reviewValues(text: string, fields: ReviewField[], ocr: boolean) {
   const lines = text.split(/\r?\n/u);
   const items = fields.map((f) => {
+    let ambiguous=false;
     const evidence = lines.flatMap((line, index) => {
       const trimmed = line.trim();
       if (!trimmed.toLowerCase().startsWith(f.label.trim().toLowerCase()) || !f.label.trim()) return [];
       const tail = trimmed.slice(f.label.trim().length);
       if (!/^[\s:：|;\t]/u.test(tail)) return [];
-      const raw =
-        tail
-          .replace(/^[\s:：|;]+/u, '')
-          .split(/\s*[|;\t]\s*|\s{2,}/u)
-          [f.column - 1]?.trim() ?? '';
+      const raw = columns(trimmed,f.label)[f.column-1]?.trim()??'';
+      if(f.kind==='amount'&&ambiguousAmount(trimmed,f))ambiguous=true;
       return [{ line: index + 1, source: line.slice(0, 320), raw: raw.slice(0, 161) }];
     });
     const choices = [...new Set(evidence.map((e) => e.raw))];
@@ -105,10 +120,10 @@ export function reviewValues(text: string, fields: ReviewField[], ocr: boolean) 
       ? 'missing'
       : choices.length > 1 && !f.correction.trim()
         ? 'conflict'
-        : !valid(value, f.kind)
+        : ambiguous || !valid(value, f.kind)
           ? 'ambiguous'
           : null;
-    return { ...f, value, issue, evidence: evidence.slice(0, 4), matches: evidence.length, ocr } as const;
+    return { ...f, ...(f.kind==='amount'?{amountReviewed:!ambiguous}:{}), value, issue, evidence: evidence.slice(0, 4), matches: evidence.length, ocr } as const;
   });
   return items.map((row) => {
     const other = items.find((g) => g.label === row.minimum);

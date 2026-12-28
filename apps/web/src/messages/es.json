@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "amountHelp": "Revisa la línea completa. Escribe el importe completo y su moneda en la corrección.",
     "invoice": "Comprobar una factura",
     "base": "Subtotal",
     "total": "Total",

@@ -1,5 +1,6 @@
 {
   "Factory": {
+    "amountHelp": "Prüfe die ganze Zeile. Gib den vollständigen Betrag mit Währung als Korrektur ein.",
     "invoice": "Rechnung prüfen",
     "base": "Zwischensumme",
     "total": "Gesamt",
