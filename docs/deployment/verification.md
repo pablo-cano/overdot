@@ -1,6 +1,6 @@
 # Acceptance and publication
 
-## Workflow factory in the 0.10.14 source
+## Workflow factory in the 0.10.14 preview
 
 Run `node --import tsx scripts/evolution.mjs` to exercise a saved three-step checkout with controlled replies. Check both branches, two approvals, a malformed result and the recorded history. After building, run `node --import tsx scripts/studio-browser.mjs` with Chrome available. Rehearsal, test file round trips and draft comparison must leave the task count unchanged.
 

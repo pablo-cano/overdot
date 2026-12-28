@@ -2,7 +2,7 @@
 
 ## Rehearse a workflow
 
-The 0.10.14 development source adds a workflow factory. Open **Advanced → Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
+The 0.10.14 preview adds a workflow factory. Open **Advanced → Store → Process blueprints**. Pick a checkout bug, a receipt with the wrong total or a support queue. The sample input, goal and expected number are editable. A local rehearsal checks the reply you supply. It does not evaluate code, read files or ask a model to solve the task.
 
 1. For the checkout, keep 121 as the expected total. Try 79 to see the correction route. Create the draft and inspect the three roles. The first step must return JSON with a numeric `result`. The next instruction depends on that value. A final step reports the outcome. Both transitions require approval.
 2. Follow the map from the original input to the consumers of each result. Try an exact match, required value, number, date or currency in the rule editor. Inspect which result is being checked before changing the condition.
