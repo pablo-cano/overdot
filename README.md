@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.10.28/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
+  <a href="https://github.com/pablo-cano/overdot/releases/download/v0.11.12/START.html"><img src="docs/images/install-overdot.svg" width="216" height="48" alt="Install Overdot"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.10.28"><strong>Downloads · 0.10.28 preview</strong></a> ·
+  <a href="https://github.com/pablo-cano/overdot/releases/tag/v0.11.12"><strong>Downloads · 0.11.12 preview</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="docs/deployment/INDEX.md">Deployment</a> ·
@@ -38,19 +38,26 @@ Choose **Advanced view** in the sidebar at any time to personalize your Dots, or
 
 You choose the model providers, tools and permissions for each agent. Photos and dictation need compatible services. Check what your provider receives and charges before sharing files or audio. Some requests open the full controls for review. Your installation has its own [customizable home page](docs/deployment/access.md), accounts and private store.
 
-## Keep a failing test in Software Factory · 0.10.28 preview
+## Get a first result without an AI key · 0.11.12 preview
 
-Open **Advanced → Software factory**. A checkout subtracts 21 from 100. Try **79**, then **121**. Create a draft, change the first test reply to 79 and keep its expected route. The lab now shows **2/3**. Save the workflow and choose **Save cases on this device**. Reopen the revision to check that the failing case is still there.
+[Try the interactive examples](https://overdot.dev/#first-session) or open the welcome panel in Community. In the weekly report, A has 21 returns out of 24. Change B from 15 to 22, check the source and review the new result. Approve to open the PDF where file storage is enabled.
 
-![Three route examples and the local save option](apps/web/public/guide/en/routes.jpg)
+![Welcome choices in the personal workspace](apps/web/public/guide/en/goal.jpg)
 
-- Open the [quality centre](docs/operations/workflows.md#review-a-process-before-launch) to see which handoffs still need custom tests. Review changes by role, choose agents and pause before each handoff.
-- Follow actual work on the run board. Compare two runs, inspect the instructions before retrying an eligible failed step and enter token prices to estimate costs.
-- Copy a saved process from the library to try a different approach. Check the original line of an invoice if the currency or part of the amount falls into another column.
+- Continue a question in the chat composer. The word count is local. Connect a model and send when ready.
+- Review an invoice with `EUR: 987,65` on its own line. Check the original before confirming, then download the text or choose a project for the note.
+- Open **Advanced → Workflow factory**. Design a checkout workflow, assign agents, test the 121 and 79 routes, confirm a run and monitor its progress. Live runs can incur charges.
+- Leave a failing test at **2/3**, visit Projects and return in the same tab. Save the workflow and its local cases separately to keep the result after closing the tab.
 
-The rehearsal uses replies you supply. Live runs and retries can incur charges. Use synthetic cases on shared browsers. Remove local copies when finished and inspect every export before sharing.
+![Five phases in the workflow factory](apps/web/public/guide/en/phases.jpg)
 
-[Release notes and downloads](https://github.com/pablo-cano/overdot/releases/tag/v0.10.28) · [Worked example](https://overdot.dev/news/workflow-quality) · [Software factory guide](https://overdot.dev/docs/factory) · [All fourteen milestones](https://overdot.dev/roadmap#history)
+Optional device drafts expire after seven days and are removed on next access. Anyone with access to that browser profile could read stored text. If another tab saves first, export your edits before restoring. Saved test cases remain until removed.
+
+[Release notes and downloads](https://github.com/pablo-cano/overdot/releases/tag/v0.11.12) · [First session](https://overdot.dev/news/first-steps) · [Guide](https://overdot.dev/docs/simple) · [Workflow details](docs/operations/workflows.md)
+
+### Previous preview · 0.10.28
+
+[Community 0.10.28](https://github.com/pablo-cano/overdot/releases/tag/v0.10.28) added [saved test cases and a quality checklist](https://overdot.dev/news/workflow-quality), run comparisons and recovery for eligible failed steps.
 
 ### Previous preview · 0.10.14
 
@@ -116,7 +123,7 @@ Chat and tasks share the project’s request limit. When only one request remain
 
 If an independent review needs another attempt, open the recovered task in **Office**. Follow its source to the result chosen for that step. The task board counts all matches and loads the six most recent cards per column.
 
-**Upgrading to 0.10.28?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately. The 0.10.14 and 0.9.30 schemas need no new migrations. An upgrade from 0.9.23 applies migrations 0075 through 0077. Restore the earlier backup with the original build to roll back.
+**Upgrading to 0.11.12?** Finish active work, keep your current installer and verify an encrypted backup on the original version and platform. Test a restore into a fresh profile. On a server, back up the database and files together. Keep provider keys separately. The 0.10.28, 0.10.14 and 0.9.30 schemas need no new migrations. An upgrade from 0.9.23 applies migrations 0075 through 0077. Restore the earlier backup with the original build to roll back.
 
 [Tasks](https://overdot.dev/docs/tasks) · [Protected actions](https://overdot.dev/docs/approvals) · [System monitor](https://overdot.dev/docs/monitor) · [Comparison guide](https://overdot.dev/docs/evaluations) · [Review a suggestion](https://overdot.dev/docs/signals) · [Installation and recovery](https://overdot.dev/docs/installation)
 
@@ -152,13 +159,13 @@ In **Learning**, give two agents the same example and check their responses for 
 
 Windows setup opens in English. Use the language menu to switch languages, review the MIT notice and choose a folder. To reinstall without your saved session, back up your workspace, then [remove the local profile](docs/deployment/windows.md#remove-or-reinstall) during uninstall. External databases are unaffected.
 
-1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.10.28/START.html) and open `START.html` in your browser. Choose your language.
+1. [Download the setup assistant](https://github.com/pablo-cano/overdot/releases/download/v0.11.12/START.html) and open `START.html` in your browser. Choose your language.
 2. Select **On this computer** for an offline workspace, **On several devices** for personal hosting or **I already have an invitation** for a team website.
 3. For a local installation, open the suggested package and choose **On this computer** in the app. Create your account and keep the recovery code somewhere safe. The demo needs no cloud account or model key.
 
-If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.10.28) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. The schema is unchanged from 0.10.14 and 0.9.30. Upgrading from 0.9.23 applies migrations 0075–0077. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
+If your browser blocks HTML downloads, open the [release page](https://github.com/pablo-cano/overdot/releases/tag/v0.11.12) for direct downloads. Quit Overdot and back up your complete workspace before upgrading. The schema is unchanged from 0.10.28, 0.10.14 and 0.9.30. Upgrading from 0.9.23 applies migrations 0075–0077. Earlier versions may need additional migrations. To roll back, stop the new build and restore your pre-upgrade backup into a fresh profile on the original platform with the original build. Never point an older build at an upgraded profile. The in-app update check only reads release metadata. Compare the downloaded file with **SHA256SUMS** before installing. Keep the matching pre-upgrade backup if you need to return to the previous version.
 
-[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.10.28/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.10.28/SHA256SUMS)
+[Desktop](docs/deployment/desktop.md) · [Docker Desktop and hosting](docs/deployment/personal.md) · [Guides in six languages](https://github.com/pablo-cano/overdot/releases/download/v0.11.12/Overdot-Guides.zip) · [Checksums](https://github.com/pablo-cano/overdot/releases/download/v0.11.12/SHA256SUMS)
 
 Already have a hosted workspace? Open its HTTPS address and choose **Install Overdot** on the home page, at sign-in or in account settings. See [web app installation](docs/deployment/access.md#install-the-web-app) for phone and tablet instructions.
 
@@ -175,7 +182,7 @@ Use a Linux account with UID 1000, Node.js 22.13 or later in the 22.x series, Do
 ```sh
 git clone https://github.com/pablo-cano/overdot.git overdot-community
 cd overdot-community
-git checkout --detach 2f0427e3dc91d1f2904316da7a7f0d9f132828bc
+git checkout --detach 56c59ffd38ce0bb73366abbe17eaebea8dad27ac
 node deployment/community/install.mjs install "$HOME/.overdot-community" overdot_local 3230
 ```
 
