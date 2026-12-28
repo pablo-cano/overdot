@@ -1,5 +1,8 @@
 {
   "Factory": {
+    "copyHint": "Beginne mit der letzten gespeicherten Revision. Prüfe Fähigkeiten und wähle vor dem Start die Agenten.",
+    "reuse": "Kopie verwenden",
+    "library": "Prozessbibliothek",
     "priceOut": "Ausgabe",
     "priceIn": "Eingabe",
     "duration": "Erledigte Aufgaben · mittlere Dauer in Sekunden",

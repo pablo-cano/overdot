@@ -1,5 +1,8 @@
 {
   "Factory": {
+    "copyHint": "Start from the latest saved revision. Recheck skills and choose agents before running.",
+    "reuse": "Use a copy",
+    "library": "Process library",
     "priceOut": "Output",
     "priceIn": "Input",
     "duration": "Completed tasks · mean seconds to finish",

@@ -124,6 +124,8 @@ export function Blueprints({
   const [incoming,inspect]=useState<Awaited<ReturnType<typeof inspectPackage>>>();
 
   const [search,filter]=useState('');
+  const library=data.records.filter(row=>!data.records.some(r=>r.id===row.id&&r.revision>row.revision))
+    .filter(r=>[r.definition.name,r.definition.description,t(r.definition.topic),...r.definition.steps.map(s=>s.role)].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
   const latest=data.records.filter(r=>r.id===active?.id).sort((a,b)=>b.revision-a.revision)[0];
   const mappedSkills=!incoming||incoming.requirements.every((v,i)=>!v||draft.steps[i]?.skill?.version===v);
   function load(spec: Blueprint, item?: RecordRow, original?: string, keepTests=false) {
@@ -198,6 +200,27 @@ export function Blueprints({
         }}/>
         <p className="text-muted-foreground">{t('safety')}</p>
         <label>{all('Common.searchOptions')}<Input value={search} onChange={e=>filter(e.target.value)}/></label>
+        {standalone&&<details className="min-w-0 rounded-xl border p-3" data-library="">
+          <summary className="cursor-pointer font-semibold">{all('Factory.library')} · {library.length}</summary>
+          <p className="my-2 text-sm text-muted-foreground">{all('Factory.copyHint')}</p>
+          <div className="grid max-h-96 gap-3 overflow-auto sm:grid-cols-2">
+            {library.map(row=><article key={row.id} className="grid min-w-0 gap-2 rounded-lg bg-muted p-3">
+              <strong>{row.definition.name} · v{row.revision}</strong>
+              <p>{row.definition.description}</p>
+              <span className="text-xs">{row.definition.steps.map(s=>s.role).join(' → ')}</span>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={()=>load(row.definition,row)}>{t('title')} · v{row.revision}</Button>
+                <Button onClick={()=>{
+                  if(!load(row.definition))return;
+                  document.querySelector<HTMLInputElement>('#process-name')?.select();
+                }}>{all('Factory.reuse')}</Button>
+              </div>
+            </article>)}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {blueprint.shape.topic.options.map(topic=><Button variant="outline" key={topic} onClick={()=>official(topic)}>{t(topic)}</Button>)}
+          </div>
+        </details>}
         <div className="grid gap-3 md:grid-cols-3">
           <label>
             {t('example')}

@@ -1,5 +1,8 @@
 {
   "Factory": {
+    "copyHint": "Partez de la dernière révision enregistrée. Vérifiez les compétences et choisissez les agents avant l’exécution.",
+    "reuse": "Utiliser une copie",
+    "library": "Bibliothèque de processus",
     "priceOut": "Sortie",
     "priceIn": "Entrée",
     "duration": "Tâches terminées · durée moyenne en secondes",

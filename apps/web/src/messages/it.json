@@ -1,5 +1,8 @@
 {
   "Factory": {
+    "copyHint": "Parti dall’ultima revisione salvata. Verifica le competenze e scegli gli agenti prima dell’esecuzione.",
+    "reuse": "Usa una copia",
+    "library": "Libreria di processi",
     "priceOut": "Uscita",
     "priceIn": "Ingresso",
     "duration": "Attività completate · durata media in secondi",

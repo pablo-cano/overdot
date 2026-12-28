@@ -1,5 +1,8 @@
 {
   "Factory": {
+    "copyHint": "Parte de la última revisión guardada. Comprueba las habilidades y elige agentes antes de ejecutar.",
+    "reuse": "Usar una copia",
+    "library": "Biblioteca de procesos",
     "priceOut": "Salida",
     "priceIn": "Entrada",
     "duration": "Tareas completadas · media de segundos hasta finalizar",
